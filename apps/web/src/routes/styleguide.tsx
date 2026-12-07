@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, Lock, MapPin, Users } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { AccountMenu } from "../components/account-menu";
 import { Avatar } from "../components/avatar";
+import { BrandMark } from "../components/brand-mark";
 import { BreadcrumbLink, Breadcrumbs } from "../components/breadcrumbs";
 import { ButtonLink } from "../components/button-link";
 import {
@@ -1158,10 +1159,8 @@ function NavigationSection() {
       <h3 className="styleguide-sub">Signed-in header</h3>
       <div className="site-header">
         <span className="brand">
-          <span aria-hidden="true" className="brand-mark">
-            C
-          </span>
-          <span>Campus Gaming</span>
+          <BrandMark className="brand-mark" />
+          <span className="brand-name">CGN</span>
         </span>
         <nav aria-label="Signed-in navigation example">
           <Link to="/schools">Schools</Link>

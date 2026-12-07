@@ -94,6 +94,10 @@
     --sidebar-width: 14.5rem;
     --aside-width: 20rem;
     --header-height: 3.5rem;
+    /* The brand's display face, bundled in only its ExtraBold Italic. Keep it
+       to short text the site writes itself: the Latin-only subset would fall
+       back mid-word on accented names. */
+    --font-display: Rubik, sans-serif;
 
     color: var(--color-text);
     background: var(--color-canvas);
@@ -307,8 +311,8 @@
     }
   }
 
-  /* The brand: a blue tile with a controller, the CGN wordmark, and the full
-     name (hidden below 64rem). The link's aria-label names it. */
+  /* The brand: the two-panel mark and the CGN wordmark. The link's
+     aria-label gives the full name. */
   .brand {
     display: inline-flex;
     flex: none;
@@ -320,29 +324,19 @@
   }
 
   .brand-mark {
-    display: inline-grid;
-    width: 1.875rem;
-    height: 1.875rem;
-    place-items: center;
-    border-radius: var(--radius-small);
-    color: #fff;
-    background: var(--color-primary);
+    flex: none;
+    width: auto;
+    height: 1.375rem;
   }
 
+  /* Rubik's capitals are 0.7em tall, so 1.55rem makes them as tall as one of
+     the mark's panels, as the brand lockup specifies. */
   .brand-name {
-    font-size: 1.1875rem;
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-style: italic;
     font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-
-  .brand-full {
-    color: var(--color-header-muted);
-    font-size: 0.8125rem;
-    font-weight: 600;
-
-    @media (max-width: 64rem) {
-      display: none;
-    }
+    line-height: 1;
   }
 
   .site-header nav {
@@ -629,6 +623,10 @@
     margin-right: auto;
     color: var(--color-text);
     font-weight: 700;
+
+    .brand-mark {
+      height: 1.25rem;
+    }
   }
 
   .site-footer {

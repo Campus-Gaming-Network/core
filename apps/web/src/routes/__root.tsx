@@ -22,6 +22,9 @@ import { logout } from "../features/event-slice/auth.functions";
 import { getPublicRuntimeConfig } from "../server/public-origin.functions";
 import { sessionEndedEvent } from "../session-ended";
 import appCSS from "../styles.css?url";
+// Only the wordmark uses Rubik, so only its one face (ExtraBold Italic, Latin)
+// is bundled; it is served from this site, as the CSP's font-src requires.
+import rubikCSS from "@fontsource/rubik/latin-800-italic.css?url";
 import componentsCSS from "../components.css?url";
 
 const siteName = "Campus Gaming Network";
@@ -74,10 +77,18 @@ export const Route = createRootRoute({
         type: "image/png",
         sizes: "32x32",
       },
+      // Drawn on the pixel grid; the scaled vector blurs at this size.
+      {
+        rel: "icon",
+        href: "/favicon-16.png",
+        type: "image/png",
+        sizes: "16x16",
+      },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
       { rel: "stylesheet", href: appCSS },
       { rel: "stylesheet", href: componentsCSS },
+      { rel: "stylesheet", href: rubikCSS },
     ],
   }),
   component: RootComponent,
