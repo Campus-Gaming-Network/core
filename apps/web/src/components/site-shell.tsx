@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Gamepad2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { BrandMark } from "./brand-mark";
 import { SiteNavigation } from "./site-navigation";
 import { SiteSocialLinks } from "./site-social-links";
 
@@ -23,11 +23,8 @@ export function SiteShell({
       </a>
       <header className="site-header">
         <Link aria-label="Campus Gaming Network" className="brand" to="/">
-          <span aria-hidden="true" className="brand-mark">
-            <Gamepad2 size={18} strokeWidth={2.25} />
-          </span>
+          <BrandMark className="brand-mark" />
           <span className="brand-name">CGN</span>
-          <span className="brand-full">Campus Gaming Network</span>
         </Link>
         <nav aria-label="Main navigation">
           <SiteNavigation />
@@ -40,9 +37,7 @@ export function SiteShell({
       <footer className="site-footer">
         <div className="site-footer__inner">
           <span className="site-footer__brand">
-            <span aria-hidden="true" className="brand-mark">
-              <Gamepad2 size={16} strokeWidth={2.25} />
-            </span>
+            <BrandMark className="brand-mark" />
             Campus Gaming Network
           </span>
           <nav aria-label="Footer">

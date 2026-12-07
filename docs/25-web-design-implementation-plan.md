@@ -19,6 +19,12 @@ drawn as placeholders: see #61, #62, #246-#272, and #215-#216.
 
 ### Foundation
 
+- One display face, Rubik ExtraBold Italic (`--font-display`), bundled from
+  `@fontsource/rubik` with only that face and served from the site. It is
+  kept to short text the site writes itself: the header wordmark, the home
+  page headline and section headings, and the day number on date tiles.
+  Names people enter keep the body font, since the Latin-only subset would
+  fall back mid-word on accented letters.
 - Light mode only. Tokens are the first `:root` block of
   `apps/web/src/styles.css` and are listed on `/styleguide`: a `#f8f8f8`
   canvas, white panels, near-black text (`#0b0c0c`), muted text (`#505a5f`),
@@ -42,8 +48,9 @@ drawn as placeholders: see #61, #62, #246-#272, and #215-#216.
 
 ### Shell
 
-- A dark navy header: a blue controller tile, the "CGN" wordmark and
-  "Campus Gaming Network" (hidden below 64rem), the global links
+- A dark navy header: the two-panel brand mark (`BrandMark`), the "CGN"
+  wordmark in Rubik ExtraBold Italic (the link's accessible name is "Campus
+  Gaming Network"), the global links
   (`SiteNavigation`: Home, Events, Teams, Clubs, Schools; the current one has a 3px
   light-blue underline), and Log in and Sign up or the account menu at the
   right. Below 42rem the links collapse behind a Menu button. Clubs and People
@@ -167,9 +174,18 @@ drawn as placeholders: see #61, #62, #246-#272, and #215-#216.
   buttons; the banner becomes an outlined white box; external links print
   their URL; people lists print in columns; FAQ answers print open (CSS in
   Chromium, a `beforeprint` handler elsewhere).
-- **Icons**: a favicon (SVG and PNG), an Apple touch icon, a web manifest, and
-  a navy `theme-color` live in `apps/web/public` and are linked from the root
-  route.
+- **Icons**: a favicon (SVG, a 32px PNG, and a 16px PNG drawn on the pixel
+  grid), an Apple touch icon, a web manifest, and a navy `theme-color` live in
+  `apps/web/public` and are linked from the root route.
+  `scripts/generate_brand_icons.ts` draws every icon from the brand mark's
+  geometry, including the Admin Console's favicons and the docs site's
+  favicon and light and dark navigation marks, and prints the paths the
+  `BrandMark` components in `apps/web` and `apps/admin` use; run it with
+  `node scripts/generate_brand_icons.ts` after changing the mark.
+- **Share image**: `apps/web/public/og-default.png` (1200 by 630) shows the
+  mark and the Rubik "CGN" wordmark over "Campus Gaming Network" and the
+  tagline, on the ink ground with a 10° band. The script does not draw it, so
+  redraw it by hand when the mark changes.
 
 ### Interaction details
 
