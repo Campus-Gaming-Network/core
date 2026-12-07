@@ -47,6 +47,11 @@ export default defineConfig({
   srcExclude: ["archive/**"],
   outDir: "build",
   cacheDir: ".cache",
+  // VitePress looks for static files beside srcDir (docs/public), but the
+  // icons belong to this app, so serve them from apps/docs/public.
+  vite: {
+    publicDir: fileURLToPath(new URL("../public", import.meta.url)),
+  },
   cleanUrls: true,
   lastUpdated: gitLastUpdatedEnabled,
   rewrites,
@@ -120,7 +125,11 @@ export default defineConfig({
   },
 
   themeConfig: {
-    logo: "/img/mark.svg",
+    logo: {
+      light: "/img/mark-light.svg",
+      dark: "/img/mark-dark.svg",
+      alt: "",
+    },
     siteTitle: "CGN Docs",
     nav: [
       { text: "Current state", link: "/current-state" },
