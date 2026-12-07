@@ -1,3 +1,4 @@
+import { BrandMark } from "../components/brand-mark";
 import { adminTitle } from "../components/page-title";
 import { RouteAnnouncer } from "../components/route-announcer";
 import { Timestamp } from "../components/timestamp";
@@ -36,7 +37,23 @@ export const Route = createRootRoute({
       { name: "robots", content: "noindex,nofollow,noarchive,nosnippet" },
       { name: "referrer", content: "no-referrer" },
     ],
-    links: [{ rel: "stylesheet", href: appCSS }],
+    links: [
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      {
+        rel: "icon",
+        href: "/favicon-32.png",
+        type: "image/png",
+        sizes: "32x32",
+      },
+      // Drawn on the pixel grid; the scaled vector blurs at this size.
+      {
+        rel: "icon",
+        href: "/favicon-16.png",
+        type: "image/png",
+        sizes: "16x16",
+      },
+      { rel: "stylesheet", href: appCSS },
+    ],
   }),
   component: RootComponent,
   pendingComponent: DefaultPending,
@@ -237,9 +254,7 @@ function AuthenticatedShell({
       <aside className="sidebar">
         <div className="sidebar-header">
           <Link className="brand" to="/" aria-label="CGN Admin Console home">
-            <span className="brand-mark" aria-hidden="true">
-              CGN
-            </span>
+            <BrandMark className="brand-mark" />
             <span className="brand-text">
               <strong>Admin Console</strong>
               <span>Campus Gaming Network</span>

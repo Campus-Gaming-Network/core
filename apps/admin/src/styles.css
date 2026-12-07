@@ -296,10 +296,8 @@
   }
 
   .brand-mark {
-    @apply grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-admin-accent font-semibold text-admin-accent-contrast;
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    box-shadow: var(--admin-shadow-primary);
+    @apply h-7 w-auto shrink-0;
+    color: var(--admin-ink);
   }
 
   .brand-text {
@@ -1121,7 +1119,6 @@
     .primary-button,
     .button,
     .pagination a,
-    .brand-mark,
     .summary-card,
     .empty-panel,
     .detail-panel,
