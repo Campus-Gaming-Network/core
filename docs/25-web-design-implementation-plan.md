@@ -186,6 +186,11 @@ drawn as placeholders: see #61, #62, #246-#272, and #215-#216.
   mark and the Rubik "CGN" wordmark over "Campus Gaming Network" and the
   tagline, on the ink ground with a 10° band. The script does not draw it, so
   redraw it by hand when the mark changes.
+- **Social accounts**: `brand/social` holds the profile pictures and banners
+  uploaded to the accounts the footer links to (Facebook, X, Instagram,
+  LinkedIn, GitHub, Discord), each named for its platform and slot and drawn
+  like the share image. They are not served by any app; redraw them with the
+  share image when the mark changes.
 
 ### Interaction details
 
