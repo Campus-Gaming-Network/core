@@ -2,9 +2,10 @@
 // Paths come from scripts/generate_brand_icons.ts, which also draws the
 // icons; change the geometry there and copy its printed paths to both.
 //
-// Player 1 takes the text colour, and its dot is cut out so the background
-// shows through, which keeps the mark right on the dark header and the light
-// footer alike, and on the console's light and dark themes. Player 2 stays blue with a white dot everywhere.
+// Player 1 takes the text colour and Player 2 stays blue. Both dots are cut
+// out, so they always match each other and the background behind them, which
+// keeps the mark right on the dark header and the light footer alike, and on
+// the console's light and dark themes.
 export function BrandMark({ className }: { className?: string }) {
   return (
     <svg
@@ -19,10 +20,10 @@ export function BrandMark({ className }: { className?: string }) {
         fillRule="evenodd"
       />
       <path
-        d="M91.87 0L133.87 0C137.74 0 140.32 3.13 139.64 7L126.23 83C125.55 86.87 121.87 90 118 90L76 90C72.13 90 69.55 86.87 70.23 83L83.64 7C84.32 3.13 88 0 91.87 0Z"
+        d="M91.87 0L133.87 0C137.74 0 140.32 3.13 139.64 7L126.23 83C125.55 86.87 121.87 90 118 90L76 90C72.13 90 69.55 86.87 70.23 83L83.64 7C84.32 3.13 88 0 91.87 0ZM94.93 45a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"
         fill="#2b68ff"
+        fillRule="evenodd"
       />
-      <circle cx="104.93" cy="45" fill="#fff" r="10" />
     </svg>
   );
 }
