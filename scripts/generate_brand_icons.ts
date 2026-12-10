@@ -23,7 +23,6 @@ const docsImages = join(appsDir, "docs", "public", "img");
 const ink: RGBA = [0x12, 0x14, 0x1c, 255];
 const paper: RGBA = [0xf5, 0xf5, 0xf2, 255];
 const blue: RGBA = [0x2b, 0x68, 0xff, 255];
-const white: RGBA = [0xff, 0xff, 0xff, 255];
 
 const slant = Math.tan((10 * Math.PI) / 180);
 const panelWidth = 56;
@@ -136,7 +135,7 @@ type Icon = {
 // Takes a point in the mark's own units, before scaling into an icon.
 function sampleMark(point: Point): RGBA | undefined {
   if (insidePanel(p2, point))
-    return insideCircle(dotCenter(p2), point) ? white : blue;
+    return insideCircle(dotCenter(p2), point) ? ink : blue;
   if (insidePanel(p1, point))
     return insideCircle(dotCenter(p1), point) ? ink : paper;
   return undefined;
@@ -198,8 +197,8 @@ const hinted16 = [
   "TTTTTTTTTbBBBBbT",
   "TTTTTTTTTBBBBBBT",
   "TTTTTTTTTBBBBBBT",
-  "TpPPPPpTTBBWWBBT",
-  "TPPPPPPTTBBWWBBT",
+  "TpPPPPpTTBBDDBBT",
+  "TPPPPPPTTBBDDBBT",
   "TPPPPPPTTBBBBBBT",
   "TPPDDPPTTBBBBBBT",
   "TPPDDPPTTBBBBBBT",
@@ -230,7 +229,6 @@ function hintedPixels(): Buffer {
     D: ink,
     B: blue,
     b: mix(blue, ink),
-    W: white,
   };
   const pixels = Buffer.alloc(16 * 16 * 4);
   hinted16.forEach((row, y) => {
@@ -281,7 +279,7 @@ function faviconSVG(icon: Icon): string {
     `    <path fill="${hex(paper)}" d="${panelPath(p1)}"/>`,
     `    <circle cx="${fmt(dotCenter(p1)[0])}" cy="${fmt(dotCenter(p1)[1])}" r="${dotRadius}" fill="${hex(ink)}"/>`,
     `    <path fill="${hex(blue)}" d="${panelPath(p2)}"/>`,
-    `    <circle cx="${fmt(dotCenter(p2)[0])}" cy="${fmt(dotCenter(p2)[1])}" r="${dotRadius}" fill="${hex(white)}"/>`,
+    `    <circle cx="${fmt(dotCenter(p2)[0])}" cy="${fmt(dotCenter(p2)[1])}" r="${dotRadius}" fill="${hex(ink)}"/>`,
     `  </g>`,
     `</svg>`,
     ``,
@@ -295,14 +293,13 @@ const tile = (size: number): Icon => ({
 });
 
 // The bare mark for the docs site's navigation bar, which has a light and a
-// dark theme: Player 1 is ink on light and paper on dark.
-function markSVG(player1: RGBA, player1Dot: RGBA): string {
+// dark theme: Player 1 is ink on light and paper on dark. Both dots are cut
+// out, so they always match each other and the background behind them.
+function markSVG(player1: RGBA): string {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${markWidth} ${markHeight}">`,
-    `  <path fill="${hex(player1)}" d="${panelPath(p1)}"/>`,
-    `  <circle cx="${fmt(dotCenter(p1)[0])}" cy="${fmt(dotCenter(p1)[1])}" r="${dotRadius}" fill="${hex(player1Dot)}"/>`,
-    `  <path fill="${hex(blue)}" d="${panelPath(p2)}"/>`,
-    `  <circle cx="${fmt(dotCenter(p2)[0])}" cy="${fmt(dotCenter(p2)[1])}" r="${dotRadius}" fill="${hex(white)}"/>`,
+    `  <path fill="${hex(player1)}" fill-rule="evenodd" d="${panelPath(p1)}${circlePath(dotCenter(p1))}"/>`,
+    `  <path fill="${hex(blue)}" fill-rule="evenodd" d="${panelPath(p2)}${circlePath(dotCenter(p2))}"/>`,
     `</svg>`,
     ``,
   ].join("\n");
@@ -321,13 +318,11 @@ writeFileSync(
   rasterize({ size: 180, tileRadius: 0, markWidthShare: 0.62 }),
 );
 writeFileSync(join(docsImages, "favicon.svg"), faviconSVG(tile(64)));
-writeFileSync(join(docsImages, "mark-light.svg"), markSVG(ink, white));
-writeFileSync(join(docsImages, "mark-dark.svg"), markSVG(paper, ink));
+writeFileSync(join(docsImages, "mark-light.svg"), markSVG(ink));
+writeFileSync(join(docsImages, "mark-dark.svg"), markSVG(paper));
 
 console.log(`viewBox="0 0 ${markWidth} ${markHeight}"`);
 console.log(`p1 path: ${panelPath(p1)}`);
 console.log(`p1 dot:  ${circlePath(dotCenter(p1))}`);
 console.log(`p2 path: ${panelPath(p2)}`);
-console.log(
-  `p2 dot:  cx=${fmt(dotCenter(p2)[0])} cy=${fmt(dotCenter(p2)[1])} r=${dotRadius}`,
-);
+console.log(`p2 dot:  ${circlePath(dotCenter(p2))}`);
