@@ -100,8 +100,11 @@ where an entry conflicts with this section, this section wins.
   question, one sentence on the consequence, and the buttons at the right:
   the cancel label names what is kept ("Keep event"), the confirm label
   repeats the action ("Yes, cancel event").
-- **The connection banner:** the Mint "You're going" message under the RSVP
-  control.
+- **The connection banner** (`.connection-banner`): the Mint "You're going"
+  message with a check mark, under the RSVP buttons once the viewer has
+  answered Going. Before that, a muted line says a Going answer gets a
+  confirmation email. The RSVP buttons fill Azure for whichever answer is
+  chosen.
 
 ### Phones
 
@@ -174,10 +177,12 @@ As built in October 2026; see the note under Approved direction.
   (`strong`), the viewer's Going Mint (`mint`), Cancelled danger. Applied
   directory filters are light-blue tokens; an on date shortcut or toggle is
   navy with a check. The event format is said in the location line.
-- **Detail pages** (event, school, team): breadcrumbs, then `DetailHero`
-  (a navy band with the logo or initial, the page's one h1 and its supporting
-  lines, and at the right either the primary game's portrait cover at its own
-  size or the page's actions). Each fact is said once. The event hero holds
+- **Detail pages** (event, school, club, team): breadcrumbs, then
+  `DetailHero` (a white band across the page with a hairline under it: the
+  page's picture, its one h1 in Rubik 700 and its supporting lines, and the
+  page's actions at the right). The picture is the event's first game's
+  portrait cover when it has one, else the logo or initial; a cover that
+  fails to load gives way to the logo. Each fact is said once. The event hero holds
   the status, the title, and one line with the event type, host, and school,
   with Edit event and Tournament settings as actions for organizers. Below it,
   a tournament has its section `Tabs`; a regular event has none. The body is
@@ -186,7 +191,8 @@ As built in October 2026; see the note under Approved direction.
   the online link or a note that it is shared with people who are going,
   each game with its cover as the icon, cost with the payment note and link,
   audience, tournament format and external bracket, going or registered
-  counts, then the RSVP or registration controls and the event link) comes
+  counts with a bar for how full a capped event is, then the RSVP or
+  registration controls and the event link) comes
   first in the page, so a phone shows it under the hero, and sits sticky in
   a 22rem side column on wide screens. The main column holds About, Who's
   going or the entrants, requests, Organizers, Updates, Cancel this event
@@ -425,7 +431,7 @@ status column says which already exist and where.
 | `FilterToolbar`    | Search fields, filter buttons that show their value, Clear filters   | Built: `apps/web/src/components/filter-toolbar.tsx` (`FilterForm`, `FilterSelect`, `FilterToggle`, `LockedFilter`, `ClearFiltersLink`, `NoScriptFilterSearch`) and `search-filter.tsx` (`SearchFilter`); used on the event, team, and school directories |
 | `DirectorySidebar` | Section links, the viewer's home school, and followed schools        | Built: `apps/web/src/components/directory-sidebar.tsx`; used by `/` only, with its data from `loadDirectorySidebar` in `apps/web/src/features/account-slice/account.functions.ts`                                                                        |
 | `EventRow`         | Calendar-tile date, lifecycle label, event facts, `View event`       | Built as `EventCard` on `DirectoryRow`: `apps/web/src/features/event-slice/event-card.tsx`; the account dashboard uses `DirectoryRow` too                                                                                                                |
-| `DetailHero`       | Navy band with logo or monogram, the h1, and a game cover or actions | Built: `apps/web/src/components/detail-hero.tsx`; used on event, school, and team pages                                                                                                                                                                  |
+| `DetailHero`       | White band with a game cover, logo, or monogram, the h1, and actions | Built: `apps/web/src/components/detail-hero.tsx`; used on event, school, and team pages                                                                                                                                                                  |
 | `FormSectionNav`   | Numbered, sticky in-page links to a long form's sections             | Built: `apps/web/src/components/form-section-nav.tsx`; used on the event and team forms                                                                                                                                                                  |
 | `StatusLabel`      | Text plus color for event, account, invitation, and request state    | Built: `apps/web/src/components/status-label.tsx` as `.tag`: neutral, or `tone` info, success, warning, or danger, with lifecycle tones from `status`                                                                                                    |
 | `Avatar`           | Deterministic generated identity with accessible fallback initials   | Built: `apps/web/src/components/avatar.tsx`                                                                                                                                                                                                              |

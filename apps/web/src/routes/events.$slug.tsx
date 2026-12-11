@@ -1,6 +1,6 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Flag, Lock, Mail, Star } from "lucide-react";
+import { ArrowRight, Check, Flag, Lock, Mail, Star } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { BreadcrumbLink, Breadcrumbs } from "../components/breadcrumbs";
 import { ButtonLink } from "../components/button-link";
@@ -360,6 +360,12 @@ function VisibleEventView({
     </StatusLabel>
   ) : null;
 
+  // The first game stands for the games, as on the event's row.
+  const leadGame = event.games[0];
+  const leadCoverURL = leadGame?.has_cover
+    ? `/api/games/${encodeURIComponent(leadGame.slug)}/cover`
+    : undefined;
+
   return (
     <main className="event-page">
       <Breadcrumbs current={event.title}>
@@ -399,6 +405,7 @@ function VisibleEventView({
             </>
           ) : undefined
         }
+        coverURL={leadCoverURL}
         logoURL={event.host_school.logo_url}
         tile={schoolMonogram(event.host_school.name)}
         tone={schoolTone(event.host_school.slug)}
@@ -528,7 +535,13 @@ function VisibleEventView({
                     Log in to RSVP
                   </ButtonLink>
                 )}
-                {cancelled ? null : (
+                {cancelled ? null : event.viewer_rsvp === "yes" ? (
+                  <p className="connection-banner">
+                    <Check aria-hidden="true" size={18} strokeWidth={2.5} />
+                    You&apos;re going. We emailed you a confirmation with a
+                    calendar file.
+                  </p>
+                ) : (
                   <p className="rsvp-help">
                     <Mail aria-hidden="true" size={14} strokeWidth={1.75} />
                     Answer yes and we will email you a confirmation with a
@@ -626,12 +639,12 @@ function VisibleEventView({
                   timeZone={event.timezone}
                 />
                 <Link
-                  aria-label={`See every update to ${event.title}`}
+                  aria-label={`See the full history of ${event.title}`}
                   className="link with-arrow"
                   to="/events/$slug/activity"
                   params={{ slug: event.slug }}
                 >
-                  See all updates
+                  See full history
                   <ArrowRight aria-hidden="true" size={14} strokeWidth={2.25} />
                 </Link>
               </div>

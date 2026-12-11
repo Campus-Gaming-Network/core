@@ -3,13 +3,14 @@ import { GameCoverImage } from "./game-cover-image";
 import { SchoolLogo } from "./school-logo";
 
 /**
- * The header of an event, school, or team page: a flat navy band with the
- * identity tile (a school logo, else an initial or a custom tile on the
- * school's tone, when there is one), the page's
- * own heading and supporting lines (`children`, which hold the one `h1`), and
- * on the right either a game's portrait cover at its own size or the page's
- * actions. The heading lives here and nowhere else on the page, so nothing is
- * said twice. Styles live in components.css.
+ * The header of an event, school, club, or team page: a white band with the
+ * page's picture, its own heading and supporting lines (`children`, which
+ * hold the one `h1`), and the page's actions at the right. The picture is a
+ * game's portrait cover at its own 3:4 size when there is one (an event),
+ * else the identity tile: a school logo, an initial, or a custom tile on the
+ * school's tone. A cover that fails to load gives way to the tile. The
+ * heading lives here and nowhere else on the page, so nothing is said twice.
+ * Styles live in components.css.
  */
 export function DetailHero({
   actions,
@@ -22,29 +23,36 @@ export function DetailHero({
 }: {
   actions?: ReactNode;
   children: ReactNode;
-  /** A game's portrait cover, shown at its own 3:4 size when there are no actions. */
+  /** A game's portrait cover, shown in place of the identity tile. */
   coverURL?: string;
   initial?: string;
   logoURL?: string;
   tile?: ReactNode;
   tone?: number;
 }) {
+  const identity = (
+    <span
+      aria-hidden="true"
+      className="detail-hero__tile"
+      data-school-tone={tone}
+    >
+      {tile ?? initial?.trim().charAt(0).toUpperCase()}
+      {logoURL ? <SchoolLogo eager logoURL={logoURL} size={88} /> : null}
+    </span>
+  );
   return (
     <header className="detail-hero">
-      <span
-        aria-hidden="true"
-        className="detail-hero__tile"
-        data-school-tone={tone}
-      >
-        {tile ?? initial?.trim().charAt(0).toUpperCase()}
-        {logoURL ? <SchoolLogo eager logoURL={logoURL} size={88} /> : null}
-      </span>
+      {coverURL ? (
+        <GameCoverImage
+          className="detail-hero__cover"
+          fallback={identity}
+          url={coverURL}
+        />
+      ) : (
+        identity
+      )}
       <div className="detail-hero__body">{children}</div>
-      {actions ? (
-        <div className="detail-hero__actions">{actions}</div>
-      ) : coverURL ? (
-        <GameCoverImage className="detail-hero__cover" url={coverURL} />
-      ) : null}
+      {actions ? <div className="detail-hero__actions">{actions}</div> : null}
     </header>
   );
 }

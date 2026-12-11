@@ -1336,16 +1336,16 @@ function DetailHeaderSection() {
 
       <h3 className="styleguide-sub">Identity banner</h3>
       <p className="styleguide-intro">
-        The generated banner at the top of an event, school, or team page: flat
-        navy, the logo or initial, and a game&apos;s portrait cover at its own
-        size when there is one. A logo or cover that fails to load is dropped
-        and the band keeps its height. It is decorative; the heading below it
-        carries the words.
+        The header of an event, school, club, or team page: a white band with
+        the page&apos;s picture, the heading, and the actions at the right. An
+        event leads with its first game&apos;s portrait cover; other pages show
+        the logo or initial. A cover that fails to load gives way to the logo,
+        and a logo that fails gives way to the initial.
       </p>
       <div className="styleguide-stack">
         <Specimen
           file="src/components/detail-hero.tsx"
-          name="DetailHero, event: logo, tags, and cover"
+          name="DetailHero, event: cover and tags"
         >
           <DetailHero
             coverURL={exampleCoverURL}
@@ -1382,7 +1382,7 @@ function DetailHeaderSection() {
         </Specimen>
         <Specimen
           file="src/components/detail-hero.tsx"
-          name="DetailHero, cover and logo fail to load"
+          name="DetailHero, cover and logo fail to load: the initial"
         >
           <DetailHero
             coverURL={brokenImageURL}
@@ -1424,9 +1424,10 @@ function EventControlsSection() {
         <h2 id="styleguide-event-controls-title">Event controls</h2>
       </div>
       <p className="styleguide-intro">
-        The RSVP choice is one connected control. Going turns green, Maybe blue,
-        and Can&apos;t go a neutral gray. An ended event closes RSVPs, and a
-        full event closes Going for anyone who has not already said it.
+        The RSVP choice is three buttons in one group; the chosen one fills
+        Azure. Going adds the Mint confirmation under them. An ended event
+        closes RSVPs, and a full event closes Going for anyone who has not
+        already said it.
       </p>
       <SpecimenNote>
         The real RSVP form, RSVPControl, posts to a server function, so these

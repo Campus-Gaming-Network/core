@@ -56,6 +56,12 @@ export function EventSummary({
           [event.location_name, event.address].filter(Boolean).join(", "),
         )}`
       : undefined;
+  const [taken, cap] = tournament
+    ? [tournament.entry_count, tournament.entrant_cap]
+    : [event.rsvp_yes_count, event.capacity];
+  const spotsTaken = cap
+    ? Math.min(100, Math.round((taken / cap) * 100))
+    : undefined;
   const AudienceIcon = event.audience
     ? eventAudienceIcons[event.audience]
     : undefined;
@@ -228,6 +234,11 @@ export function EventSummary({
             {event.interest_count > 0 ? (
               <small>{event.interest_count} interested</small>
             ) : null}
+            {spotsTaken === undefined ? null : (
+              <span aria-hidden="true" className="event-summary__meter">
+                <span style={{ width: `${spotsTaken}%` }} />
+              </span>
+            )}
           </div>
         </li>
       </ul>

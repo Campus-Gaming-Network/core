@@ -237,20 +237,27 @@
     font-size: 1.75rem;
   }
 
+  /* A white band across the page under the header, drawn like the
+     header's: a spread shadow, clipped to the band's own height, with a
+     hairline under it. */
   .detail-hero {
     display: flex;
     align-items: center;
-    gap: var(--space-5);
-    margin-bottom: var(--space-5);
-    border-radius: var(--radius-panel);
-    padding: var(--space-5) var(--space-6);
-    color: var(--color-identity-text);
-    background: var(--color-identity);
+    gap: var(--space-6);
+    margin-bottom: var(--space-6);
+    padding-block: var(--space-6) var(--space-7);
+    color: var(--color-text);
+    background: var(--color-surface);
+    box-shadow:
+      0 0 0 100vmax var(--color-surface),
+      0 1px 0 100vmax var(--color-border);
+    clip-path: inset(0 -100vmax -1px);
 
     @media (max-width: 42rem) {
       flex-wrap: wrap;
+      align-items: flex-start;
       gap: var(--space-4);
-      padding: var(--space-4);
+      padding-block: var(--space-4) var(--space-5);
     }
   }
 
@@ -262,21 +269,21 @@
     height: 5.5rem;
     place-items: center;
     overflow: hidden;
-    border: 2px solid rgb(255 255 255 / 85%);
-    border-radius: var(--radius-media);
-    color: var(--school-tone-text, var(--color-identity));
-    background: var(--school-tone, var(--color-surface));
+    border-radius: var(--radius-control);
+    color: var(--school-tone-text, var(--color-identity-text));
+    background: var(--school-tone, var(--color-identity));
     font-size: 2.25rem;
     font-weight: 800;
     letter-spacing: -0.02em;
 
     @media (max-width: 42rem) {
-      width: 3.75rem;
-      height: 3.75rem;
+      width: 4rem;
+      height: 4rem;
       font-size: var(--text-xl);
     }
 
     &:has(.school-logo) {
+      border: 1px solid var(--color-border);
       background: var(--color-surface);
     }
 
@@ -298,56 +305,31 @@
 
   .detail-hero :is(h1, h2, h3) {
     margin: 0;
-    color: var(--color-identity-text);
-    font-size: clamp(1.625rem, 3vw, var(--text-2xl));
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: clamp(1.625rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
     overflow-wrap: anywhere;
   }
 
   .detail-hero__meta {
     margin: 0;
-    color: rgb(255 255 255 / 85%);
-  }
-
-  .detail-hero a:not(.button) {
-    color: var(--color-identity-text);
-    text-decoration-color: rgb(255 255 255 / 70%);
-
-    &:focus-visible {
-      color: var(--color-text);
-      background: var(--color-surface);
-      box-shadow:
-        0 -2px var(--color-surface),
-        0 4px var(--color-focus);
-      text-decoration: none;
-    }
-
-    @media (hover: hover) {
-      &:hover {
-        color: var(--color-identity-text);
-        text-decoration-color: var(--color-identity-text);
-      }
-    }
-  }
-
-  /* Tags read as light chips on the navy band; the words carry the
-     meaning. */
-  .detail-hero .tag {
-    border-color: rgb(255 255 255 / 30%);
-    color: var(--color-identity-text);
-    background: rgb(255 255 255 / 12%);
+    color: var(--color-muted);
   }
 
   .detail-hero__cover {
     flex: none;
-    width: 5.25rem;
-    height: 7rem;
-    border: 2px solid rgb(255 255 255 / 85%);
-    border-radius: var(--radius-small);
-    background: rgb(255 255 255 / 12%);
+    width: 7.5rem;
+    height: 10rem;
+    border-radius: 0.875rem;
+    background: var(--color-subtle);
     object-fit: cover;
 
     @media (max-width: 42rem) {
-      display: none;
+      width: 4.5rem;
+      height: 6rem;
+      border-radius: var(--radius-control);
     }
   }
 
@@ -364,6 +346,28 @@
 
     form {
       margin: 0;
+    }
+  }
+
+  /* The viewer's connection to an event or group, in Mint: always a fill
+     with navy text, a darker edge, and a check mark, never a text color. */
+  .connection-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    border: 1px solid var(--color-mint-edge);
+    border-radius: var(--radius-control);
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-mint-text);
+    background: var(--color-mint);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.45;
+
+    svg {
+      flex: none;
+      margin-top: 0.0625rem;
     }
   }
 
@@ -1467,7 +1471,8 @@
       background: Highlight;
     }
 
-    /* Detail hero: its navy field is a background. */
+    /* Detail hero: its band is a shadow, which forced colors drop, so a
+       border marks it. */
     .detail-hero {
       border: 2px solid CanvasText;
       forced-color-adjust: none;
@@ -1487,8 +1492,6 @@
       color: CanvasText;
     }
 
-    /* The hero's white title, links and chips were set for the navy field,
-       so they vanish on Canvas. Restate them in system colors. */
     .detail-hero {
       :is(h1, h2, h3) {
         color: CanvasText;
@@ -1589,6 +1592,8 @@
 
     .detail-hero {
       background: #fff !important;
+      box-shadow: none !important;
+      clip-path: none !important;
       color: #000 !important;
       border: 0.75pt solid #000 !important;
       border-radius: 0 !important;

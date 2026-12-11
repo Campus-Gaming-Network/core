@@ -91,3 +91,53 @@ test("the event page states each fact once, in a summary that comes before the d
     /<p class="detail-hero__meta">Game night · (<!-- -->)?Organized by/,
   );
 });
+
+test("the event page leads with the first game's cover, fills the capacity meter, and confirms a Going answer in Mint", async () => {
+  vi.mocked(getEventViewerSession).mockResolvedValue({
+    status: "authenticated",
+    authenticated: true,
+    hasSessionCookie: true,
+  });
+  const render = async (event: EventDTO) => {
+    vi.mocked(getEventDetail).mockResolvedValue({ status: "found", event });
+    vi.mocked(getEventActivity).mockResolvedValue({ status: "unavailable" });
+    vi.mocked(getEventAttendees).mockResolvedValue({ status: "unavailable" });
+    const markup = (
+      await loadRoute(Route, "/events/$slug", "/events/campus-night")
+    ).render();
+    return {
+      cover: markup.match(
+        /<img[^>]*class="detail-hero__cover"[^>]*src="([^"]+)"/,
+      )?.[1],
+      meter: markup.match(
+        /class="event-summary__meter"><span style="width:\s*(\d+%)/,
+      )?.[1],
+      confirmation: markup.includes('class="connection-banner"'),
+    };
+  };
+  const games = [
+    { id: "game-1", name: "Chess", slug: "chess", has_cover: true },
+    { id: "game-2", name: "Go", slug: "go", has_cover: true },
+  ];
+
+  assert.deepEqual(
+    [
+      await render({
+        ...routeEvent,
+        games,
+        capacity: 32,
+        rsvp_yes_count: 24,
+        viewer_rsvp: "yes",
+      }),
+      await render({
+        ...routeEvent,
+        games: [{ ...games[0]!, has_cover: false }, games[1]!],
+        viewer_rsvp: "maybe",
+      }),
+    ],
+    [
+      { cover: "/api/games/chess/cover", meter: "75%", confirmation: true },
+      { cover: undefined, meter: undefined, confirmation: false },
+    ],
+  );
+});
