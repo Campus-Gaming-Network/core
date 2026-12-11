@@ -4,7 +4,7 @@ import {
   notFound,
   redirect,
 } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import {
   peoplePreviewSize,
   type PeopleListResult,
@@ -234,7 +234,12 @@ function ClubViewerActions({ club }: { club: ClubDTO }) {
     <Surface variant="card" aria-labelledby="club-you-title">
       <h2 id="club-you-title">You and this club</h2>
       <div className="detail-card-body form-stack">
-        {role ? <p>You are {roleLabels[role]} of this club.</p> : null}
+        {role ? (
+          <p className="connection-banner">
+            <Check aria-hidden="true" size={18} strokeWidth={2.5} />
+            You&apos;re listed on CGN as {roleLabels[role]} of this club.
+          </p>
+        ) : null}
         {role === "owner" || role === "editor" ? (
           <ButtonLink
             params={{ slug: club.slug }}

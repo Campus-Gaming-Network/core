@@ -37,8 +37,9 @@ where an entry conflicts with this section, this section wins.
   things that are not text: the focus ring, the current-tab and current-nav
   underline, icons, and the brand mark.
 - Mint (`#00ffcc`) marks a connection between the viewer and an event or
-  group, and nothing else: the GOING badge and the "You're going"
-  confirmation. It is always a fill with navy text, a darker mint edge
+  group, and nothing else: the GOING badge, the "You're going"
+  confirmation, and a club page's "You're listed on CGN as a member"
+  banner. It is always a fill with navy text, a darker mint edge
   (`#00a383`), and, on the confirmation, a check mark. It is never a text
   color.
 - Status colors: success green (`#0b6b3a` on `#e3f9ec`); danger red
