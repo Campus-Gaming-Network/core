@@ -39,7 +39,6 @@ export function EventCard({
       params={{ slug: event.slug }}
     >
       <DirectoryRow
-        action="View event"
         counts={<EventCounts event={event} />}
         // The calendar tile shows the date, so the text gives the time.
         detail={eventTimeRange(event, renderedAt, { startDate: false })}

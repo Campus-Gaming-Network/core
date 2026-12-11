@@ -142,25 +142,32 @@ As built in October 2026; see the note under Approved direction.
 
 - **Directory pages** (`/events`, `/teams`, `/schools`): `.directory-heading`
   with the h1, a lede, and the page's one action at the right; on events the
-  scope tabs; a `FilterToolbar` directly over the results; the results as one
-  white panel of `DirectoryRow`s; Previous and Next as small
+  scope tabs; a `FilterToolbar` directly over the results; the results as a stack
+  of `DirectoryRow` cards; Previous and Next as small
   secondary buttons. The directories have no left column. The results sit in a
   labelled `DirectoryResults` region: while a filter or page change loads for
   more than 200 ms it is `aria-busy`, softened, with a thin sweep (static under
   reduced motion). After Previous or Next the region scrolls into view and takes
   focus, and "/" outside a text field focuses the first search field.
-- **Directory row** (`DirectoryRow`): an identity tile (calendar date, team
-  initial, or school logo or monogram; the calendar date is a white tile with a red top
-  edge), on event rows the first game's portrait cover at a
-  fixed 3:4 size or a controller tile (it stands for the games, so event rows
-  list no game names as tags; its alt text names them; team rows show the
-  same picture as decoration beside their game tags), the name as a blue underlined link, a
-  time line, a muted line with the host and the place's name (the street address is left to the detail page; a school's own page leaves out the host), tags, counts ("0 interested" is left out; school rows show teams, upcoming events, and members, each with an icon, leave out any count that is zero, and show none when they cannot be read; the school page header follows the same rule), and a small blue
-  action link with an arrow ("View event →"). The whole row is one link. Event times give the date once for a
-  one-day event, the year only outside the current year, and the time zone
-  once unless it changes during the event. It lays out by the width of its list: in
-  columns from 60rem, the action beside the name from 30rem, and the action
-  under the rest below that.
+- **Directory row** (`DirectoryRow`): an identity tile (a light-blue
+  calendar date, a team initial, or a school logo or monogram), on event rows
+  the first game's portrait cover at a fixed 3:4 size or a controller tile
+  (it stands for the games, so event rows list no game names as tags; its
+  alt text names them), the copy, and an arrow. The copy is the name in navy
+  with its status badges beside it, a time line, a muted line with the host
+  and the place's name (the street address is left to the detail page; a
+  school's own page leaves out the host), and one line of tags and counts
+  ("0 interested" is left out; school rows show teams, upcoming events, and
+  members, each with an icon, leave out any count that is zero, and show none
+  when they cannot be read; the school page header follows the same rule).
+  The whole row is one link, so it has no action text; hovering underlines
+  the name. Event times give the date once for a one-day event, the year
+  only outside the current year, and the time zone once unless it changes
+  during the event. A list that stands alone on the page gives each row its
+  own card; inside a card rows are split by hairlines. Below 30rem of list
+  width the cover and arrow drop out, the badges sit above the name, and the
+  name wraps to two lines. The browse API does not return the viewer's RSVP,
+  so rows show no Going badge.
 - **Tags** (`StatusLabel`): with no tone, a gray pill for a fact (event
   type, audience, Free, a game). With a tone or lifecycle status, a badge in
   small capitals: Upcoming info blue, "Happening now" green, Full navy

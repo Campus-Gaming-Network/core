@@ -71,7 +71,6 @@ export function AccountEventSection({
                 params={{ slug: event.slug }}
               >
                 <DirectoryRow
-                  action="View event"
                   counts={<EventCounts event={event} />}
                   // The calendar tile shows the date, so the text gives the time.
                   detail={eventTimeRange(event, renderedAt, {
@@ -146,7 +145,6 @@ export function AccountTeamList({ teams }: { teams: AccountTeamDTO[] }) {
           params={{ slug: team.slug }}
         >
           <DirectoryRow
-            action="View team"
             counts={
               <small className="directory-row__count">
                 <Users aria-hidden="true" size={14} strokeWidth={1.75} />

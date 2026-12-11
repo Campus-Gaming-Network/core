@@ -345,7 +345,6 @@ function SchoolPage() {
                           params={{ slug: team.slug }}
                         >
                           <DirectoryRow
-                            action="View team"
                             identity={
                               <span aria-hidden="true" className="team-mark">
                                 {team.name.slice(0, 1).toUpperCase()}
@@ -417,7 +416,6 @@ function SchoolPage() {
                       params={{ slug: club.slug }}
                     >
                       <DirectoryRow
-                        action="View club"
                         facts={
                           club.needs_confirmation ? (
                             <StatusLabel>

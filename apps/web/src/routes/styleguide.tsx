@@ -738,19 +738,16 @@ function StyleguidePage() {
           <Link to="/events">Browse all events</Link>
         </div>
         <p className="styleguide-intro">
-          Lists are compact rows on one white panel, split by hairlines, rather
-          than grids of cards. Panels group a list or a set of facts under a
-          heading.
+          A list that stands alone on the page gives each row its own card.
+          Inside a card, rows are split by hairlines, so borders never nest.
         </p>
 
         <p className="styleguide-intro">
           Event, school, and team directories share one row: an identity tile,
-          the name, a muted line with the host or school and then the location,
-          tags (an event's type in blue, Free in green, then the audience and
-          games as neutral tags), counts, and one small blue action. Rows lay
-          out by the width of their list: columns when wide, the action beside
-          the name in a narrower column, and the action under the rest on a
-          phone.
+          an event&apos;s game cover, the name with its status badges, a time
+          line, a muted host and place line, one line of tags and counts, and an
+          arrow. The whole row is the link. On a phone-width list the cover and
+          arrow drop out and the badges sit above the name.
         </p>
 
         <h3 className="styleguide-sub">Event rows</h3>
@@ -784,7 +781,6 @@ function StyleguidePage() {
               to="/schools/$slug"
             >
               <DirectoryRow
-                action="View school"
                 identity={
                   <span aria-hidden="true" className="school-directory-mark">
                     {school.name.slice(0, 1)}
@@ -810,7 +806,6 @@ function StyleguidePage() {
               to="/teams/$slug"
             >
               <DirectoryRow
-                action="View team"
                 counts={
                   <small className="directory-row__count">
                     <Users aria-hidden="true" size={14} strokeWidth={1.75} />
