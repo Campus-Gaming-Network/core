@@ -546,9 +546,9 @@
       right: var(--space-3);
       bottom: 0;
       left: var(--space-3);
-      height: 4px;
+      height: 3px;
       content: "";
-      background: var(--color-link);
+      background: var(--color-accent);
     }
 
     &:first-child[aria-current]::after {
@@ -2045,10 +2045,11 @@
       box-shadow: inset 0 0 0 1px var(--color-text);
     }
 
+    /* A filter with a value reads as an applied token: light blue. */
     &[data-active] {
-      border-color: var(--color-primary);
-      background: var(--color-primary-soft);
-      color: var(--color-primary-pressed);
+      border-color: var(--color-info-edge);
+      background: var(--color-tag);
+      color: var(--color-tag-text);
 
       .filter-pill__name {
         color: var(--color-tag-text);
@@ -2090,6 +2091,7 @@
     input[type="checkbox"] {
       width: 1.125rem;
       height: 1.125rem;
+      accent-color: var(--color-text);
     }
 
     input:focus-visible {
@@ -2100,6 +2102,29 @@
   /* The shortcuts wrap with the other filters as if they were siblings. */
   .filter-shortcuts {
     display: contents;
+  }
+
+  /* A choice that is on (a date shortcut, a toggle) fills navy, and a
+     shortcut adds a check, so "on" never rests on color alone. */
+  :is(.filter-pill--shortcut, .filter-pill--toggle)[data-active] {
+    border-color: var(--color-text);
+    color: var(--color-identity-text);
+    background: var(--color-text);
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-text);
+      }
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--color-identity-text);
+    }
+  }
+
+  .filter-pill--shortcut[data-active]::before {
+    content: "\2713" / "";
+    font-weight: 800;
   }
 
   .filter-pill--shortcut {
@@ -2639,15 +2664,17 @@
     display: grid;
     gap: var(--space-2);
 
+    /* A picked value is a light-blue token with its remove button. */
     li {
       display: flex;
       align-items: center;
       gap: var(--space-3);
-      padding: var(--space-2) var(--space-3);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-small);
-      background: var(--color-surface);
-      font-weight: 500;
+      padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+      border: 1px solid var(--color-info-edge);
+      border-radius: var(--radius-control);
+      color: var(--color-tag-text);
+      background: var(--color-tag);
+      font-weight: 600;
     }
   }
 
@@ -3015,15 +3042,39 @@
   .confirmation-dialog {
     overscroll-behavior: contain;
 
+    /* The final confirm is the one filled red button on the site. */
+    .button--destructive {
+      border-color: var(--color-danger);
+      color: #fff;
+      background: var(--color-danger);
+
+      @media (hover: hover) {
+        &:hover:not([aria-disabled="true"]) {
+          border-color: var(--color-danger-dark);
+          color: #fff;
+          background: var(--color-danger-dark);
+        }
+      }
+    }
+
+    /* Phone: a sheet from the bottom edge. */
+    @media (max-width: 40rem) {
+      width: 100%;
+      max-width: 100%;
+      margin: auto 0 0;
+      border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: var(--space-3);
 
-      /* Phone: stacked full-width buttons, the safe choice first. */
+      /* Phone: stacked full-width buttons, the confirm on top, nearest the
+         thumb's reach from the sheet's heading. */
       @media (max-width: 40rem) {
-        flex-direction: column;
+        flex-direction: column-reverse;
 
         button {
           width: 100%;
@@ -3960,8 +4011,7 @@
     text-decoration-style: dashed;
   }
 
-  /* On the dark header the muted gray would vanish; use its muted text
-     color. */
+  /* Disabled header links use the header's own muted color. */
   .site-header nav a[aria-disabled="true"]:not(.button, #_),
   .site-header nav button:disabled:not(.account-menu__item, #_) {
     color: var(--color-header-muted);

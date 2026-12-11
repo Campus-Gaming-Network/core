@@ -242,8 +242,8 @@ export function eventRSVPLabel(response: EventRSVP): string {
 /** The tag tint for an RSVP answer, so Going and Maybe read apart at a glance. */
 export function eventRSVPTone(
   response: EventRSVP,
-): "success" | "warning" | "neutral" {
-  const tones = { maybe: "warning", no: "neutral", yes: "success" } as const;
+): "mint" | "warning" | "neutral" {
+  const tones = { maybe: "warning", no: "neutral", yes: "mint" } as const;
   return tones[response];
 }
 

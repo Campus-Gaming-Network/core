@@ -41,11 +41,13 @@
     --color-card-border: #dce4ea;
     /* Form control edges: 3:1 or better against white (WCAG 1.4.11). */
     --color-control-border: #7a8a99;
-    --color-header: #0b1620;
-    --color-header-raised: #16222f;
-    --color-header-text: #ffffff;
-    --color-header-muted: #c5ccd3;
-    /* The current-page underline in the dark header: 3:1 or better on it. */
+    --color-header: #ffffff;
+    --color-header-raised: #eef3f7;
+    --color-header-text: #0b1620;
+    --color-header-muted: #4e5d6b;
+    --color-footer: #08121a;
+    --color-footer-text: #c5ccd3;
+    /* The current-page underline in the header: 3:1 or better on it. */
     --color-header-accent: var(--color-accent);
     --color-primary: #005ce6;
     --color-primary-dark: #004ec2;
@@ -307,14 +309,18 @@
     color: var(--color-header-text);
     background: var(--color-header);
 
+    /* The band and its hairline span the viewport: the second shadow shows
+       only as the 1px line the clip leaves below the band. */
     &::before {
       position: absolute;
       z-index: -1;
       inset: 0;
       content: "";
       background: var(--color-header);
-      box-shadow: 0 0 0 100vmax var(--color-header);
-      clip-path: inset(0 -100vmax);
+      box-shadow:
+        0 0 0 100vmax var(--color-header),
+        0 1px 0 100vmax var(--color-border);
+      clip-path: inset(0 -100vmax -1px);
     }
 
     form {
@@ -417,6 +423,7 @@
 
   .site-header nav {
     a:not(.button)[aria-current="page"] {
+      color: var(--color-link);
       box-shadow: inset 0 -3px 0 var(--color-header-accent);
     }
 
@@ -461,7 +468,7 @@
     min-width: 1.125rem;
     padding: 0 0.25rem;
     border-radius: 999px;
-    background: var(--color-danger);
+    background: var(--color-primary);
     color: #fff;
     font-size: 0.6875rem;
     font-weight: 700;
@@ -611,9 +618,8 @@
   }
 
   .site-footer {
-    border-top: 1px solid var(--color-border);
-    color: var(--color-muted);
-    background: var(--color-surface);
+    color: var(--color-footer-text);
+    background: var(--color-footer);
     font-size: var(--text-sm);
   }
 
@@ -632,7 +638,7 @@
     align-items: center;
     gap: 0.5rem;
     margin-right: auto;
-    color: var(--color-text);
+    color: var(--color-identity-text);
     font-weight: 700;
 
     .brand-mark {
@@ -651,7 +657,7 @@
     }
 
     a {
-      color: var(--color-muted);
+      color: var(--color-footer-text);
     }
   }
 
@@ -674,12 +680,12 @@
 
   .site-footer a {
     &:focus-visible {
-      color: var(--color-text);
+      color: var(--color-identity-text);
     }
 
     @media (hover: hover) {
       &:hover {
-        color: var(--color-text);
+        color: var(--color-identity-text);
       }
     }
   }
@@ -731,7 +737,7 @@
       flex-direction: column;
       gap: 0;
       padding: 0.25rem 0 0.75rem;
-      border-top: 1px solid rgb(255 255 255 / 16%);
+      border-top: 1px solid var(--color-border);
       background: var(--color-header);
       box-shadow: var(--shadow-window);
 
@@ -903,13 +909,13 @@
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
-    border: 1px solid var(--color-border-strong);
+    border: 1.5px solid var(--color-text);
     border-radius: var(--radius-control);
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 1.25rem;
     color: var(--color-text);
     background: var(--color-surface);
     font-size: var(--text-md);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
     text-align: center;
     text-decoration: none;
@@ -920,8 +926,8 @@
       color 120ms ease;
   }
 
-  /* Primary actions are solid blue (handoff v3 section 13), darker on hover,
-     and a 1px nudge while pressed. Green is kept for success states only. */
+  /* Primary actions are solid Azure 600, darker on hover, and a 1px nudge
+     while pressed. Green is kept for success states only. */
   .button--primary,
   button[type="submit"] {
     border-color: var(--color-primary);
@@ -938,16 +944,18 @@
 
   .button--secondary,
   button.button--secondary {
-    border-color: var(--color-border-strong);
+    border-color: var(--color-text);
     color: var(--color-text);
     background: var(--color-surface);
   }
 
+  /* A destructive action is outlined in red. Only the final confirm in a
+     dialog is filled (see .confirmation-dialog). */
   .button--destructive,
   button.button--destructive {
     border-color: var(--color-danger);
-    color: #fff;
-    background: var(--color-danger);
+    color: var(--color-danger);
+    background: var(--color-surface);
   }
 
   .button--small {
@@ -959,7 +967,6 @@
   @media (hover: hover) {
     button:hover:not(:disabled),
     .button:hover:not([aria-disabled="true"]) {
-      border-color: var(--color-control-border);
       background: var(--color-subtle);
     }
 
@@ -981,7 +988,8 @@
     .button--destructive:hover:not([aria-disabled="true"]),
     button.button--destructive:hover:not(:disabled) {
       border-color: var(--color-danger-dark);
-      background: var(--color-danger-dark);
+      color: var(--color-danger-dark);
+      background: var(--color-danger-soft);
     }
   }
 
@@ -1249,17 +1257,37 @@
     align-items: center;
     gap: 0.25rem;
     border: 1px solid transparent;
-    border-radius: var(--radius-small);
-    padding: 0.0625rem 0.4375rem;
-    color: #383f43;
+    border-radius: var(--radius-pill);
+    padding: 0.1875rem 0.625rem;
+    color: var(--color-text);
     background: var(--color-subtle);
-    font-size: var(--text-xs);
+    font-size: 0.8125rem;
     font-weight: 600;
-    line-height: 1.5;
+    line-height: 1.4;
     white-space: nowrap;
   }
 
+  /* A tone makes the tag a status badge: small capitals on a filled pill,
+     so a status never looks like a plain fact. The words carry the meaning;
+     text-transform leaves what a screen reader hears unchanged. */
+  :is(
+    .tag--info,
+    .tag--success,
+    .tag--warning,
+    .tag--danger,
+    .tag--strong,
+    .tag--mint,
+    .tag--admin
+  ) {
+    padding: 0.1875rem 0.625rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+  }
+
   .tag--info {
+    border-color: var(--color-info-edge);
     color: var(--color-tag-text);
     background: var(--color-tag);
   }
@@ -1279,10 +1307,18 @@
     background: var(--color-danger-soft);
   }
 
-  /* A site administrator: the site's own navy, so it reads as official. */
+  /* Full, and a site administrator: the site's own navy. */
+  .tag--strong,
   .tag--admin {
     color: var(--color-identity-text);
     background: var(--color-identity);
+  }
+
+  /* The viewer is going: Mint, kept for that connection alone. */
+  .tag--mint {
+    border-color: var(--color-mint-edge);
+    color: var(--color-mint-text);
+    background: var(--color-mint);
   }
 
   .tag-list {
@@ -1815,23 +1851,27 @@
   }
 
   .confirmation-dialog {
-    width: min(32rem, calc(100% - 2rem));
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-panel);
+    width: min(30rem, calc(100% - 2rem));
+    border: 0;
+    border-radius: 1.25rem;
     padding: 0;
     color: var(--color-text);
     background: var(--color-panel);
     box-shadow: var(--shadow-window);
 
     &::backdrop {
-      background: rgb(11 12 12 / 50%);
+      background: rgb(8 18 26 / 60%);
     }
   }
 
   .confirmation-dialog__content {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3);
     padding: var(--space-5);
+
+    h2 {
+      font-size: var(--text-xl);
+    }
 
     h2,
     p {

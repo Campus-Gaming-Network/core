@@ -104,6 +104,21 @@ const pairs: Pair[] = [
     background: "--color-header",
     minimum: nonText,
   },
+  {
+    foreground: "--color-footer-text",
+    background: "--color-footer",
+    minimum: text,
+  },
+  {
+    foreground: "--color-identity-text",
+    background: "--color-footer",
+    minimum: text,
+  },
+  {
+    foreground: "--color-focus",
+    background: "--color-footer",
+    minimum: nonText,
+  },
 ];
 
 function luminance(hex: string): number {

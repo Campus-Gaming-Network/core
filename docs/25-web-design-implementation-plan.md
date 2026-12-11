@@ -161,9 +161,12 @@ As built in October 2026; see the note under Approved direction.
   once unless it changes during the event. It lays out by the width of its list: in
   columns from 60rem, the action beside the name from 30rem, and the action
   under the rest below that.
-- **Tags** (`StatusLabel`): small tinted labels with no icons. An event's type
-  is blue, Free and "Happening now" green, Full red, and audience, games, and
-  plain facts neutral gray. The event format is said in the location line.
+- **Tags** (`StatusLabel`): with no tone, a gray pill for a fact (event
+  type, audience, Free, a game). With a tone or lifecycle status, a badge in
+  small capitals: Upcoming info blue, "Happening now" green, Full navy
+  (`strong`), the viewer's Going Mint (`mint`), Cancelled danger. Applied
+  directory filters are light-blue tokens; an on date shortcut or toggle is
+  navy with a check. The event format is said in the location line.
 - **Detail pages** (event, school, team): breadcrumbs, then `DetailHero`
   (a navy band with the logo or initial, the page's one h1 and its supporting
   lines, and at the right either the primary game's portrait cover at its own

@@ -314,8 +314,10 @@ function StyleguidePage() {
           <h2 id="styleguide-buttons-title">Buttons</h2>
         </div>
         <p className="styleguide-intro">
-          The primary button sits on a 4px ledge and presses down into it. Every
-          variant dims on hover and shows a 3px blue ring on keyboard focus.
+          Primary is Azure 600 and secondary is outlined in navy, both with 12px
+          corners. A destructive action is outlined in red; only the final
+          confirm in a dialog is filled red. Every button shows the Azure ring
+          on keyboard focus.
         </p>
         <div className="styleguide-stack">
           <Specimen
@@ -442,21 +444,30 @@ function StyleguidePage() {
           <h2 id="styleguide-labels-title">Labels</h2>
         </div>
         <p className="styleguide-intro">
-          A tag is a short fact or state. The words carry the meaning; the tint
-          only reinforces it.
+          A plain fact is a gray pill. A status is a badge: small capitals on a
+          filled pill. Mint is kept for the viewer&apos;s own connection
+          (Going). The words carry the meaning; the color only reinforces it.
         </p>
         <Specimen
           file="src/components/status-label.tsx"
           name="StatusLabel, tone"
         >
           <div className="tag-list">
-            {(["neutral", "info", "success", "warning", "danger"] as const).map(
-              (tone) => (
-                <StatusLabel key={tone} tone={tone}>
-                  {tone}
-                </StatusLabel>
-              ),
-            )}
+            {(
+              [
+                "neutral",
+                "info",
+                "success",
+                "warning",
+                "danger",
+                "strong",
+                "mint",
+              ] as const
+            ).map((tone) => (
+              <StatusLabel key={tone} tone={tone}>
+                {tone}
+              </StatusLabel>
+            ))}
           </div>
         </Specimen>
         <Specimen
@@ -1354,7 +1365,7 @@ function DetailHeaderSection() {
             <div className="tag-list">
               <StatusLabel>Tournament</StatusLabel>
               <StatusLabel>Public</StatusLabel>
-              <StatusLabel tone="success">Free</StatusLabel>
+              <StatusLabel>Free</StatusLabel>
             </div>
           </DetailHero>
         </Specimen>
