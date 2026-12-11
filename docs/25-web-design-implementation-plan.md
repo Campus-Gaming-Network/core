@@ -79,8 +79,10 @@ where an entry conflicts with this section, this section wins.
 
 - **Buttons:** primary is Azure 600 with white text; secondary is white with
   a navy edge; a destructive action is white with a red edge and red text.
-  A solid red fill is used only for the final confirm inside a dialog. Every
-  button is at least 44px tall on a coarse pointer.
+  A solid red fill is used only for the final confirm inside a dialog.
+  Buttons and text fields are 48px tall, with a 1.5px edge, so a field and
+  its button line up in a row; a small button is 32px (40px on a coarse
+  pointer).
 - **Tags** come in four kinds that look different from one another:
   - a static tag (event type, audience, game): a gray pill, not
     interactive;
@@ -214,9 +216,11 @@ As built in October 2026; see the note under Approved direction.
   marketing hero or "How it works" row.
 - **Create and edit forms** (events, teams): breadcrumbs, a sticky numbered
   section nav at the left from 64rem (plain in-page links, not a stepper), and
-  one 48rem column with the heading and a sectioned white form whose sections
-  are divided by rules. The form ends in an action bar: Cancel at the left and
-  the primary action at the right. There is no live preview (#256).
+  one 48rem column with the heading and the form. The section nav is a
+  card. The event form (`sectioned-form--cards`) gives each section its own
+  card and ends with Cancel at the left and the primary action at the right
+  under the last one; shorter sectioned forms stay one card whose sections
+  are divided by rules and end in an action bar. There is no live preview (#256).
 - **Settings and account**: a left "Account settings" nav (Profile, Account,
   Delete account) beside the page, a row of links above it on a phone. Only
   existing sections are listed (#249-#251 track the rest). Deleting the
@@ -643,7 +647,10 @@ documents are updated and their contracts are implemented:
   stack, so the round-by-round list and the bracket can't disagree. A
   first-round bye shows as its entrant on a dashed card. Each match is one
   link to its page, named with both sides, their seeds and scores, and the
-  outcome.
+  outcome. A match being played has a navy "In progress" badge on its top
+  edge, which keeps it the same height as the rest; the viewer's next-match
+  card says "In progress" the same way and has an Azure edge. Live red is
+  not used, since matches have no livestream.
 - A match's page (`/events/:slug/matches/:id`) shows both sides, the score,
   the status, and where the winner goes. Organizers get two native forms
   there: the winner and both scores, or a walkover naming who advances. A

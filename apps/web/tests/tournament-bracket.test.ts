@@ -268,6 +268,35 @@ test("the bracket page renders every match once, as a link named with its entran
   assert.doesNotMatch(markup, />Prizes</);
 });
 
+test("a match in progress says so in its card's name and on a badge, and no other match does", async () => {
+  stubPage(
+    tournamentEvent,
+    matches.map((match) =>
+      match.id === id(21) ? { ...match, status: "live" } : match,
+    ),
+  );
+  const markup = (
+    await loadRoute(
+      BracketRoute,
+      "/events/$slug/bracket",
+      "/events/campus-night/bracket",
+    )
+  ).render();
+
+  assert.deepEqual(
+    {
+      badges: markup.match(/class="bracket-match__status">([^<]*)</g),
+      summaries: markup.match(/aria-label="[^"]*In progress\.[^"]*"/g),
+    },
+    {
+      badges: ['class="bracket-match__status">In progress<'],
+      summaries: [
+        'aria-label="Semifinals, match 1: Eli (seed 1) vs Ben (seed 4). In progress."',
+      ],
+    },
+  );
+});
+
 test("the event page adds the Bracket tab only once a bracket exists", async () => {
   stubPage(tournamentEvent, []);
   const without = (

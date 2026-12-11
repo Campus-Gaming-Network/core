@@ -1069,7 +1069,7 @@ function FormsSection() {
         components.css)
       </p>
       <form
-        className="form-stack sectioned-form event-form"
+        className="form-stack sectioned-form sectioned-form--cards event-form"
         onSubmit={keepOnPage}
       >
         <FormSection

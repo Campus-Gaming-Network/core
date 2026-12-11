@@ -433,7 +433,7 @@ to an event instead of repeating the event's own facts.
 - **Your next match:** once there is a bracket, a signed-in viewer with a
   registered entry sees a card under the tabs on the event page and every
   tournament tab: the next match they have to play, the opponent (or which
-  match decides the opponent), and the time or "Live now", with a link to the
+  match decides the opponent), and the time or "In progress", with a link to the
   match. Once they lose it says where their run ended, and after winning the
   final it says they won. A match's own page leaves the card out for that
   match

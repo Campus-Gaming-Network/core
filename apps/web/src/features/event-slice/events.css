@@ -497,9 +497,7 @@
       margin: 0;
     }
 
-    &[data-status="live"] {
-      border-color: var(--color-success);
-    }
+    border-color: var(--color-accent);
   }
 
   .tournament-page > .viewer-match.action-panel {
@@ -510,19 +508,23 @@
     color: var(--color-muted);
   }
 
-  .viewer-match__live {
-    border-radius: var(--radius-small);
+  /* A match being played: a navy badge, like Full. Live red is kept for a
+     livestream, which matches do not have. */
+  .viewer-match__live,
+  .bracket-match__status {
+    border-radius: var(--radius-pill);
     padding: 0.125rem 0.5rem;
     color: var(--color-identity-text);
-    background: var(--color-success);
-    font-size: var(--text-sm);
+    background: var(--color-text);
+    font-size: 0.6875rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.055em;
     text-transform: uppercase;
   }
 
   @media (forced-colors: active) {
-    .viewer-match__live {
+    .viewer-match__live,
+    .bracket-match__status {
       border: 2px solid CanvasText;
     }
   }
@@ -550,7 +552,7 @@
      rows: a match spans --bracket-span rows and is centred on them, so it
      lines up between the two matches that feed it, and lines join them. */
   .bracket {
-    --bracket-row: 5.25rem;
+    --bracket-row: 6rem;
     --bracket-gap: 3rem;
     --bracket-line: var(--color-border-strong);
 
@@ -593,20 +595,28 @@
   }
 
   .bracket-match {
+    position: relative;
     display: grid;
-    border: 1px solid var(--color-control-border);
-    border-radius: var(--radius-panel);
+    border: 1px solid var(--color-card-border);
+    border-radius: 1rem;
     background: var(--color-surface);
     color: var(--color-text);
     text-decoration: none;
 
-    &:hover {
-      border-color: var(--color-primary);
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-link);
+      }
     }
+  }
 
-    &[data-status="live"] {
-      border-color: var(--color-success);
-    }
+  /* The badge sits on the card's top edge, so a match in progress is no
+     taller than the rest and keeps its place on the bracket's grid. */
+  .bracket-match__status {
+    position: absolute;
+    top: 0;
+    right: var(--space-3);
+    translate: 0 -50%;
   }
 
   .bracket-match__side {
@@ -614,8 +624,8 @@
     grid-template-columns: 2.5ch minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-2);
-    min-height: 2.25rem;
-    padding: var(--space-1) var(--space-3);
+    min-height: 2.5rem;
+    padding: var(--space-1) var(--space-4);
 
     & + & {
       border-top: 1px solid var(--color-border);
@@ -647,7 +657,7 @@
     margin: 0;
     padding: var(--space-2) var(--space-3);
     border: 1px dashed var(--color-border-strong);
-    border-radius: var(--radius-panel);
+    border-radius: 1rem;
     color: var(--color-muted);
 
     small {

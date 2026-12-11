@@ -902,10 +902,12 @@
     gap: var(--space-3);
   }
 
+  /* Buttons match the 48px text fields, so a field and its button line up
+     in a row. */
   button,
   .button {
     display: inline-flex;
-    min-height: 2.5rem;
+    min-height: 3rem;
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
@@ -1015,11 +1017,6 @@
   }
 
   @media (pointer: coarse), (max-width: 42rem) {
-    button,
-    .button {
-      min-height: 2.75rem;
-    }
-
     .button--small {
       min-height: 2.5rem;
     }
@@ -1614,6 +1611,45 @@
     }
   }
 
+  /* A long form whose sections each get their own card, under a section
+     nav (the event form). The form itself draws nothing, so cards never
+     nest, and the actions sit under the last card. */
+  .form-stack.sectioned-form--cards {
+    gap: var(--space-5);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+
+    > fieldset.form-section {
+      border: 1px solid var(--color-card-border);
+      border-radius: var(--radius-panel);
+      padding: var(--space-6);
+      background: var(--color-surface);
+
+      @media (max-width: 42rem) {
+        border-radius: 1.25rem;
+        padding: var(--space-5);
+      }
+    }
+
+    > .required-fields-note {
+      padding: 0;
+    }
+
+    > [role="alert"],
+    > [role="status"],
+    > .form-error-summary {
+      margin: 0;
+    }
+
+    > .form-actions:last-child {
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+    }
+  }
+
   .form-section-fields {
     display: grid;
     gap: var(--space-5);
@@ -1657,10 +1693,10 @@
   textarea {
     width: 100%;
     min-width: 0;
-    min-height: 2.5rem;
-    border: 1px solid var(--color-control-border);
+    min-height: 3rem;
+    border: 1.5px solid var(--color-control-border);
     border-radius: var(--radius-control);
-    padding: 0.5rem 0.75rem;
+    padding: 0.625rem 0.875rem;
     color: var(--color-text);
     background: var(--color-surface);
     font-size: var(--text-md);
