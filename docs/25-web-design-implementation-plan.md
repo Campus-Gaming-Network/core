@@ -47,12 +47,14 @@ where an entry conflicts with this section, this section wins.
   now" is a green band with navy text. Live red (`#e5243b`) is reserved for
   a livestream tied to an event, which the product does not have, so it is
   not used.
-- Type: Inter for body text and controls (400, 600, and 700), Rubik 700
-  upright for page and section headings, and Rubik ExtraBold Italic for the
-  "CGN" wordmark and the day number on date tiles. All three are bundled with
-  `@fontsource` and served from the site (`font-src 'self'`). Names people
-  enter stay in Inter, because the Latin-only Rubik subset would fall back
-  mid-word on accented letters.
+- Type: Inter for body text and controls (400, 600, and 700); Rubik 700
+  upright (`--font-heading`) for page titles and the home page's section
+  headings; Rubik ExtraBold Italic (`--font-display`) for the "CGN" wordmark
+  and the day number on date tiles. All are bundled with `@fontsource` and
+  served from the site (`font-src 'self'`). Inter and Rubik 700 include
+  their latin-ext files, which a browser fetches only for a page that needs
+  them, so an event or team name with accents stays in one font. The
+  ExtraBold Italic is Latin only, so it is kept to text the site writes.
 - Corners: cards 24px (20px on a phone), dialogs 20px, buttons, inputs, and
   date tiles 12px, game covers 8-14px by size. Tags, badges, filter chips,
   and tokens are fully rounded pills. A colored edge accent sits on square

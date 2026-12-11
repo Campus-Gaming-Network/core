@@ -103,9 +103,10 @@
     --sidebar-width: 14.5rem;
     --aside-width: 20rem;
     --header-height: 3.5rem;
-    /* The brand's display face, bundled in only its ExtraBold Italic. Keep it
-       to short text the site writes itself: the Latin-only subset would fall
-       back mid-word on accented names. */
+    /* Rubik 700 for page and section headings. */
+    --font-heading: Rubik, Inter, sans-serif;
+    /* Rubik ExtraBold Italic, bundled in Latin only: keep it to the wordmark
+       and date tiles, or it would fall back mid-word on accented names. */
     --font-display: Rubik, sans-serif;
 
     color: var(--color-text);
@@ -148,6 +149,7 @@
   }
 
   h1 {
+    font-family: var(--font-heading);
     font-size: clamp(1.625rem, 3vw, var(--text-2xl));
     font-weight: 700;
     letter-spacing: -0.015em;

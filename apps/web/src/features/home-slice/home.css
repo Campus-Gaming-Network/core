@@ -23,9 +23,8 @@
 
     h1 {
       margin: 0;
-      font-family: var(--font-display);
-      font-style: italic;
-      font-weight: 800;
+      font-family: var(--font-heading);
+      font-weight: 700;
     }
 
     .lede {
@@ -127,9 +126,8 @@
 
   .home-events-column h2,
   .home-aside h2 {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 800;
+    font-family: var(--font-heading);
+    font-weight: 700;
   }
 
   .home-aside .panel {
