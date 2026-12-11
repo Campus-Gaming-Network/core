@@ -686,8 +686,10 @@ documents are updated and their contracts are implemented:
 
 - One `main` landmark and one visible `h1` per route.
 - Route changes focus the new page heading.
-- Visible focus is a 4px Azure 500 ring offset from the control, at 3:1 or
-  better against what surrounds it.
+- Visible focus is a 3px Azure 500 ring with a 2px gap (drawn inside the box
+  where a parent clips it), at 3:1 or better against what surrounds it.
+  `tests/design-token-contrast.test.ts` checks every token pair the site
+  draws.
 - Menus, tabs, dialogs, and form errors are keyboard accessible.
 - Status is never expressed by color alone.
 - All informative images have useful alternative text; decorative imagery is

@@ -107,10 +107,6 @@
     }
   }
 
-  .home-scope:focus-visible {
-    box-shadow: 0 0 0 6px var(--color-text);
-  }
-
   .home-columns {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);

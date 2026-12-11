@@ -184,9 +184,11 @@ function StyleguidePage() {
           <h2 id="styleguide-colors-title">Colors</h2>
         </div>
         <p className="styleguide-intro">
-          A warm paper canvas, near-black text, one blue for actions, and a
-          yellow accent for the brand mark and the current-page underline. Green
-          and red are reserved for state. The site has one light theme.
+          A pale canvas, navy text, and two Azures: Azure 600 for text, links,
+          and actions, and Azure 500 only for the focus ring, underlines, and
+          icons. Mint marks the viewer&apos;s connection to an event and is
+          always a fill under navy text. Green and red are reserved for state.
+          The site has one light theme.
         </p>
         <ul className="styleguide-swatches" data-tokens="color">
           {colorTokens.map((token) => (
@@ -1151,9 +1153,8 @@ function NavigationSection() {
         <h2 id="styleguide-navigation-title">Navigation</h2>
       </div>
       <p className="styleguide-intro">
-        The yellow accent marks the current header link, and a blue underline
-        marks the current tab. A signed-in header swaps Log in and Sign up for
-        the account menu.
+        An Azure underline marks the current header link and the current tab. A
+        signed-in header swaps Log in and Sign up for the account menu.
       </p>
 
       <h3 className="styleguide-sub">Signed-in header</h3>

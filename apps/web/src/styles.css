@@ -27,51 +27,60 @@
   :root {
     color-scheme: light;
 
-    --color-canvas: #f8f8f8;
+    --color-canvas: #f5f8fa;
     --color-surface: #ffffff;
     --color-panel: #ffffff;
-    --color-subtle: #f3f2f1;
-    --color-text: #0b0c0c;
-    --color-muted: #505a5f;
-    --color-border: #d8dadb;
+    --color-subtle: #eef3f7;
+    --color-text: #0b1620;
+    --color-muted: #4e5d6b;
+    --color-border: #dce4ea;
     /* Edges of controls and pills: 3:1 or better on white, canvas, and the
        subtle and tag tints (WCAG 1.4.11). */
-    --color-border-strong: #767f84;
+    --color-border-strong: #7a8a99;
     --color-card: #ffffff;
-    --color-card-border: #d8dadb;
-    /* Form control edges: 3:1 or better against white (WCAG 1.4.11). The
-       handoff's #b1b4b6 separator gray is too light for that. */
-    --color-control-border: #6f777b;
-    --color-header: #0b1622;
+    --color-card-border: #dce4ea;
+    /* Form control edges: 3:1 or better against white (WCAG 1.4.11). */
+    --color-control-border: #7a8a99;
+    --color-header: #0b1620;
     --color-header-raised: #16222f;
     --color-header-text: #ffffff;
     --color-header-muted: #c5ccd3;
     /* The current-page underline in the dark header: 3:1 or better on it. */
-    --color-header-accent: #5694ca;
-    --color-primary: #0057d9;
-    --color-primary-dark: #0046b5;
-    --color-primary-pressed: #003078;
-    --color-primary-soft: #e8f1fa;
-    --color-link: #1a68ac;
-    --color-link-hover: #003078;
-    --color-focus: #ffdd00;
-    --color-tag: #e8f1fa;
-    --color-tag-text: #0b4a8b;
-    --color-success: #00703c;
-    --color-success-soft: #e6f3ec;
+    --color-header-accent: var(--color-accent);
+    --color-primary: #005ce6;
+    --color-primary-dark: #004ec2;
+    --color-primary-pressed: #003d99;
+    --color-primary-soft: #ebf3ff;
+    --color-link: #005ce6;
+    --color-link-hover: #004ec2;
+    --color-focus: var(--color-accent);
+    --color-tag: #ebf3ff;
+    --color-tag-text: #003d99;
+    --color-success: #0b6b3a;
+    --color-success-soft: #e3f9ec;
     --color-warning: #8a4b00;
     --color-warning-soft: #fdf1df;
-    --color-danger: #d4351c;
-    --color-danger-dark: #942514;
-    --color-danger-soft: #fbe9e6;
-    --color-identity: #12326b;
+    --color-danger: #c8102e;
+    --color-danger-dark: #a50e26;
+    --color-danger-soft: #fdecee;
+    --color-identity: #0b1620;
     --color-identity-text: #ffffff;
+    /* Azure 500. Only for what is not text (focus ring, current-item
+       underline, icons): it falls short of 4.5:1 for text on the canvas. */
+    --color-accent: #0c6dff;
+    /* Mint marks the viewer's connection to an event or group and nothing
+       else. It is always a fill under deep navy text, never a text color. */
+    --color-mint: #00ffcc;
+    --color-mint-edge: #00a383;
+    --color-mint-text: #08121a;
+    --color-info-edge: #b2d1ff;
 
-    --shadow-window: 0 8px 24px rgba(11, 12, 12, 0.14);
-    --radius-small: 0.25rem;
-    --radius-control: 0.375rem;
-    --radius-panel: 0.5rem;
-    --radius-media: 0.375rem;
+    --shadow-window: 0 8px 24px rgba(11, 22, 32, 0.14);
+    --radius-small: 0.5rem;
+    --radius-control: 0.75rem;
+    --radius-panel: 1.5rem;
+    --radius-media: 0.5rem;
+    --radius-pill: 999px;
 
     --space-1: 0.25rem;
     --space-2: 0.5rem;
@@ -206,12 +215,12 @@
     }
   }
 
-  /* Keyboard focus: a yellow ring with a near-black outer edge, so it reads
-     on white, the canvas, and the dark header alike. */
+  /* Keyboard focus: an Azure ring with a gap, 3:1 or better against white,
+     the canvas, and the navy header. */
   :focus-visible {
     outline: 3px solid var(--color-focus);
-    outline-offset: 0;
-    box-shadow: 0 0 0 6px var(--color-text);
+    outline-offset: 2px;
+    box-shadow: none;
   }
 
   button,
@@ -269,8 +278,8 @@
     left: 0.75rem;
     padding: 0.65rem 0.9rem;
     border-radius: var(--radius-small);
-    color: var(--color-text);
-    background: var(--color-focus);
+    color: var(--color-identity-text);
+    background: var(--color-primary);
     font-weight: 700;
     transform: translateY(calc(-100% - 1rem));
 
@@ -1719,8 +1728,8 @@
 
     &:focus {
       outline: 3px solid var(--color-focus);
-      outline-offset: 0;
-      box-shadow: 0 0 0 6px var(--color-text);
+      outline-offset: 2px;
+      box-shadow: none;
     }
 
     strong {

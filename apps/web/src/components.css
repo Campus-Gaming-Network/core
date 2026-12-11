@@ -370,10 +370,10 @@
 
     &:focus-visible {
       color: var(--color-text);
-      background: var(--color-focus);
+      background: var(--color-surface);
       box-shadow:
-        0 -2px var(--color-focus),
-        0 4px var(--color-text);
+        0 -2px var(--color-surface),
+        0 4px var(--color-focus);
       text-decoration: none;
     }
 
@@ -1217,8 +1217,8 @@
     @supports selector(:has(*)) {
       &:has(input:focus-visible) {
         outline: 3px solid var(--color-focus);
-        outline-offset: 0;
-        box-shadow: 0 0 0 6px var(--color-text);
+        outline-offset: 2px;
+        box-shadow: none;
       }
 
       input:focus-visible {
@@ -2730,7 +2730,7 @@
      - Hover (pointer devices only) tints neutral surfaces with
        --color-subtle; pressing tints them one step darker. No hover or focus
        rule changes an element's size or border width, so nothing shifts.
-     - Keyboard focus: the yellow ring with a black edge. Elements that sit
+     - Keyboard focus: the Azure ring with a gap. Elements that sit
        inside an overflow-clipping parent (rows, tabs, header links, menu
        items) draw it inside their own box so it is never cut off.
      - Disabled is not-allowed (readable muted text, a dashed edge, never
@@ -2793,8 +2793,7 @@
 
   /* ---- Keyboard focus ----
      Outset ring for free-standing controls is the global one. Clipped or
-     edge-to-edge elements get the same colors drawn inside: black at the
-     edge, yellow within it. */
+     edge-to-edge elements get the same ring drawn inside their box. */
   .directory-row:focus-visible,
   .tabs__link:focus-visible,
   .form-section-nav a:focus-visible,
@@ -2802,8 +2801,8 @@
   .site-header nav button:not(.account-menu__item):focus-visible,
   .site-header nav .account-menu .account-menu__item:focus-visible {
     outline: 3px solid var(--color-focus);
-    outline-offset: -6px;
-    box-shadow: inset 0 0 0 3px var(--color-text);
+    outline-offset: -3px;
+    box-shadow: none;
   }
 
   @media (hover: hover) {
@@ -2923,7 +2922,8 @@
   input[type="checkbox"][aria-invalid="true"]:focus-visible,
   input[type="radio"][aria-invalid="true"]:focus-visible {
     outline: 3px solid var(--color-focus);
-    box-shadow: 0 0 0 6px var(--color-text);
+    outline-offset: 2px;
+    box-shadow: none;
   }
 
   .page-notice__dismiss {
