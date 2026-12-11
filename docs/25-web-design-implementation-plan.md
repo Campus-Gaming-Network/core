@@ -55,6 +55,9 @@ where an entry conflicts with this section, this section wins.
   their latin-ext files, which a browser fetches only for a page that needs
   them, so an event or team name with accents stays in one font. The
   ExtraBold Italic is Latin only, so it is kept to text the site writes.
+  The faces are declared in `apps/web/src/fonts.css` with
+  `font-display: block`, and the root route preloads the Latin files, so
+  text never paints in a fallback font and then changes.
 - Corners: cards 24px (20px on a phone), dialogs 20px, buttons, inputs, and
   date tiles 12px, game covers 8-14px by size. Tags, badges, filter chips,
   and tokens are fully rounded pills. A colored edge accent sits on square

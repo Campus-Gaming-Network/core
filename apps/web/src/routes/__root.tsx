@@ -22,20 +22,14 @@ import { logout } from "../features/event-slice/auth.functions";
 import { getPublicRuntimeConfig } from "../server/public-origin.functions";
 import { sessionEndedEvent } from "../session-ended";
 import appCSS from "../styles.css?url";
-// Fonts are bundled and served from this site, as the CSP's font-src
-// requires. Each face's latin-ext file is fetched only when a page has a
-// character from its range, so names with accents stay in one font. Rubik
-// ExtraBold Italic is only for the wordmark and date tiles, text the site
-// writes itself, so it has no latin-ext file.
-import interLatin400 from "@fontsource/inter/latin-400.css?url";
-import interLatin600 from "@fontsource/inter/latin-600.css?url";
-import interLatin700 from "@fontsource/inter/latin-700.css?url";
-import interExt400 from "@fontsource/inter/latin-ext-400.css?url";
-import interExt600 from "@fontsource/inter/latin-ext-600.css?url";
-import interExt700 from "@fontsource/inter/latin-ext-700.css?url";
-import rubikLatin700 from "@fontsource/rubik/latin-700.css?url";
-import rubikExt700 from "@fontsource/rubik/latin-ext-700.css?url";
-import rubikDisplay from "@fontsource/rubik/latin-800-italic.css?url";
+import fontsCSS from "../fonts.css?url";
+// The Latin files every page uses, preloaded so the text paints in its own
+// font the first time (fonts.css sets font-display: block).
+import interLatin400 from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
+import interLatin600 from "@fontsource/inter/files/inter-latin-600-normal.woff2?url";
+import interLatin700 from "@fontsource/inter/files/inter-latin-700-normal.woff2?url";
+import rubikLatin700 from "@fontsource/rubik/files/rubik-latin-700-normal.woff2?url";
+import rubikLatin800Italic from "@fontsource/rubik/files/rubik-latin-800-italic.woff2?url";
 import componentsCSS from "../components.css?url";
 
 const siteName = "Campus Gaming Network";
@@ -99,17 +93,20 @@ export const Route = createRootRoute({
       { rel: "manifest", href: "/site.webmanifest" },
       { rel: "stylesheet", href: appCSS },
       { rel: "stylesheet", href: componentsCSS },
+      { rel: "stylesheet", href: fontsCSS },
       ...[
         interLatin400,
         interLatin600,
         interLatin700,
-        interExt400,
-        interExt600,
-        interExt700,
         rubikLatin700,
-        rubikExt700,
-        rubikDisplay,
-      ].map((href) => ({ rel: "stylesheet", href })),
+        rubikLatin800Italic,
+      ].map((href) => ({
+        rel: "preload",
+        href,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous" as const,
+      })),
     ],
   }),
   component: RootComponent,
