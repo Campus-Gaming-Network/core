@@ -8,61 +8,132 @@ the source-of-truth product, API, database, permission, or roadmap documents.
 
 ## Approved direction
 
-The October 2026 redesign rebuilt every public page on the CGN design handoff
-v3 (`CGN_Design_Handoff/STYLE_GUIDE.md` and its reference sheets; sheets 11,
-10, and 09 take precedence, then 08 and 12, then 05-07). It changed
+In December 2026 the web app moves to the new Campus Gaming Network brand
+(#387). The mockups are the design canvas "CGN example pages"
+(https://claude.ai/artifact/8Xpa4iWr83RLKx7RoucMTc): one desktop board per
+route and state, a "Mobile (375px)" page, and the shared components. It
+replaces the October 2026 direction, which followed the design handoff v3
+(`CGN_Design_Handoff/STYLE_GUIDE.md`). Like that redesign it changes
 presentation only: routes, loaders, server functions, form fields, native
 form fallbacks, and permissions are unchanged. Mockup features the product
-does not have (clubs, tournament brackets and registration, recruiting,
-header search, counts the API does not return) are tracked as issues, not
-drawn as placeholders: see #61, #62, #246-#272, and #215-#216.
+does not have are tracked as issues, not drawn as placeholders.
+
+#387 lands in passes. Foundation, Components, Phones, and Shell below
+describe the target. Patterns and the sections after it describe the pages
+as built in October 2026; each pass rewrites the entries it changes, and
+where an entry conflicts with this section, this section wins.
 
 ### Foundation
 
-- One display face, Rubik ExtraBold Italic (`--font-display`), bundled from
-  `@fontsource/rubik` with only that face and served from the site. It is
-  kept to short text the site writes itself: the header wordmark, the home
-  page headline and section headings, and the day number on date tiles.
-  Names people enter keep the body font, since the Latin-only subset would
-  fall back mid-word on accented letters.
 - Light mode only. Tokens are the first `:root` block of
-  `apps/web/src/styles.css` and are listed on `/styleguide`: a `#f8f8f8`
-  canvas, white panels, near-black text (`#0b0c0c`), muted text (`#505a5f`),
-  hairline borders (`#d8dadb`), control edges at 3:1 or better against white
-  (`#6f777b`, and `#767f84` for pills and tags), blue actions (`#0057d9`, `#0046b5` on hover),
-  blue underlined links (`#1a68ac`), a yellow focus ring with a near-black
-  outer edge, green for success states only, and red for errors and
-  destructive actions. A flat navy (`--color-identity`) is the generated
-  identity color for banners and team tiles. A school without a logo shows a
-  two-letter monogram (`schoolMonogram`) on one of ten pale tones fixed by its
-  slug (`schoolTone`, `data-school-tone`). The tones are not the school's
-  colors, and none is red or green.
-- Spacing is a 4px scale (`--space-1` to `--space-7`); type is 16px body,
-  14px secondary, 19px section headings, and 26-32px page titles
-  (`--text-*`). Panels use 8px corners, controls and identity tiles 6px, and
-  tags 4px. There are no gradients, and shadows only on menus and dialogs.
-- A colored edge accent (a current item's left bar, a notice's left edge, the
-  calendar tile's red top) always sits on square corners, so it is a straight
-  line rather than a curve: the element has no radius on that side.
-- Every page's `main` shares one 80rem column and gutter (16px on a phone).
+  `apps/web/src/styles.css` and are listed on `/styleguide`.
+- Neutrals: navy text (`#0b1620`), a deeper navy for the footer and the text
+  on Mint (`#08121a`), muted text (`#4e5d6b`), a pale page canvas
+  (`#f5f8fa`), white cards, hairlines (`#dce4ea`), and control edges at 3:1
+  or better against white (`#7a8a99`).
+- Azure has two values with separate jobs. Azure 600 (`#005ce6`, `#004ec2`
+  on hover) is the one blue for text, links, filled buttons, and avatars: it
+  reaches 4.5:1 on white and on the canvas. Azure 500 (`#0c6dff`) is for
+  things that are not text: the focus ring, the current-tab and current-nav
+  underline, icons, and the brand mark.
+- Mint (`#00ffcc`) marks a connection between the viewer and an event or
+  group, and nothing else: the GOING badge and the "You're going"
+  confirmation. It is always a fill with navy text, a darker mint edge
+  (`#00a383`), and, on the confirmation, a check mark. It is never a text
+  color.
+- Status colors: success green (`#0b6b3a` on `#e3f9ec`); danger red
+  (`#c8102e`, text `#a50e26`, tint `#fdecee`) for errors and destructive
+  actions; a light-blue info tint (`#ebf3ff`, edge `#b2d1ff`). "Happening
+  now" is a green band with navy text. Live red (`#e5243b`) is reserved for
+  a livestream tied to an event, which the product does not have, so it is
+  not used.
+- Type: Inter for body text and controls (400, 600, and 700), Rubik 700
+  upright for page and section headings, and Rubik ExtraBold Italic for the
+  "CGN" wordmark and the day number on date tiles. All three are bundled with
+  `@fontsource` and served from the site (`font-src 'self'`). Names people
+  enter stay in Inter, because the Latin-only Rubik subset would fall back
+  mid-word on accented letters.
+- Corners: cards 24px (20px on a phone), dialogs 20px, buttons, inputs, and
+  date tiles 12px, game covers 8-14px by size. Tags, badges, filter chips,
+  and tokens are fully rounded pills. A colored edge accent sits on square
+  corners or is a full 1px border, never a thick one-sided border on a
+  rounded element.
+- Cards do not nest borders: a list inside a card separates its rows with
+  hairlines, and only a list that stands alone on the page gives each row its
+  own card.
+- Game covers are upright portrait art at 3:4, never tilted, cropped into a
+  landscape band, or set on a plate.
+- A school without a logo shows a two-letter monogram (`schoolMonogram`) on
+  one of ten pale tones fixed by its slug (`schoolTone`,
+  `data-school-tone`). The tones are not the school's colors, and none is
+  red or green.
+- Spacing stays on the 4px scale (`--space-*`). No gradients; shadows only on
+  menus and dialogs.
+
+### Components
+
+- **Buttons:** primary is Azure 600 with white text; secondary is white with
+  a navy edge; a destructive action is white with a red edge and red text.
+  A solid red fill is used only for the final confirm inside a dialog. Every
+  button is at least 44px tall on a coarse pointer.
+- **Tags** come in four kinds that look different from one another:
+  - a static tag (event type, audience, game): a gray pill, not
+    interactive;
+  - a filter chip: a pill with a control-colored edge, navy-filled with a
+    check mark when selected (`aria-pressed`);
+  - a removable token for an applied filter or a picked value: a light-blue
+    pill with a labelled remove button ("Remove Street Fighter 6");
+  - a status badge (`StatusLabel`): small uppercase text on a filled pill,
+    in navy (Full), info blue, success green, Mint (Going), danger red
+    (Cancelled), or a quiet gray.
+- **Event row:** a four-column grid of the date tile, the first game's
+  cover, the details, and an arrow. The details are the title with its
+  badges, one line with the time and place, and one line with the tags and
+  the going count. The whole row is the link, so it has no "View event"
+  button. Inside a card the row drops its own border and background.
+- **Confirm dialogs:** a white panel over a dark scrim, the heading as a
+  question, one sentence on the consequence, and the buttons at the right:
+  the cancel label names what is kept ("Keep event"), the confirm label
+  repeats the action ("Yes, cancel event").
+- **The connection banner:** the Mint "You're going" message under the RSVP
+  control.
+
+### Phones
+
+Below 42rem:
+
+- The event row keeps the date tile and the details, and drops the cover and
+  the arrow. Badges sit above the title, and the title wraps to two lines.
+- Two-column pages stack: identity, the facts, the actions (RSVP, Join,
+  Follow), then the supporting cards.
+- The events filters are a page of their own: a plain form that submits to
+  the list, with Clear all and "Show N events" pinned to the bottom. With
+  JavaScript it may open over the list.
+- Confirm dialogs open as sheets from the bottom, with full-width stacked
+  buttons and the confirm on top.
+- A row with actions (members, co-organizers, invitations) puts its buttons
+  on their own line under the name, at equal widths.
+- The header shows the brand, notifications, and a Menu button; the menu is
+  a disclosure that pushes the page down, holding the main links and the
+  account links.
 
 ### Shell
 
-- A dark navy header: the two-panel brand mark (`BrandMark`), the "CGN"
-  wordmark in Rubik ExtraBold Italic (the link's accessible name is "Campus
-  Gaming Network"), the global links
-  (`SiteNavigation`: Home, Events, Teams, Clubs, Schools; the current one has a 3px
-  light-blue underline), and Log in and Sign up or the account menu at the
-  right. Below 42rem the links collapse behind a Menu button. Clubs and People
-  join the list only when those pages exist (#261, #216). The label stays
-  "Schools", matching the routes and data, rather than the mockups'
-  "Universities".
-- A white footer with the brand, a footer navigation list, and icon links to
-  CGN's own social accounts. The accounts are one list in
+- A white header with a hairline under it: the brand mark (`BrandMark`) and
+  the "CGN" wordmark (the link's accessible name is "Campus Gaming
+  Network"), the global links (`SiteNavigation`: Home, Events, Teams, Clubs,
+  Schools; the current one in Azure 600 with an Azure 500 underline), then
+  notifications and the account menu, or Log in and Sign up. Below 42rem the
+  links collapse behind the Menu button.
+- A deep navy footer with the brand, the footer navigation, and icon links
+  to CGN's own social accounts. The accounts are one list in
   `apps/web/src/components/site-social-links.tsx`; an empty list drops the
   icons.
+- Every page's `main` shares one 80rem column and gutter (16px on a phone).
 
 ### Patterns
+
+As built in October 2026; see the note under Approved direction.
 
 - **Directory pages** (`/events`, `/teams`, `/schools`): `.directory-heading`
   with the h1, a lede, and the page's one action at the right; on events the
@@ -604,8 +675,8 @@ documents are updated and their contracts are implemented:
 - Primary actions remain at least 44 CSS pixels high on coarse pointers.
 - Two-column detail layouts stack in reading order: identity, actions, details,
   supporting panels.
-- Event rows keep the date, title, status, and `View event` readable without
-  truncating the title to an unexplained value.
+- Event rows keep the date, title, and status readable at 320 CSS pixels; a
+  long title wraps to two lines before it is cut off.
 - Filters wrap or stack; they do not create an internal horizontal scroller.
 - Tables use a deliberately responsive row layout or a bounded table scroller.
 - Server-rendered controls are not used until hydration and router navigation
@@ -615,8 +686,8 @@ documents are updated and their contracts are implemented:
 
 - One `main` landmark and one visible `h1` per route.
 - Route changes focus the new page heading.
-- Visible focus remains at least as prominent as the yellow and near-black
-  focus ring.
+- Visible focus is a 4px Azure 500 ring offset from the control, at 3:1 or
+  better against what surrounds it.
 - Menus, tabs, dialogs, and form errors are keyboard accessible.
 - Status is never expressed by color alone.
 - All informative images have useful alternative text; decorative imagery is
