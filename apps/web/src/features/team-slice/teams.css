@@ -68,6 +68,28 @@
     }
   }
 
+  /* Transfer ownership sits under a red rule; it stays a rule, not a box,
+     because it is inside the manage card. */
+  .team-management-section + .team-management-section--danger {
+    margin-top: var(--space-6);
+    border-top-color: var(--color-danger);
+  }
+
+  /* On a phone a row's actions take their own line under the name, at
+     equal widths, so neither button is squeezed beside a long name. */
+  @media (max-width: 42rem) {
+    .team-management-row__actions {
+      display: grid;
+      flex-basis: 100%;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+
+      .button {
+        width: 100%;
+      }
+    }
+  }
+
   .team-management-list {
     margin: 0;
     padding: 0;

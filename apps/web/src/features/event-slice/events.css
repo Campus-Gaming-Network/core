@@ -342,6 +342,19 @@
     }
   }
 
+  @media (max-width: 42rem) {
+    .event-organizers__list .actions {
+      display: grid;
+      flex-basis: 100%;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+
+      .button {
+        width: 100%;
+      }
+    }
+  }
+
   .event-manage .actions {
     margin-top: var(--space-4);
   }

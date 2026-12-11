@@ -402,8 +402,11 @@ As built in October 2026; see the note under Approved direction.
   password, resend verification, wait); expired verification and reset links
   offer a new one.
 - **Team page**: the membership panel is titled for the viewer ("Join this
-  team" or "Your membership"), and Transfer ownership sits in its own
-  red-edged block apart from the captain list.
+  team" or "Your membership"), and Transfer ownership sits under a red
+  rule apart from the captain list (a rule, not a box, since it is inside
+  the manage card). On a phone each member's actions take their own line
+  under the name at equal widths, as do the event's co-organizer actions.
+  The create form gives each section its own card, as the event form does.
 - **Profiles and account**: profiles never show a filler bio or a raw ID; an
   empty bio is a prompt on your own profile and absent for others, and a
   missing school reads "No home school listed". The account page lists
