@@ -12,8 +12,8 @@
     padding: var(--space-7) 0;
     background: var(--color-surface);
     box-shadow:
-      0 0 0 100vmax var(--color-surface),
-      0 1px 0 100vmax var(--color-border);
+      0 -100vmax 0 100vmax var(--color-surface),
+      0 0 0 100vmax var(--color-border);
     clip-path: inset(0 -100vmax -1px);
 
     @media (max-width: 42rem) {

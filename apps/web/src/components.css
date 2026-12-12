@@ -238,7 +238,7 @@
   }
 
   /* A white band across the page under the header, drawn like the
-     header's: a spread shadow, clipped to the band's own height, with a
+     header's: a spread shadow that ends at the band's bottom edge, with a
      hairline under it. */
   .detail-hero {
     margin-bottom: var(--space-6);
@@ -246,8 +246,8 @@
     color: var(--color-text);
     background: var(--color-surface);
     box-shadow:
-      0 0 0 100vmax var(--color-surface),
-      0 1px 0 100vmax var(--color-border);
+      0 -100vmax 0 100vmax var(--color-surface),
+      0 0 0 100vmax var(--color-border);
     clip-path: inset(0 -100vmax -1px);
 
     @media (max-width: 42rem) {

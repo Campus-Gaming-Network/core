@@ -309,8 +309,9 @@
     color: var(--color-header-text);
     background: var(--color-header);
 
-    /* The band and its hairline span the viewport: the second shadow shows
-       only as the 1px line the clip leaves below the band. */
+    /* The band and its hairline span the viewport. The fill's shadow is
+       lifted so it ends at the band's bottom edge; below that the clip
+       leaves 1px, where the border-colored shadow shows. */
     &::before {
       position: absolute;
       z-index: -1;
@@ -318,8 +319,8 @@
       content: "";
       background: var(--color-header);
       box-shadow:
-        0 0 0 100vmax var(--color-header),
-        0 1px 0 100vmax var(--color-border);
+        0 -100vmax 0 100vmax var(--color-header),
+        0 0 0 100vmax var(--color-border);
       clip-path: inset(0 -100vmax -1px);
     }
 
