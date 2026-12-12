@@ -247,8 +247,9 @@ function HomePage() {
   );
 }
 
-// One of the home page's event previews: a panel of event rows with a link to
-// the full list, which shows the same events in the same order.
+// One of the home page's event previews: a heading over the rows, each its
+// own card, with a link to the full list, which shows the same events in the
+// same order.
 function HomeEventsSection({
   empty,
   events,
@@ -263,28 +264,28 @@ function HomeEventsSection({
   unavailable: boolean;
 }) {
   return (
-    <Surface variant="flush" aria-labelledby={id}>
-      <div className="panel__header">
+    <section className="home-events" aria-labelledby={id}>
+      <div className="home-events__header">
         <h2 id={id}>{heading}</h2>
         <Link aria-label="View all events" to="/events">
           View all
         </Link>
       </div>
       {unavailable ? (
-        <p className="panel__body muted">
+        <p className="panel muted">
           Events are unavailable right now. Please try again in a moment.
         </p>
       ) : events.length > 0 ? (
-        <div className="list directory-list home-events">
+        <div className="list list--panel directory-list">
           {events.map((event) => (
             <EventCard event={event} key={event.id} />
           ))}
         </div>
       ) : (
-        <p className="panel__body muted">
+        <p className="panel muted">
           {empty} <Link to="/events/new">Create an event.</Link>
         </p>
       )}
-    </Surface>
+    </section>
   );
 }
