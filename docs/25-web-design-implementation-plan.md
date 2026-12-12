@@ -418,6 +418,11 @@ As built in October 2026; see the note under Approved direction.
   upcoming RSVPs, then upcoming events marked "I'm interested", then
   followed-school events, followed schools, and teams. Account empty states
   pair the message with one secondary action.
+- **Profile, people, and notifications**: a profile opens on the same white
+  band as the detail pages. A people page's list stands alone, so each
+  person is a card; a people preview inside a card keeps hairlines. An
+  unread notice is a white card with a bold title, an Azure dot, and a
+  "New" badge; a read notice sits on the canvas color with a plain title.
 - **Home and school pages**: the event list rules and the home page's two
   sections are in [01 — Product](./01-product.md#discover). A wordmark logo stays out of square tiles and shows wide in the
   school page's About card.
