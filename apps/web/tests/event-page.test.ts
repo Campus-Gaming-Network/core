@@ -141,3 +141,29 @@ test("the event page leads with the first game's cover, fills the capacity meter
     ],
   );
 });
+
+test("a cancelled event's header opens the page with its breadcrumbs, and the notice follows it", async () => {
+  vi.mocked(getEventViewerSession).mockResolvedValue({
+    status: "authenticated",
+    authenticated: true,
+    hasSessionCookie: true,
+  });
+  vi.mocked(getEventDetail).mockResolvedValue({
+    status: "found",
+    event: { ...routeEvent, cancelled_at: "2026-08-01T00:00:00Z" },
+  });
+  vi.mocked(getEventActivity).mockResolvedValue({ status: "unavailable" });
+  vi.mocked(getEventAttendees).mockResolvedValue({ status: "unavailable" });
+
+  const markup = (
+    await loadRoute(Route, "/events/$slug", "/events/campus-night")
+  ).render();
+
+  assert.match(
+    markup,
+    /<main class="event-page"><header class="detail-hero"><nav aria-label="Breadcrumb"/,
+  );
+  assert.ok(
+    markup.indexOf("</header>") < markup.indexOf("This event was cancelled."),
+  );
+});

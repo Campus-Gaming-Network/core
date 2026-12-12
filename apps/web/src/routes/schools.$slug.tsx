@@ -161,10 +161,12 @@ function SchoolPage() {
 
   return (
     <main className="school-page">
-      <Breadcrumbs current={school.name}>
-        <BreadcrumbLink to="/schools">Schools</BreadcrumbLink>
-      </Breadcrumbs>
       <DetailHero
+        breadcrumbs={
+          <Breadcrumbs current={school.name}>
+            <BreadcrumbLink to="/schools">Schools</BreadcrumbLink>
+          </Breadcrumbs>
+        }
         actions={
           viewer.authenticated ? (
             viewer.isHomeSchool ? (

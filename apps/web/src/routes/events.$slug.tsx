@@ -368,19 +368,12 @@ function VisibleEventView({
 
   return (
     <main className="event-page">
-      <Breadcrumbs current={event.title}>
-        <BreadcrumbLink to="/events">Events</BreadcrumbLink>
-      </Breadcrumbs>
-      {cancelled ? (
-        <PageNoticeView
-          notice={{
-            message:
-              "This event was cancelled. RSVPs are closed, and this page comes down a day after the cancellation.",
-            severity: "danger",
-          }}
-        />
-      ) : null}
       <DetailHero
+        breadcrumbs={
+          <Breadcrumbs current={event.title}>
+            <BreadcrumbLink to="/events">Events</BreadcrumbLink>
+          </Breadcrumbs>
+        }
         actions={
           canManage ? (
             <>
@@ -468,6 +461,15 @@ function VisibleEventView({
           </Link>
         </p>
       </DetailHero>
+      {cancelled ? (
+        <PageNoticeView
+          notice={{
+            message:
+              "This event was cancelled. RSVPs are closed, and this page comes down a day after the cancellation.",
+            severity: "danger",
+          }}
+        />
+      ) : null}
 
       {tournament && !cancelled ? (
         <TournamentTabs

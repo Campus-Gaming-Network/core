@@ -96,15 +96,20 @@ function ClubPage() {
 
   return (
     <main className="club-page">
-      <Breadcrumbs current={club.name}>
-        <BreadcrumbLink to="/schools/$slug" params={{ slug: club.school.slug }}>
-          {club.school.name}
-        </BreadcrumbLink>
-      </Breadcrumbs>
-      <PageNoticeView
-        notice={search.club ? clubNotices[search.club] : undefined}
-      />
-      <DetailHero initial={club.name} logoURL={club.school.logo_url}>
+      <DetailHero
+        breadcrumbs={
+          <Breadcrumbs current={club.name}>
+            <BreadcrumbLink
+              to="/schools/$slug"
+              params={{ slug: club.school.slug }}
+            >
+              {club.school.name}
+            </BreadcrumbLink>
+          </Breadcrumbs>
+        }
+        initial={club.name}
+        logoURL={club.school.logo_url}
+      >
         <h1>{club.name}</h1>
         <p className="detail-hero__meta">
           {clubTypeLabels[club.type]} at{" "}
@@ -121,6 +126,9 @@ function ClubPage() {
           </div>
         ) : null}
       </DetailHero>
+      <PageNoticeView
+        notice={search.club ? clubNotices[search.club] : undefined}
+      />
 
       <div className="layout-detail">
         <div className="layout-detail__main">

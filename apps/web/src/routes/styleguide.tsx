@@ -1337,10 +1337,10 @@ function DetailHeaderSection() {
       <h3 className="styleguide-sub">Identity banner</h3>
       <p className="styleguide-intro">
         The header of an event, school, club, or team page: a white band with
-        the page&apos;s picture, the heading, and the actions at the right. An
-        event leads with its first game&apos;s portrait cover; other pages show
-        the logo or initial. A cover that fails to load gives way to the logo,
-        and a logo that fails gives way to the initial.
+        the breadcrumbs, the page&apos;s picture, the heading, and the actions
+        at the right. An event leads with its first game&apos;s portrait cover;
+        other pages show the logo or initial. A cover that fails to load gives
+        way to the logo, and a logo that fails gives way to the initial.
       </p>
       <div className="styleguide-stack">
         <Specimen
@@ -1348,6 +1348,11 @@ function DetailHeaderSection() {
           name="DetailHero, event: cover and tags"
         >
           <DetailHero
+            breadcrumbs={
+              <Breadcrumbs current="Rocket League 3v3 Bracket">
+                <BreadcrumbLink to="/events">Events</BreadcrumbLink>
+              </Breadcrumbs>
+            }
             coverURL={exampleCoverURL}
             initial="Summit Ridge University"
             logoURL={exampleLogoURL}

@@ -241,9 +241,6 @@
      header's: a spread shadow, clipped to the band's own height, with a
      hairline under it. */
   .detail-hero {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
     margin-bottom: var(--space-6);
     padding-block: var(--space-6) var(--space-7);
     color: var(--color-text);
@@ -254,10 +251,40 @@
     clip-path: inset(0 -100vmax -1px);
 
     @media (max-width: 42rem) {
+      padding-block: var(--space-4) var(--space-5);
+    }
+
+    /* Cancels the page's top padding, so the band meets the site header. */
+    main > &:first-child {
+      margin-top: calc(var(--space-6) * -1);
+    }
+
+    &:has(> .breadcrumbs) {
+      padding-top: var(--space-5);
+
+      @media (max-width: 42rem) {
+        padding-top: var(--space-4);
+      }
+    }
+
+    > .breadcrumbs {
+      margin-bottom: var(--space-5);
+
+      @media (max-width: 42rem) {
+        margin-bottom: var(--space-4);
+      }
+    }
+  }
+
+  .detail-hero__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+
+    @media (max-width: 42rem) {
       flex-wrap: wrap;
       align-items: flex-start;
       gap: var(--space-4);
-      padding-block: var(--space-4) var(--space-5);
     }
   }
 

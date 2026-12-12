@@ -183,8 +183,8 @@ note under Approved direction.
   (`strong`), the viewer's Going Mint (`mint`), Cancelled danger. Applied
   directory filters are light-blue tokens; an on date shortcut or toggle is
   navy with a check. The event format is said in the location line.
-- **Detail pages** (event, school, club, team): breadcrumbs, then
-  `DetailHero` (a white band across the page with a hairline under it: the
+- **Detail pages** (event, school, club, team): `DetailHero` (a white band
+  that meets the site header, with a hairline under it: the breadcrumbs, the
   page's picture, its one h1 in Rubik 700 and its supporting lines, and the
   page's actions at the right). The picture is the event's first game's
   portrait cover when it has one, else the logo or initial; a cover that
