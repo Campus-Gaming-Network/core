@@ -58,6 +58,7 @@ const pairs: Pair[] = [
     minimum: text,
   },
   { foreground: "--color-tag-text", background: "--color-tag", minimum: text },
+  { foreground: "--color-link", background: "--color-tag", minimum: text },
   { foreground: "--color-muted", background: "--color-tag", minimum: text },
   {
     foreground: "--color-success",
