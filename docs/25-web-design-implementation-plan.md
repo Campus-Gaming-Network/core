@@ -212,16 +212,17 @@ note under Approved direction.
 - **Home**: for a signed-in viewer, a left column (`DirectorySidebar`: "Your
   school" and "Schools you follow", long names ending in an ellipsis; no
   section links, since the header is the one global navigation), then a
-  welcome panel with three event shortcuts (My school or Find your school,
-  Online, Nationwide, as white tiles with Azure icons), then "Events this
+  welcome panel, three event shortcuts under it (My school or Find your
+  school, Online, Nationwide, as white tiles with Azure icons), then "Events this
   week" and "More events" (each a Rubik heading over one card per event row)
   beside popular schools, "Popular
   games" (hidden when no game has an upcoming public event), and a "Host
   something" panel. The school page's side column shows "Popular games at
   \<school>" under About, on the same terms. Its header shows the school's teams, upcoming events, and members under the location, leaving out any that are zero, or nothing when the counts cannot be read. A visitor gets no left column, and the welcome
   becomes a white band across the page under the header with a large Rubik
-  title. There is no marketing art or "How it works" row; the mockup's
-  decorative game covers are left out.
+  title and the Rocket League and Valorant covers beside it; a screen under
+  52rem leaves the covers out. There is no other marketing art or "How it
+  works" row.
 - **Create and edit forms** (events, teams): breadcrumbs, a sticky numbered
   section nav at the left from 64rem (plain in-page links, not a stepper), and
   one 48rem column with the heading and the form. The section nav is a

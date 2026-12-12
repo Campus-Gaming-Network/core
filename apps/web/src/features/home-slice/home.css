@@ -10,8 +10,6 @@
   }
 
   .home-welcome {
-    display: grid;
-    gap: var(--space-2);
     border: 1px solid var(--color-card-border);
     border-radius: var(--radius-panel);
     padding: var(--space-5);
@@ -36,11 +34,20 @@
     }
   }
 
+  .home-welcome__copy {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .home-welcome__covers {
+    display: none;
+  }
+
   /* A visitor's home page opens on a white band across the page, under the
      header, drawn like the detail pages' band. A signed-in viewer's welcome
      stays a card, since it sits beside the sidebar. */
   .home-page:not(.layout-with-sidebar) .home-main > .home-welcome:first-child {
-    gap: var(--space-4);
     margin-top: calc(var(--space-6) * -1);
     border: 0;
     border-radius: 0;
@@ -52,6 +59,44 @@
 
     @media (max-width: 42rem) {
       padding: var(--space-6) 0;
+    }
+
+    @media (min-width: 52rem) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-6);
+    }
+
+    .home-welcome__copy {
+      gap: var(--space-4);
+    }
+
+    /* Two covers, one set higher than the other. Too narrow a band leaves
+       them out, and the copy keeps its width. */
+    .home-welcome__covers {
+      @media (min-width: 52rem) {
+        display: flex;
+        gap: var(--space-5);
+        padding-inline-end: var(--space-5);
+      }
+    }
+
+    .home-welcome__cover {
+      width: clamp(8rem, 14vw, 11rem);
+      height: auto;
+      aspect-ratio: 3 / 4;
+      border-radius: 1.25rem;
+      background: var(--color-subtle);
+      object-fit: cover;
+
+      &:first-child {
+        margin-top: var(--space-7);
+      }
+
+      &:last-child {
+        margin-bottom: var(--space-7);
+      }
     }
 
     h1 {
@@ -71,7 +116,7 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-3);
-    margin: var(--space-3) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
 
