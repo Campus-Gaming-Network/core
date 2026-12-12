@@ -239,8 +239,8 @@ note under Approved direction.
   a full-width blue submit, and secondary links below.
 - **Text pages** (FAQ, Support, Terms, Privacy): `main.prose` at a 46rem
   measure.
-- **About**: a dark band that meets the site header holds the eyebrow, the h1,
-  and the lede; a centered column under it has the text sections, four linked
+- **About**: a dark band that meets the site header holds the h1 and the
+  lede; a centered column under it has the text sections, four linked
   cards for what you can do, and a donation card with its button.
 - **States**: notices are tinted bars with a colored left edge and an icon;
   `Callout` is a light-blue note with a blue left edge; error summaries are

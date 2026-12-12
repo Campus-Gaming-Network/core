@@ -16,7 +16,6 @@ function AboutPage() {
   return (
     <main className="about-page">
       <header className="about-hero">
-        <p className="eyebrow">About</p>
         <h1>About Campus Gaming Network</h1>
         <p className="lede">
           One place for college gamers in the United States to find events,

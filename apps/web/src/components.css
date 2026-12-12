@@ -3390,10 +3390,6 @@
       padding-block: var(--space-7);
     }
 
-    .eyebrow {
-      color: var(--color-info-edge);
-    }
-
     h1 {
       margin: 0;
       color: inherit;
