@@ -163,14 +163,16 @@ note under Approved direction.
   the first game's portrait cover at a fixed 3:4 size or a controller tile
   (it stands for the games, so event rows list no game names as tags; its
   alt text names them), the copy, and an arrow. The copy is the name in navy
-  with its status badges beside it, a time line, a muted line with the host
+  with its status badges beside it, an event's start time, a muted line with the host
   and the place's name (the street address is left to the detail page; a
   school's own page leaves out the host), and one line of tags and counts
   ("0 interested" is left out; school rows show teams, upcoming events, and
   members, each with an icon, leave out any count that is zero, and show none
   when they cannot be read; the school page header follows the same rule).
   The whole row is one link, so it has no action text; hovering underlines
-  the name. Event times give the date once for a one-day event, the year
+  the name. An event row gives only the start time and its zone, since the
+  calendar tile has the date and the event page has the end. The event page's
+  time gives the date once for a one-day event, the year
   only outside the current year, and the time zone once unless it changes
   during the event. A list that stands alone on the page gives each row its
   own card; inside a card rows are split by hairlines. Below 30rem of list
