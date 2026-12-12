@@ -1074,7 +1074,7 @@
 
       &::before {
         border-color: var(--color-primary);
-        color: #fff;
+        color: var(--color-identity-text);
         background: var(--color-primary);
       }
     }
@@ -2353,7 +2353,7 @@
 
       &::before {
         border-color: var(--color-primary);
-        color: #fff;
+        color: var(--color-identity-text);
         background: var(--color-primary);
       }
     }
@@ -2998,13 +2998,13 @@
     /* The final confirm is the one filled red button on the site. */
     .button--destructive {
       border-color: var(--color-danger);
-      color: #fff;
+      color: var(--color-identity-text);
       background: var(--color-danger);
 
       @media (hover: hover) {
         &:hover:not([aria-disabled="true"]) {
           border-color: var(--color-danger-dark);
-          color: #fff;
+          color: var(--color-identity-text);
           background: var(--color-danger-dark);
         }
       }

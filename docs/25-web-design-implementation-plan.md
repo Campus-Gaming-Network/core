@@ -18,10 +18,11 @@ presentation only: routes, loaders, server functions, form fields, native
 form fallbacks, and permissions are unchanged. Mockup features the product
 does not have are tracked as issues, not drawn as placeholders.
 
-#387 lands in passes. Foundation, Components, Phones, and Shell below
-describe the target. Patterns and the sections after it describe the pages
-as built in October 2026; each pass rewrites the entries it changes, and
-where an entry conflicts with this section, this section wins.
+#387 restyled the site in passes, in one pull request. Foundation,
+Components, Phones, and Shell below describe the design. Patterns and the
+sections after it describe each page; their entries were rewritten where
+#387 changed a page, and where one still conflicts with this section, this
+section wins.
 
 ### Foundation
 
@@ -119,7 +120,8 @@ Below 42rem:
   Follow), then the supporting cards.
 - The events filters are a page of their own: a plain form that submits to
   the list, with Clear all and "Show N events" pinned to the bottom. With
-  JavaScript it may open over the list.
+  JavaScript it may open over the list. Not built yet: #387 left the filter
+  toolbar as it is, wrapping on a phone.
 - Confirm dialogs open as sheets from the bottom, with full-width stacked
   buttons and the confirm on top.
 - A row with actions (members, co-organizers, invitations) puts its buttons
@@ -144,7 +146,8 @@ Below 42rem:
 
 ### Patterns
 
-As built in October 2026; see the note under Approved direction.
+Updated for the December 2026 design where #387 changed a page; see the
+note under Approved direction.
 
 - **Directory pages** (`/events`, `/teams`, `/schools`): `.directory-heading`
   with the h1, a lede, and the page's one action at the right; on events the
@@ -584,7 +587,8 @@ documents are updated and their contracts are implemented:
 - The event header's panel asks "Are you going?" above the choices.
 - Choices are one row of three submit buttons: Going (`yes`), Maybe
   (`maybe`), and Can't go (`no`). The chosen one carries `aria-pressed` and is
-  filled: Going green, Maybe blue, Can't go gray.
+  filled in Azure whichever it is; a Going answer adds the Mint "You're
+  going" confirmation under the buttons.
 - Going counts toward capacity; Maybe and Can't go do not.
 - A full event blocks a new Going response but does not prevent an existing
   Going attendee from changing their response. An ended event disables every
