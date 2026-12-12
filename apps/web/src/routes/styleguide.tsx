@@ -493,7 +493,6 @@ function StyleguidePage() {
               event={{
                 event_type: "tournament",
                 audience: "collegiate",
-                cost: "free",
               }}
             />
           </div>

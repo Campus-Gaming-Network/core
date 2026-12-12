@@ -57,20 +57,19 @@ function EventAudienceTag({ audience }: { audience: EventAudience }) {
 }
 
 /**
- * An event's type, audience, and cost as plain gray tags: they are facts,
- * not statuses. The format is left to the location line ("Online", or the
- * place then "+ online"). A fact the event does not state is left out.
+ * An event's type and audience as plain gray tags: they are facts, not
+ * statuses. The format is left to the location line ("Online", or the place
+ * then "+ online"), and the cost to the event page. A fact the event does not state is left out.
  */
 export function EventFacts({
   event,
 }: {
-  event: Pick<EventBrowseItemDTO, "event_type" | "audience" | "cost">;
+  event: Pick<EventBrowseItemDTO, "event_type" | "audience">;
 }) {
   return (
     <>
       {event.event_type ? <EventTypeTag type={event.event_type} /> : null}
       {event.audience ? <EventAudienceTag audience={event.audience} /> : null}
-      {event.cost === "free" ? <StatusLabel>Free</StatusLabel> : null}
     </>
   );
 }

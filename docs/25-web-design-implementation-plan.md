@@ -178,9 +178,9 @@ note under Approved direction.
   own card; inside a card rows are split by hairlines. Below 30rem of list
   width the cover and arrow drop out, the badges sit above the name, and the
   name wraps to two lines. The browse API does not return the viewer's RSVP,
-  so rows show no Going badge.
+  so rows show no Going badge, and cost is left to the event page.
 - **Tags** (`StatusLabel`): with no tone, a gray pill for a fact (event
-  type, audience, Free, a game). With a tone or lifecycle status, a badge in
+  type, audience, a game). With a tone or lifecycle status, a badge in
   small capitals: Upcoming info blue, "Happening now" green, Full navy
   (`strong`), the viewer's Going Mint (`mint`), Cancelled danger. Applied
   directory filters are light-blue tokens; an on date shortcut or toggle is
