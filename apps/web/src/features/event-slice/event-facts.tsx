@@ -35,17 +35,11 @@ export const eventAudienceIcons: Record<EventAudience, LucideIcon> = {
  * An event's type as a tag, with its icon when the type has one. "Other" says
  * nothing about the event, so it shows no tag.
  */
-export function EventTypeTag({
-  tone,
-  type,
-}: {
-  tone?: "info";
-  type: EventType;
-}) {
+export function EventTypeTag({ type }: { type: EventType }) {
   if (type === "other") return null;
   const Icon = eventTypeIcons[type];
   return (
-    <StatusLabel tone={tone}>
+    <StatusLabel>
       {Icon ? <Icon aria-hidden="true" size={12} strokeWidth={2.25} /> : null}
       {eventTypeLabels[type]}
     </StatusLabel>
@@ -63,25 +57,19 @@ function EventAudienceTag({ audience }: { audience: EventAudience }) {
 }
 
 /**
- * An event's type, audience, and cost as tags, as on the reference sheets: the
- * type is tinted blue, Free green, and the audience neutral. The format is
- * left to the location line ("Online", or the place then "+ online"). A fact
- * the event does not state is left out.
+ * An event's type and audience as plain gray tags: they are facts, not
+ * statuses. The format is left to the location line ("Online", or the place
+ * then "+ online"), and the cost to the event page. A fact the event does not state is left out.
  */
 export function EventFacts({
   event,
 }: {
-  event: Pick<EventBrowseItemDTO, "event_type" | "audience" | "cost">;
+  event: Pick<EventBrowseItemDTO, "event_type" | "audience">;
 }) {
   return (
     <>
-      {event.event_type ? (
-        <EventTypeTag tone="info" type={event.event_type} />
-      ) : null}
+      {event.event_type ? <EventTypeTag type={event.event_type} /> : null}
       {event.audience ? <EventAudienceTag audience={event.audience} /> : null}
-      {event.cost === "free" ? (
-        <StatusLabel tone="success">Free</StatusLabel>
-      ) : null}
     </>
   );
 }

@@ -5,6 +5,7 @@ import { useViewer } from "../components/viewer";
 import { pageNoticeKey } from "../components/page-notice";
 import { PageNoticeView } from "../components/page-notice-view";
 import { homeAccountNotices } from "../features/account-slice/presentation";
+import { GameCoverImage } from "../components/game-cover-image";
 import { SchoolMark } from "../components/school-mark";
 import { EventCard } from "../features/event-slice/event-card";
 import type { EventBrowseItemDTO } from "../features/event-slice/contracts";
@@ -77,83 +78,97 @@ function HomePage() {
           }
         />
         <section className="home-welcome" aria-labelledby="page-title">
-          <p className="eyebrow">Campus Gaming Network</p>
-          {viewer ? (
-            <>
-              <h1 id="page-title">Welcome back, {firstName}</h1>
-              <p className="lede">
-                {homeSchool
-                  ? followedCount > 0
-                    ? `Discover gaming events and teams at ${homeSchool.name} and the ${followedCount === 1 ? "school" : `${followedCount} schools`} you follow.`
-                    : `Discover gaming events and teams at ${homeSchool.name}, or follow other schools from their pages.`
-                  : "Discover gaming events and teams at your school and beyond."}
-              </p>
-            </>
-          ) : (
-            <>
-              <h1 id="page-title">Find gaming events at your school</h1>
-              <p className="lede">
-                Tournaments, game nights, LAN parties, and teams at colleges
-                across the United States, in one place.
-              </p>
-              <div className="actions">
-                <ButtonLink variant="primary" to="/signup">
-                  Create a free account
-                </ButtonLink>
-                <ButtonLink variant="secondary" to="/login">
-                  Log in
-                </ButtonLink>
-              </div>
-            </>
+          <div className="home-welcome__copy">
+            <p className="eyebrow">Campus Gaming Network</p>
+            {viewer ? (
+              <>
+                <h1 id="page-title">Welcome back, {firstName}</h1>
+                <p className="lede">
+                  {homeSchool
+                    ? followedCount > 0
+                      ? `Discover gaming events and teams at ${homeSchool.name} and the ${followedCount === 1 ? "school" : `${followedCount} schools`} you follow.`
+                      : `Discover gaming events and teams at ${homeSchool.name}, or follow other schools from their pages.`
+                    : "Discover gaming events and teams at your school and beyond."}
+                </p>
+              </>
+            ) : (
+              <>
+                <h1 id="page-title">Find gaming events at your school</h1>
+                <p className="lede">
+                  Tournaments, game nights, LAN parties, and teams at colleges
+                  across the United States, in one place.
+                </p>
+                <div className="actions">
+                  <ButtonLink variant="primary" to="/signup">
+                    Create a free account
+                  </ButtonLink>
+                  <ButtonLink variant="secondary" to="/login">
+                    Log in
+                  </ButtonLink>
+                </div>
+              </>
+            )}
+          </div>
+          {viewer ? null : (
+            <div className="home-welcome__covers">
+              <GameCoverImage
+                className="home-welcome__cover"
+                url="/api/games/rocket-league/cover"
+              />
+              <GameCoverImage
+                className="home-welcome__cover"
+                url="/api/games/valorant/cover"
+              />
+            </div>
           )}
-          <ul className="home-scopes" aria-label="Browse events">
-            <li>
-              {homeSchool ? (
-                <Link
-                  className="home-scope home-scope--current"
-                  to="/events"
-                  search={{ scope: "my-school", school: homeSchool.slug }}
-                >
-                  <School aria-hidden="true" size={20} strokeWidth={2} />
-                  <span>
-                    <strong>My school</strong>
-                    <small>{homeSchool.name}</small>
-                  </span>
-                </Link>
-              ) : (
-                <Link className="home-scope" to="/schools">
-                  <School aria-hidden="true" size={20} strokeWidth={2} />
-                  <span>
-                    <strong>Find your school</strong>
-                    <small>Search every campus</small>
-                  </span>
-                </Link>
-              )}
-            </li>
-            <li>
-              <Link
-                className="home-scope"
-                to="/events"
-                search={{ scope: "online", format: "online" }}
-              >
-                <Globe aria-hidden="true" size={20} strokeWidth={2} />
-                <span>
-                  <strong>Online</strong>
-                  <small>Play from anywhere</small>
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link className="home-scope" to="/events">
-                <MapPinned aria-hidden="true" size={20} strokeWidth={2} />
-                <span>
-                  <strong>Nationwide</strong>
-                  <small>All public events</small>
-                </span>
-              </Link>
-            </li>
-          </ul>
         </section>
+        <ul className="home-scopes" aria-label="Browse events">
+          <li>
+            {homeSchool ? (
+              <Link
+                className="home-scope home-scope--current"
+                to="/events"
+                search={{ scope: "my-school", school: homeSchool.slug }}
+              >
+                <School aria-hidden="true" size={20} strokeWidth={2} />
+                <span>
+                  <strong>My school</strong>
+                  <small>{homeSchool.name}</small>
+                </span>
+              </Link>
+            ) : (
+              <Link className="home-scope" to="/schools">
+                <School aria-hidden="true" size={20} strokeWidth={2} />
+                <span>
+                  <strong>Find your school</strong>
+                  <small>Search every campus</small>
+                </span>
+              </Link>
+            )}
+          </li>
+          <li>
+            <Link
+              className="home-scope"
+              to="/events"
+              search={{ scope: "online", format: "online" }}
+            >
+              <Globe aria-hidden="true" size={20} strokeWidth={2} />
+              <span>
+                <strong>Online</strong>
+                <small>Play from anywhere</small>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link className="home-scope" to="/events">
+              <MapPinned aria-hidden="true" size={20} strokeWidth={2} />
+              <span>
+                <strong>Nationwide</strong>
+                <small>All public events</small>
+              </span>
+            </Link>
+          </li>
+        </ul>
 
         <div className="home-columns">
           <div className="home-events-column">
@@ -247,8 +262,9 @@ function HomePage() {
   );
 }
 
-// One of the home page's event previews: a panel of event rows with a link to
-// the full list, which shows the same events in the same order.
+// One of the home page's event previews: a heading over the rows, each its
+// own card, with a link to the full list, which shows the same events in the
+// same order.
 function HomeEventsSection({
   empty,
   events,
@@ -263,28 +279,28 @@ function HomeEventsSection({
   unavailable: boolean;
 }) {
   return (
-    <Surface variant="flush" aria-labelledby={id}>
-      <div className="panel__header">
+    <section className="home-events" aria-labelledby={id}>
+      <div className="home-events__header">
         <h2 id={id}>{heading}</h2>
         <Link aria-label="View all events" to="/events">
           View all
         </Link>
       </div>
       {unavailable ? (
-        <p className="panel__body muted">
+        <p className="panel muted">
           Events are unavailable right now. Please try again in a moment.
         </p>
       ) : events.length > 0 ? (
-        <div className="list directory-list home-events">
+        <div className="list list--panel directory-list">
           {events.map((event) => (
             <EventCard event={event} key={event.id} />
           ))}
         </div>
       ) : (
-        <p className="panel__body muted">
+        <p className="panel muted">
           {empty} <Link to="/events/new">Create an event.</Link>
         </p>
       )}
-    </Surface>
+    </section>
   );
 }

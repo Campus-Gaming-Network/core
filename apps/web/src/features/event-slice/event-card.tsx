@@ -9,11 +9,10 @@ import { EventCounts } from "../../components/event-counts";
 import type { EventBrowseItemDTO } from "./contracts.js";
 import { EventFacts } from "./event-facts";
 import { EventGameThumb } from "./event-game-thumb";
-import { useRenderedAt } from "./event-relative-day";
 import {
   eventLifecycleLabel,
   eventPlace,
-  eventTimeRange,
+  eventStartTime,
 } from "./presentation";
 
 /**
@@ -31,7 +30,6 @@ export function EventCard({
   /** Off on the hosting team or club page, where the host goes without saying. */
   showTeam?: boolean;
 }) {
-  const renderedAt = useRenderedAt();
   return (
     <Link
       className={directoryRowClassName}
@@ -39,10 +37,8 @@ export function EventCard({
       params={{ slug: event.slug }}
     >
       <DirectoryRow
-        action="View event"
         counts={<EventCounts event={event} />}
-        // The calendar tile shows the date, so the text gives the time.
-        detail={eventTimeRange(event, renderedAt, { startDate: false })}
+        detail={eventStartTime(event)}
         identity={
           <CalendarDate
             inProgress={event.lifecycle === "happening_now"}

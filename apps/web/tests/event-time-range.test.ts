@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import {
   eventEndTime,
+  eventStartTime,
   eventTimeRange,
 } from "../src/features/event-slice/presentation.js";
 
@@ -73,16 +74,11 @@ for (const { name, event, want } of cases) {
   });
 }
 
-test("eventTimeRange leaves the start date out for a row with a calendar tile", () => {
-  const rows = [cases[0], cases[2], cases[3], cases[5]].map(({ event }) =>
-    eventTimeRange(event, now, { startDate: false }),
+test("eventStartTime gives only the start, in the zone in force at that moment", () => {
+  const starts = [cases[0], cases[2], cases[3]].map(({ event }) =>
+    eventStartTime(event),
   );
-  assert.deepEqual(rows, [
-    "7:00 PM – 9:00 PM CDT",
-    "8:00 PM – Sep 5, 12:00 AM PDT",
-    "1:30 AM EDT – 2:30 AM EST",
-    "9:00 PM – Jan 1, 2027, 1:00 AM EST",
-  ]);
+  assert.deepEqual(starts, ["7:00 PM CDT", "8:00 PM PDT", "1:30 AM EDT"]);
 });
 
 test("eventEndTime gives the end time and adds a later end date", () => {

@@ -22,9 +22,14 @@ import { logout } from "../features/event-slice/auth.functions";
 import { getPublicRuntimeConfig } from "../server/public-origin.functions";
 import { sessionEndedEvent } from "../session-ended";
 import appCSS from "../styles.css?url";
-// Only the wordmark uses Rubik, so only its one face (ExtraBold Italic, Latin)
-// is bundled; it is served from this site, as the CSP's font-src requires.
-import rubikCSS from "@fontsource/rubik/latin-800-italic.css?url";
+import fontsCSS from "../fonts.css?url";
+// The Latin files every page uses, preloaded so the text paints in its own
+// font the first time (fonts.css sets font-display: block).
+import interLatin400 from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
+import interLatin600 from "@fontsource/inter/files/inter-latin-600-normal.woff2?url";
+import interLatin700 from "@fontsource/inter/files/inter-latin-700-normal.woff2?url";
+import rubikLatin700 from "@fontsource/rubik/files/rubik-latin-700-normal.woff2?url";
+import rubikLatin800Italic from "@fontsource/rubik/files/rubik-latin-800-italic.woff2?url";
 import componentsCSS from "../components.css?url";
 
 const siteName = "Campus Gaming Network";
@@ -88,7 +93,20 @@ export const Route = createRootRoute({
       { rel: "manifest", href: "/site.webmanifest" },
       { rel: "stylesheet", href: appCSS },
       { rel: "stylesheet", href: componentsCSS },
-      { rel: "stylesheet", href: rubikCSS },
+      { rel: "stylesheet", href: fontsCSS },
+      ...[
+        interLatin400,
+        interLatin600,
+        interLatin700,
+        rubikLatin700,
+        rubikLatin800Italic,
+      ].map((href) => ({
+        rel: "preload",
+        href,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous" as const,
+      })),
     ],
   }),
   component: RootComponent,

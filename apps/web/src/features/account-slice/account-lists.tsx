@@ -13,9 +13,8 @@ import {
   eventLifecycleLabel,
   eventRSVPLabel,
   eventRSVPTone,
-  eventTimeRange,
+  eventStartTime,
 } from "../event-slice/presentation";
-import { useRenderedAt } from "../event-slice/event-relative-day";
 import { teamRoleLabel } from "../team-slice/presentation";
 import {
   dashboardEventLimit,
@@ -47,7 +46,6 @@ export function AccountEventSection({
   showAll?: boolean;
   variant: "created" | "followed" | "interested" | "rsvp";
 }) {
-  const renderedAt = useRenderedAt();
   const shown = showAll ? events : events.slice(0, dashboardPreviewCount);
   // The API cuts each list off at its limit, so a full list may be longer.
   const total =
@@ -71,12 +69,8 @@ export function AccountEventSection({
                 params={{ slug: event.slug }}
               >
                 <DirectoryRow
-                  action="View event"
                   counts={<EventCounts event={event} />}
-                  // The calendar tile shows the date, so the text gives the time.
-                  detail={eventTimeRange(event, renderedAt, {
-                    startDate: false,
-                  })}
+                  detail={eventStartTime(event)}
                   identity={
                     <CalendarDate
                       inProgress={event.lifecycle === "happening_now"}
@@ -146,7 +140,6 @@ export function AccountTeamList({ teams }: { teams: AccountTeamDTO[] }) {
           params={{ slug: team.slug }}
         >
           <DirectoryRow
-            action="View team"
             counts={
               <small className="directory-row__count">
                 <Users aria-hidden="true" size={14} strokeWidth={1.75} />

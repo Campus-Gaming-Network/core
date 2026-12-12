@@ -33,7 +33,7 @@ export function SpecimenNote({ children }: { children: ReactNode }) {
  * The event page's RSVP panel, as markup. The real form is private to the
  * event route and sends the answer to a server function, so this repeats its
  * structure and classes with nothing wired up. `interactive` lets the choice
- * be pressed to see each answer's color.
+ * be pressed, to see each answer and the Going confirmation.
  */
 export function RsvpPanel({
   answer,
@@ -117,10 +117,17 @@ export function RsvpPanel({
           </form>
         </>
       )}
-      <p className="rsvp-help">
-        <Mail aria-hidden="true" size={14} strokeWidth={1.75} />
-        Going RSVPs get a confirmation email with a calendar file.
-      </p>
+      {chosen === "yes" && !ended && !signedOut ? (
+        <p className="connection-banner">
+          <Check aria-hidden="true" size={18} strokeWidth={2.5} />
+          You&apos;re going. We emailed you a confirmation with a calendar file.
+        </p>
+      ) : (
+        <p className="rsvp-help">
+          <Mail aria-hidden="true" size={14} strokeWidth={1.75} />
+          Answer yes and we will email you a confirmation with a calendar file.
+        </p>
+      )}
     </section>
   );
 }

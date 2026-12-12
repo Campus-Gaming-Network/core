@@ -54,7 +54,7 @@
       min-height: 2.75rem;
       align-items: center;
       gap: var(--space-3);
-      border-radius: var(--radius-small);
+      border-radius: var(--radius-control);
       padding: var(--space-2) var(--space-3);
       color: var(--color-text);
       font-size: var(--text-md);
@@ -72,7 +72,7 @@
 
       &[aria-current="page"] {
         background: var(--color-tag);
-        color: var(--color-tag-text);
+        color: var(--color-link);
 
         svg {
           color: currentColor;

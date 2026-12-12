@@ -8,90 +8,189 @@ the source-of-truth product, API, database, permission, or roadmap documents.
 
 ## Approved direction
 
-The October 2026 redesign rebuilt every public page on the CGN design handoff
-v3 (`CGN_Design_Handoff/STYLE_GUIDE.md` and its reference sheets; sheets 11,
-10, and 09 take precedence, then 08 and 12, then 05-07). It changed
+In December 2026 the web app moves to the new Campus Gaming Network brand
+(#387). The mockups are the design canvas "CGN example pages"
+(https://claude.ai/artifact/8Xpa4iWr83RLKx7RoucMTc): one desktop board per
+route and state, a "Mobile (375px)" page, and the shared components. It
+replaces the October 2026 direction, which followed the design handoff v3
+(`CGN_Design_Handoff/STYLE_GUIDE.md`). Like that redesign it changes
 presentation only: routes, loaders, server functions, form fields, native
 form fallbacks, and permissions are unchanged. Mockup features the product
-does not have (clubs, tournament brackets and registration, recruiting,
-header search, counts the API does not return) are tracked as issues, not
-drawn as placeholders: see #61, #62, #246-#272, and #215-#216.
+does not have are tracked as issues, not drawn as placeholders.
+
+#387 restyled the site in passes, in one pull request. Foundation,
+Components, Phones, and Shell below describe the design. Patterns and the
+sections after it describe each page; their entries were rewritten where
+#387 changed a page, and where one still conflicts with this section, this
+section wins.
 
 ### Foundation
 
-- One display face, Rubik ExtraBold Italic (`--font-display`), bundled from
-  `@fontsource/rubik` with only that face and served from the site. It is
-  kept to short text the site writes itself: the header wordmark, the home
-  page headline and section headings, and the day number on date tiles.
-  Names people enter keep the body font, since the Latin-only subset would
-  fall back mid-word on accented letters.
 - Light mode only. Tokens are the first `:root` block of
-  `apps/web/src/styles.css` and are listed on `/styleguide`: a `#f8f8f8`
-  canvas, white panels, near-black text (`#0b0c0c`), muted text (`#505a5f`),
-  hairline borders (`#d8dadb`), control edges at 3:1 or better against white
-  (`#6f777b`, and `#767f84` for pills and tags), blue actions (`#0057d9`, `#0046b5` on hover),
-  blue underlined links (`#1a68ac`), a yellow focus ring with a near-black
-  outer edge, green for success states only, and red for errors and
-  destructive actions. A flat navy (`--color-identity`) is the generated
-  identity color for banners and team tiles. A school without a logo shows a
-  two-letter monogram (`schoolMonogram`) on one of ten pale tones fixed by its
-  slug (`schoolTone`, `data-school-tone`). The tones are not the school's
-  colors, and none is red or green.
-- Spacing is a 4px scale (`--space-1` to `--space-7`); type is 16px body,
-  14px secondary, 19px section headings, and 26-32px page titles
-  (`--text-*`). Panels use 8px corners, controls and identity tiles 6px, and
-  tags 4px. There are no gradients, and shadows only on menus and dialogs.
-- A colored edge accent (a current item's left bar, a notice's left edge, the
-  calendar tile's red top) always sits on square corners, so it is a straight
-  line rather than a curve: the element has no radius on that side.
-- Every page's `main` shares one 80rem column and gutter (16px on a phone).
+  `apps/web/src/styles.css` and are listed on `/styleguide`.
+- Neutrals: navy text (`#0b1620`), a deeper navy for the footer and the text
+  on Mint (`#08121a`), muted text (`#4e5d6b`), a pale page canvas
+  (`#f5f8fa`), white cards, hairlines (`#dce4ea`), and control edges at 3:1
+  or better against white (`#7a8a99`).
+- Azure has two values with separate jobs. Azure 600 (`#005ce6`, `#004ec2`
+  on hover) is the one blue for text, links, filled buttons, and avatars: it
+  reaches 4.5:1 on white and on the canvas. Azure 500 (`#0c6dff`) is for
+  things that are not text: the focus ring, the current-tab and current-nav
+  underline, icons, and the brand mark.
+- Mint (`#00ffcc`) marks a connection between the viewer and an event or
+  group, and nothing else: the GOING badge, the "You're going"
+  confirmation, and a club page's "You're listed on CGN as a member"
+  banner. It is always a fill with navy text, a darker mint edge
+  (`#00a383`), and, on the confirmation, a check mark. It is never a text
+  color.
+- Status colors: success green (`#0b6b3a` on `#e3f9ec`); danger red
+  (`#c8102e`, text `#a50e26`, tint `#fdecee`) for errors and destructive
+  actions; a light-blue info tint (`#ebf3ff`, edge `#b2d1ff`). "Happening
+  now" is a green band with navy text. Live red (`#e5243b`) is reserved for
+  a livestream tied to an event, which the product does not have, so it is
+  not used.
+- Type: Inter for body text and controls (400, 600, and 700); Rubik 700
+  upright (`--font-heading`) for page titles and the home page's section
+  headings; Rubik ExtraBold Italic (`--font-display`) for the "CGN" wordmark
+  and the day number on date tiles. All are bundled with `@fontsource` and
+  served from the site (`font-src 'self'`). Inter and Rubik 700 include
+  their latin-ext files, which a browser fetches only for a page that needs
+  them, so an event or team name with accents stays in one font. The
+  ExtraBold Italic is Latin only, so it is kept to text the site writes.
+  The faces are declared in `apps/web/src/fonts.css` with
+  `font-display: block`, and the root route preloads the Latin files, so
+  text never paints in a fallback font and then changes.
+- Corners: cards 24px (20px on a phone), dialogs 20px, buttons, inputs, and
+  date tiles 12px, game covers 8-14px by size. Tags, badges, filter chips,
+  and tokens are fully rounded pills. A colored edge accent sits on square
+  corners or is a full 1px border, never a thick one-sided border on a
+  rounded element.
+- Cards do not nest borders: a list inside a card separates its rows with
+  hairlines, and only a list that stands alone on the page gives each row its
+  own card.
+- Game covers are upright portrait art at 3:4, never tilted, cropped into a
+  landscape band, or set on a plate.
+- A school without a logo shows a two-letter monogram (`schoolMonogram`) on
+  one of ten pale tones fixed by its slug (`schoolTone`,
+  `data-school-tone`). The tones are not the school's colors, and none is
+  red or green.
+- Spacing stays on the 4px scale (`--space-*`). No gradients; shadows only on
+  menus and dialogs.
+
+### Components
+
+- **Buttons:** primary is Azure 600 with white text; secondary is white with
+  a navy edge; a destructive action is white with a red edge and red text.
+  A solid red fill is used only for the final confirm inside a dialog.
+  Buttons and text fields are 48px tall, with a 1.5px edge, so a field and
+  its button line up in a row; a small button is 32px (40px on a coarse
+  pointer).
+- **Tags** come in four kinds that look different from one another:
+  - a static tag (event type, audience, game): a gray pill, not
+    interactive;
+  - a filter chip: a pill with a control-colored edge, navy-filled with a
+    check mark when selected (`aria-pressed`);
+  - a removable token for an applied filter or a picked value: a light-blue
+    pill with a labelled remove button ("Remove Street Fighter 6");
+  - a status badge (`StatusLabel`): small uppercase text on a filled pill,
+    in navy (Full), info blue, success green, Mint (Going), danger red
+    (Cancelled), or a quiet gray.
+- **Event row:** a four-column grid of the date tile, the first game's
+  cover, the details, and an arrow. The details are the title with its
+  badges, one line with the time and place, and one line with the tags and
+  the going count. The whole row is the link, so it has no "View event"
+  button. Inside a card the row drops its own border and background.
+- **Confirm dialogs:** a white panel over a dark scrim, the heading as a
+  question, one sentence on the consequence, and the buttons at the right:
+  the cancel label names what is kept ("Keep event"), the confirm label
+  repeats the action ("Yes, cancel event").
+- **The connection banner** (`.connection-banner`): the Mint "You're going"
+  message with a check mark, under the RSVP buttons once the viewer has
+  answered Going. Before that, a muted line says a Going answer gets a
+  confirmation email. The RSVP buttons fill Azure for whichever answer is
+  chosen.
+
+### Phones
+
+Below 42rem:
+
+- The event row keeps the date tile and the details, and drops the cover and
+  the arrow. Badges sit above the title, and the title wraps to two lines.
+- Two-column pages stack: identity, the facts, the actions (RSVP, Join,
+  Follow), then the supporting cards.
+- The events filters are a page of their own: a plain form that submits to
+  the list, with Clear all and "Show N events" pinned to the bottom. With
+  JavaScript it may open over the list. Not built yet: #387 left the filter
+  toolbar as it is, wrapping on a phone.
+- Confirm dialogs open as sheets from the bottom, with full-width stacked
+  buttons and the confirm on top.
+- A row with actions (members, co-organizers, invitations) puts its buttons
+  on their own line under the name, at equal widths.
+- The header shows the brand, notifications, and a Menu button; the menu is
+  a disclosure that pushes the page down, holding the main links and the
+  account links.
 
 ### Shell
 
-- A dark navy header: the two-panel brand mark (`BrandMark`), the "CGN"
-  wordmark in Rubik ExtraBold Italic (the link's accessible name is "Campus
-  Gaming Network"), the global links
-  (`SiteNavigation`: Home, Events, Teams, Clubs, Schools; the current one has a 3px
-  light-blue underline), and Log in and Sign up or the account menu at the
-  right. Below 42rem the links collapse behind a Menu button. Clubs and People
-  join the list only when those pages exist (#261, #216). The label stays
-  "Schools", matching the routes and data, rather than the mockups'
-  "Universities".
-- A white footer with the brand, a footer navigation list, and icon links to
-  CGN's own social accounts. The accounts are one list in
+- A white header with a hairline under it: the brand mark (`BrandMark`) and
+  the "CGN" wordmark (the link's accessible name is "Campus Gaming
+  Network"), the global links (`SiteNavigation`: Home, Events, Teams, Clubs,
+  Schools; the current one in Azure 600 with an Azure 500 underline), then
+  notifications and the account menu, or Log in and Sign up. Below 42rem the
+  links collapse behind the Menu button.
+- A deep navy footer with the brand, the footer navigation, and icon links
+  to CGN's own social accounts. The accounts are one list in
   `apps/web/src/components/site-social-links.tsx`; an empty list drops the
   icons.
+- Every page's `main` shares one 80rem column and gutter (16px on a phone).
 
 ### Patterns
 
+Updated for the December 2026 design where #387 changed a page; see the
+note under Approved direction.
+
 - **Directory pages** (`/events`, `/teams`, `/schools`): `.directory-heading`
   with the h1, a lede, and the page's one action at the right; on events the
-  scope tabs; a `FilterToolbar` directly over the results; the results as one
-  white panel of `DirectoryRow`s; Previous and Next as small
+  scope tabs; a `FilterToolbar` directly over the results; the results as a stack
+  of `DirectoryRow` cards; Previous and Next as small
   secondary buttons. The directories have no left column. The results sit in a
   labelled `DirectoryResults` region: while a filter or page change loads for
   more than 200 ms it is `aria-busy`, softened, with a thin sweep (static under
   reduced motion). After Previous or Next the region scrolls into view and takes
   focus, and "/" outside a text field focuses the first search field.
-- **Directory row** (`DirectoryRow`): an identity tile (calendar date, team
-  initial, or school logo or monogram; the calendar date is a white tile with a red top
-  edge), on event rows the first game's portrait cover at a
-  fixed 3:4 size or a controller tile (it stands for the games, so event rows
-  list no game names as tags; its alt text names them; team rows show the
-  same picture as decoration beside their game tags), the name as a blue underlined link, a
-  time line, a muted line with the host and the place's name (the street address is left to the detail page; a school's own page leaves out the host), tags, counts ("0 interested" is left out; school rows show teams, upcoming events, and members, each with an icon, leave out any count that is zero, and show none when they cannot be read; the school page header follows the same rule), and a small blue
-  action link with an arrow ("View event →"). The whole row is one link. Event times give the date once for a
-  one-day event, the year only outside the current year, and the time zone
-  once unless it changes during the event. It lays out by the width of its list: in
-  columns from 60rem, the action beside the name from 30rem, and the action
-  under the rest below that.
-- **Tags** (`StatusLabel`): small tinted labels with no icons. An event's type
-  is blue, Free and "Happening now" green, Full red, and audience, games, and
-  plain facts neutral gray. The event format is said in the location line.
-- **Detail pages** (event, school, team): breadcrumbs, then `DetailHero`
-  (a navy band with the logo or initial, the page's one h1 and its supporting
-  lines, and at the right either the primary game's portrait cover at its own
-  size or the page's actions). Each fact is said once. The event hero holds
+- **Directory row** (`DirectoryRow`): an identity tile (a light-blue
+  calendar date, a team initial, or a school logo or monogram), on event rows
+  the first game's portrait cover at a fixed 3:4 size or a controller tile
+  (it stands for the games, so event rows list no game names as tags; its
+  alt text names them), the copy, and an arrow. The copy is the name in navy
+  with its status badges beside it, an event's start time, a muted line with the host
+  and the place's name (the street address is left to the detail page; a
+  school's own page leaves out the host), and one line of tags and counts
+  ("0 interested" is left out; school rows show teams, upcoming events, and
+  members, each with an icon, leave out any count that is zero, and show none
+  when they cannot be read; the school page header follows the same rule).
+  The whole row is one link, so it has no action text; hovering underlines
+  the name. An event row gives only the start time and its zone, since the
+  calendar tile has the date and the event page has the end. The event page's
+  time gives the date once for a one-day event, the year
+  only outside the current year, and the time zone once unless it changes
+  during the event. A list that stands alone on the page gives each row its
+  own card; inside a card rows are split by hairlines. Below 30rem of list
+  width the cover and arrow drop out, the badges sit above the name, and the
+  name wraps to two lines. The browse API does not return the viewer's RSVP,
+  so rows show no Going badge, and cost is left to the event page.
+- **Tags** (`StatusLabel`): with no tone, a gray pill for a fact (event
+  type, audience, a game). With a tone or lifecycle status, a badge in
+  small capitals: Upcoming info blue, "Happening now" green, Full navy
+  (`strong`), the viewer's Going Mint (`mint`), Cancelled danger. Applied
+  directory filters are light-blue tokens; an on date shortcut or toggle is
+  navy with a check. The event format is said in the location line.
+- **Detail pages** (event, school, club, team): `DetailHero` (a white band
+  that meets the site header, with a hairline under it: the breadcrumbs, the
+  page's picture, its one h1 in Rubik 700 and its supporting lines, and the
+  page's actions at the right). The picture is the event's first game's
+  portrait cover when it has one, else the logo or initial; a cover that
+  fails to load gives way to the logo. Each fact is said once. The event hero holds
   the status, the title, and one line with the event type, host, and school,
   with Edit event and Tournament settings as actions for organizers. Below it,
   a tournament has its section `Tabs`; a regular event has none. The body is
@@ -100,7 +199,8 @@ drawn as placeholders: see #61, #62, #246-#272, and #215-#216.
   the online link or a note that it is shared with people who are going,
   each game with its cover as the icon, cost with the payment note and link,
   audience, tournament format and external bracket, going or registered
-  counts, then the RSVP or registration controls and the event link) comes
+  counts with a bar for how full a capped event is, then the RSVP or
+  registration controls and the event link) comes
   first in the page, so a phone shows it under the hero, and sits sticky in
   a 22rem side column on wide screens. The main column holds About, Who's
   going or the entrants, requests, Organizers, Updates, Cancel this event
@@ -114,17 +214,24 @@ drawn as placeholders: see #61, #62, #246-#272, and #215-#216.
 - **Home**: for a signed-in viewer, a left column (`DirectorySidebar`: "Your
   school" and "Schools you follow", long names ending in an ellipsis; no
   section links, since the header is the one global navigation), then a
-  welcome panel with three event shortcuts (My school or Find your school,
-  Online, Nationwide), then "Events this week" and "More events" beside popular schools, "Popular
+  welcome panel, three event shortcuts under it (My school or Find your
+  school, Online, Nationwide, as white tiles with Azure icons), then "Events this
+  week" and "More events" (each a Rubik heading over one card per event row)
+  beside popular schools, "Popular
   games" (hidden when no game has an upcoming public event), and a "Host
   something" panel. The school page's side column shows "Popular games at
-  \<school>" under About, on the same terms. Its header shows the school's teams, upcoming events, and members under the location, leaving out any that are zero, or nothing when the counts cannot be read. A visitor gets no left column. There is no
-  marketing hero or "How it works" row.
+  \<school>" under About, on the same terms. Its header shows the school's teams, upcoming events, and members under the location, leaving out any that are zero, or nothing when the counts cannot be read. A visitor gets no left column, and the welcome
+  becomes a white band across the page under the header with a large Rubik
+  title and the Rocket League and Valorant covers beside it; a screen under
+  52rem leaves the covers out. There is no other marketing art or "How it
+  works" row.
 - **Create and edit forms** (events, teams): breadcrumbs, a sticky numbered
   section nav at the left from 64rem (plain in-page links, not a stepper), and
-  one 48rem column with the heading and a sectioned white form whose sections
-  are divided by rules. The form ends in an action bar: Cancel at the left and
-  the primary action at the right. There is no live preview (#256).
+  one 48rem column with the heading and the form. The section nav is a
+  card. The event form (`sectioned-form--cards`) gives each section its own
+  card and ends with Cancel at the left and the primary action at the right
+  under the last one; shorter sectioned forms stay one card whose sections
+  are divided by rules and end in an action bar. There is no live preview (#256).
 - **Settings and account**: a left "Account settings" nav (Profile, Account,
   Delete account) beside the page, a row of links above it on a phone. Only
   existing sections are listed (#249-#251 track the rest). Deleting the
@@ -133,8 +240,11 @@ drawn as placeholders: see #61, #62, #246-#272, and #215-#216.
   a failed native submission returns there.
 - **Authentication**: one centered column: h1, lede, a white form panel,
   a full-width blue submit, and secondary links below.
-- **Text pages** (About, FAQ, Support, Terms, Privacy): `main.prose` at a
-  46rem measure.
+- **Text pages** (FAQ, Support, Terms, Privacy): `main.prose` at a 46rem
+  measure.
+- **About**: a dark band that meets the site header holds the h1 and the
+  lede; a centered column under it has the text sections, four linked
+  cards for what you can do, and a donation card with its button.
 - **States**: notices are tinted bars with a colored left edge and an icon;
   `Callout` is a light-blue note with a blue left edge; error summaries are
   red-framed white boxes that link to each invalid field; empty and
@@ -306,14 +416,22 @@ drawn as placeholders: see #61, #62, #246-#272, and #215-#216.
   password, resend verification, wait); expired verification and reset links
   offer a new one.
 - **Team page**: the membership panel is titled for the viewer ("Join this
-  team" or "Your membership"), and Transfer ownership sits in its own
-  red-edged block apart from the captain list.
+  team" or "Your membership"), and Transfer ownership sits under a red
+  rule apart from the captain list (a rule, not a box, since it is inside
+  the manage card). On a phone each member's actions take their own line
+  under the name at equal widths, as do the event's co-organizer actions.
+  The create form gives each section its own card, as the event form does.
 - **Profiles and account**: profiles never show a filler bio or a raw ID; an
   empty bio is a prompt on your own profile and absent for others, and a
   missing school reads "No home school listed". The account page lists
   upcoming RSVPs, then upcoming events marked "I'm interested", then
   followed-school events, followed schools, and teams. Account empty states
   pair the message with one secondary action.
+- **Profile, people, and notifications**: a profile opens on the same white
+  band as the detail pages. A people page's list stands alone, so each
+  person is a card; a people preview inside a card keeps hairlines. An
+  unread notice is a white card with a bold title, an Azure dot, and a
+  "New" badge; a read notice sits on the canvas color with a plain title.
 - **Home and school pages**: the event list rules and the home page's two
   sections are in [01 — Product](./01-product.md#discover). A wordmark logo stays out of square tiles and shows wide in the
   school page's About card.
@@ -339,7 +457,7 @@ status column says which already exist and where.
 | `FilterToolbar`    | Search fields, filter buttons that show their value, Clear filters   | Built: `apps/web/src/components/filter-toolbar.tsx` (`FilterForm`, `FilterSelect`, `FilterToggle`, `LockedFilter`, `ClearFiltersLink`, `NoScriptFilterSearch`) and `search-filter.tsx` (`SearchFilter`); used on the event, team, and school directories |
 | `DirectorySidebar` | Section links, the viewer's home school, and followed schools        | Built: `apps/web/src/components/directory-sidebar.tsx`; used by `/` only, with its data from `loadDirectorySidebar` in `apps/web/src/features/account-slice/account.functions.ts`                                                                        |
 | `EventRow`         | Calendar-tile date, lifecycle label, event facts, `View event`       | Built as `EventCard` on `DirectoryRow`: `apps/web/src/features/event-slice/event-card.tsx`; the account dashboard uses `DirectoryRow` too                                                                                                                |
-| `DetailHero`       | Navy band with logo or monogram, the h1, and a game cover or actions | Built: `apps/web/src/components/detail-hero.tsx`; used on event, school, and team pages                                                                                                                                                                  |
+| `DetailHero`       | White band with a game cover, logo, or monogram, the h1, and actions | Built: `apps/web/src/components/detail-hero.tsx`; used on event, school, and team pages                                                                                                                                                                  |
 | `FormSectionNav`   | Numbered, sticky in-page links to a long form's sections             | Built: `apps/web/src/components/form-section-nav.tsx`; used on the event and team forms                                                                                                                                                                  |
 | `StatusLabel`      | Text plus color for event, account, invitation, and request state    | Built: `apps/web/src/components/status-label.tsx` as `.tag`: neutral, or `tone` info, success, warning, or danger, with lifecycle tones from `status`                                                                                                    |
 | `Avatar`           | Deterministic generated identity with accessible fallback initials   | Built: `apps/web/src/components/avatar.tsx`                                                                                                                                                                                                              |
@@ -475,7 +593,8 @@ documents are updated and their contracts are implemented:
 - The event header's panel asks "Are you going?" above the choices.
 - Choices are one row of three submit buttons: Going (`yes`), Maybe
   (`maybe`), and Can't go (`no`). The chosen one carries `aria-pressed` and is
-  filled: Going green, Maybe blue, Can't go gray.
+  filled in Azure whichever it is; a Going answer adds the Mint "You're
+  going" confirmation under the buttons.
 - Going counts toward capacity; Maybe and Can't go do not.
 - A full event blocks a new Going response but does not prevent an existing
   Going attendee from changing their response. An ended event disables every
@@ -551,7 +670,10 @@ documents are updated and their contracts are implemented:
   stack, so the round-by-round list and the bracket can't disagree. A
   first-round bye shows as its entrant on a dashed card. Each match is one
   link to its page, named with both sides, their seeds and scores, and the
-  outcome.
+  outcome. A match being played has a navy "In progress" badge on its top
+  edge, which keeps it the same height as the rest; the viewer's next-match
+  card says "In progress" the same way and has an Azure edge. Live red is
+  not used, since matches have no livestream.
 - A match's page (`/events/:slug/matches/:id`) shows both sides, the score,
   the status, and where the winner goes. Organizers get two native forms
   there: the winner and both scores, or a walkover naming who advances. A
@@ -604,8 +726,8 @@ documents are updated and their contracts are implemented:
 - Primary actions remain at least 44 CSS pixels high on coarse pointers.
 - Two-column detail layouts stack in reading order: identity, actions, details,
   supporting panels.
-- Event rows keep the date, title, status, and `View event` readable without
-  truncating the title to an unexplained value.
+- Event rows keep the date, title, and status readable at 320 CSS pixels; a
+  long title wraps to two lines before it is cut off.
 - Filters wrap or stack; they do not create an internal horizontal scroller.
 - Tables use a deliberately responsive row layout or a bounded table scroller.
 - Server-rendered controls are not used until hydration and router navigation
@@ -615,8 +737,10 @@ documents are updated and their contracts are implemented:
 
 - One `main` landmark and one visible `h1` per route.
 - Route changes focus the new page heading.
-- Visible focus remains at least as prominent as the yellow and near-black
-  focus ring.
+- Visible focus is a 3px Azure 500 ring with a 2px gap (drawn inside the box
+  where a parent clips it), at 3:1 or better against what surrounds it.
+  `tests/design-token-contrast.test.ts` checks every token pair the site
+  draws.
 - Menus, tabs, dialogs, and form errors are keyboard accessible.
 - Status is never expressed by color alone.
 - All informative images have useful alternative text; decorative imagery is

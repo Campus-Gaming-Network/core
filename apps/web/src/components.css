@@ -6,14 +6,22 @@
    rule here is in the components layer that styles.css declares. */
 
 @layer components {
+  /* A directory row: the identity tile, an optional picture (an event's
+     game cover), the copy, and an arrow. The copy is the name with its
+     status badges, a time line, a muted host or place line, and one line of
+     tags and counts. The whole row is the link. */
   .directory-row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: var(--space-1) var(--space-4);
-    padding: var(--space-4);
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
     color: var(--color-text);
     text-decoration: none;
+
+    &:not(:has(.directory-row__media)) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
   }
 
   .list:has(> .directory-row),
@@ -21,28 +29,24 @@
     container-type: inline-size;
   }
 
-  .directory-row__identity {
-    grid-row: 1 / span 4;
-  }
-
-  .directory-row__media {
-    display: none;
-  }
-
   .directory-row__copy {
     display: grid;
     min-width: 0;
-    gap: 0.125rem;
+    gap: 0.25rem;
+  }
+
+  .directory-row__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
   }
 
   .directory-row__name {
-    color: var(--color-link);
-    font-size: var(--text-md);
+    color: var(--color-text);
+    font-size: 1.0625rem;
     font-weight: 700;
-    line-height: 1.35;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
+    line-height: 1.3;
   }
 
   .directory-row__detail,
@@ -59,21 +63,19 @@
   .directory-row__tags {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-1) var(--space-2);
     margin-top: var(--space-1);
   }
 
   .directory-row__counts {
-    display: flex;
+    display: inline-flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-3);
-    color: var(--color-muted);
     font-size: var(--text-sm);
+    font-weight: 600;
   }
 
-  /* A single count with its icon (a team's members). An event's going and
-     interested counts (`.event-counts`) stay separate items in the
-     column. */
   .directory-row__counts > small:not(.event-counts),
   .directory-row__count {
     display: inline-flex;
@@ -83,27 +85,10 @@
     white-space: nowrap;
   }
 
-  /* The action reads as a text link with an arrow, not a button; the whole
-     row is the link it names. */
-  .directory-row__action {
-    display: inline-flex;
-    width: fit-content;
-    align-items: center;
-    gap: var(--space-1);
-    justify-self: start;
-    margin-top: var(--space-2);
-    color: var(--color-link);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
-    white-space: nowrap;
-
-    svg {
-      flex: none;
-      transition: transform 120ms ease;
-    }
+  .directory-row__arrow {
+    flex: none;
+    color: var(--color-muted);
+    transition: transform 120ms ease;
   }
 
   .directory-row {
@@ -114,110 +99,72 @@
 
     @media (hover: hover) {
       &:hover {
-        background: #fbfbfb;
+        background: var(--color-canvas);
       }
 
       &:hover .directory-row__name {
-        color: var(--color-link-hover);
+        color: var(--color-link);
+        text-decoration: underline;
         text-decoration-thickness: 2px;
+        text-underline-offset: 0.18em;
       }
 
-      &:hover .directory-row__action {
-        color: var(--color-link-hover);
-        text-decoration-thickness: 2px;
-      }
-
-      &:hover .directory-row__action svg {
+      &:hover .directory-row__arrow {
+        color: var(--color-link);
         transform: translateX(2px);
       }
     }
+  }
 
-    &:active .directory-row__action {
-      color: var(--color-text);
+  /* A list that stands alone on the page (a directory, the home page's
+     events) gives each row its own card. Inside a card, rows keep the
+     list's hairlines, so borders never nest. */
+  :is(.list--panel, .directory-page .list):has(> .directory-row) {
+    gap: var(--space-3);
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+
+    > .directory-row {
+      border: 1px solid var(--color-card-border);
+      border-radius: var(--radius-panel);
+      background: var(--color-surface);
     }
   }
 
-  /* A medium list (the home page's events column, a detail page's main
-     column): the action sits at the right of the name, and the tags and
-     counts share one line under it. */
-  @container (min-width: 30rem) and (max-width: 59.99rem) {
-    .directory-row {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+  /* A phone-width list: the date tile and the copy. The cover and arrow go,
+     badges sit above the name, and a long name wraps to two lines. */
+  @container (max-width: 29.99rem) {
+    .directory-row,
+    .directory-row:not(:has(.directory-row__media)) {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-3) var(--space-4);
+      padding: var(--space-4);
     }
 
-    .directory-row__identity {
-      grid-row: 1 / span 3;
+    .directory-row__media,
+    .directory-row__arrow {
+      display: none;
     }
 
-    .directory-row__copy,
-    .directory-row__tags,
-    .directory-row__counts {
-      grid-column: 2;
-    }
-
-    .directory-row__action {
-      grid-column: 3;
-      grid-row: 1;
-      align-self: start;
-      margin-top: 0;
-    }
-  }
-
-  @container (min-width: 60rem) {
-    .directory-row {
-      grid-template-columns:
-        auto auto minmax(0, 1fr) minmax(9rem, 13rem)
-        minmax(6.5rem, 8rem) auto;
-      align-items: center;
-      padding-block: var(--space-3);
-
-      &:not(:has(.directory-row__media)) {
-        grid-template-columns:
-          auto minmax(0, 1fr) minmax(9rem, 13rem)
-          minmax(6.5rem, 8rem) auto;
-      }
-    }
-
-    .directory-row__identity {
-      grid-row: auto;
-    }
-
-    .directory-row__media {
-      display: block;
-    }
-
-    .directory-row__tags {
-      margin-top: 0;
-    }
-
-    .directory-row__counts {
-      flex-direction: column;
-      gap: 0.125rem;
-    }
-
-    .directory-row__action {
-      justify-self: end;
-      margin-top: 0;
-    }
-
-    /* A column the row leaves out keeps its track, so rows line up. Without
-       tags, the counts take the tags' track too, so "12 upcoming events"
-       stays on one line. */
-    .directory-row:not(:has(.directory-row__tags)) .directory-row__counts {
-      grid-column: -4 / -2;
-    }
-
-    .directory-row:not(:has(.directory-row__counts)) .directory-row__action {
-      grid-column: -2;
+    .directory-row__name {
+      display: -webkit-box;
+      overflow: hidden;
+      flex-basis: 100%;
+      order: 1;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
     }
   }
 
   .event-game-thumb {
     display: grid;
-    width: 3rem;
-    height: 4rem;
+    width: 3.25rem;
+    height: 4.25rem;
     place-items: center;
-    border: 1px solid var(--color-border);
+    border: 0;
     border-radius: var(--radius-small);
     background: var(--color-subtle);
     object-fit: cover;
@@ -229,20 +176,17 @@
     background: var(--color-tag);
   }
 
+  /* A light-blue tile. It clips its contents, so the today/now label
+     across the bottom follows the tile's rounded corners. */
   .calendar-date {
     display: grid;
-    width: 3.25rem;
+    width: 4rem;
     justify-items: center;
-    border: 1px solid var(--color-border-strong);
-    border-top: 4px solid var(--color-danger);
-    /* The red top edge stays straight: only the bottom corners round. The
-       tile clips its contents, so the today/now label at the bottom follows
-       the inside of the border's curve exactly. */
-    border-radius: 0 0 var(--radius-small) var(--radius-small);
+    border-radius: var(--radius-control);
     overflow: hidden;
-    padding: 0.25rem 0 0.3125rem;
+    padding: 0.5rem 0 0.4375rem;
     color: var(--color-text);
-    background: var(--color-surface);
+    background: var(--color-tag);
     line-height: 1;
   }
 
@@ -257,13 +201,13 @@
   .calendar-date__day {
     margin-top: 0.1875rem;
     font-family: var(--font-display);
-    font-size: 1.375rem;
+    font-size: 1.75rem;
     font-style: italic;
     font-weight: 800;
   }
 
   .calendar-date--large {
-    width: 4rem;
+    width: 4.5rem;
 
     .calendar-date__month {
       font-size: var(--text-xs);
@@ -293,20 +237,54 @@
     font-size: 1.75rem;
   }
 
+  /* A white band across the page under the header, drawn like the
+     header's: a spread shadow that ends at the band's bottom edge, with a
+     hairline under it. */
   .detail-hero {
+    margin-bottom: var(--space-6);
+    padding-block: var(--space-6) var(--space-7);
+    color: var(--color-text);
+    background: var(--color-surface);
+    box-shadow:
+      0 -100vmax 0 100vmax var(--color-surface),
+      0 0 0 100vmax var(--color-border);
+    clip-path: inset(0 -100vmax -1px);
+
+    @media (max-width: 42rem) {
+      padding-block: var(--space-4) var(--space-5);
+    }
+
+    /* Cancels the page's top padding, so the band meets the site header. */
+    main > &:first-child {
+      margin-top: calc(var(--space-6) * -1);
+    }
+
+    &:has(> .breadcrumbs) {
+      padding-top: var(--space-5);
+
+      @media (max-width: 42rem) {
+        padding-top: var(--space-4);
+      }
+    }
+
+    > .breadcrumbs {
+      margin-bottom: var(--space-5);
+
+      @media (max-width: 42rem) {
+        margin-bottom: var(--space-4);
+      }
+    }
+  }
+
+  .detail-hero__row {
     display: flex;
     align-items: center;
-    gap: var(--space-5);
-    margin-bottom: var(--space-5);
-    border-radius: var(--radius-panel);
-    padding: var(--space-5) var(--space-6);
-    color: var(--color-identity-text);
-    background: var(--color-identity);
+    gap: var(--space-6);
 
     @media (max-width: 42rem) {
       flex-wrap: wrap;
+      align-items: flex-start;
       gap: var(--space-4);
-      padding: var(--space-4);
     }
   }
 
@@ -318,21 +296,21 @@
     height: 5.5rem;
     place-items: center;
     overflow: hidden;
-    border: 2px solid rgb(255 255 255 / 85%);
-    border-radius: var(--radius-media);
-    color: var(--school-tone-text, var(--color-identity));
-    background: var(--school-tone, var(--color-surface));
+    border-radius: var(--radius-control);
+    color: var(--school-tone-text, var(--color-identity-text));
+    background: var(--school-tone, var(--color-identity));
     font-size: 2.25rem;
     font-weight: 800;
     letter-spacing: -0.02em;
 
     @media (max-width: 42rem) {
-      width: 3.75rem;
-      height: 3.75rem;
+      width: 4rem;
+      height: 4rem;
       font-size: var(--text-xl);
     }
 
     &:has(.school-logo) {
+      border: 1px solid var(--color-border);
       background: var(--color-surface);
     }
 
@@ -354,56 +332,31 @@
 
   .detail-hero :is(h1, h2, h3) {
     margin: 0;
-    color: var(--color-identity-text);
-    font-size: clamp(1.625rem, 3vw, var(--text-2xl));
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: clamp(1.625rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
     overflow-wrap: anywhere;
   }
 
   .detail-hero__meta {
     margin: 0;
-    color: rgb(255 255 255 / 85%);
-  }
-
-  .detail-hero a:not(.button) {
-    color: var(--color-identity-text);
-    text-decoration-color: rgb(255 255 255 / 70%);
-
-    &:focus-visible {
-      color: var(--color-text);
-      background: var(--color-focus);
-      box-shadow:
-        0 -2px var(--color-focus),
-        0 4px var(--color-text);
-      text-decoration: none;
-    }
-
-    @media (hover: hover) {
-      &:hover {
-        color: var(--color-identity-text);
-        text-decoration-color: var(--color-identity-text);
-      }
-    }
-  }
-
-  /* Tags read as light chips on the navy band; the words carry the
-     meaning. */
-  .detail-hero .tag {
-    border-color: rgb(255 255 255 / 30%);
-    color: var(--color-identity-text);
-    background: rgb(255 255 255 / 12%);
+    color: var(--color-muted);
   }
 
   .detail-hero__cover {
     flex: none;
-    width: 5.25rem;
-    height: 7rem;
-    border: 2px solid rgb(255 255 255 / 85%);
-    border-radius: var(--radius-small);
-    background: rgb(255 255 255 / 12%);
+    width: 7.5rem;
+    height: 10rem;
+    border-radius: 0.875rem;
+    background: var(--color-subtle);
     object-fit: cover;
 
     @media (max-width: 42rem) {
-      display: none;
+      width: 4.5rem;
+      height: 6rem;
+      border-radius: var(--radius-control);
     }
   }
 
@@ -420,6 +373,28 @@
 
     form {
       margin: 0;
+    }
+  }
+
+  /* The viewer's connection to an event or group, in Mint: always a fill
+     with navy text, a darker edge, and a check mark, never a text color. */
+  .connection-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    border: 1px solid var(--color-mint-edge);
+    border-radius: var(--radius-control);
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-mint-text);
+    background: var(--color-mint);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.45;
+
+    svg {
+      flex: none;
+      margin-top: 0.0625rem;
     }
   }
 
@@ -546,9 +521,9 @@
       right: var(--space-3);
       bottom: 0;
       left: var(--space-3);
-      height: 4px;
+      height: 3px;
       content: "";
-      background: var(--color-link);
+      background: var(--color-accent);
     }
 
     &:first-child[aria-current]::after {
@@ -1064,6 +1039,10 @@
       position: sticky;
       top: var(--space-5);
       display: block;
+      border: 1px solid var(--color-card-border);
+      border-radius: var(--radius-panel);
+      padding: var(--space-4);
+      background: var(--color-surface);
     }
   }
 
@@ -1122,7 +1101,7 @@
 
       &::before {
         border-color: var(--color-primary);
-        color: #fff;
+        color: var(--color-identity-text);
         background: var(--color-primary);
       }
     }
@@ -1217,8 +1196,8 @@
     @supports selector(:has(*)) {
       &:has(input:focus-visible) {
         outline: 3px solid var(--color-focus);
-        outline-offset: 0;
-        box-shadow: 0 0 0 6px var(--color-text);
+        outline-offset: 2px;
+        box-shadow: none;
       }
 
       input:focus-visible {
@@ -1523,7 +1502,8 @@
       background: Highlight;
     }
 
-    /* Detail hero: its navy field is a background. */
+    /* Detail hero: its band is a shadow, which forced colors drop, so a
+       border marks it. */
     .detail-hero {
       border: 2px solid CanvasText;
       forced-color-adjust: none;
@@ -1543,8 +1523,6 @@
       color: CanvasText;
     }
 
-    /* The hero's white title, links and chips were set for the navy field,
-       so they vanish on Canvas. Restate them in system colors. */
     .detail-hero {
       :is(h1, h2, h3) {
         color: CanvasText;
@@ -1618,7 +1596,7 @@
     .button,
     .results-heading .button,
     .directory-sidebar,
-    .directory-row__action,
+    .directory-row__arrow,
     .event-summary__action,
     .rsvp-help,
     .event-manage,
@@ -1645,6 +1623,8 @@
 
     .detail-hero {
       background: #fff !important;
+      box-shadow: none !important;
+      clip-path: none !important;
       color: #000 !important;
       border: 0.75pt solid #000 !important;
       border-radius: 0 !important;
@@ -1656,6 +1636,13 @@
 
     .detail-hero__tile {
       display: none !important;
+    }
+
+    .about-hero,
+    .about-hero * {
+      color: #000 !important;
+      background: transparent !important;
+      border-image: none !important;
     }
 
     .detail-hero,
@@ -2045,10 +2032,11 @@
       box-shadow: inset 0 0 0 1px var(--color-text);
     }
 
+    /* A filter with a value reads as an applied token: light blue. */
     &[data-active] {
-      border-color: var(--color-primary);
-      background: var(--color-primary-soft);
-      color: var(--color-primary-pressed);
+      border-color: var(--color-info-edge);
+      background: var(--color-tag);
+      color: var(--color-tag-text);
 
       .filter-pill__name {
         color: var(--color-tag-text);
@@ -2090,6 +2078,7 @@
     input[type="checkbox"] {
       width: 1.125rem;
       height: 1.125rem;
+      accent-color: var(--color-text);
     }
 
     input:focus-visible {
@@ -2100,6 +2089,29 @@
   /* The shortcuts wrap with the other filters as if they were siblings. */
   .filter-shortcuts {
     display: contents;
+  }
+
+  /* A choice that is on (a date shortcut, a toggle) fills navy, and a
+     shortcut adds a check, so "on" never rests on color alone. */
+  :is(.filter-pill--shortcut, .filter-pill--toggle)[data-active] {
+    border-color: var(--color-text);
+    color: var(--color-identity-text);
+    background: var(--color-text);
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-text);
+      }
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--color-identity-text);
+    }
+  }
+
+  .filter-pill--shortcut[data-active]::before {
+    content: "\2713" / "";
+    font-weight: 800;
   }
 
   .filter-pill--shortcut {
@@ -2375,7 +2387,7 @@
 
       &::before {
         border-color: var(--color-primary);
-        color: #fff;
+        color: var(--color-identity-text);
         background: var(--color-primary);
       }
     }
@@ -2473,8 +2485,8 @@
      It spans the tile's width, which "Tomorrow" needs at this size. */
   .calendar-date--soon .calendar-date__weekday {
     justify-self: stretch;
-    margin-bottom: -0.3125rem;
-    padding: 0.1875rem 0 0.25rem;
+    margin-bottom: -0.4375rem;
+    padding: 0.1875rem 0 0.3125rem;
     color: var(--color-identity-text);
     background: var(--color-primary);
     font-size: 0.5625rem;
@@ -2639,15 +2651,17 @@
     display: grid;
     gap: var(--space-2);
 
+    /* A picked value is a light-blue token with its remove button. */
     li {
       display: flex;
       align-items: center;
       gap: var(--space-3);
-      padding: var(--space-2) var(--space-3);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-small);
-      background: var(--color-surface);
-      font-weight: 500;
+      padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+      border: 1px solid var(--color-info-edge);
+      border-radius: var(--radius-control);
+      color: var(--color-tag-text);
+      background: var(--color-tag);
+      font-weight: 600;
     }
   }
 
@@ -2730,7 +2744,7 @@
      - Hover (pointer devices only) tints neutral surfaces with
        --color-subtle; pressing tints them one step darker. No hover or focus
        rule changes an element's size or border width, so nothing shifts.
-     - Keyboard focus: the yellow ring with a black edge. Elements that sit
+     - Keyboard focus: the Azure ring with a gap. Elements that sit
        inside an overflow-clipping parent (rows, tabs, header links, menu
        items) draw it inside their own box so it is never cut off.
      - Disabled is not-allowed (readable muted text, a dashed edge, never
@@ -2793,8 +2807,7 @@
 
   /* ---- Keyboard focus ----
      Outset ring for free-standing controls is the global one. Clipped or
-     edge-to-edge elements get the same colors drawn inside: black at the
-     edge, yellow within it. */
+     edge-to-edge elements get the same ring drawn inside their box. */
   .directory-row:focus-visible,
   .tabs__link:focus-visible,
   .form-section-nav a:focus-visible,
@@ -2802,8 +2815,8 @@
   .site-header nav button:not(.account-menu__item):focus-visible,
   .site-header nav .account-menu .account-menu__item:focus-visible {
     outline: 3px solid var(--color-focus);
-    outline-offset: -6px;
-    box-shadow: inset 0 0 0 3px var(--color-text);
+    outline-offset: -3px;
+    box-shadow: none;
   }
 
   @media (hover: hover) {
@@ -2923,7 +2936,8 @@
   input[type="checkbox"][aria-invalid="true"]:focus-visible,
   input[type="radio"][aria-invalid="true"]:focus-visible {
     outline: 3px solid var(--color-focus);
-    box-shadow: 0 0 0 6px var(--color-text);
+    outline-offset: 2px;
+    box-shadow: none;
   }
 
   .page-notice__dismiss {
@@ -3015,15 +3029,39 @@
   .confirmation-dialog {
     overscroll-behavior: contain;
 
+    /* The final confirm is the one filled red button on the site. */
+    .button--destructive {
+      border-color: var(--color-danger);
+      color: var(--color-identity-text);
+      background: var(--color-danger);
+
+      @media (hover: hover) {
+        &:hover:not([aria-disabled="true"]) {
+          border-color: var(--color-danger-dark);
+          color: var(--color-identity-text);
+          background: var(--color-danger-dark);
+        }
+      }
+    }
+
+    /* Phone: a sheet from the bottom edge. */
+    @media (max-width: 40rem) {
+      width: 100%;
+      max-width: 100%;
+      margin: auto 0 0;
+      border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: var(--space-3);
 
-      /* Phone: stacked full-width buttons, the safe choice first. */
+      /* Phone: stacked full-width buttons, the confirm on top, nearest the
+         thumb's reach from the sheet's heading. */
       @media (max-width: 40rem) {
-        flex-direction: column;
+        flex-direction: column-reverse;
 
         button {
           width: 100%;
@@ -3137,9 +3175,9 @@
 
   /* ==== Owner controls ====
      Captains first as a ruled list. Transfer ownership is its own block
-     under a red edge on square corners, so the one action that hands the
-     team away is never mistaken for the routine captain buttons above
-     it. */
+     under a red rule, so the one action that hands the team away is never
+     mistaken for the routine captain buttons above it. It stays a rule,
+     not a box, because it sits inside the manage card. */
   .team-manage {
     display: grid;
     gap: var(--space-2);
@@ -3151,20 +3189,6 @@
 
   .team-management-row .person {
     flex: 1 1 14rem;
-  }
-
-  .team-management-section--danger {
-    margin-top: var(--space-6);
-    border: 1px solid var(--color-border);
-    border-left: 4px solid var(--color-danger);
-    border-radius: 0;
-    padding: var(--space-4);
-  }
-
-  .team-management-section--danger,
-  .team-management-section--danger:not(:first-child) {
-    border-top-width: 1px;
-    padding-top: var(--space-4);
   }
 
   .team-management-section--danger h3 {
@@ -3324,37 +3348,123 @@
     }
   }
 
-  .about-section {
-    margin-bottom: 0;
-    padding-block: var(--space-5);
-    border-top: 1px solid var(--color-border);
+  /* A centered column under a dark band that meets the site header. */
+  .about-page {
+    display: grid;
+    gap: var(--space-6);
+
+    > * {
+      width: 100%;
+      max-width: 52.25rem;
+      margin-inline: auto;
+    }
 
     h2 {
-      margin-block: 0 var(--space-3);
+      margin: 0 0 var(--space-3);
+      font-size: var(--text-xl);
     }
 
-    > :last-child {
-      margin-bottom: 0;
+    p {
+      margin: 0;
+      line-height: 1.6;
+    }
+  }
+
+  .about-hero {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: calc(var(--space-6) * -1);
+    padding-block: calc(var(--space-7) * 1.5);
+    color: var(--color-identity-text);
+    /* Paints the band across the viewport in one piece. A background with a
+       spread shadow leaves a seam along the bottom when the height is a
+       fraction of a pixel. */
+    border-image: conic-gradient(var(--color-footer) 0 0) fill 0 / 0 / 0 100vmax;
+
+    @media (forced-colors: active) {
+      border-image: none;
     }
 
-    ul {
-      display: grid;
-      gap: var(--space-2);
-      padding: 0;
-      list-style: none;
+    @media (max-width: 42rem) {
+      gap: var(--space-3);
+      padding-block: var(--space-7);
+    }
+
+    h1 {
+      margin: 0;
+      color: inherit;
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.05;
+    }
+
+    .lede {
+      max-width: none;
+      color: var(--color-footer-text);
+      font-size: clamp(1.125rem, 2vw, 1.25rem);
+      line-height: 1.5;
+    }
+  }
+
+  .about-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+
+    @media (max-width: 42rem) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3);
     }
 
     li {
       margin: 0;
-      border: 1px solid var(--color-card-border);
-      border-left: 4px solid var(--color-primary);
-      border-radius: 0;
-      padding: var(--space-3) var(--space-4);
-      background: var(--color-card);
+    }
+  }
+
+  .about-card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    height: 100%;
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-panel);
+    padding: var(--space-5);
+    color: var(--color-text);
+    background: var(--color-card);
+    text-decoration: none;
+
+    span {
+      color: var(--color-muted);
     }
 
-    li + li {
-      margin-top: 0;
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-primary);
+
+        strong {
+          color: var(--color-link);
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+
+  .about-donate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+
+    > div {
+      flex: 1 1 20rem;
+    }
+
+    h2 {
+      margin-bottom: var(--space-2);
     }
   }
 
@@ -3677,7 +3787,6 @@
     overflow-wrap: anywhere;
   }
 
-  .directory-row__action,
   .directory-row__counts > span,
   .directory-row__counts .event-counts > * {
     max-width: 100%;
@@ -3960,8 +4069,7 @@
     text-decoration-style: dashed;
   }
 
-  /* On the dark header the muted gray would vanish; use its muted text
-     color. */
+  /* Disabled header links use the header's own muted color. */
   .site-header nav a[aria-disabled="true"]:not(.button, #_),
   .site-header nav button:disabled:not(.account-menu__item, #_) {
     color: var(--color-header-muted);

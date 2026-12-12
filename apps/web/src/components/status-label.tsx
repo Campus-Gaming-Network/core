@@ -3,19 +3,28 @@ import type { ReactNode } from "react";
 const lifecycleTones: Record<string, Tone> = {
   upcoming: "info",
   happening_now: "success",
-  full: "danger",
+  full: "strong",
   ended: "neutral",
 };
 
-type Tone = "neutral" | "info" | "success" | "warning" | "danger" | "admin";
+type Tone =
+  | "neutral"
+  | "info"
+  | "success"
+  | "warning"
+  | "danger"
+  | "strong"
+  | "mint"
+  | "admin";
 
 /**
- * A short tag. `status` picks the tint for an event lifecycle (`upcoming`,
- * `happening_now`, `full`, or `ended`); `tone` picks one directly. Without
- * either it is the neutral gray tag used for plain facts. `admin` marks a site
- * administrator. The words always
- * carry the meaning, so nothing rests on color alone. Styles live under
- * "Tags" in styles.css.
+ * A short tag. Without `status` or `tone` it is the gray pill for plain facts
+ * (event type, audience, a game). `status` picks the badge for an event
+ * lifecycle (`upcoming`, `happening_now`, `full`, or `ended`) and `tone` picks
+ * one directly: a badge is small capitals on a filled pill. `mint` is only for
+ * the viewer's own connection (Going), `strong` is navy (Full), and `admin`
+ * marks a site administrator. The words always carry the meaning, so nothing
+ * rests on color alone. Styles live under "Tags" in styles.css.
  */
 export function StatusLabel({
   children,

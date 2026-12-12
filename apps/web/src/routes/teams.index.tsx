@@ -248,7 +248,6 @@ function TeamsPage() {
                 params={{ slug: team.slug }}
               >
                 <DirectoryRow
-                  action="View team"
                   counts={
                     <small className="directory-row__count">
                       <Users aria-hidden="true" size={14} strokeWidth={1.75} />
