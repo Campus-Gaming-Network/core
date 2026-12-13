@@ -148,7 +148,7 @@ export function ViewerMatchCard({
       </p>
       <p className="viewer-match__when">
         {match.status === "live" ? (
-          <span className="viewer-match__live">Live now</span>
+          <span className="viewer-match__live">In progress</span>
         ) : match.scheduled_at ? (
           <time dateTime={match.scheduled_at}>
             {matchStart(match.scheduled_at, timeZone)}
@@ -263,6 +263,9 @@ function MatchCard({
       params={{ slug, matchId: match.id }}
       to="/events/$slug/matches/$matchId"
     >
+      {match.status === "live" ? (
+        <span className="bracket-match__status">In progress</span>
+      ) : null}
       {match.entrants.map((entrant, slot) => (
         <span
           className={

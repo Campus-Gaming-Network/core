@@ -192,7 +192,6 @@ function SchoolsPage() {
                     params={{ slug: school.slug }}
                   >
                     <DirectoryRow
-                      action="View school"
                       counts={
                         stats
                           ? schoolActivityCounts(stats).map(

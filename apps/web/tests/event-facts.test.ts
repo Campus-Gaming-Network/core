@@ -15,12 +15,12 @@ test("an event of type other shows no type tag", () => {
   assert.equal(
     renderToStaticMarkup(
       createElement(EventFacts, {
-        event: { event_type: "other", audience: undefined, cost: "free" },
+        event: { event_type: "other", audience: "open" },
       }),
     ),
     renderToStaticMarkup(
       createElement(EventFacts, {
-        event: { event_type: undefined, audience: undefined, cost: "free" },
+        event: { event_type: undefined, audience: "open" },
       }),
     ),
   );

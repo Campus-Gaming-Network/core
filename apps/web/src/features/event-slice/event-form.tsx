@@ -133,7 +133,7 @@ export function EventForm({
     <>
       <form
         action={mode === "create" ? createEvent.url : updateEvent.url}
-        className="form-stack event-form sectioned-form"
+        className="form-stack event-form sectioned-form sectioned-form--cards"
         method="post"
         ref={formRef}
         onInvalidCapture={(invalidEvent) => {

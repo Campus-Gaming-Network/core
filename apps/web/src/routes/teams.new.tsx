@@ -155,7 +155,7 @@ function CreateTeamForm({
     <>
       <form
         action={createTeam.url}
-        className="form-stack sectioned-form"
+        className="form-stack sectioned-form sectioned-form--cards"
         method="post"
         ref={formRef}
         onSubmit={submit}

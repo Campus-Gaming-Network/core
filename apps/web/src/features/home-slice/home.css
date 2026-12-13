@@ -10,8 +10,6 @@
   }
 
   .home-welcome {
-    display: grid;
-    gap: var(--space-2);
     border: 1px solid var(--color-card-border);
     border-radius: var(--radius-panel);
     padding: var(--space-5);
@@ -23,9 +21,8 @@
 
     h1 {
       margin: 0;
-      font-family: var(--font-display);
-      font-style: italic;
-      font-weight: 800;
+      font-family: var(--font-heading);
+      font-weight: 700;
     }
 
     .lede {
@@ -37,11 +34,89 @@
     }
   }
 
+  .home-welcome__copy {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .home-welcome__covers {
+    display: none;
+  }
+
+  /* A visitor's home page opens on a white band across the page, under the
+     header, drawn like the detail pages' band. A signed-in viewer's welcome
+     stays a card, since it sits beside the sidebar. */
+  .home-page:not(.layout-with-sidebar) .home-main > .home-welcome:first-child {
+    margin-top: calc(var(--space-6) * -1);
+    border: 0;
+    border-radius: 0;
+    padding: calc(var(--space-7) * 1.5) 0 var(--space-7);
+    box-shadow:
+      0 -100vmax 0 100vmax var(--color-surface),
+      0 0 0 100vmax var(--color-border);
+    clip-path: inset(0 -100vmax -1px);
+
+    @media (max-width: 42rem) {
+      padding: var(--space-6) 0;
+    }
+
+    @media (min-width: 52rem) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-6);
+    }
+
+    .home-welcome__copy {
+      gap: var(--space-4);
+    }
+
+    /* Two covers, one set higher than the other. Too narrow a band leaves
+       them out, and the copy keeps its width. */
+    .home-welcome__covers {
+      @media (min-width: 52rem) {
+        display: flex;
+        gap: var(--space-5);
+        padding-inline-end: var(--space-5);
+      }
+    }
+
+    .home-welcome__cover {
+      width: clamp(8rem, 14vw, 11rem);
+      height: auto;
+      aspect-ratio: 3 / 4;
+      border-radius: 1.25rem;
+      background: var(--color-subtle);
+      object-fit: cover;
+
+      &:first-child {
+        margin-top: var(--space-7);
+      }
+
+      &:last-child {
+        margin-bottom: var(--space-7);
+      }
+    }
+
+    h1 {
+      max-width: 14ch;
+      font-size: clamp(2.25rem, 6vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .lede {
+      max-width: 34rem;
+      font-size: var(--text-lg);
+    }
+  }
+
   .home-scopes {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-3);
-    margin: var(--space-3) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
 
@@ -55,16 +130,16 @@
     height: 100%;
     align-items: center;
     gap: var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-small);
-    padding: var(--space-3);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-control);
+    padding: var(--space-4);
     color: var(--color-text) !important;
-    background: var(--color-subtle);
+    background: var(--color-surface);
     text-decoration: none !important;
 
     svg {
       flex: none;
-      color: var(--color-link);
+      color: var(--color-accent);
     }
 
     > span {
@@ -73,13 +148,13 @@
     }
 
     strong {
-      font-size: var(--text-sm);
+      font-size: var(--text-md);
     }
 
     small {
       overflow: hidden;
       color: var(--color-muted);
-      font-size: var(--text-xs);
+      font-size: var(--text-sm);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -87,19 +162,19 @@
 
   .home-scope--current {
     border-color: var(--color-primary);
-    color: #fff !important;
+    color: var(--color-identity-text) !important;
     background: var(--color-primary);
 
     svg,
     small {
-      color: #fff;
+      color: var(--color-identity-text);
     }
   }
 
   @media (hover: hover) {
     .home-scope:not(.home-scope--current):hover {
-      border-color: var(--color-border-strong);
-      background: #eceae8;
+      border-color: var(--color-link);
+      background: var(--color-canvas);
     }
 
     .home-scope--current:hover {
@@ -107,8 +182,32 @@
     }
   }
 
-  .home-scope:focus-visible {
-    box-shadow: 0 0 0 6px var(--color-text);
+  .home-events {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+
+    > .panel {
+      margin: 0;
+    }
+  }
+
+  .home-events__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      letter-spacing: -0.01em;
+    }
+
+    a {
+      font-weight: 600;
+    }
   }
 
   .home-columns {
@@ -131,9 +230,8 @@
 
   .home-events-column h2,
   .home-aside h2 {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 800;
+    font-family: var(--font-heading);
+    font-weight: 700;
   }
 
   .home-aside .panel {

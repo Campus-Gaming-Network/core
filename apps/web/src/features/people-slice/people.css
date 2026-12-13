@@ -3,6 +3,24 @@
     margin-bottom: var(--space-5);
   }
 
+  /* On a people page the list stands alone, so each person is a card. In a
+     card elsewhere (a preview), the list keeps its hairlines. */
+  .people-page .people-list {
+    gap: var(--space-3);
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+
+    > li {
+      margin-top: 0;
+      border: 1px solid var(--color-card-border);
+      border-radius: var(--radius-control);
+      padding: var(--space-4);
+      background: var(--color-surface);
+    }
+  }
+
   .people-list--rows {
     grid-template-columns: minmax(0, 1fr);
   }

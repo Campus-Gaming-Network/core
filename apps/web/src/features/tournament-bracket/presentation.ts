@@ -81,7 +81,7 @@ export function matchSummary(
       ? `${entrantName(winner)} advanced on a walkover.`
       : `${entrantName(winner)} won.`
     : match.status === "live"
-      ? "Live."
+      ? "In progress."
       : "Upcoming.";
   return `${matchName(match, rounds)}: ${sides.join(" vs ")}. ${outcome}`;
 }

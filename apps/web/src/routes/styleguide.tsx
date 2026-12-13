@@ -184,9 +184,11 @@ function StyleguidePage() {
           <h2 id="styleguide-colors-title">Colors</h2>
         </div>
         <p className="styleguide-intro">
-          A warm paper canvas, near-black text, one blue for actions, and a
-          yellow accent for the brand mark and the current-page underline. Green
-          and red are reserved for state. The site has one light theme.
+          A pale canvas, navy text, and two Azures: Azure 600 for text, links,
+          and actions, and Azure 500 only for the focus ring, underlines, and
+          icons. Mint marks the viewer&apos;s connection to an event and is
+          always a fill under navy text. Green and red are reserved for state.
+          The site has one light theme.
         </p>
         <ul className="styleguide-swatches" data-tokens="color">
           {colorTokens.map((token) => (
@@ -312,8 +314,10 @@ function StyleguidePage() {
           <h2 id="styleguide-buttons-title">Buttons</h2>
         </div>
         <p className="styleguide-intro">
-          The primary button sits on a 4px ledge and presses down into it. Every
-          variant dims on hover and shows a 3px blue ring on keyboard focus.
+          Primary is Azure 600 and secondary is outlined in navy, both with 12px
+          corners. A destructive action is outlined in red; only the final
+          confirm in a dialog is filled red. Every button shows the Azure ring
+          on keyboard focus.
         </p>
         <div className="styleguide-stack">
           <Specimen
@@ -440,21 +444,30 @@ function StyleguidePage() {
           <h2 id="styleguide-labels-title">Labels</h2>
         </div>
         <p className="styleguide-intro">
-          A tag is a short fact or state. The words carry the meaning; the tint
-          only reinforces it.
+          A plain fact is a gray pill. A status is a badge: small capitals on a
+          filled pill. Mint is kept for the viewer&apos;s own connection
+          (Going). The words carry the meaning; the color only reinforces it.
         </p>
         <Specimen
           file="src/components/status-label.tsx"
           name="StatusLabel, tone"
         >
           <div className="tag-list">
-            {(["neutral", "info", "success", "warning", "danger"] as const).map(
-              (tone) => (
-                <StatusLabel key={tone} tone={tone}>
-                  {tone}
-                </StatusLabel>
-              ),
-            )}
+            {(
+              [
+                "neutral",
+                "info",
+                "success",
+                "warning",
+                "danger",
+                "strong",
+                "mint",
+              ] as const
+            ).map((tone) => (
+              <StatusLabel key={tone} tone={tone}>
+                {tone}
+              </StatusLabel>
+            ))}
           </div>
         </Specimen>
         <Specimen
@@ -480,7 +493,6 @@ function StyleguidePage() {
               event={{
                 event_type: "tournament",
                 audience: "collegiate",
-                cost: "free",
               }}
             />
           </div>
@@ -725,19 +737,16 @@ function StyleguidePage() {
           <Link to="/events">Browse all events</Link>
         </div>
         <p className="styleguide-intro">
-          Lists are compact rows on one white panel, split by hairlines, rather
-          than grids of cards. Panels group a list or a set of facts under a
-          heading.
+          A list that stands alone on the page gives each row its own card.
+          Inside a card, rows are split by hairlines, so borders never nest.
         </p>
 
         <p className="styleguide-intro">
           Event, school, and team directories share one row: an identity tile,
-          the name, a muted line with the host or school and then the location,
-          tags (an event's type in blue, Free in green, then the audience and
-          games as neutral tags), counts, and one small blue action. Rows lay
-          out by the width of their list: columns when wide, the action beside
-          the name in a narrower column, and the action under the rest on a
-          phone.
+          an event&apos;s game cover, the name with its status badges, a time
+          line, a muted host and place line, one line of tags and counts, and an
+          arrow. The whole row is the link. On a phone-width list the cover and
+          arrow drop out and the badges sit above the name.
         </p>
 
         <h3 className="styleguide-sub">Event rows</h3>
@@ -771,7 +780,6 @@ function StyleguidePage() {
               to="/schools/$slug"
             >
               <DirectoryRow
-                action="View school"
                 identity={
                   <span aria-hidden="true" className="school-directory-mark">
                     {school.name.slice(0, 1)}
@@ -797,7 +805,6 @@ function StyleguidePage() {
               to="/teams/$slug"
             >
               <DirectoryRow
-                action="View team"
                 counts={
                   <small className="directory-row__count">
                     <Users aria-hidden="true" size={14} strokeWidth={1.75} />
@@ -1061,7 +1068,7 @@ function FormsSection() {
         components.css)
       </p>
       <form
-        className="form-stack sectioned-form event-form"
+        className="form-stack sectioned-form sectioned-form--cards event-form"
         onSubmit={keepOnPage}
       >
         <FormSection
@@ -1151,9 +1158,8 @@ function NavigationSection() {
         <h2 id="styleguide-navigation-title">Navigation</h2>
       </div>
       <p className="styleguide-intro">
-        The yellow accent marks the current header link, and a blue underline
-        marks the current tab. A signed-in header swaps Log in and Sign up for
-        the account menu.
+        An Azure underline marks the current header link and the current tab. A
+        signed-in header swaps Log in and Sign up for the account menu.
       </p>
 
       <h3 className="styleguide-sub">Signed-in header</h3>
@@ -1329,18 +1335,23 @@ function DetailHeaderSection() {
 
       <h3 className="styleguide-sub">Identity banner</h3>
       <p className="styleguide-intro">
-        The generated banner at the top of an event, school, or team page: flat
-        navy, the logo or initial, and a game&apos;s portrait cover at its own
-        size when there is one. A logo or cover that fails to load is dropped
-        and the band keeps its height. It is decorative; the heading below it
-        carries the words.
+        The header of an event, school, club, or team page: a white band with
+        the breadcrumbs, the page&apos;s picture, the heading, and the actions
+        at the right. An event leads with its first game&apos;s portrait cover;
+        other pages show the logo or initial. A cover that fails to load gives
+        way to the logo, and a logo that fails gives way to the initial.
       </p>
       <div className="styleguide-stack">
         <Specimen
           file="src/components/detail-hero.tsx"
-          name="DetailHero, event: logo, tags, and cover"
+          name="DetailHero, event: cover and tags"
         >
           <DetailHero
+            breadcrumbs={
+              <Breadcrumbs current="Rocket League 3v3 Bracket">
+                <BreadcrumbLink to="/events">Events</BreadcrumbLink>
+              </Breadcrumbs>
+            }
             coverURL={exampleCoverURL}
             initial="Summit Ridge University"
             logoURL={exampleLogoURL}
@@ -1353,7 +1364,7 @@ function DetailHeaderSection() {
             <div className="tag-list">
               <StatusLabel>Tournament</StatusLabel>
               <StatusLabel>Public</StatusLabel>
-              <StatusLabel tone="success">Free</StatusLabel>
+              <StatusLabel>Free</StatusLabel>
             </div>
           </DetailHero>
         </Specimen>
@@ -1375,7 +1386,7 @@ function DetailHeaderSection() {
         </Specimen>
         <Specimen
           file="src/components/detail-hero.tsx"
-          name="DetailHero, cover and logo fail to load"
+          name="DetailHero, cover and logo fail to load: the initial"
         >
           <DetailHero
             coverURL={brokenImageURL}
@@ -1417,9 +1428,10 @@ function EventControlsSection() {
         <h2 id="styleguide-event-controls-title">Event controls</h2>
       </div>
       <p className="styleguide-intro">
-        The RSVP choice is one connected control. Going turns green, Maybe blue,
-        and Can&apos;t go a neutral gray. An ended event closes RSVPs, and a
-        full event closes Going for anyone who has not already said it.
+        The RSVP choice is three buttons in one group; the chosen one fills
+        Azure. Going adds the Mint confirmation under them. An ended event
+        closes RSVPs, and a full event closes Going for anyone who has not
+        already said it.
       </p>
       <SpecimenNote>
         The real RSVP form, RSVPControl, posts to a server function, so these

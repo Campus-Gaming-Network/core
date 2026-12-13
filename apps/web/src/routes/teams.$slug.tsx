@@ -140,10 +140,14 @@ function TeamPage() {
 
   return (
     <main className="team-page">
-      <Breadcrumbs current={team.name}>
-        <BreadcrumbLink to="/teams">Teams</BreadcrumbLink>
-      </Breadcrumbs>
-      <DetailHero initial={team.name}>
+      <DetailHero
+        breadcrumbs={
+          <Breadcrumbs current={team.name}>
+            <BreadcrumbLink to="/teams">Teams</BreadcrumbLink>
+          </Breadcrumbs>
+        }
+        initial={team.name}
+      >
         <h1>{team.name}</h1>
         <p className="detail-hero__meta">
           {team.school ? (

@@ -17,6 +17,7 @@
     "test:e2e:dev": "WEB_BROWSER_RUNTIME=development playwright test"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.1",
     "@fontsource/rubik": "^5.3.1",
     "@sentry/browser": "11.13.0",
     "@sentry/node": "11.13.0",

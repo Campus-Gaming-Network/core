@@ -175,7 +175,6 @@ function AccountPage() {
                     params={{ slug: school.slug }}
                   >
                     <DirectoryRow
-                      action="View school"
                       identity={
                         <SchoolMark
                           logoURL={school.logo_url}

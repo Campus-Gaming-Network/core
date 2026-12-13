@@ -1,14 +1,25 @@
 @layer features {
-  .public-profile__header {
+  /* A white band across the page under the header, like the detail pages'
+     header. It opens the page, so it pulls up over the page's top padding. */
+  .public-profile__header.panel {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: start;
-    gap: var(--space-4) var(--space-5);
-    margin-bottom: var(--space-5);
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    margin: calc(var(--space-6) * -1) 0 var(--space-6);
+    border: 0;
+    border-radius: 0;
+    padding: var(--space-7) 0;
+    background: var(--color-surface);
+    box-shadow:
+      0 -100vmax 0 100vmax var(--color-surface),
+      0 0 0 100vmax var(--color-border);
+    clip-path: inset(0 -100vmax -1px);
 
     @media (max-width: 42rem) {
       grid-template-columns: auto minmax(0, 1fr);
       gap: var(--space-4);
+      padding-block: var(--space-5);
     }
 
     .avatar {
@@ -36,6 +47,10 @@
 
     h1 {
       margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.1;
       overflow-wrap: anywhere;
     }
   }
