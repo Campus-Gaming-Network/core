@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
-  Search,
   Shield,
   Users,
 } from "lucide-react";
@@ -19,6 +18,7 @@ import {
 import {
   ClearFiltersLink,
   FilterForm,
+  FilterKeyword,
   FilterSelect,
   FilterToolbar,
   ResultsAnnouncement,
@@ -121,28 +121,11 @@ function SchoolsPage() {
           }
           label="School filters"
           search={
-            <div className="filter-search">
-              <label className="visually-hidden" htmlFor="schools-search">
-                Search schools
-              </label>
-              <Search
-                aria-hidden="true"
-                className="filter-search__icon"
-                size={18}
-                strokeWidth={2}
-              />
-              <input
-                defaultValue={search.q}
-                id="schools-search"
-                name="q"
-                placeholder="Search by school name"
-                enterKeyHint="search"
-                type="search"
-              />
-              <button className="filter-search__submit" type="submit">
-                Search
-              </button>
-            </div>
+            <FilterKeyword
+              id="schools-search"
+              label="Search by school name"
+              value={search.q}
+            />
           }
         >
           <FilterSelect

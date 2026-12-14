@@ -1930,16 +1930,16 @@
   }
 
   /* ==== Directory filters (FilterToolbar) ====
-     A search field, then a row of compact filter buttons that each show
-     their value. An applied filter turns blue; a filter a tab has set shows
-     a lock. Each button is a native select or checkbox, so it works without
-     JavaScript, and Apply filters is hidden once the form applies changes
-     itself. */
+     A search field, then a row of compact buttons. An unset filter reads as
+     plain text, an applied one turns light blue, and one a tab has set shows
+     a lock. The menus are native disclosures and the rest are native
+     controls, so it all works without JavaScript, and Apply filters is
+     hidden once the form applies changes itself. */
   .filter-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: var(--space-3);
+    gap: var(--space-2);
     margin-block: var(--space-4) var(--space-5);
 
     .callout + & {
@@ -1953,19 +1953,8 @@
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
     gap: var(--space-2);
-    max-width: 44rem;
+    max-width: 52rem;
     min-width: 0;
-
-    /* A keyword search carries its own Search button, so it gets a wider
-       column than the school and game pickers beside it. */
-    &:has(> .filter-search:first-child) {
-      grid-template-columns: minmax(0, 1.6fr);
-      max-width: 52rem;
-    }
-
-    > .filter-pill--locked {
-      justify-self: start;
-    }
   }
 
   .filter-toolbar__filters {
@@ -1977,147 +1966,57 @@
     min-width: 0;
   }
 
+  /* A long row of filters sits under the search field. */
+  .filter-toolbar--folds {
+    .filter-toolbar__search {
+      max-width: none;
+    }
+
+    .filter-toolbar__filters {
+      flex-basis: 100%;
+    }
+  }
+
+  .filter-toolbar .filter-toolbar__toggle {
+    display: none;
+  }
+
   /* Only for pages without JavaScript; the noscript style in the document
      head shows it. With script every change applies at once. */
   .filter-toolbar__apply {
     display: none;
-    min-height: 2.5rem;
-    border-radius: 999px;
+    min-height: 2.75rem;
   }
 
   .filter-toolbar__clear {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding-inline: var(--space-2);
     font-size: var(--text-sm);
     font-weight: 600;
   }
 
-  .filter-pill {
-    position: relative;
+  .filter-button {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    min-height: 2.5rem;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    min-height: 2.75rem;
     max-width: 100%;
-    padding-left: var(--space-3);
-    border: 1px solid var(--color-border-strong);
-    border-radius: 999px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-control);
     background: var(--color-surface);
     color: var(--color-text);
-    font-size: var(--text-sm);
-    font-weight: 400;
+    font-size: var(--text-md);
+    font-weight: 500;
     cursor: pointer;
 
-    &:hover {
-      border-color: var(--color-text);
+    > svg {
+      flex: none;
     }
-  }
-
-  .filter-pill__name {
-    color: var(--color-muted);
-    white-space: nowrap;
-  }
-
-  .filter-pill {
-    select:not([multiple]) {
-      width: auto;
-      min-width: 0;
-      max-width: 14rem;
-      min-height: 2.375rem;
-      padding: 0 var(--space-6) 0 0;
-      border: 0;
-      border-radius: 999px;
-      background-color: transparent;
-      background-position: right 0.625rem center;
-      color: inherit;
-      font-size: var(--text-md);
-      font-weight: 600;
-      text-overflow: ellipsis;
-      cursor: pointer;
-      field-sizing: content;
-    }
-
-    /* The ring goes round the whole button, not the select inside it. */
-    select:focus-visible {
-      outline: none;
-      box-shadow: none;
-    }
-
-    &:has(:focus-visible) {
-      outline: 3px solid var(--color-focus);
-      outline-offset: 0;
-      border-color: var(--color-text);
-      box-shadow: inset 0 0 0 1px var(--color-text);
-    }
-
-    /* A filter with a value reads as an applied token: light blue. */
-    &[data-active] {
-      border-color: var(--color-info-edge);
-      background: var(--color-tag);
-      color: var(--color-tag-text);
-
-      .filter-pill__name {
-        color: var(--color-tag-text);
-      }
-    }
-
-    select:disabled {
-      color: var(--color-muted);
-      cursor: not-allowed;
-    }
-  }
-
-  .filter-pill--date {
-    padding-right: var(--space-2);
-
-    input[type="date"] {
-      width: auto;
-      min-height: 2.375rem;
-      padding: 0 var(--space-1);
-      border: 0;
-      background: transparent;
-      color: inherit;
-      font-size: var(--text-md);
-      font-weight: 600;
-
-      &:focus-visible {
-        outline: none;
-        box-shadow: none;
-      }
-    }
-  }
-
-  .filter-pill--toggle {
-    gap: var(--space-2);
-    padding-right: var(--space-3);
-    font-size: var(--text-md);
-    font-weight: 600;
-
-    input[type="checkbox"] {
-      width: 1.125rem;
-      height: 1.125rem;
-      accent-color: var(--color-text);
-    }
-
-    input:focus-visible {
-      outline: none;
-    }
-  }
-
-  /* The shortcuts wrap with the other filters as if they were siblings. */
-  .filter-shortcuts {
-    display: contents;
-  }
-
-  /* A choice that is on (a date shortcut, a toggle) fills navy, and a
-     shortcut adds a check, so "on" never rests on color alone. */
-  :is(.filter-pill--shortcut, .filter-pill--toggle)[data-active] {
-    border-color: var(--color-text);
-    color: var(--color-identity-text);
-    background: var(--color-text);
 
     @media (hover: hover) {
       &:hover {
@@ -2125,51 +2024,208 @@
       }
     }
 
-    input[type="checkbox"] {
-      accent-color: var(--color-identity-text);
+    &:focus-visible,
+    &:has(select:focus-visible) {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 0;
+      border-color: var(--color-text);
+    }
+
+    &[data-active] {
+      border-color: var(--color-primary);
+      background-color: var(--color-tag);
+      color: var(--color-tag-text);
+      font-weight: 600;
     }
   }
 
-  .filter-pill--shortcut[data-active]::before {
-    content: "\2713" / "";
-    font-weight: 800;
+  .filter-button__text {
+    min-width: 0;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .filter-pill--shortcut {
-    padding-right: var(--space-3);
-    font-size: var(--text-md);
-    font-weight: 600;
-    text-decoration: none;
+  .filter-button__name {
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
 
-    &:focus-visible {
-      outline: 3px solid var(--color-focus);
-      outline-offset: 0;
+  /* The select fills the button, so all of it opens the list. */
+  .filter-button--select {
+    position: relative;
+    padding: 0;
+
+    select:not([multiple]) {
+      width: auto;
+      min-width: 0;
+      max-width: 16rem;
+      min-height: 2.625rem;
+      padding: 0 2.25rem 0 var(--space-3);
+      border: 0;
+      background-color: transparent;
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      field-sizing: content;
+
+      /* The ring goes round the whole button, not the select inside it. */
+      &:focus-visible {
+        outline: none;
+        box-shadow: none;
+      }
     }
   }
 
   /* Set by a tab: not a control, so no hover and no pointer. */
-  .filter-pill--locked {
-    gap: var(--space-2);
-    padding-right: var(--space-3);
+  .filter-button--locked {
     border-style: dashed;
-    border-color: var(--color-border-strong);
     background: var(--color-subtle);
-    color: var(--color-text);
     cursor: default;
 
-    &:hover {
-      border-color: var(--color-border-strong);
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-control-border);
+      }
     }
 
     > svg {
-      flex: none;
       color: var(--color-muted);
     }
   }
 
-  .filter-pill__value {
-    font-size: var(--text-md);
+  .filter-menu {
+    position: relative;
+    max-width: 100%;
+
+    > summary {
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    &[open] > summary {
+      border-color: var(--color-text);
+
+      .filter-button__chevron {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .filter-button__chevron {
+    margin-left: auto;
+  }
+
+  .filter-menu__panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + var(--space-1));
+    left: 0;
+    display: grid;
+    gap: var(--space-3);
+    width: 20rem;
+    max-width: calc(100vw - 2rem);
+    padding: var(--space-3);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-window);
+
+    &[data-align="end"] {
+      right: 0;
+      left: auto;
+    }
+
+    .filter-button--locked {
+      justify-self: start;
+    }
+
+    /* Results follow the search field inside the panel that already floats,
+       rather than opening a second one over it. */
+    .search-filter__options,
+    .search-filter__note {
+      position: static;
+      min-width: 0;
+      margin-top: var(--space-2);
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  .filter-menu__links {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 2.75rem;
+      padding-inline: var(--space-3);
+      border-radius: var(--radius-small);
+      color: var(--color-text);
+      font-weight: 500;
+      text-decoration: none;
+
+      @media (hover: hover) {
+        &:hover {
+          background: var(--color-subtle);
+        }
+      }
+
+      &[aria-current] {
+        background: var(--color-tag);
+        color: var(--color-tag-text);
+        font-weight: 600;
+      }
+    }
+  }
+
+  .filter-menu__dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+
+    > button {
+      grid-column: 1 / -1;
+      min-height: 2.75rem;
+    }
+
+    input {
+      padding-inline: var(--space-2);
+    }
+  }
+
+  .filter-field {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
     font-weight: 600;
+
+    :is(input, select) {
+      min-height: 2.75rem;
+    }
+  }
+
+  .filter-check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2rem;
+    font-size: var(--text-md);
+    font-weight: 500;
+    cursor: pointer;
   }
 
   .filter-search,
@@ -2178,50 +2234,22 @@
     min-width: 0;
   }
 
-  .filter-search {
-    display: flex;
-  }
-
   .filter-search__icon,
   .search-filter__icon {
     position: absolute;
-    top: 50%;
+    top: 1.375rem;
     left: 0.875rem;
     color: var(--color-muted);
     pointer-events: none;
     transform: translateY(-50%);
   }
 
-  /* Half the field's height, because a note can sit under the field. */
-  .search-filter__icon {
-    top: 1.25rem;
-
-    @media (pointer: coarse) {
-      top: 1.375rem;
-    }
-  }
-
   .filter-search input,
   .search-filter input[role="combobox"] {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding-block: 0.375rem;
     padding-left: 2.5rem;
-    border-color: var(--color-border-strong);
-    border-radius: 999px;
-  }
-
-  .filter-search input {
-    padding-right: 6rem;
-  }
-
-  .filter-search__submit {
-    position: absolute;
-    top: 0.25rem;
-    right: 0.25rem;
-    bottom: 0.25rem;
-    min-height: 0;
-    padding-inline: var(--space-4);
-    border-radius: 999px;
+    border-width: 1px;
   }
 
   .search-filter__options,
@@ -2310,17 +2338,17 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: 0.1875rem 0.25rem 0.1875rem 0.375rem;
     border: 1px solid var(--color-primary);
-    border-radius: 999px;
+    border-radius: var(--radius-control);
     background: var(--color-primary-soft);
     color: var(--color-primary-pressed);
 
     .search-filter__mark {
       width: 1.75rem;
       height: 1.75rem;
-      border-radius: 999px;
+      border-radius: var(--radius-small);
       font-size: var(--text-xs);
     }
 
@@ -2349,7 +2377,7 @@
     min-height: 0;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-small);
     background: transparent;
     color: inherit;
 
@@ -2364,10 +2392,45 @@
       grid-auto-flow: row;
       max-width: none;
     }
+
+    /* The search field and the Filters button share a line, and the filters
+       open under them as one column whose menus unfold in place. */
+    .filter-toolbar--folds {
+      .filter-toolbar__search {
+        flex: 1 1 0;
+      }
+
+      .filter-toolbar__toggle {
+        display: inline-flex;
+      }
+
+      .filter-toolbar__filters {
+        display: none;
+      }
+
+      &[data-open] .filter-toolbar__filters {
+        display: grid;
+      }
+
+      .filter-menu > summary {
+        display: flex;
+      }
+
+      .filter-toolbar__clear {
+        justify-self: start;
+      }
+
+      .filter-menu__panel {
+        position: static;
+        width: auto;
+        margin-top: var(--space-1);
+        box-shadow: none;
+      }
+    }
   }
 
   @media (forced-colors: active) {
-    .filter-pill[data-active],
+    .filter-button[data-active],
     .search-filter__chosen {
       border-width: 2px;
     }
@@ -3843,7 +3906,7 @@
     row-gap: var(--space-2);
   }
 
-  .filter-toolbar__search {
+  .filter-toolbar:not(.filter-toolbar--folds) .filter-toolbar__search {
     flex-basis: min(32rem, 100%);
   }
 
@@ -3877,7 +3940,6 @@
     .site-header nav a.button,
     .site-header nav a:not(.button),
     .pagination a,
-    .filter-search__submit,
     .faq-topics a,
     .faq-copy__button {
       display: inline-flex;

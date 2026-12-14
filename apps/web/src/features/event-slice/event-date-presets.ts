@@ -44,6 +44,30 @@ export function eventDatePresets(today: string): EventDatePreset[] {
   ];
 }
 
+/**
+ * What the date filter's button says: a shortcut's name, the range, or
+ * nothing when no date is set. The year shows only when it is not this one.
+ */
+export function eventDateFilterLabel(
+  { from, to }: { from?: string; to?: string },
+  today: string,
+): string | undefined {
+  const preset = eventDatePresets(today).find(
+    (candidate) => candidate.from === from && candidate.to === to,
+  );
+  if (preset) return preset.label;
+  const day = (date: string) =>
+    new Intl.DateTimeFormat("en-US", {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+      ...(date.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }),
+    }).format(new Date(`${date}T00:00:00Z`));
+  if (from && to) return from === to ? day(from) : `${day(from)} – ${day(to)}`;
+  if (from) return `From ${day(from)}`;
+  return to ? `Until ${day(to)}` : undefined;
+}
+
 function addDays(date: string, days: number): string {
   const value = new Date(`${date}T00:00:00Z`);
   value.setUTCDate(value.getUTCDate() + days);

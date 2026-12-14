@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ButtonLink } from "../components/button-link";
 import { Callout } from "../components/callout";
 import {
@@ -19,6 +19,7 @@ import {
 import {
   ClearFiltersLink,
   FilterForm,
+  FilterKeyword,
   FilterSelect,
   FilterToolbar,
   NoScriptFilterSearch,
@@ -190,29 +191,12 @@ function ClubsPage() {
           label="Club filters"
           search={
             <>
-              <div className="filter-search">
-                <label className="visually-hidden" htmlFor="clubs-keyword">
-                  Search club names
-                </label>
-                <Search
-                  aria-hidden="true"
-                  className="filter-search__icon"
-                  size={18}
-                  strokeWidth={2}
-                />
-                <input
-                  defaultValue={search.q}
-                  enterKeyHint="search"
-                  id="clubs-keyword"
-                  maxLength={100}
-                  name="q"
-                  placeholder="Search club names"
-                  type="search"
-                />
-                <button className="filter-search__submit" type="submit">
-                  Search
-                </button>
-              </div>
+              <FilterKeyword
+                id="clubs-keyword"
+                label="Search club names"
+                maxLength={100}
+                value={search.q}
+              />
               <SearchFilter
                 chosen={chosenSchool}
                 fallbackOptions={searchFilterFallback(

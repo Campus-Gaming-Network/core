@@ -9,6 +9,8 @@ import { ButtonLink } from "../components/button-link";
 import {
   ClearFiltersLink,
   FilterSelect,
+  FilterKeyword,
+  FilterMenu,
   FilterToggle,
   FilterToolbar,
   LockedFilter,
@@ -1543,45 +1545,38 @@ function FiltersSection() {
       </div>
       <p className="styleguide-intro">
         A directory's filters sit in one toolbar over the results: a search
-        field, then compact buttons that each show their value. An applied
-        filter turns blue, a filter a tab has set shows a lock, and Clear
-        filters appears while any is applied. Every button is a native select or
-        checkbox, so the toolbar works without JavaScript. When nothing matches,
-        the empty state names the filters and offers the quickest way back.
+        field, then compact buttons. An applied filter shows its value in light
+        blue, a filter a tab has set shows a lock, and Clear filters appears
+        while any is applied. Every button is a native select or disclosure, so
+        the toolbar works without JavaScript. When nothing matches, the empty
+        state names the filters and offers the quickest way back.
       </p>
       <div className="styleguide-stack">
         <Specimen
           file="src/components/filter-toolbar.tsx"
-          name="FilterToolbar, a game applied and a format set by a tab"
+          name="FilterToolbar, an audience applied and a format set by a tab"
         >
           <form onSubmit={keepOnPage}>
             <FilterToolbar
               clear={<ClearFiltersLink to="/events" />}
               label="Example filters"
               search={
-                <div className="filter-search">
-                  <label
-                    className="visually-hidden"
-                    htmlFor="styleguide-filter-search"
-                  >
-                    Search schools
-                  </label>
-                  <input
-                    id="styleguide-filter-search"
-                    placeholder="Search by school name"
-                    type="search"
-                  />
-                  <button className="filter-search__submit" type="submit">
-                    Search
-                  </button>
-                </div>
+                <FilterKeyword
+                  id="styleguide-filter-search"
+                  label="Search event titles"
+                />
               }
             >
               <FilterSelect
-                label="Game"
-                name="game"
-                options={[{ value: "valorant", label: "Valorant" }]}
-                value="valorant"
+                label="Type"
+                name="type"
+                options={[{ value: "lan", label: "LAN" }]}
+              />
+              <FilterSelect
+                label="Audience"
+                name="audience"
+                options={[{ value: "open", label: "Open" }]}
+                value="open"
               />
               <LockedFilter
                 label="Format"
@@ -1590,17 +1585,14 @@ function FiltersSection() {
                 value="online"
                 valueLabel="Online"
               />
-              <FilterSelect
-                label="Type"
-                name="type"
-                options={[{ value: "tournament", label: "Tournament" }]}
-              />
-              <FilterToggle
-                checked={false}
-                label="Free only"
-                name="cost"
-                value="free"
-              />
+              <FilterMenu count={1} keepOpen label="More filters">
+                <FilterToggle
+                  checked
+                  label="Free only"
+                  name="cost"
+                  value="free"
+                />
+              </FilterMenu>
             </FilterToolbar>
           </form>
         </Specimen>
