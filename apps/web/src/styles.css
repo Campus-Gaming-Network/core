@@ -555,8 +555,7 @@
     align-items: center;
     justify-content: flex-start;
     border: 0;
-    /* Square, so the current item's left bar stays a straight edge. */
-    border-radius: 0;
+    border-radius: var(--radius-control);
     padding: 0.5rem 0.75rem;
     color: var(--color-text);
     background: transparent;
@@ -576,14 +575,15 @@
     }
 
     @media (hover: hover) {
-      &:hover:not(:disabled) {
+      &:hover:not(:disabled, [aria-current="page"]) {
         background: var(--color-subtle);
       }
     }
 
+    /* The header's own current-link rule would draw its bottom bar here. */
     &[aria-current="page"] {
-      box-shadow: inset 3px 0 0 var(--color-primary);
-      background: var(--color-primary-soft);
+      box-shadow: none;
+      background: var(--color-tag);
     }
   }
 
