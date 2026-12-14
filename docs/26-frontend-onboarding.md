@@ -177,7 +177,7 @@ together, so a missing record can never render as a soft 404 page with a 200.
 
 | Route option                          | What it does here                                                                                                                                           |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `validateSearch`                      | Parses the query string with a function from `contracts.ts`. Unknown or malformed values are dropped.                                                       |
+| `validateSearch`                      | Parses the query string with a function from `contracts.ts`. Every value arrives as text (`search-params.ts`). Unknown or malformed values are dropped.     |
 | `loaderDeps`                          | Declares which search values the loader depends on, so the loader reruns when they change.                                                                  |
 | `loader`                              | Calls server functions; maps results to `notFound()`, `redirect()`, a thrown error, or data. Adds `publicOrigin` from context for metadata.                 |
 | `staleTime: 0`                        | Pages with viewer-dependent data always reload; router caching is not treated as a shared cache.                                                            |

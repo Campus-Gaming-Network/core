@@ -612,12 +612,7 @@ export function validateEventsSearch(
     boundedSearchValue(search.type, eventFilterSchema),
   );
   const scope = eventScopeSchema.safeParse(search.scope);
-  // The router reads "?q=2042" as a number, so a keyword may arrive as one.
-  const rawKeyword = Array.isArray(search.q) ? search.q[0] : search.q;
-  const keyword = boundedSearchValue(
-    typeof rawKeyword === "number" ? String(rawKeyword) : rawKeyword,
-    eventKeywordSchema,
-  );
+  const keyword = boundedSearchValue(search.q, eventKeywordSchema);
   // A reversed range is read the way it was meant: earlier date first.
   const fromDate = boundedSearchValue(search.from, eventDateSchema);
   const toDate = boundedSearchValue(search.to, eventDateSchema);

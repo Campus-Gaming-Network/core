@@ -7,6 +7,7 @@ import {
 } from "./components/route-boundaries";
 import { currentRequestNonce } from "./server/request-nonce.server";
 import { routeTree } from "./routeTree.gen";
+import { parseTextSearch, stringifyTextSearch } from "./search-params";
 
 // On the server, the router stamps this request's CSP nonce on the inline
 // scripts it renders. The browser has no nonce to give.
@@ -25,6 +26,8 @@ export function getRouter() {
         reportBrowserError(error),
       );
     },
+    parseSearch: parseTextSearch,
+    stringifySearch: stringifyTextSearch,
     scrollRestoration: true,
     ssr: { nonce: serverNonce() },
   });

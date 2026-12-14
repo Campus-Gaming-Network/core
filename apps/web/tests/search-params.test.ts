@@ -60,3 +60,60 @@ test("a directory keeps valid filters and campaign tags beside a rejected value"
     utm_source: "flyer",
   });
 });
+
+test("a schools page loads from its URL and from a page link", () => {
+  const { parseSearch } = getRouter().options;
+  for (const search of [
+    parseSearch("?state=IL&page=2"),
+    { state: "IL", page: 2 },
+  ]) {
+    assert.deepEqual(match("/schools", search).loaderDeps, {
+      query: "",
+      state: "IL",
+      page: 2,
+    });
+  }
+});
+
+for (const [path, key] of [
+  ["/events", "q"],
+  ["/events", "school_q"],
+  ["/clubs", "q"],
+  ["/teams", "game_q"],
+  ["/schools", "q"],
+  ["/signup", "q"],
+  ["/teams/new", "school_q"],
+  ["/events/new", "school_q"],
+] as const) {
+  test(`${path} searches for a ${key} that looks like a number or a boolean`, () => {
+    const { parseSearch } = getRouter().options;
+    assert.deepEqual(
+      ["2048", "true"].map(
+        (value) => match(path, parseSearch(`?${key}=${value}`)).search,
+      ),
+      [{ [key]: "2048" }, { [key]: "true" }],
+    );
+  });
+}
+
+// The server redirects to the URL the router builds from a parsed query, so a
+// query that does not survive the trip redirects somewhere else or forever.
+test("a query reads back as the same text after the router writes it", () => {
+  const { parseSearch, stringifySearch } = getRouter().options;
+  const query = "?q=2048&game=true&tag=a&tag=1&empty=&quoted=%22x%22&sum=1%2B1";
+  const search = parseSearch(query);
+  assert.deepEqual(
+    { search, written: stringifySearch({ ...search, dropped: undefined }) },
+    {
+      search: {
+        q: "2048",
+        game: "true",
+        tag: ["a", "1"],
+        empty: "",
+        quoted: '"x"',
+        sum: "1+1",
+      },
+      written: query,
+    },
+  );
+});
