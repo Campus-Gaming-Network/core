@@ -127,6 +127,10 @@ function HomePage() {
                 className="home-welcome__cover"
                 url="/api/games/valorant/cover"
               />
+              <GameCoverImage
+                className="home-welcome__cover"
+                url="/api/games/fortnite/cover"
+              />
             </div>
           )}
         </section>
