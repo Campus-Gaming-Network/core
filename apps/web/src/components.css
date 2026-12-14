@@ -3348,11 +3348,6 @@
     }
   }
 
-  .account-nav {
-    margin-top: var(--space-4);
-    margin-bottom: 0;
-  }
-
   .account-page .empty-state {
     display: grid;
     justify-items: start;

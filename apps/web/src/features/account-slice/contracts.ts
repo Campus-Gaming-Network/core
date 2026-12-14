@@ -184,6 +184,8 @@ export type UpdateProfileInput = z.input<typeof updateProfileInputSchema>;
 export type DeleteAccountInput = z.input<typeof deleteAccountInputSchema>;
 type AccountFormErrors = Record<string, string[] | undefined>;
 
+type SchoolSummary = WithSchoolLogo<z.output<typeof schoolSummarySchema>>;
+
 export type AccountDashboardResult =
   | {
       status: "found";
@@ -193,9 +195,8 @@ export type AccountDashboardResult =
         followed_school_events: DashboardEventDTO[];
         interested_events: DashboardEventDTO[];
       };
-      followedSchools: WithSchoolLogo<
-        z.output<typeof followedSchoolsDtoSchema>["schools"][number]
-      >[];
+      homeSchool?: SchoolSummary;
+      followedSchools: SchoolSummary[];
       teams: AccountTeamDTO[];
       unavailable: {
         dashboardEvents: boolean;
@@ -206,9 +207,19 @@ export type AccountDashboardResult =
   | { status: "unauthenticated" }
   | { status: "error"; message: "Account details are unavailable." };
 
-export const sidebarFollowedSchoolLimit = 5;
+/**
+ * The viewer's next events and events at schools they follow, for the home
+ * page. Both are empty for a visitor and when the read fails, since the home
+ * page leaves an empty section out.
+ */
+export type HomeActivity = {
+  upcoming: DashboardEventDTO[];
+  followed: DashboardEventDTO[];
+};
 
-type SidebarSchool = WithSchoolLogo<z.output<typeof schoolSummarySchema>>;
+export const homeActivityLimit = 3;
+
+export const sidebarFollowedSchoolLimit = 5;
 
 /**
  * The viewer's school context for the directory sidebar. A visitor, and a
@@ -219,8 +230,8 @@ export type DirectorySidebarResult =
   | { status: "unavailable" }
   | {
       status: "found";
-      homeSchool?: SidebarSchool;
-      followedSchools: SidebarSchool[];
+      homeSchool?: SchoolSummary;
+      followedSchools: SchoolSummary[];
       moreFollowedSchools: boolean;
     };
 

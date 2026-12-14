@@ -466,7 +466,6 @@ export type NavigationViewer = {
   id: string;
   publicId: string;
   name: string;
-  homeSchool?: { name: string; slug: string };
   /** Unread notifications for the header badge; absent when unknown. */
   unreadNotifications?: number;
 };

@@ -1,11 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  Download,
-  KeyRound,
-  LayoutDashboard,
-  Trash2,
-  UserRound,
-} from "lucide-react";
+import { Download, KeyRound, Trash2, UserRound } from "lucide-react";
 
 /**
  * The signed-in person's settings pages, as the left column of the settings
@@ -34,12 +28,6 @@ export function SettingsNav() {
           <Link to="/settings/data">
             <Download aria-hidden="true" size={18} strokeWidth={2} />
             Your data
-          </Link>
-        </li>
-        <li>
-          <Link to="/account">
-            <LayoutDashboard aria-hidden="true" size={18} strokeWidth={2} />
-            Account
           </Link>
         </li>
         <li>

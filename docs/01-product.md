@@ -94,7 +94,13 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
   are easier to find. Scope tabs keep it
 - Select a home school during signup; follow additional schools afterward (logged in)
 - See popular games by school
-- Dashboard: upcoming events, activity at followed schools, team activity
+- **Home**, when signed in, opens its event lists with the viewer's next three
+  events (RSVP yes or maybe), then the next three public events at schools they
+  follow. An empty list is left out, and an event shown in the first is not
+  repeated in the second
+- **Your schools** (`/account/schools`) lists the viewer's home school, every
+  school they follow, and upcoming public events at the followed schools
+- **Your teams** (`/account/teams`) lists the teams the viewer belongs to
 - School admin and staff/faculty roles show visible indicators on profiles and
   relevant event UI
 

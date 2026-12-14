@@ -16,6 +16,7 @@ import {
   dashboardEventLimit,
   dashboardEventsDtoSchema,
   followedSchoolsDtoSchema,
+  homeActivityLimit,
   myTeamsDtoSchema,
   sidebarFollowedSchoolLimit,
   type AccountDashboardResult,
@@ -24,6 +25,7 @@ import {
   type AccountProfileResult,
   type CreatedEventsResult,
   type DeleteAccountInput,
+  type HomeActivity,
   type UpdateProfileInput,
 } from "./contracts.js";
 import {
@@ -89,18 +91,7 @@ export async function accountDashboardOperation(
 
   const [dashboardEvents, followedSchools, teams] = await Promise.all([
     safeSecondaryRead(
-      () =>
-        api({
-          path: `/me/events?limit=${dashboardEventLimit}`,
-          cookieHeader,
-          cache: "no-store",
-          responseSchema: dashboardEventsDtoSchema,
-        }).then(({ data }) => ({
-          upcoming_rsvps: data.upcoming_rsvps.map(withHostSchoolLogo),
-          followed_school_events:
-            data.followed_school_events.map(withHostSchoolLogo),
-          interested_events: data.interested_events.map(withHostSchoolLogo),
-        })),
+      () => readDashboardEvents({ api, cookieHeader }, dashboardEventLimit),
       emptyDashboard,
       reportError,
     ),
@@ -132,6 +123,9 @@ export async function accountDashboardOperation(
     status: "found",
     profile,
     dashboardEvents: dashboardEvents.data,
+    ...(profile.home_school
+      ? { homeSchool: withBundledSchoolLogo(profile.home_school) }
+      : {}),
     followedSchools: followedSchools.data,
     teams: teams.data,
     unavailable: {
@@ -140,6 +134,50 @@ export async function accountDashboardOperation(
       teams: teams.unavailable,
     },
   };
+}
+
+async function readDashboardEvents(
+  { api, cookieHeader }: ReadDependencies,
+  limit: number,
+) {
+  const { data } = await api({
+    path: `/me/events?limit=${limit}`,
+    cookieHeader,
+    cache: "no-store",
+    responseSchema: dashboardEventsDtoSchema,
+  });
+  return {
+    upcoming_rsvps: data.upcoming_rsvps.map(withHostSchoolLogo),
+    followed_school_events: data.followed_school_events.map(withHostSchoolLogo),
+    interested_events: data.interested_events.map(withHostSchoolLogo),
+  };
+}
+
+export async function homeActivityOperation(
+  dependencies: ReadDependencies,
+): Promise<HomeActivity> {
+  const { reportError = defaultErrorReporter } = dependencies;
+  try {
+    // Twice the limit, so dropping the events already under Your upcoming
+    // events still leaves enough to fill the followed schools' list.
+    const events = await readDashboardEvents(
+      dependencies,
+      homeActivityLimit * 2,
+    );
+    const upcoming = events.upcoming_rsvps.slice(0, homeActivityLimit);
+    const shown = new Set(upcoming.map((event) => event.id));
+    return {
+      upcoming,
+      followed: events.followed_school_events
+        .filter((event) => !shown.has(event.id))
+        .slice(0, homeActivityLimit),
+    };
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 401)) {
+      reportError(error);
+    }
+    return { upcoming: [], followed: [] };
+  }
 }
 
 export async function createdEventsOperation(
@@ -169,7 +207,7 @@ export async function createdEventsOperation(
 
 /**
  * The viewer's home school and first followed schools for the directory
- * sidebar, from the same `/me` and `/me/schools` reads as the account page.
+ * sidebar, from the same `/me` and `/me/schools` reads as Your schools.
  * Any failure leaves the sidebar with its section links only.
  */
 export async function directorySidebarOperation(

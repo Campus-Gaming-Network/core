@@ -7,8 +7,8 @@ import { Avatar } from "./avatar";
 
 /**
  * The signed-in header's account menu: the viewer's avatar and first name open
- * a disclosure with View profile, Your school (when the viewer has one), Your
- * events, Your teams, Settings, and Log out. The server HTML already holds it
+ * a disclosure with View profile, Your events, Your schools, Your teams,
+ * Settings, and Log out. The server HTML already holds it
  * for a signed-in viewer.
  *
  * The panel is a disclosure of plain links and a native POST form, not an ARIA
@@ -106,22 +106,19 @@ export function AccountMenu({
         >
           View profile
         </Link>
-        {viewer.homeSchool ? (
-          <Link
-            className="account-menu__item"
-            onClick={closeAfterLink}
-            params={{ slug: viewer.homeSchool.slug }}
-            to="/schools/$slug"
-          >
-            Your school
-          </Link>
-        ) : null}
         <Link
           className="account-menu__item"
           onClick={closeAfterLink}
           to="/account/events"
         >
           Your events
+        </Link>
+        <Link
+          className="account-menu__item"
+          onClick={closeAfterLink}
+          to="/account/schools"
+        >
+          Your schools
         </Link>
         <Link
           className="account-menu__item"
