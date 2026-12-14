@@ -6,10 +6,12 @@ import {
   createdEventsOperation,
   deleteAccountOperation,
   directorySidebarOperation,
+  homeActivityOperation,
   updateProfileOperation,
 } from "../src/features/account-slice/account-operations.server.js";
 import {
   accountProfileDtoSchema,
+  dashboardEventsDtoSchema,
   validateDeleteAccountInput,
   validateUpdateProfileInput,
   validateYourEventsSearch,
@@ -104,6 +106,59 @@ test("account dashboard distinguishes 401 from an upstream outage", async () => 
     }),
     { status: "error", message: "Account details are unavailable." },
   );
+});
+
+test("home activity lists three events each and does not repeat an upcoming one under followed schools", async () => {
+  const event = (id: string) => ({
+    id,
+    title: id,
+    slug: id,
+    starts_at: "2037-02-20T02:00:00Z",
+    ends_at: "2037-02-20T05:00:00Z",
+    timezone: "America/Los_Angeles",
+    lifecycle: "upcoming",
+    host_school: { name: "Example", slug: "no-bundled-logo" },
+    games: [],
+    rsvp_yes_count: 0,
+    interest_count: 0,
+  });
+  const api = (async () =>
+    result(
+      dashboardEventsDtoSchema.parse({
+        upcoming_rsvps: ["a", "b", "c", "d"].map(event),
+        followed_school_events: ["a", "b", "c", "d", "e", "f"].map(event),
+      }),
+    )) as ApiClient;
+
+  const activity = await homeActivityOperation({
+    api,
+    cookieHeader: "cgn_session=live",
+  });
+  assert.deepEqual(
+    {
+      upcoming: activity.upcoming.map(({ id }) => id),
+      followed: activity.followed.map(({ id }) => id),
+    },
+    { upcoming: ["a", "b", "c"], followed: ["d", "e", "f"] },
+  );
+});
+
+test("home activity is empty on failure and reports an outage but not an expired session", async () => {
+  const reported: unknown[] = [];
+  const outage = new ApiError(503, "events_unavailable");
+  for (const error of [outage, new ApiError(401, "authentication_required")]) {
+    assert.deepEqual(
+      await homeActivityOperation({
+        api: (async () => {
+          throw error;
+        }) as ApiClient,
+        cookieHeader: "cgn_session=live",
+        reportError: (value) => reported.push(value),
+      }),
+      { upcoming: [], followed: [] },
+    );
+  }
+  assert.deepEqual(reported, [outage]);
 });
 
 test("the directory sidebar lists the home school and the first five follows", async () => {

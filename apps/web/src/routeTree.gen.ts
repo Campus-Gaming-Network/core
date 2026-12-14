@@ -32,6 +32,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as TeamsRouteImport } from './routes/teams'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AccountEventsRouteImport } from './routes/account_.events'
+import { Route as AccountSchoolsRouteImport } from './routes/account_.schools'
 import { Route as AccountTeamsRouteImport } from './routes/account_.teams'
 import { Route as ApiErrorMonitoringTestRouteImport } from './routes/api.error-monitoring-test'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -193,6 +194,11 @@ const TermsRoute = TermsRouteImport.update({
 const AccountEventsRoute = AccountEventsRouteImport.update({
   id: '/account_/events',
   path: '/account/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountSchoolsRoute = AccountSchoolsRouteImport.update({
+  id: '/account_/schools',
+  path: '/account/schools',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountTeamsRoute = AccountTeamsRouteImport.update({
@@ -457,6 +463,7 @@ export interface FileRoutesByFullPath {
   '/teams': typeof TeamsRouteWithChildren
   '/terms': typeof TermsRoute
   '/account/events': typeof AccountEventsRoute
+  '/account/schools': typeof AccountSchoolsRoute
   '/account/teams': typeof AccountTeamsRoute
   '/api/error-monitoring-test': typeof ApiErrorMonitoringTestRoute
   '/api/health': typeof ApiHealthRoute
@@ -525,6 +532,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/account/events': typeof AccountEventsRoute
+  '/account/schools': typeof AccountSchoolsRoute
   '/account/teams': typeof AccountTeamsRoute
   '/api/error-monitoring-test': typeof ApiErrorMonitoringTestRoute
   '/api/health': typeof ApiHealthRoute
@@ -598,6 +606,7 @@ export interface FileRoutesById {
   '/teams': typeof TeamsRouteWithChildren
   '/terms': typeof TermsRoute
   '/account_/events': typeof AccountEventsRoute
+  '/account_/schools': typeof AccountSchoolsRoute
   '/account_/teams': typeof AccountTeamsRoute
   '/api/error-monitoring-test': typeof ApiErrorMonitoringTestRoute
   '/api/health': typeof ApiHealthRoute
@@ -672,6 +681,7 @@ export interface FileRouteTypes {
     | '/teams'
     | '/terms'
     | '/account/events'
+    | '/account/schools'
     | '/account/teams'
     | '/api/error-monitoring-test'
     | '/api/health'
@@ -740,6 +750,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/account/events'
+    | '/account/schools'
     | '/account/teams'
     | '/api/error-monitoring-test'
     | '/api/health'
@@ -812,6 +823,7 @@ export interface FileRouteTypes {
     | '/teams'
     | '/terms'
     | '/account_/events'
+    | '/account_/schools'
     | '/account_/teams'
     | '/api/error-monitoring-test'
     | '/api/health'
@@ -885,6 +897,7 @@ export interface RootRouteChildren {
   TeamsRoute: typeof TeamsRouteWithChildren
   TermsRoute: typeof TermsRoute
   AccountEventsRoute: typeof AccountEventsRoute
+  AccountSchoolsRoute: typeof AccountSchoolsRoute
   AccountTeamsRoute: typeof AccountTeamsRoute
   ApiErrorMonitoringTestRoute: typeof ApiErrorMonitoringTestRoute
   ApiHealthRoute: typeof ApiHealthRoute
@@ -1069,6 +1082,13 @@ declare module '@tanstack/react-router' {
       path: '/account/events'
       fullPath: '/account/events'
       preLoaderRoute: typeof AccountEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account_/schools': {
+      id: '/account_/schools'
+      path: '/account/schools'
+      fullPath: '/account/schools'
+      preLoaderRoute: typeof AccountSchoolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account_/teams': {
@@ -1515,6 +1535,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeamsRoute: TeamsRouteWithChildren,
   TermsRoute: TermsRoute,
   AccountEventsRoute: AccountEventsRoute,
+  AccountSchoolsRoute: AccountSchoolsRoute,
   AccountTeamsRoute: AccountTeamsRoute,
   ApiErrorMonitoringTestRoute: ApiErrorMonitoringTestRoute,
   ApiHealthRoute: ApiHealthRoute,

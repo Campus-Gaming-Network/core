@@ -418,8 +418,21 @@ async function verifyAccountRoute(
   upstreamCalls: UpstreamCall[],
   overallSignal: AbortSignal,
 ) {
-  const anonymous = await smokeFetch(
+  const old = await smokeFetch(
     `${origin}/account`,
+    { redirect: "manual" },
+    overallSignal,
+  );
+  assert.equal(old.status, 307, "GET /account must redirect");
+  assert.equal(
+    new URL(old.headers.get("location") ?? "", origin).pathname,
+    "/account/events",
+    "GET /account must redirect to Your events",
+  );
+  await old.body?.cancel();
+
+  const anonymous = await smokeFetch(
+    `${origin}/account/schools`,
     { redirect: "manual" },
     overallSignal,
   );
@@ -435,21 +448,21 @@ async function verifyAccountRoute(
   assert.equal(anonymousLocation.pathname, "/login");
   assert.equal(
     anonymousLocation.searchParams.get("next"),
-    "/account",
+    "/account/schools",
     "Anonymous account redirects must retain the exact local return path",
   );
   await anonymous.body?.cancel();
 
   const callsBefore = upstreamCalls.length;
   const response = await smokeFetch(
-    `${origin}/account`,
+    `${origin}/account/schools`,
     { headers: { cookie: `cgn_session=${sessionToken}` } },
     overallSignal,
   );
   assert.equal(
     response.status,
     200,
-    "Authenticated GET /account must return 200",
+    "Authenticated GET /account/schools must return 200",
   );
   assert.equal(
     response.headers.get("cache-control"),
@@ -457,10 +470,10 @@ async function verifyAccountRoute(
     "Account responses must never be shared or cached",
   );
   const html = await response.text();
-  assertSSRDocumentShell(html, "Account dashboard");
+  assertSSRDocumentShell(html, "Your schools");
   assert.match(
     html,
-    /<title>Account \| Campus Gaming Network<\/title>/i,
+    /<title>Your schools \| Campus Gaming Network<\/title>/i,
     "Account must render its private noindex metadata",
   );
   assert.match(
@@ -471,9 +484,7 @@ async function verifyAccountRoute(
   for (const expected of [
     'class="account-menu"',
     "Smoke Player",
-    "Smoke Dashboard RSVP",
     "Smoke Followed Event",
-    "Smoke Arena Team",
     "Smoke Test University",
   ]) {
     assert.ok(html.includes(expected), `Account SSR must include ${expected}`);

@@ -46,8 +46,6 @@ export const settingsNotices = {
 export const homeAccountNotices = {
   deleted: { message: "Your account was deleted.", severity: "success" },
 } as const satisfies Record<string, PageNotice>;
-const accountDescription =
-  "Manage your Campus Gaming Network profile, home school, and followed schools.";
 
 export function settingsProfileHead(publicOrigin?: string) {
   return pageHead(publicOrigin, {
@@ -80,13 +78,18 @@ export function dataSettingsHead(publicOrigin?: string) {
 /** Head for the signed-in viewer's own pages, kept out of search. */
 export function yourPageHead(
   publicOrigin: string | undefined,
-  page: "events" | "teams",
+  page: "events" | "schools" | "teams",
 ) {
   const pages = {
     events: {
       title: "Your events",
       description:
         "Events you are going to, might go to, or are interested in.",
+    },
+    schools: {
+      title: "Your schools",
+      description:
+        "Your home school, the schools you follow, and events coming up there.",
     },
     teams: {
       title: "Your teams",
@@ -96,15 +99,6 @@ export function yourPageHead(
   return pageHead(publicOrigin, {
     ...pages[page],
     path: `/account/${page}`,
-    noIndex: true,
-  });
-}
-
-export function accountHead(publicOrigin?: string) {
-  return pageHead(publicOrigin, {
-    title: "Account",
-    description: accountDescription,
-    path: "/account",
     noIndex: true,
   });
 }

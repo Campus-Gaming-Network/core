@@ -219,8 +219,9 @@ note under Approved direction.
   school" and "Schools you follow", long names ending in an ellipsis; no
   section links, since the header is the one global navigation), then a
   welcome panel, three event shortcuts under it (My school or Find your
-  school, Online, Nationwide, as white tiles with Azure icons), then "Events this
-  week" and "More events" (each a Rubik heading over one card per event row)
+  school, Online, Nationwide, as white tiles with Azure icons), then "Your upcoming
+  events" and "From schools you follow" (up to three rows each, left out when
+  empty), then "Events this week" and "More events" (each a Rubik heading over one card per event row)
   beside popular schools, "Popular
   games" (hidden when no game has an upcoming public event), and a "Host
   something" panel. The school page's side column shows "Popular games at
@@ -433,10 +434,8 @@ note under Approved direction.
   The create form gives each section its own card, as the event form does.
 - **Profiles and account**: profiles never show a filler bio or a raw ID; an
   empty bio is a prompt on your own profile and absent for others, and a
-  missing school reads "No home school listed". The account page lists
-  upcoming RSVPs, then upcoming events marked "I'm interested", then
-  followed-school events, followed schools, and teams. Account empty states
-  pair the message with one secondary action.
+  missing school reads "No home school listed". Your schools lists
+  the home school, followed schools, then events at the followed schools.
 - **Profile, people, and notifications**: a profile opens on the same white
   band as the detail pages. A people page's list stands alone, so each
   person is a card; a people preview inside a card keeps hairlines. An
@@ -471,7 +470,7 @@ status column says which already exist and where.
 | `FormSectionNav`   | Numbered, sticky in-page links to a long form's sections             | Built: `apps/web/src/components/form-section-nav.tsx`; used on the event and team forms                                                                                                                                                                                                                                  |
 | `StatusLabel`      | Text plus color for event, account, invitation, and request state    | Built: `apps/web/src/components/status-label.tsx` as `.tag`: neutral, or `tone` info, success, warning, or danger, with lifecycle tones from `status`                                                                                                                                                                    |
 | `Avatar`           | Deterministic generated identity with accessible fallback initials   | Built: `apps/web/src/components/avatar.tsx`                                                                                                                                                                                                                                                                              |
-| `SchoolMark`       | A school's logo on white, or its monogram on its pale tone           | Built: `apps/web/src/components/school-mark.tsx`; monogram and tone from `school-identity.ts`; used in directories, pickers, the sidebar, the account page, profiles, and people pages                                                                                                                                   |
+| `SchoolMark`       | A school's logo on white, or its monogram on its pale tone           | Built: `apps/web/src/components/school-mark.tsx`; monogram and tone from `school-identity.ts`; used in directories, pickers, the sidebar, Your schools, profiles, and people pages                                                                                                                                       |
 | `Tabs`             | Keyboard-accessible local navigation and selected state              | Built: `apps/web/src/components/tabs.tsx` (`Tabs` and `TabLink`); used on the school page, the event attendee page, and the events directory's scope tabs                                                                                                                                                                |
 | `FormField`        | Label, help text, control, validation text, described-by wiring      | Built: `apps/web/src/components/form-field.tsx` wires the label, control, and validation text; help text stays in the form as a `.form-help` paragraph                                                                                                                                                                   |
 | `ErrorSummary`     | Page-level failure summary with links to invalid controls            | Built as `FormErrorSummary`: `apps/web/src/components/enhanced-mutation.tsx`                                                                                                                                                                                                                                             |
@@ -564,7 +563,7 @@ These screens can be implemented against existing routes and contracts:
 | Team page             | `/teams/:slug`                       | Public, member, joinable, management controls                                                                |
 | Authentication        | `/login`, `/signup`, password routes | Default, validation, pending, recovery, verification                                                         |
 | Public profile        | `/users/:public_id`                  | Populated, minimal, unavailable, not found                                                                   |
-| Account               | `/account`                           | Dashboard sections, deletion confirmation                                                                    |
+| Your own pages        | `/account/{events,schools,teams}`    | Populated, empty, unavailable; `/account` redirects to Your events                                           |
 | Edit profile          | `/settings/profile`                  | Default, validation, saved, unavailable                                                                      |
 | Your data             | `/settings/data`                     | Download (wrong password, rate limited, failed), correction links                                            |
 | Notifications         | `/notifications`                     | Unread and read, empty, unavailable, older pages; header bell with an unread count                           |

@@ -96,8 +96,8 @@ No blocking decisions left for media/slugs/email. Optional later: exact default 
 - [x] Profile: single **name** field, bio, socials, timezone
 - [x] Boring Avatars Beam avatars drawn by the web app, with initials fallback
 - [x] Public profile at `/users/:public_id` (permanent public ID)
-- [x] Edit profile page at `/settings/profile`, linked from the owner's public profile, the account menu (Settings), and the account page
-- [x] Your events (`/account/events`: going, maybe, and interested) and Your teams (`/account/teams`) pages, linked from the account menu
+- [x] Edit profile page at `/settings/profile`, linked from the owner's public profile and the account menu (Settings)
+- [x] Your events (`/account/events`: going, maybe, interested, and created), Your schools (`/account/schools`), and Your teams (`/account/teams`) pages, linked from the account menu
 - [x] `show_in_lists` account setting (on by default) that opts a person out of every people list; returned by `GET /me` and changed with `PATCH /me`
 
 ### Schools
@@ -178,7 +178,7 @@ Spec and order: [05 — Phase 6a](./05-roadmap.md#phase-6a--clubs).
 
 ### Dashboard & content
 
-- [x] Simple dashboard: upcoming RSVPs + followed-school events + team activity
+- [x] Upcoming RSVPs and followed-school events on the signed-in home page, with full lists on Your events and Your schools
 - [x] Homepage (works with little/no UGC), with six-event previews of public events this week (under way or starting in the next seven days) and after it, in the events page order and the six most popular schools (active members plus public events hosted), falling back to the alphabetical list until any school has activity
 - [x] "Popular games" on the home page and the school page: up to eight games ranked by upcoming public events (at that school on the school page), each linking to the filtered events list; hidden when no game has an upcoming event
 - [x] Cold-start plan (demo seed and/or “create first event” CTA)

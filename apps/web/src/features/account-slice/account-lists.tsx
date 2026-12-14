@@ -17,14 +17,10 @@ import {
 } from "../event-slice/presentation";
 import { EventGameThumb } from "../event-slice/event-game-thumb";
 import { teamRoleLabel } from "../team-slice/presentation";
-import {
-  dashboardEventLimit,
-  type AccountTeamDTO,
-  type DashboardEventDTO,
-} from "./contracts";
+import type { AccountTeamDTO, DashboardEventDTO } from "./contracts";
 import { Surface } from "../../components/surface";
 
-const dashboardPreviewCount = 3;
+type AccountEventVariant = "created" | "followed" | "interested" | "rsvp";
 
 export function AccountEventSection({
   heading,
@@ -33,8 +29,6 @@ export function AccountEventSection({
   empty,
   events,
   footer,
-  moreLink = true,
-  showAll = false,
   variant,
 }: {
   heading: string;
@@ -43,84 +37,15 @@ export function AccountEventSection({
   empty: ReactNode;
   events: DashboardEventDTO[];
   footer?: ReactNode;
-  moreLink?: boolean;
-  showAll?: boolean;
-  variant: "created" | "followed" | "interested" | "rsvp";
+  variant: AccountEventVariant;
 }) {
-  const shown = showAll ? events : events.slice(0, dashboardPreviewCount);
-  // The API cuts each list off at its limit, so a full list may be longer.
-  const total =
-    events.length >= dashboardEventLimit
-      ? `${events.length}+`
-      : String(events.length);
-
   return (
     <section className="section" id={sectionId} aria-labelledby={headingId}>
       <div className="section-heading">
         <h2 id={headingId}>{heading}</h2>
       </div>
       {events.length > 0 ? (
-        <>
-          <div className="list list--panel">
-            {shown.map((event) => (
-              <Link
-                className={directoryRowClassName}
-                key={event.id}
-                to="/events/$slug"
-                params={{ slug: event.slug }}
-              >
-                <DirectoryRow
-                  counts={<EventCounts event={event} />}
-                  detail={eventStartTime(event)}
-                  identity={
-                    <CalendarDate
-                      inProgress={event.lifecycle === "happening_now"}
-                      relativeDay
-                      startsAt={event.starts_at}
-                      timezone={event.timezone}
-                    />
-                  }
-                  media={<EventGameThumb decorative games={event.games} />}
-                  meta={[
-                    (event.host_team ?? event.host_club)?.name,
-                    event.host_school.name,
-                  ]}
-                  name={event.title}
-                  status={
-                    <>
-                      {/* Happening now shows on the calendar tile. */}
-                      {event.lifecycle === "upcoming" ||
-                      event.lifecycle === "happening_now" ? null : (
-                        <StatusLabel status={event.lifecycle}>
-                          {eventLifecycleLabel(event.lifecycle)}
-                        </StatusLabel>
-                      )}
-
-                      {variant === "rsvp" && event.viewer_rsvp ? (
-                        <StatusLabel tone={eventRSVPTone(event.viewer_rsvp)}>
-                          {eventRSVPLabel(event.viewer_rsvp)}
-                        </StatusLabel>
-                      ) : null}
-                    </>
-                  }
-                  tags={event.games.map((game) => game.name)}
-                />
-              </Link>
-            ))}
-          </div>
-          {events.length > shown.length ? (
-            <p className="account-more">
-              <span>
-                Showing {shown.length} of {total}
-              </span>
-              {moreLink ? (
-                <Link className="link" to="/account/events">
-                  See all your events
-                </Link>
-              ) : null}
-            </p>
-          ) : null}
-        </>
+        <AccountEventList events={events} variant={variant} />
       ) : (
         <Surface as="div" variant="empty">
           {empty}
@@ -128,6 +53,65 @@ export function AccountEventSection({
       )}
       {footer}
     </section>
+  );
+}
+
+/** The viewer's events as rows, each linking to its event. */
+export function AccountEventList({
+  events,
+  variant,
+}: {
+  events: DashboardEventDTO[];
+  variant: AccountEventVariant;
+}) {
+  return (
+    <div className="list list--panel">
+      {events.map((event) => (
+        <Link
+          className={directoryRowClassName}
+          key={event.id}
+          to="/events/$slug"
+          params={{ slug: event.slug }}
+        >
+          <DirectoryRow
+            counts={<EventCounts event={event} />}
+            detail={eventStartTime(event)}
+            identity={
+              <CalendarDate
+                inProgress={event.lifecycle === "happening_now"}
+                relativeDay
+                startsAt={event.starts_at}
+                timezone={event.timezone}
+              />
+            }
+            media={<EventGameThumb decorative games={event.games} />}
+            meta={[
+              (event.host_team ?? event.host_club)?.name,
+              event.host_school.name,
+            ]}
+            name={event.title}
+            status={
+              <>
+                {/* Happening now shows on the calendar tile. */}
+                {event.lifecycle === "upcoming" ||
+                event.lifecycle === "happening_now" ? null : (
+                  <StatusLabel status={event.lifecycle}>
+                    {eventLifecycleLabel(event.lifecycle)}
+                  </StatusLabel>
+                )}
+
+                {variant === "rsvp" && event.viewer_rsvp ? (
+                  <StatusLabel tone={eventRSVPTone(event.viewer_rsvp)}>
+                    {eventRSVPLabel(event.viewer_rsvp)}
+                  </StatusLabel>
+                ) : null}
+              </>
+            }
+            tags={event.games.map((game) => game.name)}
+          />
+        </Link>
+      ))}
+    </div>
   );
 }
 

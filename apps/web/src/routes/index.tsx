@@ -9,7 +9,11 @@ import { GameCoverImage } from "../components/game-cover-image";
 import { SchoolMark } from "../components/school-mark";
 import { EventCard } from "../features/event-slice/event-card";
 import type { EventBrowseItemDTO } from "../features/event-slice/contracts";
-import { loadDirectorySidebar } from "../features/account-slice/account.functions";
+import {
+  loadDirectorySidebar,
+  loadHomeActivity,
+} from "../features/account-slice/account.functions";
+import { AccountEventList } from "../features/account-slice/account-lists";
 import { DirectorySidebar } from "../components/directory-sidebar";
 import homeCSS from "../features/home-slice/home.css?url";
 import { getHomeEvents } from "../features/event-slice/event.functions";
@@ -29,16 +33,19 @@ export const Route = createFileRoute("/")({
     return account ? { account } : {};
   },
   loader: async ({ context }) => {
-    const [catalog, events, sidebar, popularGames] = await Promise.all([
-      getHomeCatalog(),
-      getHomeEvents(),
-      loadDirectorySidebar(),
-      getPopularGames({ data: {} }),
-    ]);
+    const [catalog, events, sidebar, activity, popularGames] =
+      await Promise.all([
+        getHomeCatalog(),
+        getHomeEvents(),
+        loadDirectorySidebar(),
+        loadHomeActivity(),
+        getPopularGames({ data: {} }),
+      ]);
     return {
       catalog,
       events,
       sidebar,
+      activity,
       popularGames,
       publicOrigin: context.publicOrigin,
     };
@@ -52,7 +59,8 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const { catalog, events, sidebar, popularGames } = Route.useLoaderData();
+  const { catalog, events, sidebar, activity, popularGames } =
+    Route.useLoaderData();
   const viewer = useViewer();
   const search = Route.useSearch();
   const firstName = viewer?.name.trim().split(/\s+/)[0];
@@ -172,6 +180,41 @@ function HomePage() {
 
         <div className="home-columns">
           <div className="home-events-column">
+            {activity.upcoming.length > 0 ? (
+              <section
+                className="home-events"
+                aria-labelledby="your-upcoming-events"
+              >
+                <div className="home-events__header">
+                  <h2 id="your-upcoming-events">Your upcoming events</h2>
+                  <Link aria-label="View all your events" to="/account/events">
+                    View all
+                  </Link>
+                </div>
+                <AccountEventList events={activity.upcoming} variant="rsvp" />
+              </section>
+            ) : null}
+            {activity.followed.length > 0 ? (
+              <section
+                className="home-events"
+                aria-labelledby="followed-school-events"
+              >
+                <div className="home-events__header">
+                  <h2 id="followed-school-events">From schools you follow</h2>
+                  <Link
+                    aria-label="View all events at schools you follow"
+                    hash="events"
+                    to="/account/schools"
+                  >
+                    View all
+                  </Link>
+                </div>
+                <AccountEventList
+                  events={activity.followed}
+                  variant="followed"
+                />
+              </section>
+            ) : null}
             <HomeEventsSection
               events={events.thisWeek}
               empty="Nothing is happening this week."

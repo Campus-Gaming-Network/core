@@ -54,19 +54,15 @@ export async function getNavigationSessionOperation({
       optionalViewerProfile({ api, cookieHeader, sessionCookieValue }),
       unreadCountOperation({ api, cookieHeader }),
     ]);
-    // Only what the header shows. The profile's email and bio stay out of
-    // this response; the home school's name and slug feed Your school.
+    // Only what the header shows. The rest of the profile, such as the email
+    // and bio, stays out of this response.
     if (!profile) return { authenticated: false };
-    const school = profile.home_school;
     return {
       authenticated: true,
       user: {
         id: profile.id,
         publicId: profile.public_id,
         name: profile.name,
-        ...(school
-          ? { homeSchool: { name: school.name, slug: school.slug } }
-          : {}),
         ...(unreadNotifications === undefined ? {} : { unreadNotifications }),
       },
     };
