@@ -103,7 +103,7 @@ function HomePage() {
               <>
                 <h1 id="page-title">Find gaming events at your school</h1>
                 <p className="lede">
-                  Tournaments, game nights, LAN parties, and teams at colleges
+                  Game nights, LAN parties, tournaments, and teams at colleges
                   across the United States, in one place.
                 </p>
                 <div className="actions">
@@ -125,7 +125,7 @@ function HomePage() {
               />
               <GameCoverImage
                 className="home-welcome__cover"
-                url="/api/games/valorant/cover"
+                url="/api/games/minecraft/cover"
               />
               <GameCoverImage
                 className="home-welcome__cover"
