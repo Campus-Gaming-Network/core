@@ -86,9 +86,7 @@ function YourEventsPage() {
             events={going}
             heading="Going"
             headingId="your-going-title"
-            moreLink={false}
             sectionId="going"
-            showAll
             variant="rsvp"
           />
           <AccountEventSection
@@ -96,9 +94,7 @@ function YourEventsPage() {
             events={maybe}
             heading="Maybe"
             headingId="your-maybe-title"
-            moreLink={false}
             sectionId="maybe"
-            showAll
             variant="rsvp"
           />
           <AccountEventSection
@@ -111,9 +107,7 @@ function YourEventsPage() {
             events={events.interested_events}
             heading="Interested"
             headingId="your-interested-title"
-            moreLink={false}
             sectionId="interested"
-            showAll
             variant="interested"
           />
         </>
@@ -159,9 +153,7 @@ function YourEventsPage() {
           }
           heading="Created"
           headingId="your-created-title"
-          moreLink={false}
           sectionId="created"
-          showAll
           variant="created"
         />
       ) : (

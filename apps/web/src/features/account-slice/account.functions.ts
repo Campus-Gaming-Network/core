@@ -16,6 +16,7 @@ import {
   createdEventsOperation,
   deleteAccountOperation,
   directorySidebarOperation,
+  homeActivityOperation,
   updateProfileOperation,
 } from "./account-operations.server.js";
 import {
@@ -24,6 +25,7 @@ import {
   validateYourEventsSearch,
   type DeleteAccountInput,
   type DirectorySidebarResult,
+  type HomeActivity,
   type UpdateProfileInput,
 } from "./contracts.js";
 import {
@@ -80,6 +82,23 @@ export function loadDirectorySidebar(): Promise<DirectorySidebarResult> {
   return getDirectorySidebar().catch(() => ({
     status: "unavailable" as const,
   }));
+}
+
+const getHomeActivity = createServerFn({ method: "GET" }).handler(
+  async (): Promise<HomeActivity> => {
+    const request = currentSessionRequest();
+    if (!request.sessionCookieValue) return { upcoming: [], followed: [] };
+    setPrivateNoStoreResponse();
+    return homeActivityOperation({
+      api: request.api,
+      cookieHeader: request.cookieHeader,
+    });
+  },
+);
+
+/** The viewer's own events for the home page; a failed call never fails it. */
+export function loadHomeActivity(): Promise<HomeActivity> {
+  return getHomeActivity().catch(() => ({ upcoming: [], followed: [] }));
 }
 
 export const getAccountProfile = createServerFn({ method: "GET" }).handler(

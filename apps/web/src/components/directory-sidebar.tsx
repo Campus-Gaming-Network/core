@@ -98,7 +98,7 @@ function SchoolBlocks({
         {sidebar.moreFollowedSchools ? (
           <Link
             className="link with-arrow"
-            to="/account"
+            to="/account/schools"
             hash="followed-schools"
           >
             See all followed schools
