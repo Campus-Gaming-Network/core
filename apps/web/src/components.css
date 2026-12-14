@@ -4004,7 +4004,6 @@
 
   .profile-games--settings {
     gap: var(--space-5);
-    margin-top: var(--space-5);
 
     > h2 + .form-help {
       margin: calc(var(--space-1) - var(--space-5)) 0 0;
