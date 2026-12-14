@@ -57,7 +57,8 @@ SiteAnnouncement ── global banner                        (later)
   event attendees (RSVP `yes`, and separately `maybe`; `interested` is a count
   only), school members (home school; followers are not members), and team
   members (any role). An account appears only while it is active, email-verified,
-  and has `show_in_lists` on. The setting hides the person from lists only; their
+  and has `show_in_lists` on; an event's organizers and a school's admins also see
+  accounts with it off. The setting hides the person from lists only; their
   RSVPs, memberships, public profile, and every count are unchanged. `show_in_lists`
   is private: it is returned to the account's own `GET /me` and never on the
   public profile

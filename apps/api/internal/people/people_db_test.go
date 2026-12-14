@@ -216,6 +216,66 @@ func TestPostgresRepositoryListsOnlyListableAccountsInNameOrder(t *testing.T) {
 	}
 }
 
+func TestIncludeHiddenAddsAndMarksOnlyPeopleWhoOptedOut(t *testing.T) {
+	fixture := newPeopleFixture(t)
+	ctx := context.Background()
+	params := ListParams{Limit: 50, IncludeHidden: true}
+
+	attendees, err := fixture.repository.ListEventAttendees(ctx, fixture.eventID, "yes", params)
+	if err != nil {
+		t.Fatalf("ListEventAttendees() error = %v", err)
+	}
+	members, err := fixture.repository.ListSchoolMembers(ctx, fixture.schoolID, params)
+	if err != nil {
+		t.Fatalf("ListSchoolMembers() error = %v", err)
+	}
+
+	type row struct {
+		name   string
+		hidden bool
+	}
+	got := map[string][]row{}
+	for list, listed := range map[string][]Person{"attendees": attendees, "members": members} {
+		for _, person := range listed {
+			got[list] = append(got[list], row{person.Name, person.HiddenFromLists})
+		}
+	}
+	want := map[string][]row{
+		"attendees": {{"adam", false}, {"Bea", false}, {"Hidden", true}, {"Zed", false}},
+		"members":   {{"Ada", false}, {"adam", false}, {"Bea", false}, {"Cy", false}, {"Hidden", true}, {"Zed", false}},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("lists = %v, want %v: unverified, suspended, and deleted accounts stay out", got, want)
+	}
+}
+
+func TestIsSchoolAdminIsTrueOnlyForACurrentAdminOfThatSchool(t *testing.T) {
+	fixture := newPeopleFixture(t)
+	ctx := context.Background()
+	check := func(schoolID, name string) bool {
+		t.Helper()
+		admin, err := fixture.repository.IsSchoolAdmin(ctx, schoolID, fixture.ids[name])
+		if err != nil {
+			t.Fatalf("IsSchoolAdmin(%s) error = %v", name, err)
+		}
+		return admin
+	}
+
+	got := []bool{check(fixture.schoolID, "Cy"), check(fixture.otherID, "Cy"), check(fixture.schoolID, "Bea")}
+	if want := []bool{true, false, false}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("admin, admin elsewhere, member = %v, want %v", got, want)
+	}
+
+	if _, err := fixture.pool.Exec(ctx, `
+		UPDATE school_admins SET deleted_at = NOW() WHERE school_id = $1::uuid AND user_id = $2::uuid
+	`, fixture.schoolID, fixture.ids["Cy"]); err != nil {
+		t.Fatalf("revoke school admin: %v", err)
+	}
+	if check(fixture.schoolID, "Cy") {
+		t.Fatal("a revoked admin still counts as an admin")
+	}
+}
+
 // An opt-out hides the person from the lists only: their RSVP and membership
 // remain, and the owner's roster, which manages captains, still shows them.
 func TestOptingOutHidesAPersonFromListsButNotFromTheirRecords(t *testing.T) {

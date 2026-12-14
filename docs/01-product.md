@@ -501,9 +501,13 @@ visitors see counts only; the API answers them with 401.
   Opting out removes them from every list above and changes nothing else: their
   RSVPs, memberships, and every count stay as they were. An opted-out person is
   simply absent; there is no placeholder row
+- The people who run the event or school still see opted-out people in its list,
+  marked **Hidden from lists**: anyone who can edit the event, and the school's
+  own admins. Other viewers are not told that anyone is hidden
 - Deleted, suspended, and unverified accounts never appear
-- The owner's roster inside a team page, which captain management needs, is not
-  a people list and is not filtered by the setting
+- The owner's roster inside a team page, which captain management needs, and the
+  member list on a club's manage page are not people lists and are not filtered
+  by the setting
 
 ### Auth & account
 

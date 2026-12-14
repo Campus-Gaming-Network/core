@@ -269,8 +269,9 @@ to every signed-in account, so they are part of the privacy inventory.
       verification level, role indicators, and team role. It carries no email
       address, bio, school, or RSVP answer.
 - [x] A user can opt out with the `show_in_lists` account setting, on by default.
-      Opting out removes them from every list immediately and leaves their RSVPs,
-      memberships, and counts unchanged.
+      Opting out removes them from every list immediately, except for the event's
+      organizers and the school's admins, and leaves their RSVPs, memberships, and
+      counts unchanged.
 - [x] Deleted, suspended, and email-unverified accounts are never listed. Account
       deletion also removes the person’s memberships and RSVPs outright.
 - [x] A private event’s list is gated like the event page, so its attendees are

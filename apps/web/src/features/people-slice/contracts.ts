@@ -22,6 +22,8 @@ export const personDtoSchema = z.object({
   role_indicators: z.array(z.string()).optional(),
   /** Present in team and club lists only. */
   role: z.union([teamRoleSchema, z.literal("editor")]).optional(),
+  /** Sent only to the event's organizers and the school's admins. */
+  hidden_from_lists: z.boolean().optional(),
 });
 
 export const peopleListDtoSchema = z.object({

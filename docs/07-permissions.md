@@ -102,7 +102,10 @@ see every entry. See [02 — Domain model](./02-domain-model.md#event-activity-l
   any signed-in viewer; a private event is open only to an organizer or a viewer
   who unlocked it. Anyone else gets `404`, the same as for a missing or
   cancelled event, so the response does not reveal that the event exists
-- A person who turns off `show_in_lists` is omitted from all three lists. Deleted,
+- A person who turns off `show_in_lists` is omitted from all three lists, with two
+  exceptions: anyone who can edit the event (its organizers, and the owners and
+  editors of the club hosting it) sees them in its attendee list, and a school's
+  own admins see them in its member list, marked as hidden. Deleted,
   suspended, and email-unverified accounts are never listed
 - The owner-only roster in the team detail, used to assign captains, is not a
   people list. It is not filtered by `show_in_lists`

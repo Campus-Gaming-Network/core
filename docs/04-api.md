@@ -423,6 +423,10 @@ Response:
 - `role_indicators` is omitted when empty. `role` (`owner`, `captain`, or
   `member`) appears only in team lists. `next_cursor` and `previous_cursor` are
   omitted when there is no such page. A row carries no other account field.
+- People who turned off `show_in_lists` are left out, except from an event's list
+  for a viewer who can edit the event and from a school's list for that school's
+  admins. Those rows carry `"hidden_from_lists": true`; the field is omitted
+  otherwise.
 - Order is case-insensitive name, then id. Team lists order the owner first, then
   captains, then members, each by name. A cursor carries its row's sort key
   rather than pointing at the row, so paging still works after that person opts
