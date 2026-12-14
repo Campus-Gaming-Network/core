@@ -296,8 +296,11 @@ function ProfileForm({
             <span>Show me in member lists</span>
           </label>
           <p className="form-help" id="profile-show-in-lists-help">
-            Signed-in people can see you in lists of event attendees, school
-            members, and team members. Turn this off to hide yourself.
+            Signed-in people can see you in event, school, team, and club lists.
+            If you turn this off, other members won’t see you there, but the
+            people who run them still can: event organizers, school admins, team
+            owners, club owners and editors, and Campus Gaming Network admins.
+            Tournament entries always show your name to signed-in people.
           </p>
         </FormSection>
         <div className="form-actions">

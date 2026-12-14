@@ -3,7 +3,8 @@
 //
 // The lists are for signed-in visitors. Only accounts that are active,
 // verified, and not opted out of lists (users.show_in_lists) appear; an
-// opted-out person's RSVPs, memberships, and counts are unaffected.
+// opted-out person's RSVPs, memberships, and counts are unaffected. Callers
+// may include opted-out people for a viewer who runs the event or school.
 package people
 
 import (
@@ -30,6 +31,9 @@ type Person struct {
 	// Role is the person's role on a team or in a club. It is empty in other
 	// lists.
 	Role string `json:"role,omitempty"`
+	// HiddenFromLists marks a person who opted out of lists. It is only ever
+	// set when the caller asked for hidden people.
+	HiddenFromLists bool `json:"hidden_from_lists,omitempty"`
 	// SortKey is the value the list is ordered by, as the database computed it.
 	// A cursor carries it so the next page resumes at the same position.
 	SortKey string `json:"-"`
@@ -41,6 +45,9 @@ type ListParams struct {
 	Limit  int
 	After  *pagecursor.KeyCursor
 	Before *pagecursor.KeyCursor
+	// IncludeHidden adds people who opted out of lists. Set it only for a
+	// viewer who organizes the event or administers the school.
+	IncludeHidden bool
 }
 
 // Repository lists the people of an event, a school, or a team by ID. Callers
@@ -58,6 +65,8 @@ type Repository interface {
 	// ListClubMembers lists a club's people: owners, then editors, then
 	// members, each group ordered by name, with the role of each person.
 	ListClubMembers(ctx context.Context, clubID string, params ListParams) ([]Person, error)
+	// IsSchoolAdmin reports whether the user is a current admin of the school.
+	IsSchoolAdmin(ctx context.Context, schoolID string, userID string) (bool, error)
 }
 
 type PostgresRepository struct {
@@ -69,11 +78,11 @@ func NewPostgresRepository(pool *pgxpool.Pool) *PostgresRepository {
 }
 
 // listableSQL is the filter every list applies to the users row aliased u.
+// Unless hidden people are asked for, a list also requires u.show_in_lists.
 const listableSQL = `
 	u.deleted_at IS NULL
 	AND u.account_status = 'active'
 	AND u.email_verified_at IS NOT NULL
-	AND u.show_in_lists
 `
 
 type listSpec struct {
@@ -134,6 +143,19 @@ func (r *PostgresRepository) ListClubMembers(ctx context.Context, clubID string,
 	}, params)
 }
 
+func (r *PostgresRepository) IsSchoolAdmin(ctx context.Context, schoolID string, userID string) (bool, error) {
+	var admin bool
+	if err := r.pool.QueryRow(ctx, `
+		SELECT EXISTS (
+			SELECT 1 FROM school_admins
+			WHERE school_id = $1::uuid AND user_id = $2::uuid AND deleted_at IS NULL
+		)
+	`, schoolID, userID).Scan(&admin); err != nil {
+		return false, fmt.Errorf("check school admin: %w", err)
+	}
+	return admin, nil
+}
+
 // list runs one keyset page. A page read backward queries in reverse order and
 // is reversed again, like the event and team lists.
 func (r *PostgresRepository) list(ctx context.Context, spec listSpec, params ListParams) ([]Person, error) {
@@ -145,6 +167,9 @@ func (r *PostgresRepository) list(ctx context.Context, spec listSpec, params Lis
 	}
 
 	whereClause := spec.where + " AND " + listableSQL
+	if !params.IncludeHidden {
+		whereClause += " AND u.show_in_lists"
+	}
 	arguments := append([]any(nil), spec.args...)
 	order := "ORDER BY " + spec.sortKey + ", u.id"
 	if params.After != nil {
@@ -162,6 +187,7 @@ func (r *PostgresRepository) list(ctx context.Context, spec listSpec, params Lis
 		SELECT u.id::text, u.public_id, u.name, u.verification_level,
 		       ` + users.RoleIndicatorsSQL("u") + `,
 		       ` + spec.role + `,
+		       NOT u.show_in_lists,
 		       ` + spec.sortKey + `
 		FROM ` + spec.from + `
 		WHERE ` + whereClause + `
@@ -175,7 +201,7 @@ func (r *PostgresRepository) list(ctx context.Context, spec listSpec, params Lis
 	result := make([]Person, 0, params.Limit)
 	for rows.Next() {
 		var person Person
-		if err := rows.Scan(&person.ID, &person.PublicID, &person.Name, &person.VerificationLevel, &person.RoleIndicators, &person.Role, &person.SortKey); err != nil {
+		if err := rows.Scan(&person.ID, &person.PublicID, &person.Name, &person.VerificationLevel, &person.RoleIndicators, &person.Role, &person.HiddenFromLists, &person.SortKey); err != nil {
 			return nil, fmt.Errorf("scan person: %w", err)
 		}
 		result = append(result, person)

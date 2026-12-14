@@ -35,7 +35,7 @@ const apiPerson = {
 };
 
 const apiList = {
-  people: [apiPerson],
+  people: [{ ...apiPerson, hidden_from_lists: true }],
   limit: 24,
   has_more: true,
   has_previous: true,
@@ -45,7 +45,7 @@ const apiList = {
 };
 
 const servedList = {
-  people: [person],
+  people: [{ ...person, hidden_from_lists: true }],
   limit: 24,
   has_more: true,
   has_previous: true,
@@ -218,6 +218,10 @@ test("people search keeps one bounded cursor and only a known RSVP list", () => 
 test("a person's detail line is their team role in a team list and their verification elsewhere", () => {
   assert.equal(personDetail({ ...person, role: "captain" }), "Captain");
   assert.equal(personDetail(person), "Verified student · School admin");
+  assert.equal(
+    personDetail({ ...person, hidden_from_lists: true }),
+    "Verified student · School admin · Hidden from lists",
+  );
   assert.equal(
     verificationDetail({
       verification_level: "staff_faculty",

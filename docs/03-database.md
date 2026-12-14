@@ -39,7 +39,7 @@ users
   home_school_id,             -- selected during signup; user may follow additional schools
   account_status,             -- active | suspended | deleted
   age_confirmed_at,           -- signup checkbox: 18+
-  show_in_lists,              -- boolean, default true; false hides the user from event, school, and team people lists
+  show_in_lists,              -- boolean, default true; false hides the user from people lists, except for the event's organizers and the school's admins
   created_at, updated_at, deleted_at
   -- profile URL: /users/:public_id; no usernames
   -- on delete account: scrub PII; name becomes "Deleted User"

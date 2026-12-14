@@ -151,9 +151,12 @@ const groups: FAQGroup[] = [
           <>
             Signed-in people can see who is going to an event, who belongs to a
             school, and who is on a team. Visitors who are not signed in see
-            only the counts. To hide yourself from every list, turn off “Show me
-            in member lists” in <Link to="/settings/profile">Edit profile</Link>
-            . Your RSVPs and memberships stay as they are.
+            only the counts. To hide yourself from other members, turn off “Show
+            me in member lists” in{" "}
+            <Link to="/settings/profile">Edit profile</Link>. The people who run
+            an event, school, team, or club can still see you there, and
+            tournament entries always show your name to signed-in people. Your
+            RSVPs and memberships stay as they are.
           </>
         ),
       },

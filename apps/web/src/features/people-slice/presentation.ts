@@ -19,8 +19,11 @@ export function verificationDetail({
 }
 
 export function personDetail(person: PersonDTO): string {
-  if (!person.role) return verificationDetail(person);
-  return person.role === "editor" ? "Editor" : teamRoleLabel(person.role);
+  if (person.role) {
+    return person.role === "editor" ? "Editor" : teamRoleLabel(person.role);
+  }
+  const detail = verificationDetail(person);
+  return person.hidden_from_lists ? `${detail} · Hidden from lists` : detail;
 }
 
 /**

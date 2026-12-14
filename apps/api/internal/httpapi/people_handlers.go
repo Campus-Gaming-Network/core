@@ -17,8 +17,9 @@ import (
 // for a private event, on what they have unlocked.
 
 type peopleListRequest struct {
-	limit  int
-	params people.ListParams
+	viewerID string
+	limit    int
+	params   people.ListParams
 }
 
 // startPeopleList runs the checks every people list shares, in order: the
@@ -40,7 +41,8 @@ func (r *Router) startPeopleList(w http.ResponseWriter, req *http.Request, varyO
 		writeError(w, http.StatusServiceUnavailable, "database_unavailable")
 		return peopleListRequest{}, false
 	}
-	if _, err := auth.RequireUser(req.Context()); err != nil {
+	viewerID, err := auth.RequireUser(req.Context())
+	if err != nil {
 		writeError(w, http.StatusUnauthorized, "authentication_required")
 		return peopleListRequest{}, false
 	}
@@ -56,8 +58,9 @@ func (r *Router) startPeopleList(w http.ResponseWriter, req *http.Request, varyO
 	}
 	// One extra row tells the page whether another follows it.
 	return peopleListRequest{
-		limit:  limit,
-		params: people.ListParams{Limit: limit + 1, After: after, Before: before},
+		viewerID: viewerID,
+		limit:    limit,
+		params:   people.ListParams{Limit: limit + 1, After: after, Before: before},
 	}, true
 }
 
@@ -88,7 +91,8 @@ func writePeopleList(w http.ResponseWriter, list peopleListRequest, result []peo
 // handleEventAttendees answers GET /events/{slug}/attendees with the people
 // who RSVPed yes (the default) or maybe. A viewer who may not see the event
 // page gets the same 404 as for a missing event, so the list leaks neither
-// that a private event exists nor who is going.
+// that a private event exists nor who is going. People who opted out of lists
+// appear only to those who can edit the event.
 func (r *Router) handleEventAttendees(w http.ResponseWriter, req *http.Request, slug string) {
 	list, ok := r.startPeopleList(w, req, "X-CGN-Event-Unlock")
 	if !ok {
@@ -112,7 +116,12 @@ func (r *Router) handleEventAttendees(w http.ResponseWriter, req *http.Request, 
 		writeError(w, http.StatusInternalServerError, "event_unavailable")
 		return
 	}
-	if event.IsPrivate() {
+	access, err := r.events.Access(req.Context(), slug, list.viewerID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "event_unavailable")
+		return
+	}
+	if event.IsPrivate() && !access.Edit {
 		allowed, err := r.canAccessPrivateEvent(req, slug)
 		if err != nil {
 			writeError(w, http.StatusInternalServerError, "event_unavailable")
@@ -124,6 +133,7 @@ func (r *Router) handleEventAttendees(w http.ResponseWriter, req *http.Request, 
 		}
 	}
 
+	list.params.IncludeHidden = access.Edit
 	result, err := r.people.ListEventAttendees(req.Context(), event.ID, response, list.params)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "people_unavailable")
@@ -132,6 +142,9 @@ func (r *Router) handleEventAttendees(w http.ResponseWriter, req *http.Request, 
 	writePeopleList(w, list, result)
 }
 
+// handleSchoolMembers answers GET /schools/{slug}/members with the people whose
+// home school it is. People who opted out of lists appear only to that
+// school's admins.
 func (r *Router) handleSchoolMembers(w http.ResponseWriter, req *http.Request, slug string) {
 	list, ok := r.startPeopleList(w, req)
 	if !ok {
@@ -152,6 +165,11 @@ func (r *Router) handleSchoolMembers(w http.ResponseWriter, req *http.Request, s
 		return
 	}
 
+	list.params.IncludeHidden, err = r.people.IsSchoolAdmin(req.Context(), school.ID, list.viewerID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "people_unavailable")
+		return
+	}
 	result, err := r.people.ListSchoolMembers(req.Context(), school.ID, list.params)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "people_unavailable")

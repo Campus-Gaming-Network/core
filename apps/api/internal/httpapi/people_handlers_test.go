@@ -29,6 +29,8 @@ const (
 type fakePeopleRepository struct {
 	listed []people.Person
 	err    error
+	// schoolAdmins maps a school ID to the user who administers it.
+	schoolAdmins map[string]string
 
 	calls    int
 	eventID  string
@@ -61,6 +63,10 @@ func (r *fakePeopleRepository) ListClubMembers(_ context.Context, clubID string,
 	r.calls++
 	r.clubID, r.params = clubID, params
 	return r.listed, r.err
+}
+
+func (r *fakePeopleRepository) IsSchoolAdmin(_ context.Context, schoolID string, userID string) (bool, error) {
+	return r.schoolAdmins[schoolID] == userID, r.err
 }
 
 type fakeSchoolDirectory struct {
@@ -357,6 +363,37 @@ func TestEventAttendeesFollowTheEventPageAccessRules(t *testing.T) {
 			t.Fatal("the people store was read for a missing event")
 		}
 	})
+}
+
+func TestHiddenPeopleAreListedOnlyForThoseWhoRunTheEventOrSchool(t *testing.T) {
+	const schoolID = "33333333-3333-3333-3333-333333333333"
+	const events = "/events/" + testEventSlug + "/attendees"
+	const members = "/schools/" + testSchoolSlug + "/members"
+	for name, test := range map[string]struct {
+		target    string
+		organizer bool
+		adminOf   string
+		want      bool
+	}{
+		"event organizer":            {target: events, organizer: true, want: true},
+		"other event viewer":         {target: events, adminOf: schoolID},
+		"school admin":               {target: members, adminOf: schoolID, want: true},
+		"admin of another school":    {target: members, adminOf: "44444444-4444-4444-4444-444444444444"},
+		"organizer, not an admin":    {target: members, organizer: true},
+		"organizer on the team list": {target: "/teams/" + testTeamSlug + "/members", organizer: true, adminOf: schoolID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fixture := newPeopleFixture(testEvent(eventstore.VisibilityPublic))
+			fixture.events.isOrganizer = test.organizer
+			fixture.people.schoolAdmins = map[string]string{test.adminOf: testUserID}
+
+			decodePeoplePage(t, fixture.get(test.target, true))
+
+			if got, want := fixture.people.params, (people.ListParams{Limit: 26, IncludeHidden: test.want}); !reflect.DeepEqual(got, want) {
+				t.Fatalf("params = %#v, want %#v", got, want)
+			}
+		})
+	}
 }
 
 func TestSchoolMembersListsTheSchoolsHomeMembers(t *testing.T) {
