@@ -23,6 +23,7 @@ import {
   unavailablePeopleHead,
 } from "../features/people-slice/presentation";
 import { getClubDetail } from "../features/club-slice/club.functions";
+import { ownedSearch } from "../search-params";
 
 type ClubPeopleRouteData = {
   club: { slug: string; name: string };
@@ -30,8 +31,13 @@ type ClubPeopleRouteData = {
   publicOrigin: string;
 };
 
+const validateSearch = ownedSearch(validatePeopleSearch, {
+  after: true,
+  before: true,
+});
+
 export const Route = createFileRoute("/clubs/$slug_/people")({
-  validateSearch: validatePeopleSearch,
+  validateSearch,
   loaderDeps: ({ search }) => search,
   loader: async ({
     context,

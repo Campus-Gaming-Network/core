@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
-  Search,
   Shield,
   Users,
 } from "lucide-react";
@@ -19,6 +18,7 @@ import {
 import {
   ClearFiltersLink,
   FilterForm,
+  FilterKeyword,
   FilterSelect,
   FilterToolbar,
   ResultsAnnouncement,
@@ -47,6 +47,7 @@ import {
 import { usStates } from "../features/school-slice/us-states";
 import { PageIntro } from "../components/page-heading";
 import { Surface } from "../components/surface";
+import { ownedSearch } from "../search-params";
 
 // Each count's icon in a school row; team rows use the same people icon.
 const activityIcons = {
@@ -55,8 +56,15 @@ const activityIcons = {
   members: Users,
 } as const;
 
+const validateSearch = ownedSearch(validateSchoolsSearch, {
+  q: true,
+  state: true,
+  page: true,
+  follow: true,
+});
+
 export const Route = createFileRoute("/schools/")({
-  validateSearch: validateSchoolsSearch,
+  validateSearch,
   loaderDeps: ({ search }) => schoolsBrowseInput(search),
   loader: async ({ context, deps }) => {
     const catalog = await getSchoolsCatalog({ data: deps });
@@ -121,28 +129,11 @@ function SchoolsPage() {
           }
           label="School filters"
           search={
-            <div className="filter-search">
-              <label className="visually-hidden" htmlFor="schools-search">
-                Search schools
-              </label>
-              <Search
-                aria-hidden="true"
-                className="filter-search__icon"
-                size={18}
-                strokeWidth={2}
-              />
-              <input
-                defaultValue={search.q}
-                id="schools-search"
-                name="q"
-                placeholder="Search by school name"
-                enterKeyHint="search"
-                type="search"
-              />
-              <button className="filter-search__submit" type="submit">
-                Search
-              </button>
-            </div>
+            <FilterKeyword
+              id="schools-search"
+              label="Search by school name"
+              value={search.q}
+            />
           }
         >
           <FilterSelect

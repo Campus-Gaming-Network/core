@@ -22,9 +22,15 @@ import inboxCSS from "../features/notifications/notifications.css?url";
 import { PageIntro } from "../components/page-heading";
 import { Button } from "../components/button";
 import { Surface } from "../components/surface";
+import { ownedSearch } from "../search-params";
+
+const validateSearch = ownedSearch(validateInboxSearch, {
+  after: true,
+  notice: true,
+});
 
 export const Route = createFileRoute("/notifications")({
-  validateSearch: validateInboxSearch,
+  validateSearch,
   loaderDeps: ({ search }) => ({ after: search.after }),
   loader: async ({ context, deps }) => {
     const inbox = await getInbox({ data: { after: deps.after } });

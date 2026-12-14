@@ -237,11 +237,11 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
           {/* The account and site menus open with script. Without it, the
               account links and logout form sit in the header in place of the
               trigger, and the site links always show. Controls that need
-              script (live-only) hide, and a filter toolbar's Apply button
-              shows, so a page never swaps controls while it hydrates. */}
+              script (live-only) hide, and a filter toolbar shows its
+              filters and its Apply button, so a page never swaps controls while it hydrates. */}
           <style>
             {
-              ".live-only{display:none!important}.filter-toolbar__apply{display:inline-flex!important}.site-nav__toggle{display:none!important}.site-nav__links{display:flex!important;position:static!important;flex-direction:row!important}@media(max-width:42rem){.site-header{flex-wrap:wrap!important}.site-header nav{flex-wrap:wrap!important}.site-nav{order:3!important;flex:0 0 100%}.site-nav__links{flex-wrap:wrap!important;border:0!important;box-shadow:none!important;padding:0!important}.site-header nav .site-nav__links a{min-height:2.75rem!important;padding:0 .625rem!important}}.account-menu__trigger{display:none!important}.site-header nav .account-menu__panel[hidden]{display:flex!important;position:static;width:auto;min-width:0;flex-wrap:wrap;align-items:center;border:0;padding:0;background:none;box-shadow:none}.site-header nav .account-menu__panel .account-menu__item{color:#fff!important;width:auto!important}.site-header nav .account-menu__panel .logout-form{margin:0;padding:0;border:0}"
+              ".live-only{display:none!important}.filter-toolbar__apply{display:inline-flex!important}.filter-toolbar__filters{display:flex!important}.site-nav__toggle{display:none!important}.site-nav__links{display:flex!important;position:static!important;flex-direction:row!important}@media(max-width:42rem){.site-header{flex-wrap:wrap!important}.site-header nav{flex-wrap:wrap!important}.site-nav{order:3!important;flex:0 0 100%}.site-nav__links{flex-wrap:wrap!important;border:0!important;box-shadow:none!important;padding:0!important}.site-header nav .site-nav__links a{min-height:2.75rem!important;padding:0 .625rem!important}}.account-menu__trigger{display:none!important}.site-header nav .account-menu__panel[hidden]{display:flex!important;position:static;width:auto;min-width:0;flex-wrap:wrap;align-items:center;border:0;padding:0;background:none;box-shadow:none}.site-header nav .account-menu__panel .account-menu__item{color:#fff!important;width:auto!important}.site-header nav .account-menu__panel .logout-form{margin:0;padding:0;border:0}"
             }
           </style>
         </noscript>

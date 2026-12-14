@@ -60,9 +60,9 @@ section wins.
   The faces are declared in `apps/web/src/fonts.css` with
   `font-display: block`, and the root route preloads the Latin files, so
   text never paints in a fallback font and then changes.
-- Corners: cards 24px (20px on a phone), dialogs 20px, buttons, inputs, and
-  date tiles 12px, game covers 8-14px by size. Tags, badges, filter chips,
-  and tokens are fully rounded pills. A colored edge accent sits on square
+- Corners: cards 24px (20px on a phone), dialogs 20px, buttons, inputs,
+  directory filters, and date tiles 12px, game covers 8-14px by size. Tags,
+  badges, and tokens are fully rounded pills. A colored edge accent sits on square
   corners or is a full 1px border, never a thick one-sided border on a
   rounded element.
 - Cards do not nest borders: a list inside a card separates its rows with
@@ -92,11 +92,9 @@ section wins.
   Buttons and text fields are 48px tall, with a 1.5px edge, so a field and
   its button line up in a row; a small button is 32px (40px on a coarse
   pointer).
-- **Tags** come in four kinds that look different from one another:
+- **Tags** come in three kinds that look different from one another:
   - a static tag (event type, audience, game): a gray pill, not
     interactive;
-  - a filter chip: a pill with a control-colored edge, navy-filled with a
-    check mark when selected (`aria-pressed`);
   - a removable token for an applied filter or a picked value: a light-blue
     pill with a labelled remove button ("Remove Street Fighter 6");
   - a status badge (`StatusLabel`): small uppercase text on a filled pill,
@@ -125,10 +123,10 @@ Below 42rem:
   the arrow. Badges sit above the title, and the title wraps to two lines.
 - Two-column pages stack: identity, the facts, the actions (RSVP, Join,
   Follow), then the supporting cards.
-- The events filters are a page of their own: a plain form that submits to
-  the list, with Clear all and "Show N events" pinned to the bottom. With
-  JavaScript it may open over the list. Not built yet: #387 left the filter
-  toolbar as it is, wrapping on a phone.
+- The events filters fold behind a Filters button beside the search field,
+  which shows how many are applied. They open in place, one filter to a row,
+  and stay open while filters are applied. Without JavaScript they always
+  show.
 - Confirm dialogs open as sheets from the bottom, with full-width stacked
   buttons and the confirm on top.
 - A row with actions (members, co-organizers, invitations) puts its buttons
@@ -189,9 +187,8 @@ note under Approved direction.
 - **Tags** (`StatusLabel`): with no tone, a gray pill for a fact (event
   type, audience, a game). With a tone or lifecycle status, a badge in
   small capitals: Upcoming info blue, "Happening now" green, Full navy
-  (`strong`), the viewer's Going Mint (`mint`), Cancelled danger. Applied
-  directory filters are light-blue tokens; an on date shortcut or toggle is
-  navy with a check. The event format is said in the location line.
+  (`strong`), the viewer's Going Mint (`mint`), Cancelled danger. An applied
+  directory filter is a light-blue button. The event format is said in the location line.
 - **Detail pages** (event, school, club, team): `DetailHero` (a white band
   that meets the site header, with a hairline under it: the breadcrumbs, the
   page's picture, its one h1 in Rubik 700 and its supporting lines, and the
@@ -312,10 +309,15 @@ note under Approved direction.
 ### Interaction details
 
 - **Directory filters** (`FilterToolbar` in `FilterForm`): search fields,
-  then a row of compact filter buttons, each a native select showing the
-  filter's name and value ("Format Any"), or a checkbox ("Free only"). An
-  applied filter turns blue, and "Clear filters" appears while any is
-  applied, so the toolbar is its own summary of what is applied. Schools and
+  then a row of compact filter buttons. Each is a native select ("Any
+  type") or a menu (`FilterMenu`, a native disclosure). An applied filter
+  turns light blue and shows its value, and "Clear filters" appears while
+  any is applied, so the toolbar is its own summary of what is applied. The
+  events page has the most filters, so its row sits under the title search:
+  a date menu (shortcuts, then a custom range), Game, School, Format, and
+  More filters (type, audience, Free only, Hide repeats) with a count. A
+  menu closes on Escape or a press outside it, and once a choice is applied;
+  More filters stays open so several can be set. Schools and
   games are lists that grow into the thousands, so they are never a select:
   events and teams search them (`SearchFilter`), with results under the field
   (each school's logo, each game's cover) and the chosen one shown as a blue
@@ -324,7 +326,8 @@ note under Approved direction.
   `GET /games/:slug`; the whole catalog is never loaded. Schools search by
   name and filter by State. With JavaScript every change applies at once (a
   select or checkbox as it changes, a school or game when chosen or cleared,
-  a name search on Enter), focus returns to the control that made it, and
+  a name search on Enter, a custom date range on Apply dates), focus returns
+  to the control that made it or its menu's button, and
   the results are announced politely. Without JavaScript the toolbar is a
   GET form with an Apply filters button, each search filter is a select of
   the chosen item and search matches, and a "Search schools / Search games"
@@ -451,34 +454,34 @@ note under Approved direction.
 The routes should converge on these reusable pieces as they are migrated. The
 status column says which already exist and where.
 
-| Component          | Responsibilities                                                     | Status                                                                                                                                                                                                                                                   |
-| ------------------ | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SiteShell`        | Header, navigation, authentication actions, footer, skip link        | Built: `apps/web/src/components/site-shell.tsx`; the root route renders it around every page and around its error view                                                                                                                                   |
-| `Breadcrumbs`      | Trail of parent pages ending in the current page                     | Built: `apps/web/src/components/breadcrumbs.tsx`; used on event, school, and team pages                                                                                                                                                                  |
-| `PageHeading`      | Identity mark, heading, supporting line, tags, optional actions      | Built: `apps/web/src/components/page-heading.tsx`. `PageHeading` is the detail pages' header; `PageIntro` in the same file is the `.page-heading` (or `variant="directory"`, `.directory-heading`) header of directory, form, settings, and static pages |
-| `KeyInformation`   | Description list of an entity's facts in the side panel              | Built: `apps/web/src/components/key-information.tsx`; used on event, school, and team pages                                                                                                                                                              |
-| `ButtonLink`       | Primary and secondary router links drawn as buttons                  | Built: `apps/web/src/components/button-link.tsx`                                                                                                                                                                                                         |
-| `Button`           | Primary, secondary, quiet, destructive, loading, disabled            | Built: `apps/web/src/components/button.tsx` (`variant` primary, secondary, or destructive, and `size="small"`). A submit button with no variant is drawn as primary. Pending forms disable the button and change its label; there is no quiet style yet  |
-| `Surface`          | White bounded panel on the canvas                                    | Built: `apps/web/src/components/surface.tsx` (`variant` panel, flush, action, card, or empty, over the `.panel`, `.panel--flush`, `.action-panel`, `.detail-card`, and `.empty-state` classes in `styles.css`)                                           |
-| `DirectoryRow`     | Identity tile, name, meta line, neutral labels, counts, one action   | Built: `apps/web/src/components/directory-row.tsx`; used by `EventCard` and the team and school directories                                                                                                                                              |
-| `FilterToolbar`    | Search fields, filter buttons that show their value, Clear filters   | Built: `apps/web/src/components/filter-toolbar.tsx` (`FilterForm`, `FilterSelect`, `FilterToggle`, `LockedFilter`, `ClearFiltersLink`, `NoScriptFilterSearch`) and `search-filter.tsx` (`SearchFilter`); used on the event, team, and school directories |
-| `DirectorySidebar` | Section links, the viewer's home school, and followed schools        | Built: `apps/web/src/components/directory-sidebar.tsx`; used by `/` only, with its data from `loadDirectorySidebar` in `apps/web/src/features/account-slice/account.functions.ts`                                                                        |
-| `EventRow`         | Calendar-tile date, lifecycle label, event facts, `View event`       | Built as `EventCard` on `DirectoryRow`: `apps/web/src/features/event-slice/event-card.tsx`; the account dashboard uses `DirectoryRow` too                                                                                                                |
-| `DetailHero`       | White band with a game cover, logo, or monogram, the h1, and actions | Built: `apps/web/src/components/detail-hero.tsx`; used on event, school, and team pages                                                                                                                                                                  |
-| `FormSectionNav`   | Numbered, sticky in-page links to a long form's sections             | Built: `apps/web/src/components/form-section-nav.tsx`; used on the event and team forms                                                                                                                                                                  |
-| `StatusLabel`      | Text plus color for event, account, invitation, and request state    | Built: `apps/web/src/components/status-label.tsx` as `.tag`: neutral, or `tone` info, success, warning, or danger, with lifecycle tones from `status`                                                                                                    |
-| `Avatar`           | Deterministic generated identity with accessible fallback initials   | Built: `apps/web/src/components/avatar.tsx`                                                                                                                                                                                                              |
-| `SchoolMark`       | A school's logo on white, or its monogram on its pale tone           | Built: `apps/web/src/components/school-mark.tsx`; monogram and tone from `school-identity.ts`; used in directories, pickers, the sidebar, the account page, profiles, and people pages                                                                   |
-| `Tabs`             | Keyboard-accessible local navigation and selected state              | Built: `apps/web/src/components/tabs.tsx` (`Tabs` and `TabLink`); used on the school page, the event attendee page, and the events directory's scope tabs                                                                                                |
-| `FormField`        | Label, help text, control, validation text, described-by wiring      | Built: `apps/web/src/components/form-field.tsx` wires the label, control, and validation text; help text stays in the form as a `.form-help` paragraph                                                                                                   |
-| `ErrorSummary`     | Page-level failure summary with links to invalid controls            | Built as `FormErrorSummary`: `apps/web/src/components/enhanced-mutation.tsx`                                                                                                                                                                             |
-| `RSVPControl`      | Current RSVP plus Going, Maybe, and Can't go choices                 | Built: `apps/web/src/components/rsvp-control.tsx`; used on the event page                                                                                                                                                                                |
-| `Notice`           | Page-level success, information, warning, and error feedback         | Built as `PageNoticeView`: `apps/web/src/components/page-notice-view.tsx`, covering success and error                                                                                                                                                    |
-| `Callout`          | Filled, icon-led note for reassurance or a heads-up (not an alert)   | Built: `apps/web/src/components/callout.tsx` (`info`, `lock`, and `shield` icons, and an optional action beside the note)                                                                                                                                |
-| `CalendarDate`     | Calendar-page tile for an event start date (month, day number)       | Built: `apps/web/src/components/calendar-date.tsx`; used by event rows, the account dashboard, and the event page header                                                                                                                                 |
-| `Toast`            | Short live-region confirmation for enhanced interactions             | Planned                                                                                                                                                                                                                                                  |
-| `Dialog`           | Focus-managed confirmation for destructive or high-impact actions    | Built as `ConfirmDialog`: `apps/web/src/components/confirm-dialog.tsx`                                                                                                                                                                                   |
-| `RouteState`       | Loading, empty, unavailable, forbidden, and not-found states         | Built: `apps/web/src/components/route-boundaries.tsx` (`RoutePending`, `RouteErrorView`, `ListUnavailable`, and the default boundaries)                                                                                                                  |
+| Component          | Responsibilities                                                     | Status                                                                                                                                                                                                                                                                                                                   |
+| ------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SiteShell`        | Header, navigation, authentication actions, footer, skip link        | Built: `apps/web/src/components/site-shell.tsx`; the root route renders it around every page and around its error view                                                                                                                                                                                                   |
+| `Breadcrumbs`      | Trail of parent pages ending in the current page                     | Built: `apps/web/src/components/breadcrumbs.tsx`; used on event, school, and team pages                                                                                                                                                                                                                                  |
+| `PageHeading`      | Identity mark, heading, supporting line, tags, optional actions      | Built: `apps/web/src/components/page-heading.tsx`. `PageHeading` is the detail pages' header; `PageIntro` in the same file is the `.page-heading` (or `variant="directory"`, `.directory-heading`) header of directory, form, settings, and static pages                                                                 |
+| `KeyInformation`   | Description list of an entity's facts in the side panel              | Built: `apps/web/src/components/key-information.tsx`; used on event, school, and team pages                                                                                                                                                                                                                              |
+| `ButtonLink`       | Primary and secondary router links drawn as buttons                  | Built: `apps/web/src/components/button-link.tsx`                                                                                                                                                                                                                                                                         |
+| `Button`           | Primary, secondary, quiet, destructive, loading, disabled            | Built: `apps/web/src/components/button.tsx` (`variant` primary, secondary, or destructive, and `size="small"`). A submit button with no variant is drawn as primary. Pending forms disable the button and change its label; there is no quiet style yet                                                                  |
+| `Surface`          | White bounded panel on the canvas                                    | Built: `apps/web/src/components/surface.tsx` (`variant` panel, flush, action, card, or empty, over the `.panel`, `.panel--flush`, `.action-panel`, `.detail-card`, and `.empty-state` classes in `styles.css`)                                                                                                           |
+| `DirectoryRow`     | Identity tile, name, meta line, neutral labels, counts, one action   | Built: `apps/web/src/components/directory-row.tsx`; used by `EventCard` and the team and school directories                                                                                                                                                                                                              |
+| `FilterToolbar`    | Search fields, filter buttons that show their value, Clear filters   | Built: `apps/web/src/components/filter-toolbar.tsx` (`FilterForm`, `FilterKeyword`, `FilterMenu`, `FilterMenuLinks`, `FilterSelect`, `FilterDate`, `FilterToggle`, `LockedFilter`, `ClearFiltersLink`, `NoScriptFilterSearch`) and `search-filter.tsx` (`SearchFilter`); used on the event, team, and school directories |
+| `DirectorySidebar` | Section links, the viewer's home school, and followed schools        | Built: `apps/web/src/components/directory-sidebar.tsx`; used by `/` only, with its data from `loadDirectorySidebar` in `apps/web/src/features/account-slice/account.functions.ts`                                                                                                                                        |
+| `EventRow`         | Calendar-tile date, lifecycle label, event facts, `View event`       | Built as `EventCard` on `DirectoryRow`: `apps/web/src/features/event-slice/event-card.tsx`; the account dashboard uses `DirectoryRow` too                                                                                                                                                                                |
+| `DetailHero`       | White band with a game cover, logo, or monogram, the h1, and actions | Built: `apps/web/src/components/detail-hero.tsx`; used on event, school, and team pages                                                                                                                                                                                                                                  |
+| `FormSectionNav`   | Numbered, sticky in-page links to a long form's sections             | Built: `apps/web/src/components/form-section-nav.tsx`; used on the event and team forms                                                                                                                                                                                                                                  |
+| `StatusLabel`      | Text plus color for event, account, invitation, and request state    | Built: `apps/web/src/components/status-label.tsx` as `.tag`: neutral, or `tone` info, success, warning, or danger, with lifecycle tones from `status`                                                                                                                                                                    |
+| `Avatar`           | Deterministic generated identity with accessible fallback initials   | Built: `apps/web/src/components/avatar.tsx`                                                                                                                                                                                                                                                                              |
+| `SchoolMark`       | A school's logo on white, or its monogram on its pale tone           | Built: `apps/web/src/components/school-mark.tsx`; monogram and tone from `school-identity.ts`; used in directories, pickers, the sidebar, the account page, profiles, and people pages                                                                                                                                   |
+| `Tabs`             | Keyboard-accessible local navigation and selected state              | Built: `apps/web/src/components/tabs.tsx` (`Tabs` and `TabLink`); used on the school page, the event attendee page, and the events directory's scope tabs                                                                                                                                                                |
+| `FormField`        | Label, help text, control, validation text, described-by wiring      | Built: `apps/web/src/components/form-field.tsx` wires the label, control, and validation text; help text stays in the form as a `.form-help` paragraph                                                                                                                                                                   |
+| `ErrorSummary`     | Page-level failure summary with links to invalid controls            | Built as `FormErrorSummary`: `apps/web/src/components/enhanced-mutation.tsx`                                                                                                                                                                                                                                             |
+| `RSVPControl`      | Current RSVP plus Going, Maybe, and Can't go choices                 | Built: `apps/web/src/components/rsvp-control.tsx`; used on the event page                                                                                                                                                                                                                                                |
+| `Notice`           | Page-level success, information, warning, and error feedback         | Built as `PageNoticeView`: `apps/web/src/components/page-notice-view.tsx`, covering success and error                                                                                                                                                                                                                    |
+| `Callout`          | Filled, icon-led note for reassurance or a heads-up (not an alert)   | Built: `apps/web/src/components/callout.tsx` (`info`, `lock`, and `shield` icons, and an optional action beside the note)                                                                                                                                                                                                |
+| `CalendarDate`     | Calendar-page tile for an event start date (month, day number)       | Built: `apps/web/src/components/calendar-date.tsx`; used by event rows, the account dashboard, and the event page header                                                                                                                                                                                                 |
+| `Toast`            | Short live-region confirmation for enhanced interactions             | Planned                                                                                                                                                                                                                                                                                                                  |
+| `Dialog`           | Focus-managed confirmation for destructive or high-impact actions    | Built as `ConfirmDialog`: `apps/web/src/components/confirm-dialog.tsx`                                                                                                                                                                                                                                                   |
+| `RouteState`       | Loading, empty, unavailable, forbidden, and not-found states         | Built: `apps/web/src/components/route-boundaries.tsx` (`RoutePending`, `RouteErrorView`, `ListUnavailable`, and the default boundaries)                                                                                                                                                                                  |
 
 Components must render useful server HTML before hydration. Enhanced controls
 must preserve the existing native form fallback.

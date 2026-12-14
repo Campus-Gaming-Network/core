@@ -22,6 +22,7 @@ import { OrganizersPanel } from "../features/event-organizers/organizers-panel";
 import eventCSS from "../features/event-slice/events.css?url";
 import { PageIntro } from "../components/page-heading";
 import { Surface } from "../components/surface";
+import { ownedSearch } from "../search-params";
 
 type EditEventRouteData =
   | (Extract<EditEventPageResult, { status: "ready" }> & {
@@ -30,11 +31,16 @@ type EditEventRouteData =
     })
   | Extract<EditEventPageResult, { status: "denied" }>;
 
-export const Route = createFileRoute("/events/$slug_/edit")({
-  validateSearch: (search: Record<string, unknown>) => ({
+const validateSearch = ownedSearch(
+  (search) => ({
     ...validateNewEventSearch(search),
     ...validateOrganizerSearch(search),
   }),
+  { school_q: true, event: true, organizers: true },
+);
+
+export const Route = createFileRoute("/events/$slug_/edit")({
+  validateSearch,
   loaderDeps: ({ search }) => ({ schoolQuery: search.school_q ?? "" }),
   loader: async ({ deps, params }): Promise<EditEventRouteData> => {
     const result = await getEditEventPage({

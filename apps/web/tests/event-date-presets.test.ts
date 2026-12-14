@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import {
+  eventDateFilterLabel,
   eventDatePresets,
   localToday,
 } from "../src/features/event-slice/event-date-presets.js";
@@ -22,6 +23,31 @@ test("the weekend preset starts today once the weekend has begun", () => {
       { label: "This weekend", from: "2026-11-06", to: "2026-11-08" },
       { label: "This weekend", from: "2026-11-28", to: "2026-11-29" },
       { label: "This weekend", from: "2026-11-08", to: "2026-11-08" },
+    ],
+  );
+});
+
+test("the date filter names its shortcut, or the range it was given", () => {
+  const label = (from?: string, to?: string) =>
+    eventDateFilterLabel({ from, to }, "2026-11-04");
+  assert.deepEqual(
+    [
+      label(),
+      label("2026-11-06", "2026-11-08"),
+      label("2026-11-06", "2026-11-09"),
+      label("2026-11-06", "2026-11-06"),
+      label("2026-12-30", "2027-01-02"),
+      label("2026-11-06"),
+      label(undefined, "2026-11-09"),
+    ],
+    [
+      undefined,
+      "This weekend",
+      "Nov 6 – Nov 9",
+      "Nov 6",
+      "Dec 30 – Jan 2, 2027",
+      "From Nov 6",
+      "Until Nov 9",
     ],
   );
 });

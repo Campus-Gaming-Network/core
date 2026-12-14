@@ -38,6 +38,7 @@ import {
 import { newTeamHead } from "../features/team-slice/presentation";
 import teamCSS from "../features/team-slice/teams.css?url";
 import { PageIntro } from "../components/page-heading";
+import { ownedSearch } from "../search-params";
 
 const teamFormSections = [
   { id: "team-basics", label: "Team basics" },
@@ -45,8 +46,13 @@ const teamFormSections = [
   { id: "team-access", label: "Member access" },
 ];
 
+const validateSearch = ownedSearch(validateNewTeamSearch, {
+  school_q: true,
+  team: true,
+});
+
 export const Route = createFileRoute("/teams/new")({
-  validateSearch: validateNewTeamSearch,
+  validateSearch,
   loaderDeps: ({ search }) =>
     newTeamPageInputSchema.parse({ schoolQuery: search.school_q ?? "" }),
   loader: async ({ context, deps }) => {

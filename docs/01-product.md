@@ -85,7 +85,7 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
   range (from and to). A date is the day the event starts in its own time
   zone, the date its page shows. Both stay in the URL with the other filters
   and work without JavaScript
-- Date shortcuts beside the date filters set the range in one click: This
+- Date shortcuts in the date filter's menu set the range in one click: This
   weekend (Friday to Sunday, starting today once the weekend has begun), Next
   7 days, and Next 30 days. "Today" is the signed-in viewer's profile time
   zone, or Pacific time when signed out. Each shortcut is a link that fills in

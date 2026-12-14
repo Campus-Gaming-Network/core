@@ -25,7 +25,7 @@ export type SearchFilterOption = {
 
 /**
  * A directory filter that searches a long list (schools, games) instead of
- * listing it: a rounded search box whose results float under it, and, once
+ * listing it: a search box whose results float under it, and, once
  * something is chosen, a blue applied filter with its mark and a clear
  * button. Choosing or clearing submits the surrounding `FilterForm`, which
  * applies it at once.
@@ -146,7 +146,7 @@ export function SearchFilter({
       event.preventDefault();
       const option = results[activeIndex];
       if (open && option) choose(option);
-    } else if (key === "Escape" && (query || open)) {
+    } else if (key === "Escape" && query) {
       event.preventDefault();
       setQuery("");
       setOpen(false);
@@ -292,10 +292,10 @@ export function SearchFilter({
         </p>
       </div>
       <noscript>
-        <label className="filter-pill" data-active={chosen ? "" : undefined}>
-          <span className="filter-pill__name">{label}</span>
+        <label className="filter-field">
+          <span>{label}</span>
           <select defaultValue={chosen?.value ?? ""} name={name}>
-            <option value="">Any</option>
+            <option value="">Any {label.toLowerCase()}</option>
             {fallbackOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.detail
