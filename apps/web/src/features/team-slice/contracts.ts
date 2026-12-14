@@ -1,3 +1,4 @@
+import { slugSchema } from "../../slug-input.js";
 import * as z from "zod";
 import {
   noGameChosenMessage,
@@ -113,7 +114,7 @@ export const teamsBrowsePageInputSchema = teamsBrowseInputSchema.extend({
   gameQuery: z.string().trim().max(100),
 });
 
-export const teamSlugInputSchema = z.object({ slug: identifierSchema });
+export const teamSlugInputSchema = z.object({ slug: slugSchema });
 
 const teamNameSchema = z
   .string()

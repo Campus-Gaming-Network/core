@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"strings"
 	"time"
 	"unicode/utf8"
 )
@@ -92,7 +93,7 @@ func DecodeKey(encoded string) (KeyCursor, error) {
 		return KeyCursor{}, err
 	}
 	key := string(value.Key)
-	if value.Version != version || !isUUID(value.ID) || key == "" || !utf8.ValidString(key) {
+	if value.Version != version || !isUUID(value.ID) || key == "" || !utf8.ValidString(key) || strings.ContainsRune(key, 0) {
 		return KeyCursor{}, ErrInvalid
 	}
 

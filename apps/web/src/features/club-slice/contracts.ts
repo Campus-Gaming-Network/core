@@ -1,3 +1,4 @@
+import { slugSchema } from "../../slug-input.js";
 import * as z from "zod";
 import type { GameFilterChoices } from "../game-picker/contracts.js";
 import type {
@@ -115,7 +116,7 @@ export const clubsBrowsePageInputSchema = z.object({
   gameQuery: z.string().trim().max(100),
 });
 
-export const clubSlugInputSchema = z.object({ slug: identifierSchema });
+export const clubSlugInputSchema = z.object({ slug: slugSchema });
 
 export type ClubType = z.output<typeof clubTypeSchema>;
 export type ClubDTO = Omit<z.output<typeof clubDtoSchema>, "school"> & {

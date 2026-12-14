@@ -152,6 +152,8 @@ func TestHandleEventsReadsKeywordAndDates(t *testing.T) {
 	for query, code := range map[string]string{
 		"from=May+1":                    "invalid_date_range",
 		"to=2031-02-30":                 "invalid_date_range",
+		"from=0000-01-01":               "invalid_date_range",
+		"to=0000-12-31":                 "invalid_date_range",
 		"from=2031-05-02&to=2031-05-01": "invalid_date_range",
 		"q=" + strings.Repeat("a", 101): "invalid_query",
 	} {

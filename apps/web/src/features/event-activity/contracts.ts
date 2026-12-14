@@ -1,3 +1,4 @@
+import { slugSchema } from "../../slug-input.js";
 import * as z from "zod";
 
 const identifierSchema = z.string().trim().min(1).max(200);
@@ -48,7 +49,7 @@ export const eventActivityResponseDtoSchema = z.object({
 });
 
 export const eventActivityInputSchema = z.object({
-  slug: identifierSchema,
+  slug: slugSchema,
   limit: z.number().int().min(1).max(50),
   after: cursorSchema.optional(),
 });

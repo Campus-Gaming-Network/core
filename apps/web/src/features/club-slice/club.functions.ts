@@ -1,3 +1,4 @@
+import { slugReadInput } from "../../slug-input.js";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import {
@@ -41,7 +42,7 @@ export const getClubsBrowsePage = createServerFn({ method: "GET" })
   );
 
 export const getClubDetail = createServerFn({ method: "GET" })
-  .validator(clubSlugInputSchema)
+  .validator(slugReadInput(clubSlugInputSchema))
   .handler(async ({ data }) => {
     // A signed-in viewer's page says where they stand in the club, so it is
     // never shared.
@@ -54,7 +55,7 @@ export const getClubDetail = createServerFn({ method: "GET" })
   });
 
 export const getClubManagement = createServerFn({ method: "GET" })
-  .validator(clubSlugInputSchema)
+  .validator(slugReadInput(clubSlugInputSchema))
   .handler(async ({ data }) => {
     setPrivateNoStoreResponse();
     return clubManagementOperation(data, currentSessionRequest());
@@ -121,7 +122,7 @@ export const acceptClubEditorInvite = createServerFn({
   });
 
 export const getSchoolClubs = createServerFn({ method: "GET" })
-  .validator(clubSlugInputSchema)
+  .validator(slugReadInput(clubSlugInputSchema))
   .handler(async ({ data }) =>
     schoolClubsOperation(data, { api: goBFFForCurrentRequest() }),
   );

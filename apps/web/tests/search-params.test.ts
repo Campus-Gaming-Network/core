@@ -31,6 +31,8 @@ for (const [path, rejected] of [
   ["/clubs", { type: "zzz", q: long, game_q: long, after: long }],
   ["/teams", { game: long, school_q: long, after: long }],
   ["/schools", { page: "zzz" }],
+  ["/events", { q: "a\0b", school: "\0", from: "0000-01-01" }],
+  ["/clubs", { q: ["a\0b", "chess"] }],
   ["/events/lan/people", { response: "zzz", after: long }],
   ["/events/lan/activity", { after: long }],
   ["/events/lan/edit", { school_q: long }],

@@ -58,6 +58,7 @@ func TestDecodeKeyRejectsMalformedCursors(t *testing.T) {
 		"missing key":        base64Value(`{"v":1,"id":"22222222-2222-2222-2222-222222222222"}`),
 		"key is not base64":  base64Value(`{"v":1,"k":"***","id":"22222222-2222-2222-2222-222222222222"}`),
 		"key is not text":    base64Value(`{"v":1,"k":"/w","id":"22222222-2222-2222-2222-222222222222"}`),
+		"key contains NUL":   base64Value(`{"v":1,"k":"YQBi","id":"22222222-2222-2222-2222-222222222222"}`),
 		"bad id":             base64Value(`{"v":1,"k":"YWxpY2U","id":"not-a-uuid"}`),
 		"unknown field":      base64Value(`{"v":1,"k":"YWxpY2U","id":"22222222-2222-2222-2222-222222222222","extra":true}`),
 		"trailing data":      base64Value(`{"v":1,"k":"YWxpY2U","id":"22222222-2222-2222-2222-222222222222"}{}`),

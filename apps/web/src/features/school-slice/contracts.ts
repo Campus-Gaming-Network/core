@@ -1,3 +1,4 @@
+import { slugSchema } from "../../slug-input.js";
 import * as z from "zod";
 import { pageNoticeKey } from "../../components/page-notice.js";
 import {
@@ -87,7 +88,7 @@ export const schoolsBrowseInputSchema = z.object({
   page: z.number().int().positive(),
 });
 
-export const schoolSlugInputSchema = z.object({ slug: identifierSchema });
+export const schoolSlugInputSchema = z.object({ slug: slugSchema });
 export const schoolViewerInputSchema = z.object({ schoolId: identifierSchema });
 export const schoolFollowInputSchema = z
   .object({

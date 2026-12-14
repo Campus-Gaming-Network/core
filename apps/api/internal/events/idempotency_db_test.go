@@ -126,6 +126,12 @@ func TestPostgresRepositoryCreateReplaysIdempotencyKey(t *testing.T) {
 				return count
 			}
 
+			badSchool := input
+			badSchool.HostSchoolID = "not-a-uuid"
+			if _, err := repository.Create(ctx, CreateParams{CreateInput: badSchool}); !errors.Is(err, ErrHostSchoolNotFound) {
+				t.Fatalf("Create() with a malformed school ID error = %v, want %v", err, ErrHostSchoolNotFound)
+			}
+
 			created, err := repository.Create(ctx, CreateParams{CreateInput: input})
 			if err != nil {
 				t.Fatalf("first Create() error = %v", err)

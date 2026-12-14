@@ -1,3 +1,4 @@
+import { slugSchema } from "../../slug-input.js";
 import * as z from "zod";
 import { teamRoleSchema } from "../team-slice/contracts.js";
 
@@ -44,20 +45,20 @@ const peoplePageInputSchema = z.object({
 });
 
 export const eventAttendeesInputSchema = peoplePageInputSchema.extend({
-  slug: identifierSchema,
+  slug: slugSchema,
   response: eventRSVPListResponseSchema,
 });
 
 export const schoolMembersInputSchema = peoplePageInputSchema.extend({
-  slug: identifierSchema,
+  slug: slugSchema,
 });
 
 export const teamMembersInputSchema = peoplePageInputSchema.extend({
-  slug: identifierSchema,
+  slug: slugSchema,
 });
 
 export const clubMembersInputSchema = peoplePageInputSchema.extend({
-  slug: identifierSchema,
+  slug: slugSchema,
 });
 
 export type PersonDTO = z.output<typeof personDtoSchema>;

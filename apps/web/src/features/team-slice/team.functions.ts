@@ -1,3 +1,4 @@
+import { slugReadInput } from "../../slug-input.js";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import {
@@ -51,7 +52,7 @@ export const getTeamsBrowsePage = createServerFn({ method: "GET" })
   );
 
 export const getTeamDetail = createServerFn({ method: "GET" })
-  .validator(teamSlugInputSchema)
+  .validator(slugReadInput(teamSlugInputSchema))
   .handler(async ({ data }) => {
     const request = currentSessionRequest();
     const hasSessionCookie = Boolean(request.sessionCookieValue);

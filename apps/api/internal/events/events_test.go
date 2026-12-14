@@ -132,11 +132,26 @@ func TestValidateCreateInputRejectsUnknownCost(t *testing.T) {
 	}
 }
 
+func TestValidateCreateInputRejectsTimezonesPostgresDoesNotKnow(t *testing.T) {
+	for _, timezone := range []string{"Local", "localtime", "Mars/Olympus"} {
+		err := ValidateCreateInput(validCreateInput(func(input *CreateInput) {
+			input.Timezone = timezone
+		}))
+		if err == nil {
+			t.Fatalf("ValidateCreateInput() error = nil for timezone %q, want validation error", timezone)
+		}
+	}
+}
+
 func TestValidateCreateInputRejectsInvalidCapacityAndPaymentURL(t *testing.T) {
 	zero := 0
+	tooLarge := 1 << 31
 	for _, input := range []CreateInput{
 		validCreateInput(func(input *CreateInput) {
 			input.Capacity = &zero
+		}),
+		validCreateInput(func(input *CreateInput) {
+			input.Capacity = &tooLarge
 		}),
 		validCreateInput(func(input *CreateInput) {
 			input.PaymentURL = "javascript:alert(1)"

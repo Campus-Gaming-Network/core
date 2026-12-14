@@ -1,3 +1,4 @@
+import { slugReadInput, slugSchema } from "../../slug-input.js";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import * as z from "zod";
@@ -22,10 +23,10 @@ import {
   tournamentMatchesOperation,
 } from "./bracket-operations.server.js";
 
-const slugInputSchema = z.object({ slug: z.string().trim().min(1).max(200) });
+const slugInputSchema = z.object({ slug: slugSchema });
 
 export const getTournamentMatches = createServerFn({ method: "GET" })
-  .validator(slugInputSchema)
+  .validator(slugReadInput(slugInputSchema))
   .handler(async ({ data }) => {
     const request = currentSessionRequest();
     if (request.sessionCookieValue) setPrivateNoStoreResponse();

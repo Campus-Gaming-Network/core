@@ -1,3 +1,4 @@
+import { slugReadInput } from "../../slug-input.js";
 import { createServerFn } from "@tanstack/react-start";
 import {
   currentSessionRequest,
@@ -49,13 +50,13 @@ export const getSchoolFilterChoices = createServerFn({ method: "GET" })
   );
 
 export const getSchoolCatalog = createServerFn({ method: "GET" })
-  .validator(schoolSlugInputSchema)
+  .validator(slugReadInput(schoolSlugInputSchema))
   .handler(async ({ data }) =>
     schoolCatalogOperation(data, { api: goBFFForCurrentRequest() }),
   );
 
 export const getSchoolStats = createServerFn({ method: "GET" })
-  .validator(schoolSlugInputSchema)
+  .validator(slugReadInput(schoolSlugInputSchema))
   .handler(async ({ data }) =>
     schoolStatsOperation(data, { api: goBFFForCurrentRequest() }),
   );

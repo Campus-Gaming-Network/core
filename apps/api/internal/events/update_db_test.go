@@ -110,6 +110,12 @@ func TestPostgresRepositoryUpdateRetainsDeactivatedGames(t *testing.T) {
 		t.Fatalf("Update() games = %#v, want %#v", updated.Games, want)
 	}
 
+	badSchool := input
+	badSchool.HostSchoolID = "not-a-uuid"
+	if _, err := repository.Update(ctx, UpdateParams{UpdateInput: badSchool}); !errors.Is(err, ErrHostSchoolNotFound) {
+		t.Fatalf("Update() with a malformed school ID error = %v, want %v", err, ErrHostSchoolNotFound)
+	}
+
 	input.GameIDs = []string{retired.ID, neverChosen.ID}
 	if _, err := repository.Update(ctx, UpdateParams{UpdateInput: input}); !errors.Is(err, ErrGameNotFound) {
 		t.Fatalf("Update() adding a deactivated game error = %v, want %v", err, ErrGameNotFound)
