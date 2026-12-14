@@ -34,10 +34,12 @@ var (
 const searchCacheTTL = "24 hours"
 
 // StarterGameSlugs are the IGDB slugs the seed command imports so a new
-// catalog is not empty.
+// catalog is not empty. IGDB's "minecraft--1" is stored as "minecraft", because
+// a catalog slug cannot hold a double hyphen.
 var StarterGameSlugs = []string{
 	"rocket-league", "valorant", "league-of-legends", "overwatch-2",
 	"super-smash-bros-ultimate", "counter-strike-2", "fortnite",
+	"minecraft--1",
 }
 
 // IGDBSource is the part of the IGDB client the catalog uses.
