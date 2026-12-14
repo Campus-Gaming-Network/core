@@ -26,6 +26,7 @@ import {
   unavailablePeopleHead,
 } from "../features/people-slice/presentation";
 import peopleCSS from "../features/people-slice/people.css?url";
+import { ownedSearch } from "../search-params";
 
 type EventPeopleRouteData = {
   event: { slug: string; title: string };
@@ -39,8 +40,14 @@ const responseTabs = [
   { response: "maybe", label: "Maybe" },
 ] as const;
 
+const validateSearch = ownedSearch(validateEventPeopleSearch, {
+  response: true,
+  after: true,
+  before: true,
+});
+
 export const Route = createFileRoute("/events/$slug_/people")({
-  validateSearch: validateEventPeopleSearch,
+  validateSearch,
   loaderDeps: ({ search }) => eventPeopleInput(search),
   loader: async ({
     context,

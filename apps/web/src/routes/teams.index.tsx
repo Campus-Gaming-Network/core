@@ -51,9 +51,20 @@ import {
 import teamCSS from "../features/team-slice/teams.css?url";
 import { PageIntro } from "../components/page-heading";
 import { Surface } from "../components/surface";
+import { ownedSearch } from "../search-params";
+
+const validateSearch = ownedSearch(validateTeamsSearch, {
+  game: true,
+  school: true,
+  school_q: true,
+  game_q: true,
+  after: true,
+  before: true,
+  team: true,
+});
 
 export const Route = createFileRoute("/teams/")({
-  validateSearch: validateTeamsSearch,
+  validateSearch,
   loaderDeps: ({ search }) => teamsBrowsePageInput(search),
   loader: async ({ context, deps }) => {
     const [catalog, session] = await Promise.all([

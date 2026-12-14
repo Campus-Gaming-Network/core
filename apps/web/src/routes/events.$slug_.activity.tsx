@@ -15,6 +15,7 @@ import {
 import { getEventDetail } from "../features/event-slice/event.functions";
 import { PeoplePagination } from "../features/people-slice/people-views";
 import eventCSS from "../features/event-slice/events.css?url";
+import { ownedSearch } from "../search-params";
 
 type EventActivityRouteData = {
   event: { slug: string; title: string; timezone: string };
@@ -23,8 +24,12 @@ type EventActivityRouteData = {
   publicOrigin: string;
 };
 
+const validateSearch = ownedSearch(validateEventActivitySearch, {
+  after: true,
+});
+
 export const Route = createFileRoute("/events/$slug_/activity")({
-  validateSearch: validateEventActivitySearch,
+  validateSearch,
   loaderDeps: ({ search }) => ({ after: search.after }),
   loader: async ({
     context,

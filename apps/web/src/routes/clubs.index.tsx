@@ -57,9 +57,21 @@ import {
 import { schoolLocation } from "../features/school-slice/presentation";
 import { PageIntro } from "../components/page-heading";
 import { Surface } from "../components/surface";
+import { ownedSearch } from "../search-params";
+
+const validateSearch = ownedSearch(validateClubsSearch, {
+  q: true,
+  school: true,
+  type: true,
+  game: true,
+  school_q: true,
+  game_q: true,
+  after: true,
+  before: true,
+});
 
 export const Route = createFileRoute("/clubs/")({
-  validateSearch: validateClubsSearch,
+  validateSearch,
   loaderDeps: ({ search }) => clubsBrowsePageInput(search),
   loader: async ({ context, deps }) => ({
     catalog: await getClubsBrowsePage({ data: deps }),

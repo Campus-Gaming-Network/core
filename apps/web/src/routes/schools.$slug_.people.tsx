@@ -24,6 +24,7 @@ import {
 import { SchoolMark } from "../components/school-mark";
 import peopleCSS from "../features/people-slice/people.css?url";
 import { getSchoolCatalog } from "../features/school-slice/catalog.functions";
+import { ownedSearch } from "../search-params";
 
 type SchoolPeopleRouteData = {
   school: { slug: string; name: string; logoURL?: string };
@@ -31,8 +32,13 @@ type SchoolPeopleRouteData = {
   publicOrigin: string;
 };
 
+const validateSearch = ownedSearch(validatePeopleSearch, {
+  after: true,
+  before: true,
+});
+
 export const Route = createFileRoute("/schools/$slug_/people")({
-  validateSearch: validatePeopleSearch,
+  validateSearch,
   loaderDeps: ({ search }) => search,
   loader: async ({
     context,

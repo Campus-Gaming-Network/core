@@ -47,6 +47,7 @@ import {
 import { usStates } from "../features/school-slice/us-states";
 import { PageIntro } from "../components/page-heading";
 import { Surface } from "../components/surface";
+import { ownedSearch } from "../search-params";
 
 // Each count's icon in a school row; team rows use the same people icon.
 const activityIcons = {
@@ -55,8 +56,15 @@ const activityIcons = {
   members: Users,
 } as const;
 
+const validateSearch = ownedSearch(validateSchoolsSearch, {
+  q: true,
+  state: true,
+  page: true,
+  follow: true,
+});
+
 export const Route = createFileRoute("/schools/")({
-  validateSearch: validateSchoolsSearch,
+  validateSearch,
   loaderDeps: ({ search }) => schoolsBrowseInput(search),
   loader: async ({ context, deps }) => {
     const catalog = await getSchoolsCatalog({ data: deps });

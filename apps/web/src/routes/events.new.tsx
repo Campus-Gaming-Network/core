@@ -15,14 +15,20 @@ import { getNewEventPage } from "../features/event-slice/event.functions";
 import { NoScriptSchoolSearch } from "../features/event-slice/event-school-picker";
 import eventCSS from "../features/event-slice/events.css?url";
 import { PageIntro } from "../components/page-heading";
+import { ownedSearch } from "../search-params";
 
 type ReadyNewEvent = Extract<NewEventPageResult, { status: "ready" }> & {
   publicOrigin: string;
   idempotencyKey: string;
 };
 
+const validateSearch = ownedSearch(validateNewEventSearch, {
+  school_q: true,
+  event: true,
+});
+
 export const Route = createFileRoute("/events/new")({
-  validateSearch: validateNewEventSearch,
+  validateSearch,
   loaderDeps: ({ search }) => ({ schoolQuery: search.school_q ?? "" }),
   loader: async ({ context, deps }): Promise<ReadyNewEvent> => {
     const result = await getNewEventPage({ data: deps });

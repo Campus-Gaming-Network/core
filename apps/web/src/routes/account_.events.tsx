@@ -10,9 +10,12 @@ import { validateYourEventsSearch } from "../features/account-slice/contracts";
 import { AccountEventSection } from "../features/account-slice/account-lists";
 import { yourPageHead } from "../features/account-slice/presentation";
 import accountCSS from "../features/account-slice/account.css?url";
+import { ownedSearch } from "../search-params";
+
+const validateSearch = ownedSearch(validateYourEventsSearch, { created: true });
 
 export const Route = createFileRoute("/account_/events")({
-  validateSearch: validateYourEventsSearch,
+  validateSearch,
   loaderDeps: ({ search }) => ({ created: search.created }),
   loader: async ({ context, deps }) => {
     const [dashboard, created] = await Promise.all([

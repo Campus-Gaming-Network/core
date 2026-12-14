@@ -83,9 +83,29 @@ import {
 } from "../features/event-slice/event-date-presets";
 import { PageIntro } from "../components/page-heading";
 import { Surface } from "../components/surface";
+import { ownedSearch } from "../search-params";
+
+const validateSearch = ownedSearch(validateEventsSearch, {
+  game: true,
+  school: true,
+  format: true,
+  audience: true,
+  type: true,
+  cost: true,
+  repeats: true,
+  q: true,
+  from: true,
+  to: true,
+  after: true,
+  before: true,
+  event: true,
+  scope: true,
+  school_q: true,
+  game_q: true,
+});
 
 export const Route = createFileRoute("/events/")({
-  validateSearch: validateEventsSearch,
+  validateSearch,
   loaderDeps: ({ search }) => ({
     browse: eventsBrowseInput(search),
     schoolQuery: search.school_q,
