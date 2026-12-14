@@ -2918,7 +2918,10 @@
     .pagination a:hover,
     .form-section-nav a:hover,
     .settings-nav a:not([aria-current="page"]):hover,
-    .site-header nav .account-menu .account-menu__item:hover:not(:disabled) {
+    .site-header
+      nav
+      .account-menu
+      .account-menu__item:hover:not(:disabled, [aria-current="page"]) {
       background: var(--color-subtle);
     }
 
