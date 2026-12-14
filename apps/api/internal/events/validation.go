@@ -2,6 +2,7 @@ package events
 
 import (
 	"errors"
+	"math"
 	"net/url"
 	"strings"
 	"time"
@@ -143,7 +144,9 @@ func validateEventFields(input CreateInput, requirePrivatePassword bool) error {
 		return apperror.Validation("timezone is required")
 	}
 	location, err := time.LoadLocation(timezone)
-	if err != nil {
+	// Go loads these two as the server's own zone. PostgreSQL does not know
+	// them, and one such event fails every date-filtered list.
+	if err != nil || timezone == "Local" || timezone == "localtime" {
 		return apperror.Validation("timezone must be a valid IANA timezone")
 	}
 	if len(input.LocationName) > 200 {
@@ -175,6 +178,9 @@ func validateEventFields(input CreateInput, requirePrivatePassword bool) error {
 	}
 	if input.Capacity != nil && *input.Capacity < 1 {
 		return apperror.Validation("capacity must be positive when set")
+	}
+	if input.Capacity != nil && *input.Capacity > math.MaxInt32 {
+		return apperror.Validation("capacity must be 2,147,483,647 or fewer")
 	}
 	if input.RecurrenceRule != "" {
 		if !validRecurrenceRule(input.RecurrenceRule) || input.RecurrenceUntil.IsZero() || !input.RecurrenceUntil.After(input.EndsAt) {

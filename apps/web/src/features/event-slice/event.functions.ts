@@ -1,3 +1,4 @@
+import { slugReadInput } from "../../slug-input.js";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import {
@@ -55,7 +56,7 @@ export const getHomeEvents = createServerFn({ method: "GET" }).handler(
 );
 
 export const getTeamEvents = createServerFn({ method: "GET" })
-  .validator(eventSlugInputSchema)
+  .validator(slugReadInput(eventSlugInputSchema))
   .handler(async ({ data }) =>
     hostedEventsOperation(
       { host: "team", slug: data.slug },
@@ -64,7 +65,7 @@ export const getTeamEvents = createServerFn({ method: "GET" })
   );
 
 export const getClubEvents = createServerFn({ method: "GET" })
-  .validator(eventSlugInputSchema)
+  .validator(slugReadInput(eventSlugInputSchema))
   .handler(async ({ data }) =>
     hostedEventsOperation(
       { host: "club", slug: data.slug },
@@ -73,7 +74,7 @@ export const getClubEvents = createServerFn({ method: "GET" })
   );
 
 export const getEventDetail = createServerFn({ method: "GET" })
-  .validator(eventSlugInputSchema)
+  .validator(slugReadInput(eventSlugInputSchema))
   .handler(async ({ data }) => {
     const request = currentSessionRequest();
     setPrivateNoStoreResponse();
@@ -99,9 +100,11 @@ export const getNewEventPage = createServerFn({ method: "GET" })
 
 export const getEditEventPage = createServerFn({ method: "GET" })
   .validator(
-    eventSlugInputSchema.extend({
-      schoolQuery: eventFormPageInputSchema.shape.schoolQuery,
-    }),
+    slugReadInput(
+      eventSlugInputSchema.extend({
+        schoolQuery: eventFormPageInputSchema.shape.schoolQuery,
+      }),
+    ),
   )
   .handler(async ({ data }) => {
     const request = currentSessionRequest();

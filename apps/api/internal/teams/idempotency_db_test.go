@@ -104,6 +104,12 @@ func TestPostgresRepositoryCreateReplaysIdempotencyKey(t *testing.T) {
 		t.Fatalf("replayed team = %#v, want %#v", replayed, created)
 	}
 
+	badSchool := params
+	badSchool.SchoolID = "not-a-uuid"
+	if _, err := repository.Create(ctx, badSchool); !errors.Is(err, ErrSchoolNotFound) {
+		t.Fatalf("Create() with a malformed school ID error = %v, want %v", err, ErrSchoolNotFound)
+	}
+
 	otherOwner := params
 	otherOwner.OwnerUserID = otherUserID
 	if _, err := repository.Create(ctx, otherOwner); !errors.Is(err, ErrIdempotencyKeyReused) {

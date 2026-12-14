@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -573,7 +574,16 @@ func writeDecodeError(w http.ResponseWriter, err error) {
 }
 
 func decodeJSON(w http.ResponseWriter, req *http.Request, destination any) bool {
-	decoder := json.NewDecoder(http.MaxBytesReader(w, req.Body, 1<<20))
+	body, err := io.ReadAll(http.MaxBytesReader(w, req.Body, 1<<20))
+	if err != nil {
+		writeDecodeError(w, err)
+		return false
+	}
+	if hasEscapedNUL(body) {
+		writeError(w, http.StatusBadRequest, "invalid_json")
+		return false
+	}
+	decoder := json.NewDecoder(bytes.NewReader(body))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(destination); err != nil {
 		writeDecodeError(w, err)

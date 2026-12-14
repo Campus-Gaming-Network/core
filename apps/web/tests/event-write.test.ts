@@ -140,6 +140,17 @@ test("event create validation normalizes payloads, local times, and recurrence",
   });
 });
 
+test("event create rejects a capacity the database cannot store", () => {
+  const form = validEventForm();
+  form.set("capacity", "2147483648");
+  form.set("recurrence_rule", "");
+  const result = validateCreateEventServerInput(form);
+
+  assert.deepEqual(!result.valid && result.fieldErrors, {
+    capacity: ["Capacity must be 2,147,483,647 or fewer."],
+  });
+});
+
 test("event create and update require an audience", () => {
   const create = validEventForm();
   create.set("recurrence_rule", "");

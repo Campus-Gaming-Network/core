@@ -454,6 +454,9 @@ func pathParts(path string, prefix string) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
+		if !validText(unescaped) {
+			return nil, errors.New("path segment is not valid text")
+		}
 		parts = append(parts, unescaped)
 	}
 	return parts, nil

@@ -1,5 +1,12 @@
 type RawSearch = Record<string, unknown>;
 
+/** The API rejects NUL in a query, so it counts as a value the page rejects. */
+function hasNUL(value: unknown): boolean {
+  return Array.isArray(value)
+    ? value.some(hasNUL)
+    : typeof value === "string" && value.includes("\0");
+}
+
 /**
  * A route's `validateSearch` that really drops the values it rejects.
  *
@@ -19,7 +26,11 @@ export function ownedSearch<Search extends object>(
     const owned = Object.keys(keys).filter((key) => key in search);
     return {
       ...Object.fromEntries(owned.map((key) => [key, undefined])),
-      ...validate(search),
+      ...validate(
+        Object.fromEntries(
+          Object.entries(search).filter(([, value]) => !hasNUL(value)),
+        ),
+      ),
     };
   };
 }

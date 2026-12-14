@@ -16,6 +16,8 @@ func TestDecodeJSONStatuses(t *testing.T) {
 	}{
 		{"oversized body", `{"name":"` + strings.Repeat("a", 1<<20) + `"}`, http.StatusRequestEntityTooLarge, `{"error":"request_too_large"}`},
 		{"malformed body", `{"name":`, http.StatusBadRequest, `{"error":"invalid_json"}`},
+		{"escaped NUL", `{"name":"a\u0000b"}`, http.StatusBadRequest, `{"error":"invalid_json"}`},
+		{"escaped NUL after a backslash", `{"name":"\\\u0000"}`, http.StatusBadRequest, `{"error":"invalid_json"}`},
 		{"unknown field", `{"other":1}`, http.StatusBadRequest, `{"error":"invalid_json"}`},
 	}
 	for _, tt := range tests {
@@ -33,5 +35,16 @@ func TestDecodeJSONStatuses(t *testing.T) {
 				t.Fatalf("response = %d %s, want %d %s", response.Code, response.Body.String(), tt.wantStatus, tt.wantBody)
 			}
 		})
+	}
+}
+
+func TestDecodeJSONKeepsALiteralBackslashBeforeU0000(t *testing.T) {
+	var destination struct {
+		Name string `json:"name"`
+	}
+	request := httptest.NewRequest(http.MethodPost, "/x", strings.NewReader(`{"name":"\\u0000"}`))
+
+	if !decodeJSON(httptest.NewRecorder(), request, &destination) || destination.Name != `\u0000` {
+		t.Fatalf("decodeJSON() name = %q, want the literal text", destination.Name)
 	}
 }

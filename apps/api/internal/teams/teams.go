@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/adminmutation"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/apperror"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/emailoutbox"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/notifications"
@@ -242,6 +243,9 @@ func (r *PostgresRepository) Create(ctx context.Context, params CreateParams) (T
 	}
 
 	params = normalizeCreateParams(params)
+	if params.SchoolID != "" && !adminmutation.UUID(params.SchoolID) {
+		return Team{}, ErrSchoolNotFound
+	}
 	baseSlug := GenerateSlug(params.Name, params.OwnerUserID, r.now())
 	for attempt := 0; attempt < 5; attempt++ {
 		slug := baseSlug

@@ -1,3 +1,4 @@
+import { slugReadInput, slugSchema } from "../../slug-input.js";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import * as z from "zod";
@@ -25,7 +26,7 @@ import {
 } from "./organizer-operations.server.js";
 
 export const getOrganizerInvites = createServerFn({ method: "GET" })
-  .validator(z.object({ slug: z.string().trim().min(1).max(200) }))
+  .validator(slugReadInput(z.object({ slug: slugSchema })))
   .handler(async ({ data }) => {
     setPrivateNoStoreResponse();
     return organizerInvitesOperation(data, currentSessionRequest());

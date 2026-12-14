@@ -266,7 +266,7 @@ func NewRouter(cfg config.Config, pools ...*pgxpool.Pool) http.Handler {
 		})
 	}
 
-	return withRequestLogging(withSecurityHeaders(withPanicRecovery(withBodyLimit(maxRequestBodyBytes, handler))))
+	return withRequestLogging(withSecurityHeaders(withPanicRecovery(withBodyLimit(maxRequestBodyBytes, withValidURLText(handler)))))
 }
 
 // registerPublicRoutes registers every public route on the router mux. The
@@ -870,6 +870,10 @@ const maxEventQueryLength = 100
 // from is after to.
 func parseDateRange(values url.Values) (string, string, error) {
 	from, to := values.Get("from"), values.Get("to")
+	// Go reads year 0000, which PostgreSQL has no date for.
+	if strings.HasPrefix(from, "0000-") || strings.HasPrefix(to, "0000-") {
+		return "", "", errors.New("year must be 1 or later")
+	}
 	var fromDate, toDate time.Time
 	var err error
 	if from != "" {
@@ -1277,7 +1281,7 @@ func setPublicCatalogCache(w http.ResponseWriter) {
 
 func pathSlug(w http.ResponseWriter, segment, code string) (string, bool) {
 	slug, err := url.PathUnescape(segment)
-	if err != nil {
+	if err != nil || !validText(slug) {
 		writeError(w, http.StatusBadRequest, code)
 		return "", false
 	}

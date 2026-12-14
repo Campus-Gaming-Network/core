@@ -1,3 +1,4 @@
+import { slugReadInput } from "../../slug-input.js";
 import { createServerFn } from "@tanstack/react-start";
 import {
   currentSessionRequest,
@@ -22,7 +23,7 @@ import {
 // public page around it keeps its own cache policy.
 
 export const getEventAttendees = createServerFn({ method: "GET" })
-  .validator(eventAttendeesInputSchema)
+  .validator(slugReadInput(eventAttendeesInputSchema))
   .handler(async ({ data }) => {
     const request = currentSessionRequest();
     if (request.sessionCookieValue) setPrivateNoStoreResponse();
@@ -35,7 +36,7 @@ export const getEventAttendees = createServerFn({ method: "GET" })
   });
 
 export const getSchoolMembers = createServerFn({ method: "GET" })
-  .validator(schoolMembersInputSchema)
+  .validator(slugReadInput(schoolMembersInputSchema))
   .handler(async ({ data }) => {
     const request = currentSessionRequest();
     if (request.sessionCookieValue) setPrivateNoStoreResponse();
@@ -47,7 +48,7 @@ export const getSchoolMembers = createServerFn({ method: "GET" })
   });
 
 export const getTeamMembers = createServerFn({ method: "GET" })
-  .validator(teamMembersInputSchema)
+  .validator(slugReadInput(teamMembersInputSchema))
   .handler(async ({ data }) => {
     const request = currentSessionRequest();
     if (request.sessionCookieValue) setPrivateNoStoreResponse();
@@ -59,7 +60,7 @@ export const getTeamMembers = createServerFn({ method: "GET" })
   });
 
 export const getClubMembers = createServerFn({ method: "GET" })
-  .validator(clubMembersInputSchema)
+  .validator(slugReadInput(clubMembersInputSchema))
   .handler(async ({ data }) => {
     const request = currentSessionRequest();
     if (request.sessionCookieValue) setPrivateNoStoreResponse();

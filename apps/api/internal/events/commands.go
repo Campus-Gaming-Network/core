@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/adminmutation"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/apperror"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/emailoutbox"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/notifications"
@@ -24,6 +25,9 @@ func (r *PostgresRepository) Create(ctx context.Context, params CreateParams) (E
 	}
 
 	params = normalizeCreateParams(params)
+	if !adminmutation.UUID(params.HostSchoolID) {
+		return Event{}, ErrHostSchoolNotFound
+	}
 	if params.HostTeamID != "" {
 		if err := checkHostTeam(ctx, r.pool, params.HostTeamID, params.CreatorUserID); err != nil {
 			return Event{}, err
@@ -79,6 +83,9 @@ func (r *PostgresRepository) Update(ctx context.Context, params UpdateParams) (E
 	eventID, currentPrivatePasswordHash, err := lockEditableEvent(ctx, tx, params.Slug, params.EditorUserID, r.now())
 	if err != nil {
 		return Event{}, err
+	}
+	if !adminmutation.UUID(params.HostSchoolID) {
+		return Event{}, ErrHostSchoolNotFound
 	}
 	stateBefore, err := loadActivityState(ctx, tx, eventID)
 	if err != nil {

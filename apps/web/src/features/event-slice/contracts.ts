@@ -1,3 +1,4 @@
+import { slugSchema } from "../../slug-input.js";
 import * as z from "zod";
 import { tournamentDtoSchema } from "../tournament-registration/contracts.js";
 import {
@@ -21,7 +22,10 @@ const eventKeywordSchema = z
   .string()
   .transform((value) => value.trim().split(/\s+/).join(" "))
   .pipe(z.string().min(1).max(100));
-const eventDateSchema = z.iso.date();
+// PostgreSQL has no year 0000, though the ISO format allows it.
+const eventDateSchema = z.iso
+  .date()
+  .refine((date) => !date.startsWith("0000-"));
 const idempotencyKeySchema = z.uuid("Reload the page and try again.");
 
 const eventRSVPSchema = z.enum(["yes", "maybe", "no"]);
@@ -232,7 +236,7 @@ export const eventsBrowseInputSchema = z.object({
 });
 
 export const eventSlugInputSchema = z.object({
-  slug: identifierSchema,
+  slug: slugSchema,
 });
 
 const loginInputSchema = z.object({
@@ -324,6 +328,8 @@ const eventMutableInputSchema = z.object({
     .number()
     .int()
     .positive("Capacity must be a positive whole number.")
+    // The largest value the database column holds.
+    .max(2_147_483_647, "Capacity must be 2,147,483,647 or fewer.")
     .optional(),
   cost: eventCostSchema,
   payment_note: optionalText("Payment note", 1000),
