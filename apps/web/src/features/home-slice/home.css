@@ -68,7 +68,7 @@
       gap: var(--space-4);
     }
 
-    /* Two covers, one set higher than the other. Too narrow a band leaves
+    /* Covers in a row, every other one set higher. Too narrow a band leaves
        them out, and the copy keeps its width. */
     .home-welcome__covers {
       @media (min-width: 52rem) {
@@ -79,18 +79,18 @@
     }
 
     .home-welcome__cover {
-      width: clamp(8rem, 14vw, 11rem);
+      width: clamp(6.5rem, 11vw, 10rem);
       height: auto;
       aspect-ratio: 3 / 4;
       border-radius: 1.25rem;
       background: var(--color-subtle);
       object-fit: cover;
 
-      &:first-child {
+      &:nth-child(odd) {
         margin-top: var(--space-7);
       }
 
-      &:last-child {
+      &:nth-child(even) {
         margin-bottom: var(--space-7);
       }
     }

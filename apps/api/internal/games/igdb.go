@@ -37,7 +37,7 @@ const searchCacheTTL = "24 hours"
 // catalog is not empty.
 var StarterGameSlugs = []string{
 	"rocket-league", "valorant", "league-of-legends", "overwatch-2",
-	"super-smash-bros-ultimate", "counter-strike-2",
+	"super-smash-bros-ultimate", "counter-strike-2", "fortnite",
 }
 
 // IGDBSource is the part of the IGDB client the catalog uses.
