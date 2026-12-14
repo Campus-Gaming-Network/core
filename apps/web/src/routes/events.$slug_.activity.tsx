@@ -1,8 +1,10 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BreadcrumbLink, Breadcrumbs } from "../components/breadcrumbs";
+import { PageIntro } from "../components/page-heading";
 import { pageHead } from "../components/public-page-head";
 import { RouteErrorView, RoutePending } from "../components/route-boundaries";
+import { Surface } from "../components/surface";
 import { getEventActivity } from "../features/event-activity/activity.functions";
 import { EventActivityList } from "../features/event-activity/activity-list";
 import {
@@ -93,32 +95,33 @@ function EventActivityPage() {
     activity.status === "found" ? activity.page.next_cursor : undefined;
 
   return (
-    <main className="prose">
+    <main className="event-updates">
       <Breadcrumbs current="Updates">
         <BreadcrumbLink to="/events">Events</BreadcrumbLink>
         <BreadcrumbLink to="/events/$slug" params={{ slug: event.slug }}>
           {event.title}
         </BreadcrumbLink>
       </Breadcrumbs>
-      <h1>Updates to {event.title}</h1>
-      <p className="lede">
-        Changes to this event, newest first. Times are in the event&apos;s time
-        zone.
-      </p>
+      <PageIntro
+        title={<>Updates to {event.title}</>}
+        lede="Changes to this event, newest first. Times are in the event's time zone."
+      />
 
       {activity.status === "unavailable" ? (
-        <p className="muted">
-          Updates are unavailable right now. Please check back soon.
-        </p>
+        <Surface as="div" variant="empty">
+          <p>Updates are unavailable right now. Please check back soon.</p>
+        </Surface>
       ) : activity.page.entries.length === 0 ? (
-        <p className="muted">
-          {older ? "There are no older updates." : "No updates yet."}
-        </p>
+        <Surface as="div" variant="empty">
+          <p>{older ? "There are no older updates." : "No updates yet."}</p>
+        </Surface>
       ) : (
-        <EventActivityList
-          entries={activity.page.entries}
-          timeZone={event.timezone}
-        />
+        <Surface as="div" variant="panel">
+          <EventActivityList
+            entries={activity.page.entries}
+            timeZone={event.timezone}
+          />
+        </Surface>
       )}
 
       <PeoplePagination

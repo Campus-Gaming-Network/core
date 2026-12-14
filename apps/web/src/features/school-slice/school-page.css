@@ -29,26 +29,7 @@
     }
   }
 
-  .school-page__people {
-    .people-list {
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-      gap: 0 var(--space-5);
-      border: 0;
-      border-radius: 0;
-      padding: var(--space-2) var(--space-4);
-
-      > li {
-        padding: var(--space-2) 0;
-        border-bottom: 0;
-      }
-    }
-
-    .people-note {
-      padding: 0 var(--space-4) var(--space-4);
-    }
-
-    .callout {
-      margin: 0;
-    }
+  .school-page__people .callout {
+    margin: 0;
   }
 }

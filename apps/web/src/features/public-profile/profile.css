@@ -83,16 +83,17 @@
     margin-top: var(--space-5);
   }
 
+  /* The rows bring their own space above and below. */
   .public-profile__links {
-    margin: 0;
-    padding: 0;
+    margin: calc(var(--space-2) * -1) 0 0;
+    padding: 0 var(--card-padding) calc(var(--card-padding) - var(--space-3));
     list-style: none;
 
     li {
       display: flex;
       min-height: 2.75rem;
       align-items: center;
-      padding: var(--space-2) var(--space-4);
+      padding-block: var(--space-2);
       overflow-wrap: anywhere;
     }
   }

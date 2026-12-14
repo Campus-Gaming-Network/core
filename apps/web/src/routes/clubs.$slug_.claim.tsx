@@ -78,7 +78,7 @@ function ClaimClubPage() {
           <ClaimSubmitted>
             Your claim on {club.name} is waiting for review.
           </ClaimSubmitted>
-          <div className="form-actions">{back}</div>
+          <div className="actions">{back}</div>
         </>
       ) : club.claimed ? (
         <>
@@ -86,7 +86,7 @@ function ClaimClubPage() {
             {club.name} is already managed by its officers. If you run it and
             cannot reach them, contact support.
           </Callout>
-          <div className="form-actions">{back}</div>
+          <div className="actions">{back}</div>
         </>
       ) : (
         <ClubClaimForm

@@ -25,6 +25,7 @@ const gameSummarySchema = z.object({
   id: identifierSchema,
   name: z.string(),
   slug: identifierSchema,
+  has_cover: z.boolean().optional(),
 });
 
 // A link is a URL or a Discord username. A link without a kind is a URL link.
@@ -72,7 +73,7 @@ const dashboardEventDtoSchema = z.object({
   host_school: schoolSummarySchema.pick({ name: true, slug: true }),
   host_team: z.object({ name: z.string(), slug: identifierSchema }).optional(),
   host_club: z.object({ name: z.string(), slug: identifierSchema }).optional(),
-  games: z.array(gameSummarySchema.pick({ name: true })),
+  games: z.array(gameSummarySchema.omit({ id: true })),
   rsvp_yes_count: nonNegativeIntegerSchema,
   interest_count: nonNegativeIntegerSchema,
   ...eventFillDtoSchema.shape,
@@ -114,7 +115,7 @@ const accountTeamDtoSchema = z.object({
   slug: identifierSchema,
   member_count: nonNegativeIntegerSchema,
   school: schoolSummarySchema.pick({ name: true }).optional(),
-  games: z.array(gameSummarySchema.pick({ name: true })),
+  games: z.array(gameSummarySchema.omit({ id: true })),
   viewer_role: z.enum(["owner", "captain", "member"]).optional(),
 });
 

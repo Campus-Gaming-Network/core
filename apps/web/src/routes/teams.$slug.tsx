@@ -189,10 +189,14 @@ function TeamPage() {
 
       <div className="layout-detail">
         <div className="layout-detail__main">
-          <section className="team-about" aria-labelledby="team-about-title">
+          <Surface
+            aria-labelledby="team-about-title"
+            className="team-about"
+            variant="panel"
+          >
             <h2 id="team-about-title">About</h2>
             <p>{team.description || "Team details are coming soon."}</p>
-          </section>
+          </Surface>
 
           <Surface aria-labelledby="team-events-title" variant="flush">
             <div className="panel__header">
@@ -216,10 +220,13 @@ function TeamPage() {
           </Surface>
 
           {viewer === "anonymous" ? (
-            <PeopleSignedOut
-              message="Log in to see the members of this team."
-              next={`/teams/${team.slug}`}
-            />
+            <Surface aria-labelledby="team-people-title" variant="panel">
+              <h2 id="team-people-title">Members</h2>
+              <PeopleSignedOut
+                message="Log in to see the members of this team."
+                next={`/teams/${team.slug}`}
+              />
+            </Surface>
           ) : (
             <Surface variant="card" aria-labelledby="team-people-title">
               <h2 id="team-people-title">Members</h2>

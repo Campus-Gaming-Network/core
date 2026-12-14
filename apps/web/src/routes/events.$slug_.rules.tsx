@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RouteErrorView, RoutePending } from "../components/route-boundaries";
+import { Surface } from "../components/surface";
 import {
   loadTournamentPage,
   TournamentPage,
@@ -29,16 +30,17 @@ function RulesPage() {
   const data = Route.useLoaderData();
   return (
     <TournamentPage current="rules" data={data} heading="Rules">
-      <section
+      <Surface
         aria-labelledby="tournament-rules-title"
         className="tournament-text"
+        variant="panel"
       >
         <h2 id="tournament-rules-title">Rules</h2>
         <p>
           {data.event.tournament.rules ||
             "The organizers have not written rules."}
         </p>
-      </section>
+      </Surface>
     </TournamentPage>
   );
 }

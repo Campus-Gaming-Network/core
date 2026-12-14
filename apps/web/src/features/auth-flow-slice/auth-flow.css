@@ -37,7 +37,6 @@
     .inline-form > button[type="submit"],
     .form-actions > button[type="submit"] {
       width: 100%;
-      min-height: 2.75rem;
     }
 
     section.form-stack {

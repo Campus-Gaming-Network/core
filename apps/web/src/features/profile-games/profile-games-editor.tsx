@@ -21,6 +21,7 @@ import {
   removeProfileGame,
 } from "./profile-games.functions";
 import { Button } from "../../components/button";
+import { Surface } from "../../components/surface";
 
 /**
  * The profile settings section for the game lists: each list's games in
@@ -34,10 +35,11 @@ export function ProfileGamesEditor({
   page: Exclude<ProfileGamesPageResult, { status: "unauthenticated" }>;
 }) {
   return (
-    <section
+    <Surface
       aria-labelledby="games-heading"
       className="profile-games profile-games--settings"
       id="games"
+      variant="panel"
     >
       <h2 id="games-heading">Games</h2>
       <p className="form-help">
@@ -57,7 +59,7 @@ export function ProfileGamesEditor({
       ) : (
         <p>Your game lists are unavailable right now. Try again later.</p>
       )}
-    </section>
+    </Surface>
   );
 }
 

@@ -12,12 +12,8 @@
   .home-welcome {
     border: 1px solid var(--color-card-border);
     border-radius: var(--radius-panel);
-    padding: var(--space-5);
+    padding: var(--card-padding);
     background: var(--color-surface);
-
-    @media (max-width: 42rem) {
-      padding: var(--space-4);
-    }
 
     h1 {
       margin: 0;
@@ -213,7 +209,7 @@
   .home-columns {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
-    gap: var(--space-5);
+    gap: var(--space-5) var(--space-6);
     align-items: start;
 
     @media (max-width: 64rem) {
@@ -226,6 +222,10 @@
     display: grid;
     gap: var(--space-5);
     min-width: 0;
+  }
+
+  .home-events-column {
+    gap: var(--space-6);
   }
 
   .home-events-column h2,
@@ -244,9 +244,10 @@
     }
   }
 
+  /* The rows bring their own space above and below. */
   .home-schools {
-    margin: 0;
-    padding: 0;
+    margin: calc(var(--space-2) * -1) 0 0;
+    padding: 0 0 var(--space-1);
     list-style: none;
   }
 
