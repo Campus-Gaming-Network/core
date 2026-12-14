@@ -4,14 +4,15 @@ import {
   notFound,
   redirect,
 } from "@tanstack/react-router";
+import { useId, type ReactNode } from "react";
 import { BreadcrumbLink, Breadcrumbs } from "../components/breadcrumbs";
 import { FieldError } from "../components/enhanced-mutation";
 import { FormField } from "../components/form-field";
-import { FormSection } from "../components/form-section";
 import { PageNoticeView } from "../components/page-notice-view";
 import { pageHead } from "../components/public-page-head";
 import { RouteErrorView, RoutePending } from "../components/route-boundaries";
 import { StatusLabel } from "../components/status-label";
+import { Surface } from "../components/surface";
 import { ClubCommandForm } from "../features/club-slice/club-command-form";
 import { getClubManagement } from "../features/club-slice/club.functions";
 import {
@@ -73,6 +74,26 @@ export const Route = createFileRoute("/clubs/$slug_/manage")({
   component: ManageClubPage,
 });
 
+/** One card on the page. Each holds its own forms, so it is not a fieldset. */
+function ManageSection({
+  children,
+  description,
+  title,
+}: {
+  children: ReactNode;
+  description: string;
+  title: string;
+}) {
+  const headingID = useId();
+  return (
+    <Surface aria-labelledby={headingID} variant="panel">
+      <h2 id={headingID}>{title}</h2>
+      <p className="form-help">{description}</p>
+      {children}
+    </Surface>
+  );
+}
+
 function ManageClubPage() {
   const { result, slug } = Route.useLoaderData();
   const search = Route.useSearch();
@@ -104,155 +125,161 @@ function ManageClubPage() {
           {club.name}
         </BreadcrumbLink>
       </Breadcrumbs>
-      <PageIntro
-        title={<>Manage {club.name}</>}
-        lede={
-          <>
-            You are {owner ? "an owner" : "an editor"} of this club. Changes
-            show on the club&apos;s page right away.
-          </>
-        }
-      />
-      <PageNoticeView
-        notice={search.club ? clubNotices[search.club] : undefined}
-      />
-
-      <FormSection
-        title="Club details"
-        description="What the club page says about the club."
-      >
-        <ClubCommandForm
-          command="profile"
-          fieldIds={{
-            name: "club-name-error",
-            type: "club-type-error",
-            summary: "club-summary-error",
-            how_to_join: "club-join-error",
-            game_ids: "club-games-error",
-          }}
-          page="manage"
-          slug={club.slug}
-          submitLabel="Save details"
-        >
-          {(errors) => (
+      <div className="form-page__body">
+        <PageIntro
+          title={<>Manage {club.name}</>}
+          lede={
             <>
-              <FormField
-                errorId="club-name-error"
-                errors={errors.name}
-                label="Club name"
-                characterCount
-              >
-                <input
-                  defaultValue={club.name}
-                  maxLength={120}
-                  name="name"
-                  required
-                />
-              </FormField>
-              <FormField
-                errorId="club-type-error"
-                errors={errors.type}
-                label="Type"
-              >
-                <select defaultValue={club.type} name="type">
-                  {Object.entries(clubTypeLabels).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-              <FormField
-                errorId="club-summary-error"
-                errors={errors.summary}
-                label="About"
-                optional
-                characterCount
-              >
-                <textarea
-                  defaultValue={club.summary}
-                  maxLength={2000}
-                  name="summary"
-                  rows={5}
-                />
-              </FormField>
-              <FormField
-                errorId="club-join-error"
-                errors={errors.how_to_join}
-                label="How to join"
-                optional
-                characterCount
-              >
-                <textarea
-                  defaultValue={club.how_to_join ?? ""}
-                  maxLength={2000}
-                  name="how_to_join"
-                  rows={4}
-                />
-              </FormField>
-              <fieldset className="club-game-options">
-                <legend>Games</legend>
-                {games.map((game) => (
-                  <label className="checkbox-field" key={game.id}>
-                    <input
-                      defaultChecked={club.games.some(
-                        (chosen) => chosen.id === game.id,
-                      )}
-                      name="game_ids"
-                      type="checkbox"
-                      value={game.id}
-                    />
-                    {game.name}
-                  </label>
-                ))}
-                <FieldError id="club-games-error" messages={errors.game_ids} />
-              </fieldset>
+              You are {owner ? "an owner" : "an editor"} of this club. Changes
+              show on the club&apos;s page right away.
             </>
-          )}
-        </ClubCommandForm>
-      </FormSection>
-
-      <FormSection
-        title="Links"
-        description="Labeled links to the club's site, Discord, or social pages. Leave a row blank to remove it."
-      >
-        <ClubCommandForm
-          command="links"
-          fieldIds={{ links: "club-links-error" }}
-          page="manage"
-          slug={club.slug}
-          submitLabel="Save links"
-        >
-          {(errors) => <LinkRows club={club} errors={errors.links} />}
-        </ClubCommandForm>
-      </FormSection>
-
-      <FormSection
-        title="Confirm details"
-        description="Once the details and links above are right, confirm them. The club page shows the date, and after 90 days it says the club needs confirmation."
-      >
-        <p>
-          {clubConfirmedLine(club) ?? "No one has confirmed these details yet."}
-          {club.needs_confirmation ? (
-            <>
-              {" "}
-              <StatusLabel>{clubNeedsConfirmationLabel}</StatusLabel>
-            </>
-          ) : null}
-        </p>
-        <ClubCommandForm
-          command="confirm"
-          page="manage"
-          pendingLabel="Confirming…"
-          slug={club.slug}
-          submitLabel="Confirm these details are current"
-          variant="secondary"
+          }
         />
-      </FormSection>
+        <PageNoticeView
+          notice={search.club ? clubNotices[search.club] : undefined}
+        />
 
-      <People management={management} />
+        <ManageSection
+          title="Club details"
+          description="What the club page says about the club."
+        >
+          <ClubCommandForm
+            command="profile"
+            fieldIds={{
+              name: "club-name-error",
+              type: "club-type-error",
+              summary: "club-summary-error",
+              how_to_join: "club-join-error",
+              game_ids: "club-games-error",
+            }}
+            page="manage"
+            slug={club.slug}
+            submitLabel="Save details"
+          >
+            {(errors) => (
+              <>
+                <FormField
+                  errorId="club-name-error"
+                  errors={errors.name}
+                  label="Club name"
+                  characterCount
+                >
+                  <input
+                    defaultValue={club.name}
+                    maxLength={120}
+                    name="name"
+                    required
+                  />
+                </FormField>
+                <FormField
+                  errorId="club-type-error"
+                  errors={errors.type}
+                  label="Type"
+                >
+                  <select defaultValue={club.type} name="type">
+                    {Object.entries(clubTypeLabels).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+                <FormField
+                  errorId="club-summary-error"
+                  errors={errors.summary}
+                  label="About"
+                  optional
+                  characterCount
+                >
+                  <textarea
+                    defaultValue={club.summary}
+                    maxLength={2000}
+                    name="summary"
+                    rows={5}
+                  />
+                </FormField>
+                <FormField
+                  errorId="club-join-error"
+                  errors={errors.how_to_join}
+                  label="How to join"
+                  optional
+                  characterCount
+                >
+                  <textarea
+                    defaultValue={club.how_to_join ?? ""}
+                    maxLength={2000}
+                    name="how_to_join"
+                    rows={4}
+                  />
+                </FormField>
+                <fieldset className="club-game-options">
+                  <legend>Games</legend>
+                  {games.map((game) => (
+                    <label className="checkbox-field" key={game.id}>
+                      <input
+                        defaultChecked={club.games.some(
+                          (chosen) => chosen.id === game.id,
+                        )}
+                        name="game_ids"
+                        type="checkbox"
+                        value={game.id}
+                      />
+                      {game.name}
+                    </label>
+                  ))}
+                  <FieldError
+                    id="club-games-error"
+                    messages={errors.game_ids}
+                  />
+                </fieldset>
+              </>
+            )}
+          </ClubCommandForm>
+        </ManageSection>
 
-      {owner ? <EditorInvites management={management} /> : null}
+        <ManageSection
+          title="Links"
+          description="Labeled links to the club's site, Discord, or social pages. Leave a row blank to remove it."
+        >
+          <ClubCommandForm
+            command="links"
+            fieldIds={{ links: "club-links-error" }}
+            page="manage"
+            slug={club.slug}
+            submitLabel="Save links"
+          >
+            {(errors) => <LinkRows club={club} errors={errors.links} />}
+          </ClubCommandForm>
+        </ManageSection>
+
+        <ManageSection
+          title="Confirm details"
+          description="Once the details and links above are right, confirm them. The club page shows the date, and after 90 days it says the club needs confirmation."
+        >
+          <p className="club-confirmed">
+            {clubConfirmedLine(club) ??
+              "No one has confirmed these details yet."}
+            {club.needs_confirmation ? (
+              <>
+                {" "}
+                <StatusLabel>{clubNeedsConfirmationLabel}</StatusLabel>
+              </>
+            ) : null}
+          </p>
+          <ClubCommandForm
+            command="confirm"
+            page="manage"
+            pendingLabel="Confirming…"
+            slug={club.slug}
+            submitLabel="Confirm these details are current"
+            variant="secondary"
+          />
+        </ManageSection>
+
+        <People management={management} />
+
+        {owner ? <EditorInvites management={management} /> : null}
+      </div>
     </main>
   );
 }
@@ -279,7 +306,7 @@ function LinkRows({
   return (
     <div className="club-link-rows">
       {rows.map((link, index) => (
-        <fieldset className="split-fields" key={index}>
+        <fieldset className="club-link-row" key={index}>
           <legend className="visually-hidden">Link {index + 1}</legend>
           <label>
             Type
@@ -317,7 +344,7 @@ function People({ management }: { management: ClubManagementDTO }) {
   const { club, members, ownership_offer: offer } = management;
   const owner = management.role === "owner";
   return (
-    <FormSection
+    <ManageSection
       title="People"
       description={
         owner
@@ -363,7 +390,16 @@ function People({ management }: { management: ClubManagementDTO }) {
                     hidden={{ user_id: member.user_id }}
                     page="manage"
                     slug={club.slug}
-                    submitLabel={`Offer ownership to ${member.name}`}
+                    size="small"
+                    submitLabel={
+                      <>
+                        Offer ownership
+                        <span className="visually-hidden">
+                          {" "}
+                          to {member.name}
+                        </span>
+                      </>
+                    }
                     variant="secondary"
                   />
                 ) : null}
@@ -373,7 +409,13 @@ function People({ management }: { management: ClubManagementDTO }) {
                     hidden={{ user_id: member.user_id }}
                     page="manage"
                     slug={club.slug}
-                    submitLabel={`Remove ${member.name}`}
+                    size="small"
+                    submitLabel={
+                      <>
+                        Remove
+                        <span className="visually-hidden"> {member.name}</span>
+                      </>
+                    }
                     variant="destructive"
                   />
                 ) : null}
@@ -382,14 +424,14 @@ function People({ management }: { management: ClubManagementDTO }) {
           );
         })}
       </ul>
-    </FormSection>
+    </ManageSection>
   );
 }
 
 function EditorInvites({ management }: { management: ClubManagementDTO }) {
   const { club, invites } = management;
   return (
-    <FormSection
+    <ManageSection
       title="Invite an editor"
       description="We email them a link that works once and expires in 7 days. They accept it while signed in with that address."
     >
@@ -427,13 +469,22 @@ function EditorInvites({ management }: { management: ClubManagementDTO }) {
                 hidden={{ invite_id: invite.id }}
                 page="manage"
                 slug={club.slug}
-                submitLabel={`Withdraw invitation to ${invite.email}`}
+                size="small"
+                submitLabel={
+                  <>
+                    Withdraw
+                    <span className="visually-hidden">
+                      {" "}
+                      invitation to {invite.email}
+                    </span>
+                  </>
+                }
                 variant="secondary"
               />
             </li>
           ))}
         </ul>
       ) : null}
-    </FormSection>
+    </ManageSection>
   );
 }

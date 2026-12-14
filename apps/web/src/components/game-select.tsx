@@ -222,10 +222,13 @@ export function GameSelect({
     <>
       <div className="game-picker picker live-only">
         <label className="picker__label" htmlFor={`${listID}-input`}>
-          {label}
-          {optional ? (
-            <span className="field-optional"> (optional)</span>
-          ) : null}
+          {/* Labels are grids, so the marker shares a cell with the text. */}
+          <span>
+            {label}
+            {optional ? (
+              <span className="field-optional"> (optional)</span>
+            ) : null}
+          </span>
         </label>
         <p className="form-help picker__hint">
           Search games on Campus Gaming Network and IGDB. Add as many as you

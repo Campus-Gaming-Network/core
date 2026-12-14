@@ -595,10 +595,13 @@ function VisibleEventView({
               </div>
             </Surface>
           ) : (
-            <PeopleSignedOut
-              message="Log in to see who's going."
-              next={`/events/${event.slug}`}
-            />
+            <Surface aria-labelledby="event-people-title" variant="panel">
+              <h2 id="event-people-title">{"Who's going"}</h2>
+              <PeopleSignedOut
+                message="Log in to see who's going."
+                next={`/events/${event.slug}`}
+              />
+            </Surface>
           )}
 
           {!cancelled &&

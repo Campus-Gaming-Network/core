@@ -92,6 +92,10 @@
     --space-6: 2rem;
     --space-7: 3rem;
 
+    /* The inside edge of every card: its heading, text, rows, and forms all
+       start here. Side columns and phones set it tighter. */
+    --card-padding: var(--space-5);
+
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
     --text-md: 1rem;
@@ -119,6 +123,13 @@
     font-size: 100%;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+
+  @media (max-width: 42rem) {
+    :root {
+      --radius-panel: 1.25rem;
+      --card-padding: var(--space-4);
+    }
   }
 
   * {
@@ -422,6 +433,14 @@
     min-height: var(--header-height) !important;
   }
 
+  /* The current page's underline sits on the header's edge for every link,
+     not only the ones in the site navigation. */
+  @media (min-width: 42.01rem) {
+    .site-header nav a:not(.button, .account-menu__item) {
+      min-height: var(--header-height);
+    }
+  }
+
   .site-header nav {
     a:not(.button)[aria-current="page"] {
       color: var(--color-link);
@@ -666,7 +685,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1);
-    margin: 0;
+    /* Half of what a 44px target adds around its 20px icon, so the icons,
+       not their targets, line up with the page edge. */
+    margin: 0 -0.75rem;
     padding: 0;
     list-style: none;
 
@@ -785,20 +806,24 @@
   .layout-detail {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--aside-width);
-    gap: var(--space-6);
+    gap: var(--space-5) var(--space-6);
     align-items: start;
   }
 
-  .layout-detail > aside,
-  .layout-detail__aside {
-    display: grid;
-    gap: var(--space-4);
-  }
-
+  .layout-detail__aside,
   .layout-detail__main {
     display: grid;
-    gap: var(--space-6);
+    gap: var(--space-5);
     min-width: 0;
+  }
+
+  /* Only while the column is beside the content. Stacked under it, its cards
+     line up with the ones above. */
+  @media (min-width: 64.01rem) {
+    .layout-detail__aside,
+    .home-aside {
+      --card-padding: var(--space-4);
+    }
   }
 
   @media (max-width: 64rem) {
@@ -1040,7 +1065,23 @@
     border: 1px solid var(--color-card-border);
     border-radius: var(--radius-panel);
     background: var(--color-card);
-    padding: var(--space-5);
+    padding: var(--card-padding);
+
+    > h2 {
+      margin-bottom: var(--space-3);
+
+      &:has(+ .form-help) {
+        margin-bottom: var(--space-1);
+      }
+    }
+
+    > h2 + .form-help {
+      margin-bottom: var(--space-4);
+    }
+
+    > h2 + p {
+      margin-top: 0;
+    }
 
     > :first-child {
       margin-top: 0;
@@ -1060,17 +1101,13 @@
     border: 0;
   }
 
-  :is(.layout-detail__aside, .home-aside) .panel:not(.panel--flush) {
-    padding: var(--space-4);
-  }
-
   .panel__header {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-1) var(--space-4);
-    padding: var(--space-4) var(--space-4) var(--space-3);
+    padding: var(--card-padding) var(--card-padding) var(--space-3);
 
     h2 {
       margin: 0;
@@ -1083,7 +1120,8 @@
   }
 
   .panel__body {
-    padding: 0 var(--space-4) var(--space-4);
+    margin: 0;
+    padding: 0 var(--card-padding) var(--card-padding);
   }
 
   .action-panel {
@@ -1211,14 +1249,14 @@
 
     > h2 {
       margin: 0;
-      padding: var(--space-4) var(--space-4) var(--space-1);
-      font-size: var(--text-md);
+      padding: var(--card-padding) var(--card-padding) var(--space-3);
+      font-size: var(--text-lg);
     }
 
     .detail-row {
       grid-template-columns: minmax(6.5rem, 0.45fr) minmax(0, 1fr);
       margin: 0;
-      padding-inline: var(--space-4);
+      padding-inline: var(--card-padding);
       font-size: var(--text-sm);
 
       &:last-child {
@@ -1230,7 +1268,8 @@
   .detail-card-body {
     display: grid;
     gap: var(--space-3);
-    padding: var(--space-4);
+    margin: 0;
+    padding: var(--card-padding);
 
     > * {
       margin: 0;
@@ -1239,6 +1278,19 @@
     > a {
       justify-self: start;
     }
+  }
+
+  .detail-card > h2 ~ .detail-card-body {
+    padding-top: 0;
+
+    &:has(+ .people-list) {
+      padding-bottom: var(--space-3);
+    }
+  }
+
+  /* A side column's actions fill its width, as the RSVP buttons do. */
+  .layout-detail__aside .detail-card-body :is(a.button, button[type="submit"]) {
+    width: 100%;
   }
 
   @media (max-width: 42rem) {
@@ -1497,23 +1549,29 @@
 
   .form-stack,
   .inline-form {
+    --field-gap: var(--space-5);
+
     display: grid;
-    gap: var(--space-4);
-    padding: var(--space-5);
+    gap: var(--field-gap);
+    padding: var(--card-padding);
     border: 1px solid var(--color-card-border);
     border-radius: var(--radius-panel);
     background: var(--color-panel);
   }
 
-  /* A form in a sidebar card is the card's content, not a second box. */
-  .detail-card .form-stack {
+  /* A form in a card, or a one-button form inside another form's card, is
+     the card's content, not a second box. */
+  :is(.panel, .detail-card, .form-stack) .form-stack {
+    --field-gap: var(--space-4);
+
     border: 0;
     border-radius: 0;
+    padding: 0;
     background: transparent;
   }
 
-  .detail-card-body.form-stack {
-    padding: var(--space-4);
+  .detail-card > .form-stack {
+    padding: 0 var(--card-padding) var(--card-padding);
   }
 
   .form-stack label,
@@ -1535,6 +1593,14 @@
     font-weight: 400;
   }
 
+  /* Help under a field belongs to it, so it sits closer than the next field
+     does. */
+  :where(.form-stack, .form-section-fields)
+    > :where(label, .split-fields, .picker)
+    + .form-help {
+    margin-top: calc(var(--space-2) - var(--field-gap));
+  }
+
   .field-optional {
     color: var(--color-muted);
     font-weight: 400;
@@ -1554,7 +1620,8 @@
      width (reference sheets 09 and 10). Use FormSection inside a
      `form-stack sectioned-form` form. */
   .form-stack.sectioned-form {
-    gap: 0;
+    --field-gap: 0px;
+
     padding: 0;
   }
 
@@ -1568,7 +1635,7 @@
       border: 0;
       border-top: 1px solid var(--color-border);
       border-radius: 0;
-      padding: var(--space-5);
+      padding: var(--card-padding);
       background: transparent;
       scroll-margin-top: var(--space-4);
 
@@ -1602,13 +1669,13 @@
     }
 
     > .required-fields-note {
-      padding: var(--space-4) var(--space-5) 0;
+      padding: var(--card-padding) var(--card-padding) 0;
     }
 
     > [role="alert"],
     > [role="status"],
     > .form-error-summary {
-      margin: var(--space-5) var(--space-5) 0;
+      margin: var(--card-padding) var(--card-padding) 0;
     }
   }
 
@@ -1624,13 +1691,7 @@
     > fieldset.form-section {
       border: 1px solid var(--color-card-border);
       border-radius: var(--radius-panel);
-      padding: var(--space-6);
       background: var(--color-surface);
-
-      @media (max-width: 42rem) {
-        border-radius: 1.25rem;
-        padding: var(--space-5);
-      }
     }
 
     > .required-fields-note {
@@ -1652,8 +1713,10 @@
   }
 
   .form-section-fields {
+    --field-gap: var(--space-5);
+
     display: grid;
-    gap: var(--space-5);
+    gap: var(--field-gap);
     min-width: 0;
     max-width: 40rem;
     margin-top: var(--space-4);
@@ -1672,12 +1735,20 @@
     justify-content: flex-end;
     gap: var(--space-3);
     border-top: 1px solid var(--color-border);
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-4) var(--card-padding);
     background: var(--color-surface);
 
     > :first-child:not(:only-child) {
       margin-right: auto;
     }
+  }
+
+  /* Without sections there is nothing to rule the actions off from. */
+  .form-stack:not(.sectioned-form) > .form-actions {
+    justify-content: flex-start;
+    border: 0;
+    padding: 0;
+    background: transparent;
   }
 
   @media (max-width: 47.99rem) {
@@ -1744,7 +1815,7 @@
     accent-color: var(--color-primary);
   }
 
-  .checkbox-field {
+  label.checkbox-field {
     display: flex !important;
     min-height: 2.5rem;
     align-items: center;
@@ -1914,10 +1985,6 @@
     p {
       margin: 0;
     }
-  }
-
-  .route-state {
-    margin-top: var(--space-6);
   }
 
   .faq-group {

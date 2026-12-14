@@ -52,7 +52,12 @@ function SchedulePage() {
         </Surface>
       ) : (
         days.map(({ day, matches: dayMatches }) => (
-          <section aria-label={day} className="match-schedule" key={day}>
+          <Surface
+            aria-label={day}
+            className="match-schedule"
+            key={day}
+            variant="panel"
+          >
             <h2>{day}</h2>
             <ol className="match-schedule__list">
               {dayMatches.map((match) => (
@@ -76,7 +81,7 @@ function SchedulePage() {
                 </li>
               ))}
             </ol>
-          </section>
+          </Surface>
         ))
       )}
     </TournamentPage>

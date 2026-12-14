@@ -15,6 +15,7 @@ import {
   eventRSVPTone,
   eventStartTime,
 } from "../event-slice/presentation";
+import { EventGameThumb } from "../event-slice/event-game-thumb";
 import { teamRoleLabel } from "../team-slice/presentation";
 import {
   dashboardEventLimit,
@@ -79,6 +80,7 @@ export function AccountEventSection({
                       timezone={event.timezone}
                     />
                   }
+                  media={<EventGameThumb decorative games={event.games} />}
                   meta={[
                     (event.host_team ?? event.host_club)?.name,
                     event.host_school.name,
@@ -155,6 +157,7 @@ export function AccountTeamList({ teams }: { teams: AccountTeamDTO[] }) {
                 {team.name.slice(0, 1).toUpperCase()}
               </span>
             }
+            media={<EventGameThumb decorative games={team.games} />}
             meta={[team.school?.name ?? "Independent team"]}
             name={team.name}
             tags={team.games.map((game) => game.name)}

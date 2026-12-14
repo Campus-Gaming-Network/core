@@ -4,12 +4,19 @@
     gap: var(--space-3);
     border: 1px solid var(--color-card-border);
     border-radius: var(--radius-panel);
-    padding: var(--space-4);
+    padding: var(--card-padding);
     background: var(--color-surface);
 
     > .button {
       width: 100%;
     }
+  }
+
+  .team-join-form label,
+  .team-transfer-form label {
+    display: grid;
+    gap: 0.375rem;
+    font-weight: 600;
   }
 
   .team-header__actions .form-help,
@@ -34,21 +41,15 @@
     }
   }
 
-  .team-about {
-    h2 {
-      margin: 0 0 var(--space-3);
-    }
-
-    p {
-      max-width: var(--measure-width);
-      margin: 0;
-      overflow-wrap: anywhere;
-      white-space: pre-line;
-    }
+  .team-about p {
+    max-width: var(--measure-width);
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
   }
 
   .team-manage h2 {
-    margin: 0 0 var(--space-4);
+    margin: 0 0 var(--space-2);
   }
 
   .team-management-section {
@@ -65,6 +66,10 @@
 
     > .form-help {
       margin: 0 0 var(--space-3);
+    }
+
+    > h3 + form {
+      margin-top: var(--space-3);
     }
   }
 
@@ -105,6 +110,11 @@
     gap: var(--space-3);
     border-bottom: 1px solid var(--color-border);
     padding-block: var(--space-3);
+
+    &:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
 
     form {
       margin: 0;

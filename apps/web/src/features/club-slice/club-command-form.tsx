@@ -19,6 +19,7 @@ export function ClubCommandForm({
   submitLabel,
   pendingLabel = "Saving…",
   className = "form-stack",
+  size,
   variant,
   hidden,
   fieldIds,
@@ -27,9 +28,10 @@ export function ClubCommandForm({
   command: ClubCommandName;
   slug: string;
   page: ClubPage;
-  submitLabel: string;
+  submitLabel: ReactNode;
   pendingLabel?: string;
   className?: string;
+  size?: "small";
   variant?: "secondary" | "destructive";
   hidden?: Record<string, string>;
   fieldIds?: Record<string, string>;
@@ -65,7 +67,12 @@ export function ClubCommandForm({
       />
       {children?.(mutation.fieldErrors)}
       <div className="form-actions">
-        <Button variant={variant} disabled={mutation.pending} type="submit">
+        <Button
+          variant={variant}
+          size={size}
+          disabled={mutation.pending}
+          type="submit"
+        >
           {mutation.pending ? pendingLabel : submitLabel}
         </Button>
       </div>

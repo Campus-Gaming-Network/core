@@ -67,7 +67,7 @@ function RequestClubPage() {
       {search.claim === "submitted" ? (
         <>
           <ClaimSubmitted>Your request is waiting for review.</ClaimSubmitted>
-          <div className="form-actions">
+          <div className="actions">
             <ButtonLink
               params={{ slug: school.slug }}
               to="/schools/$slug"

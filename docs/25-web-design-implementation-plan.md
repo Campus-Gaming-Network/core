@@ -76,6 +76,13 @@ section wins.
   red or green.
 - Spacing stays on the 4px scale (`--space-*`). No gradients; shadows only on
   menus and dialogs.
+- Every card takes its inside edge from `--card-padding`: 24px, or 16px in a
+  side column and on a phone. Its heading, text, rows, and forms all start on
+  that edge. A card heading is 19px with 12px under it. Cards sit 24px apart,
+  and a side column sits 32px from the content. Help text sits 8px under its
+  field, and fields sit 24px apart (16px in a form inside a card).
+- On a detail page every section is a card, including a team's or club's
+  About and the note that asks a visitor to log in to see people.
 
 ### Components
 
@@ -236,7 +243,7 @@ note under Approved direction.
   Delete account) beside the page, a row of links above it on a phone. Only
   existing sections are listed (#249-#251 track the rest). Deleting the
   account has its own page (`/settings/delete-account`) under a "Danger zone"
-  heading: a red-edged panel, a typed DELETE confirmation, and a final dialog;
+  heading: a panel with a full red border, a typed DELETE confirmation, and a final dialog;
   a failed native submission returns there.
 - **Authentication**: one centered column: h1, lede, a white form panel,
   a full-width blue submit, and secondary links below.
@@ -246,7 +253,7 @@ note under Approved direction.
   lede; a centered column under it has the text sections, four linked
   cards for what you can do, and a donation card with its button.
 - **States**: notices are tinted bars with a colored left edge and an icon;
-  `Callout` is a light-blue note with a blue left edge; error summaries are
+  `Callout` is a light-blue note with rounded corners; error summaries are
   red-framed white boxes that link to each invalid field; empty and
   unavailable states are white panels with a heading and actions.
 

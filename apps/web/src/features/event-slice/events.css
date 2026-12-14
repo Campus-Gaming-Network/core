@@ -47,7 +47,6 @@
 
   .event-layout {
     grid-template-columns: minmax(0, 1fr) 22rem;
-    gap: var(--space-5);
 
     > .layout-detail__aside {
       position: sticky;
@@ -63,7 +62,6 @@
     > .layout-detail__main {
       grid-column: 1;
       grid-row: 1;
-      gap: var(--space-5);
     }
   }
 
@@ -90,7 +88,7 @@
     gap: var(--space-5);
     border: 1px solid var(--color-card-border);
     border-radius: var(--radius-panel);
-    padding: var(--space-4);
+    padding: var(--card-padding);
     background: var(--color-surface);
   }
 
@@ -289,6 +287,11 @@
     }
   }
 
+  /* The column's gap already sets it apart. */
+  .event-layout .safety-details {
+    margin-top: 0;
+  }
+
   .event-about p {
     max-width: var(--measure-width);
     margin: 0;
@@ -304,18 +307,17 @@
     list-style: none;
   }
 
-  .event-manage h2 {
-    margin: 0 0 var(--space-1);
-  }
-
   .event-organizers {
     display: grid;
-    gap: var(--space-3);
-    margin-top: var(--space-6);
+    gap: var(--space-4);
 
     h2,
     h3 {
       margin: 0;
+    }
+
+    > h2 + .form-help {
+      margin: calc(var(--space-3) * -1) 0 0;
     }
   }
 
@@ -392,7 +394,7 @@
     display: grid;
     grid-template-columns: 1.25rem minmax(0, 1fr);
     gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-3) var(--card-padding);
     border-bottom: 1px solid var(--color-border);
     font-size: var(--text-sm);
 
@@ -423,7 +425,7 @@
   }
 
   .detail-card > .copy-link {
-    padding: var(--space-4);
+    padding: 0 var(--card-padding) var(--card-padding);
   }
 
   /* The private password is always present so native submissions can send
@@ -457,6 +459,10 @@
   .private-unlock-form {
     max-width: 32rem;
     margin-block: var(--space-5);
+  }
+
+  .event-updates > * {
+    max-width: 48rem;
   }
 
   .activity-list {
@@ -498,12 +504,10 @@
   .viewer-match.action-panel {
     display: grid;
     gap: var(--space-2);
-    margin-block: var(--space-4) 0;
-    padding: var(--space-4) var(--space-5);
+    margin-block: 0 var(--space-5);
 
     h2 {
       margin: 0;
-      font-size: var(--text-lg);
     }
 
     p {
@@ -553,9 +557,16 @@
     .tabs {
       margin-bottom: 0;
     }
+
+    /* With the grid's gap, the trail sits as close to the title as it does
+       on other pages. */
+    > .breadcrumbs {
+      margin-bottom: calc(var(--space-4) - var(--space-5));
+    }
   }
 
   .tournament-text p {
+    max-width: var(--measure-width);
     white-space: pre-line;
   }
 
@@ -784,6 +795,10 @@
     max-width: 40rem;
     margin-top: var(--space-4);
 
+    & + & {
+      margin-top: var(--space-5);
+    }
+
     .choice-cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -840,24 +855,22 @@
     }
   }
 
-  .match-schedule h2 {
-    margin: 0 0 var(--space-3);
-    font-size: var(--text-lg);
-  }
-
   .match-schedule__list {
     display: grid;
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--color-border);
 
     li {
       display: grid;
       grid-template-columns: 7rem minmax(0, 12rem) minmax(0, 1fr);
       gap: var(--space-2) var(--space-4);
       padding: var(--space-3) 0;
-      border-bottom: 1px solid var(--color-border);
+      border-top: 1px solid var(--color-border);
+
+      &:last-child {
+        padding-bottom: 0;
+      }
     }
 
     time {

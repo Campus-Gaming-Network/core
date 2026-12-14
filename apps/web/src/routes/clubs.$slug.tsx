@@ -133,10 +133,10 @@ function ClubPage() {
       <div className="layout-detail">
         <div className="layout-detail__main">
           {club.summary.trim() ? (
-            <section aria-labelledby="club-about-title">
+            <Surface aria-labelledby="club-about-title" variant="panel">
               <h2 id="club-about-title">About</h2>
               <p className="club-text">{club.summary}</p>
-            </section>
+            </Surface>
           ) : null}
           {club.how_to_join?.trim() ? <HowToJoin club={club} /> : null}
           {!club.summary.trim() && !club.how_to_join?.trim() ? (
@@ -241,7 +241,7 @@ function ClubViewerActions({ club }: { club: ClubDTO }) {
   return (
     <Surface variant="card" aria-labelledby="club-you-title">
       <h2 id="club-you-title">You and this club</h2>
-      <div className="detail-card-body form-stack">
+      <div className="detail-card-body">
         {role ? (
           <p className="connection-banner">
             <Check aria-hidden="true" size={18} strokeWidth={2.5} />
@@ -314,7 +314,7 @@ function JoinOnCGN({ club, signedIn }: { club: ClubDTO; signedIn: boolean }) {
   return (
     <Surface variant="card" aria-labelledby="club-join-cgn-title">
       <h2 id="club-join-cgn-title">Join on CGN</h2>
-      <div className="detail-card-body form-stack">
+      <div className="detail-card-body">
         {signedIn ? (
           <ClubCommandForm
             command="join"
@@ -352,13 +352,13 @@ function ClubPeople({
   const count = `${club.member_count} ${club.member_count === 1 ? "person has" : "people have"} joined ${club.name} on CGN.`;
   if (members.status === "signed_out") {
     return (
-      <section aria-labelledby="club-people-title">
+      <Surface aria-labelledby="club-people-title" variant="panel">
         <h2 id="club-people-title">People</h2>
         <PeopleSignedOut
           message={`${count} Log in to see who.`}
           next={`/clubs/${club.slug}`}
         />
-      </section>
+      </Surface>
     );
   }
   return (
@@ -391,11 +391,7 @@ const roleLabels = {
 
 function HowToJoin({ club }: { club: ClubDTO }) {
   return (
-    <Surface
-      aria-labelledby="club-join-title"
-      variant="panel"
-      className="club-join"
-    >
+    <Surface aria-labelledby="club-join-title" variant="panel">
       <h2 id="club-join-title">How to join</h2>
       <p className="club-text">{club.how_to_join}</p>
     </Surface>
