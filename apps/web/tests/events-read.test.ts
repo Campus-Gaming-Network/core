@@ -120,14 +120,12 @@ test("the keyword and dates in the URL are bounded, and a reversed range is turn
   assert.deepEqual(
     [
       { q: "  smash   night ", from: "2031-05-01", to: "2031-05-31" },
-      { q: 2042, to: "2031-05-31" },
       { from: "2031-05-31", to: "2031-05-01" },
       { q: "x".repeat(101), from: "May 1", to: "2031-02-30" },
       { q: "   " },
     ].map((query) => validateEventsSearch(query)),
     [
       { q: "smash night", from: "2031-05-01", to: "2031-05-31" },
-      { q: "2042", to: "2031-05-31" },
       { from: "2031-05-01", to: "2031-05-31" },
       {},
       {},

@@ -178,7 +178,7 @@ export function validateSchoolsSearch(
 ): SchoolsSearch {
   const q = firstString(search.q).trim();
   const state = firstString(search.state).trim();
-  const page = pageNumber(firstString(search.page));
+  const page = pageNumber(search.page);
   const follow = pageNoticeKey(schoolBrowseNotices, search.follow);
 
   return {
@@ -229,11 +229,13 @@ export function validateSchoolFollowServerInput(
   };
 }
 
-function pageNumber(value: string): number {
-  if (!/^\d+$/.test(value)) {
+/** A URL gives the page as text; a page link passes a number. */
+function pageNumber(value: unknown): number {
+  const text = typeof value === "number" ? String(value) : firstString(value);
+  if (!/^\d+$/.test(text)) {
     return 1;
   }
-  const page = Number(value);
+  const page = Number(text);
   const offset = (page - 1) * schoolsPageSize;
   return Number.isSafeInteger(page) && page > 0 && Number.isSafeInteger(offset)
     ? page
