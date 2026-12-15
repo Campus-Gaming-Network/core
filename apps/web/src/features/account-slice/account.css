@@ -174,7 +174,7 @@
       background: transparent;
     }
 
-    .sectioned-form fieldset.form-section,
+    .sectioned-form .form-section,
     .form-actions {
       padding-inline: 0;
     }
@@ -184,7 +184,7 @@
       padding-bottom: 0;
     }
 
-    .sectioned-form .form-section > legend {
+    .sectioned-form .form-section-title {
       font-size: var(--text-md);
     }
   }
