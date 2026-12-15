@@ -206,26 +206,18 @@
     }
   }
 
-  .home-columns {
+  .home-events-column {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
-    gap: var(--space-5) var(--space-6);
-    align-items: start;
-
-    @media (max-width: 64rem) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .home-events-column,
-  .home-aside {
-    display: grid;
-    gap: var(--space-5);
+    gap: var(--space-6);
     min-width: 0;
   }
 
-  .home-events-column {
-    gap: var(--space-6);
+  .home-aside {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-5);
+    align-items: start;
+    min-width: 0;
   }
 
   .home-events-column h2,

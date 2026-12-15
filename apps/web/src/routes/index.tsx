@@ -182,126 +182,121 @@ function HomePage() {
           </li>
         </ul>
 
-        <div className="home-columns">
-          <div className="home-events-column">
-            {activity.upcoming.length > 0 ? (
-              <section
-                className="home-events"
-                aria-labelledby="your-upcoming-events"
-              >
-                <div className="home-events__header">
-                  <h2 id="your-upcoming-events">Your upcoming events</h2>
-                  <Link aria-label="View all your events" to="/account/events">
-                    View all
-                  </Link>
-                </div>
-                <AccountEventList events={activity.upcoming} variant="rsvp" />
-              </section>
-            ) : null}
-            {activity.followed.length > 0 ? (
-              <section
-                className="home-events"
-                aria-labelledby="followed-school-events"
-              >
-                <div className="home-events__header">
-                  <h2 id="followed-school-events">From schools you follow</h2>
-                  <Link
-                    aria-label="View all events at schools you follow"
-                    hash="events"
-                    to="/account/schools"
-                  >
-                    View all
-                  </Link>
-                </div>
-                <AccountEventList
-                  events={activity.followed}
-                  variant="followed"
-                />
-              </section>
-            ) : null}
-            <HomeEventsSection
-              events={events.thisWeek}
-              empty="Nothing is happening this week."
-              heading="Events this week"
-              id="events-this-week"
-              unavailable={events.unavailable}
-            />
-            <HomeEventsSection
-              events={events.later}
-              empty="No events are planned after this week yet."
-              heading="More events"
-              id="more-events"
-              unavailable={events.unavailable}
-            />
-          </div>
-
-          <div className="home-aside">
-            <Surface variant="flush" aria-labelledby="schools-title">
-              <div className="panel__header">
-                <h2 id="schools-title">
-                  {catalog.schoolsPopular
-                    ? "Popular schools"
-                    : "Start with a school"}
-                </h2>
-                <Link aria-label="View all schools" to="/schools">
+        <div className="home-events-column">
+          {activity.upcoming.length > 0 ? (
+            <section
+              className="home-events"
+              aria-labelledby="your-upcoming-events"
+            >
+              <div className="home-events__header">
+                <h2 id="your-upcoming-events">Your upcoming events</h2>
+                <Link aria-label="View all your events" to="/account/events">
                   View all
                 </Link>
               </div>
-              {catalog.schoolsUnavailable ? (
-                <p className="panel__body muted">
-                  School results are unavailable right now. Please try again in
-                  a moment.
-                </p>
-              ) : catalog.schools.length > 0 ? (
-                <ul className="home-schools">
-                  {catalog.schools.map((school) => (
-                    <li key={school.id}>
-                      <Link
-                        className="home-school"
-                        to="/schools/$slug"
-                        params={{ slug: school.slug }}
-                      >
-                        <SchoolMark
-                          logoURL={
-                            school.logo_wordmark ? undefined : school.logo_url
-                          }
-                          name={school.name}
-                          size={40}
-                          slug={school.slug}
-                        />
-                        <span className="home-school__copy">
-                          <strong>{school.name}</strong>
-                          <small>{schoolLocation(school)}</small>
-                        </span>
-                        <ChevronRight aria-hidden="true" size={16} />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="panel__body muted">No schools are listed yet.</p>
-              )}
-            </Surface>
-
-            <PopularGamesPanel heading="Popular games" result={popularGames} />
-
-            <Surface variant="panel" aria-labelledby="host-title">
-              <h2 id="host-title">Host something</h2>
-              <p className="muted">
-                {homeSchool
-                  ? `Not seeing activity at ${homeSchool.name} yet? Create an event, or start a team to organize players around it.`
-                  : "Not seeing activity for your campus yet? Create an event, or start a team to organize players around it."}
-              </p>
-              <div className="actions">
-                <ButtonLink variant="primary" to="/events/new">
-                  Create event
-                </ButtonLink>
-                <ButtonLink variant="secondary" to="/teams/new">
-                  Create team
-                </ButtonLink>
+              <AccountEventList events={activity.upcoming} variant="rsvp" />
+            </section>
+          ) : null}
+          {activity.followed.length > 0 ? (
+            <section
+              className="home-events"
+              aria-labelledby="followed-school-events"
+            >
+              <div className="home-events__header">
+                <h2 id="followed-school-events">From schools you follow</h2>
+                <Link
+                  aria-label="View all events at schools you follow"
+                  hash="events"
+                  to="/account/schools"
+                >
+                  View all
+                </Link>
               </div>
-            </Surface>
-          </div>
+              <AccountEventList events={activity.followed} variant="followed" />
+            </section>
+          ) : null}
+          <HomeEventsSection
+            events={events.thisWeek}
+            empty="Nothing is happening this week."
+            heading="Events this week"
+            id="events-this-week"
+            unavailable={events.unavailable}
+          />
+          <HomeEventsSection
+            events={events.later}
+            empty="No events are planned after this week yet."
+            heading="More events"
+            id="more-events"
+            unavailable={events.unavailable}
+          />
+        </div>
+
+        <div className="home-aside">
+          <Surface variant="flush" aria-labelledby="schools-title">
+            <div className="panel__header">
+              <h2 id="schools-title">
+                {catalog.schoolsPopular
+                  ? "Popular schools"
+                  : "Start with a school"}
+              </h2>
+              <Link aria-label="View all schools" to="/schools">
+                View all
+              </Link>
+            </div>
+            {catalog.schoolsUnavailable ? (
+              <p className="panel__body muted">
+                School results are unavailable right now. Please try again in a
+                moment.
+              </p>
+            ) : catalog.schools.length > 0 ? (
+              <ul className="home-schools">
+                {catalog.schools.map((school) => (
+                  <li key={school.id}>
+                    <Link
+                      className="home-school"
+                      to="/schools/$slug"
+                      params={{ slug: school.slug }}
+                    >
+                      <SchoolMark
+                        logoURL={
+                          school.logo_wordmark ? undefined : school.logo_url
+                        }
+                        name={school.name}
+                        size={40}
+                        slug={school.slug}
+                      />
+                      <span className="home-school__copy">
+                        <strong>{school.name}</strong>
+                        <small>{schoolLocation(school)}</small>
+                      </span>
+                      <ChevronRight aria-hidden="true" size={16} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="panel__body muted">No schools are listed yet.</p>
+            )}
+          </Surface>
+
+          <PopularGamesPanel heading="Popular games" result={popularGames} />
+
+          <Surface variant="panel" aria-labelledby="host-title">
+            <h2 id="host-title">Host something</h2>
+            <p className="muted">
+              {homeSchool
+                ? `Not seeing activity at ${homeSchool.name} yet? Create an event, or start a team to organize players around it.`
+                : "Not seeing activity for your campus yet? Create an event, or start a team to organize players around it."}
+            </p>
+            <div className="actions">
+              <ButtonLink variant="primary" to="/events/new">
+                Create event
+              </ButtonLink>
+              <ButtonLink variant="secondary" to="/teams/new">
+                Create team
+              </ButtonLink>
+            </div>
+          </Surface>
         </div>
       </div>
       <DirectorySidebar sidebar={sidebar} />
