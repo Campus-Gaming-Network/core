@@ -66,10 +66,6 @@ function HomePage() {
   const firstName = viewer?.name.trim().split(/\s+/)[0];
   const homeSchool =
     sidebar.status === "found" ? sidebar.homeSchool : undefined;
-  const followedCount =
-    sidebar.status === "found" && !sidebar.moreFollowedSchools
-      ? sidebar.followedSchools.length
-      : 0;
 
   return (
     <main
@@ -90,21 +86,10 @@ function HomePage() {
             {viewer ? (
               <>
                 <h1 id="page-title">Welcome back, {firstName}</h1>
-                <p className="lede">
-                  {homeSchool
-                    ? followedCount > 0
-                      ? `Discover gaming events and teams at ${homeSchool.name} and the ${followedCount === 1 ? "school" : `${followedCount} schools`} you follow.`
-                      : `Discover gaming events and teams at ${homeSchool.name}, or follow other schools from their pages.`
-                    : "Discover gaming events and teams at your school and beyond."}
-                </p>
               </>
             ) : (
               <>
                 <h1 id="page-title">Find gaming events at your school</h1>
-                <p className="lede">
-                  Game nights, LAN parties, tournaments, and teams at colleges
-                  across the United States, in one place.
-                </p>
                 <div className="actions">
                   <ButtonLink variant="primary" to="/signup">
                     Create a free account
@@ -143,8 +128,7 @@ function HomePage() {
               >
                 <School aria-hidden="true" size={20} strokeWidth={2} />
                 <span>
-                  <strong>My school</strong>
-                  <small>{homeSchool.name}</small>
+                  <strong>{homeSchool.name}</strong>
                 </span>
               </Link>
             ) : (
@@ -152,7 +136,6 @@ function HomePage() {
                 <School aria-hidden="true" size={20} strokeWidth={2} />
                 <span>
                   <strong>Find your school</strong>
-                  <small>Search every campus</small>
                 </span>
               </Link>
             )}
@@ -166,7 +149,6 @@ function HomePage() {
               <Globe aria-hidden="true" size={20} strokeWidth={2} />
               <span>
                 <strong>Online</strong>
-                <small>Play from anywhere</small>
               </span>
             </Link>
           </li>
@@ -175,7 +157,6 @@ function HomePage() {
               <MapPinned aria-hidden="true" size={20} strokeWidth={2} />
               <span>
                 <strong>Nationwide</strong>
-                <small>All public events</small>
               </span>
             </Link>
           </li>
@@ -282,11 +263,6 @@ function HomePage() {
 
           <Surface variant="panel" aria-labelledby="host-title">
             <h2 id="host-title">Host something</h2>
-            <p className="muted">
-              {homeSchool
-                ? `Not seeing activity at ${homeSchool.name} yet? Create an event, or start a team to organize players around it.`
-                : "Not seeing activity for your campus yet? Create an event, or start a team to organize players around it."}
-            </p>
             <div className="actions">
               <ButtonLink variant="primary" to="/events/new">
                 Create event

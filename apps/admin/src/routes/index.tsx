@@ -25,7 +25,6 @@ function AdminOverview() {
       <header className="page-header">
         <div>
           <h1>Waiting work</h1>
-          <p>Reports and support tickets that still need a decision.</p>
         </div>
       </header>
 

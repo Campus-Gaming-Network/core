@@ -19,7 +19,6 @@ export const Route = createFileRoute("/events/$slug_/rules")({
     <RouteErrorView
       title="Rules unavailable"
       heading="We could not load this tournament's rules."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   ),

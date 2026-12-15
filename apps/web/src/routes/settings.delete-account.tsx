@@ -41,10 +41,7 @@ function DeleteAccountPage() {
 
   return (
     <>
-      <PageIntro
-        title="Delete account"
-        lede="Permanently remove your Campus Gaming Network account."
-      />
+      <PageIntro title="Delete account" />
       <PageNoticeView
         notice={
           search.account ? deleteAccountNotices[search.account] : undefined
@@ -64,7 +61,6 @@ function DeleteAccountError() {
     <RouteErrorView
       title="Account settings unavailable"
       heading="We could not load your account settings."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   );

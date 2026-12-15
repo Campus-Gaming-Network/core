@@ -212,7 +212,6 @@ function EventsPage() {
       <PageIntro
         variant="directory"
         title="Events"
-        lede="Game nights, tournaments, and LAN parties at your school and beyond. Find one to show up to, or host your own."
         actions={
           authenticated ? (
             <ButtonLink variant="primary" to="/events/new">
@@ -556,7 +555,6 @@ function EventsError() {
     <RouteErrorView
       title="Events unavailable"
       heading="We could not load events."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   );

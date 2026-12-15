@@ -6,7 +6,7 @@ import {
   FormErrorSummary,
   useEnhancedMutation,
 } from "../../components/enhanced-mutation";
-import { FormField, RequiredFieldsNote } from "../../components/form-field";
+import { FormField } from "../../components/form-field";
 import { FormSection } from "../../components/form-section";
 import { submitClubClaim, submitClubRequest } from "./club.functions";
 import { claimFailureMessages, type ClaimOutcome } from "./contracts";
@@ -67,12 +67,8 @@ export function ClubClaimForm({
         message={mutation.message || initialMessage}
         summaryRef={mutation.errorSummaryRef}
       />
-      <RequiredFieldsNote />
       {target.kind === "request" ? (
-        <FormSection
-          title="The club"
-          description="The name and type the club's page will show."
-        >
+        <FormSection title="The club">
           <FormField
             errorId={fieldIds.name}
             errors={mutation.fieldErrors.name}
@@ -96,10 +92,7 @@ export function ClubClaimForm({
           </FormField>
         </FormSection>
       ) : null}
-      <FormSection
-        title="Show that you run it"
-        description="A site admin checks this by hand before anything changes."
-      >
+      <FormSection title="Show that you run it">
         <FormField
           errorId={fieldIds.evidence_text}
           errors={mutation.fieldErrors.evidence_text}

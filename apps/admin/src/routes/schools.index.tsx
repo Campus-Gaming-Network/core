@@ -70,10 +70,6 @@ function SchoolsPage() {
       <header className="page-header">
         <div>
           <h1>Schools</h1>
-          <p>
-            Search every school, including inactive and deleted records. The
-            public site lists only active schools.
-          </p>
         </div>
         {canManage ? (
           <Link className="primary-button" to="/schools/new">

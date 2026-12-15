@@ -87,7 +87,6 @@ export const Route = createFileRoute("/events/$slug_/activity")({
     <RouteErrorView
       title="Updates unavailable"
       heading="We could not load this event's updates."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   ),
@@ -107,10 +106,7 @@ function EventActivityPage() {
           {event.title}
         </BreadcrumbLink>
       </Breadcrumbs>
-      <PageIntro
-        title={<>Updates to {event.title}</>}
-        lede="Changes to this event, newest first. Times are in the event's time zone."
-      />
+      <PageIntro title={<>Updates to {event.title}</>} />
 
       {activity.status === "unavailable" ? (
         <Surface as="div" variant="empty">

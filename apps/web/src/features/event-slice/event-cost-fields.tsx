@@ -15,13 +15,9 @@ type Props = {
 };
 
 const costOptions = [
-  {
-    value: "unspecified",
-    label: "Not specified",
-    hint: "Say nothing about cost",
-  },
-  { value: "free", label: "Free", hint: "No charge to attend" },
-  { value: "paid", label: "Paid", hint: "Payment happens off CGN" },
+  { value: "unspecified", label: "Not specified" },
+  { value: "free", label: "Free" },
+  { value: "paid", label: "Paid" },
 ] as const;
 
 export function EventCostFields({ event, errors }: Props) {
@@ -29,11 +25,7 @@ export function EventCostFields({ event, errors }: Props) {
   const [cost, setCost] = useState<string>(event?.cost ?? "unspecified");
 
   return (
-    <FormSection
-      id="event-cost"
-      title="Cost"
-      description="Say whether the event is free. Payment happens outside CGN; the note and link apply to paid events."
-    >
+    <FormSection id="event-cost" title="Cost">
       <fieldset className="choice-group">
         <legend>Cost</legend>
         <div className="choice-cards">
@@ -49,7 +41,6 @@ export function EventCostFields({ event, errors }: Props) {
                 {...fieldErrorProps(errors("cost"), "event-cost-error")}
               />
               <span className="choice-card-title">{option.label}</span>
-              <span className="choice-card-hint">{option.hint}</span>
             </label>
           ))}
         </div>
@@ -72,7 +63,6 @@ export function EventCostFields({ event, errors }: Props) {
             defaultValue={event?.payment_note ?? ""}
             maxLength={1000}
             name="payment_note"
-            placeholder="Tell attendees how payment works outside CGN."
             rows={3}
           />
         </FormField>

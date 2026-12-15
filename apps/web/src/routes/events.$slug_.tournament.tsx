@@ -107,7 +107,6 @@ export const Route = createFileRoute("/events/$slug_/tournament")({
     <RouteErrorView
       title="Tournament settings unavailable"
       heading="We could not load this tournament's settings."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   ),
@@ -181,15 +180,7 @@ function TournamentSettingsPage() {
         </BreadcrumbLink>
       </Breadcrumbs>
       <div className="form-page__body">
-        <PageIntro
-          title="Tournament settings"
-          lede={
-            <>
-              The tournament on <strong>{event.title}</strong>. Players register
-              on the event page once registration is open.
-            </>
-          }
-        />
+        <PageIntro title="Tournament settings" />
         <PageNoticeView notice={notice} />
         {blocked ? (
           <Surface variant="empty">

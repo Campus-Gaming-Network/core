@@ -69,10 +69,7 @@ function ClaimClubPage() {
           {club.name}
         </BreadcrumbLink>
       </Breadcrumbs>
-      <PageIntro
-        title={<>Claim {club.name}</>}
-        lede="Officers who claim their club become its owner on Campus Gaming Network, and the page then says it is managed by the club."
-      />
+      <PageIntro title={<>Claim {club.name}</>} />
       {search.claim === "submitted" ? (
         <>
           <ClaimSubmitted>

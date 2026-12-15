@@ -128,10 +128,6 @@ function SchoolPeoplePage() {
         />
         <div>
           <h1>{`People at ${school.name}`}</h1>
-          <p className="lede">
-            Members who chose this school as their home school. People who chose
-            to hide themselves are not shown.
-          </p>
         </div>
       </header>
 
@@ -183,7 +179,6 @@ function SchoolPeopleError() {
     <RouteErrorView
       title="Members unavailable"
       heading="We could not load this list."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   );

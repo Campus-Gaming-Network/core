@@ -69,9 +69,6 @@ function SignupPage() {
     <main className="auth-page auth-page--wide">
       <header className="auth-heading">
         <h1>Create an account</h1>
-        <p className="lede">
-          Find the players, teams, and game nights at your school.
-        </p>
       </header>
 
       <noscript>

@@ -52,6 +52,13 @@ section wins.
 - No eyebrow labels: no small uppercase label sits above a page title,
   headline, or section heading, including on error pages. The heading says
   what the page or section is on its own.
+- No taglines, helper text, or secondary labels: no lede under a page title,
+  no description under a form section, no hint under a field or choice card,
+  no placeholder that explains a field, and no muted sublabel under a link or
+  card title. When a screen needs one to make sense, change the layout instead:
+  clearer headings, labels, and button text, or showing a field only when it
+  applies. Status, empty, and error text stays, as do disclosures that a
+  privacy setting does not cover something (tournament entries, people lists).
 - Type: Inter for body text and controls (400, 600, and 700); Rubik 700
   upright (`--font-heading`) for page titles and the home page's section
   headings; Rubik ExtraBold Italic (`--font-display`) for the "CGN" wordmark
@@ -160,7 +167,7 @@ Updated for the December 2026 design where #387 changed a page; see the
 note under Approved direction.
 
 - **Directory pages** (`/events`, `/teams`, `/schools`): `.directory-heading`
-  with the h1, a lede, and the page's one action at the right; on events the
+  with the h1 and the page's one action at the right; on events the
   scope tabs; a `FilterToolbar` directly over the results; the results as a stack
   of `DirectoryRow` cards; Previous and Next as small
   secondary buttons. The directories have no left column. The results sit in a
@@ -250,12 +257,11 @@ note under Approved direction.
   account has its own page (`/settings/delete-account`) under a "Danger zone"
   heading: a panel with a full red border, a typed DELETE confirmation, and a final dialog;
   a failed native submission returns there.
-- **Authentication**: one centered column: h1, lede, a white form panel,
+- **Authentication**: one centered column: h1, a white form panel,
   a full-width blue submit, and secondary links below.
 - **Text pages** (FAQ, Support, Terms, Privacy): `main.prose` at a 46rem
   measure.
-- **About**: a dark band that meets the site header holds the h1 and the
-  lede; a centered column under it has the text sections, four linked
+- **About**: a dark band that meets the site header holds the h1; a centered column under it has the text sections, four linked
   cards for what you can do, and a donation card with its button.
 - **States**: notices are tinted bars with a colored left edge and an icon;
   `Callout` is a light-blue note with rounded corners; error summaries are
@@ -425,10 +431,14 @@ note under Approved direction.
   cost, then visibility. With JavaScript it mirrors the server's rules (end
   after start, the repeat rules, the private password) in
   `event-form-validation.ts`, fills the end time two hours after the start
-  until the organizer changes it, and shows payment fields only for Paid;
-  without JavaScript the server is the only check.
+  until the organizer changes it, shows payment fields only for Paid, and
+  shows the place and address only for in-person and hybrid events and the
+  online link only for online and hybrid ones; without JavaScript every
+  field shows and the server is the only check. The private password shows
+  only while Private is selected, by CSS, so that works without JavaScript.
 - **Sign up and log in**: email fields use the email keyboard and no
-  autocorrect; password rules are stated up front; signup has no time zone
+  autocorrect; the password's minimum length is enforced by the field and its
+  error, not stated up front; signup has no time zone
   field and sends the device's zone in a hidden input (Pacific without
   JavaScript), and settings offers a pick list of time zones; login errors add a next step (reset the
   password, resend verification, wait); expired verification and reset links
@@ -479,7 +489,7 @@ status column says which already exist and where.
 | `Avatar`           | Deterministic generated identity with accessible fallback initials   | Built: `apps/web/src/components/avatar.tsx`                                                                                                                                                                                                                                                                              |
 | `SchoolMark`       | A school's logo on white, or its monogram on its pale tone           | Built: `apps/web/src/components/school-mark.tsx`; monogram and tone from `school-identity.ts`; used in directories, pickers, the sidebar, Your schools, profiles, and people pages                                                                                                                                       |
 | `Tabs`             | Keyboard-accessible local navigation and selected state              | Built: `apps/web/src/components/tabs.tsx` (`Tabs` and `TabLink`); used on the school page, the event attendee page, and the events directory's scope tabs                                                                                                                                                                |
-| `FormField`        | Label, help text, control, validation text, described-by wiring      | Built: `apps/web/src/components/form-field.tsx` wires the label, control, and validation text; help text stays in the form as a `.form-help` paragraph                                                                                                                                                                   |
+| `FormField`        | Label, help text, control, validation text, described-by wiring      | Built: `apps/web/src/components/form-field.tsx` wires the label, control, and validation text; forms have no help text; `.form-help` is for status lines such as "No one has registered yet."                                                                                                                            |
 | `ErrorSummary`     | Page-level failure summary with links to invalid controls            | Built as `FormErrorSummary`: `apps/web/src/components/enhanced-mutation.tsx`                                                                                                                                                                                                                                             |
 | `RSVPControl`      | Current RSVP plus Going, Maybe, and Can't go choices                 | Built: `apps/web/src/components/rsvp-control.tsx`; used on the event page                                                                                                                                                                                                                                                |
 | `Notice`           | Page-level success, information, warning, and error feedback         | Built as `PageNoticeView`: `apps/web/src/components/page-notice-view.tsx`, covering success and error                                                                                                                                                                                                                    |
@@ -631,12 +641,11 @@ documents are updated and their contracts are implemented:
   one of not open yet (organizers only), open, full, closed, requested, or
   registered, and "I'm interested" under it.
 - In an approval tournament the panel's heading and buttons read "Request to
-  join", with a line saying a request holds no spot until the organizers
-  approve it. Requested shows the waiting request with Cancel request. On a
+  join". Requested shows the waiting request with Cancel request. On a
   paid event the open panel also shows the payment note and link.
 - Open solo registration is one Register button; open team registration is one
   form per team the viewer owns or captains, with a checkbox for each member
-  and the roster size in its hint. Each form says that entering shows the
+  and the roster size in its legend ("Pick 2 to 3 players for Knights"). Each form says that entering shows the
   entrant's name to anyone signed in.
 - Registered shows the entry (and its team) with Withdraw for the solo player
   or the team's owner and captains while registration is open.
@@ -667,8 +676,8 @@ documents are updated and their contracts are implemented:
   panel says how many requests are waiting and links to them. Once anyone has
   registered, the entry type and team size are shown as text and sent
   unchanged. A refusal comes back as a notice in words.
-- The event form says why the type and the tournament's game can't change
-  while settings exist.
+- While settings exist, changing the event's type or the tournament's game
+  is refused with an error; the form does not explain it up front.
 - A tournament with a bracket link gets a Bracket card in the event page's side
   column: "Bracket on start.gg" (Challonge, Battlefy, or the site's host for
   anything else), opening in a new tab and announced as an external site. It

@@ -281,7 +281,6 @@ export function SchoolForm({ school }: { school?: AdminSchool }) {
         />
         <TextField
           errors={errors.slug}
-          help="Lowercase letters, numbers, and single hyphens."
           label="Slug"
           name="slug"
           required
@@ -290,7 +289,6 @@ export function SchoolForm({ school }: { school?: AdminSchool }) {
         />
         <TextField
           errors={errors.alias}
-          help="Other names people search for. Not shown on the public site."
           label="Alias"
           name="alias"
           value={school?.alias}
@@ -298,7 +296,6 @@ export function SchoolForm({ school }: { school?: AdminSchool }) {
         />
         <TextField
           errors={errors.short_name}
-          help="Shown beside the name on the public site, for example UIUC. Leave blank to let the site pick one from the alias."
           label="Short name"
           name="short_name"
           value={school?.short_name}
@@ -306,7 +303,6 @@ export function SchoolForm({ school }: { school?: AdminSchool }) {
         />
         <TextField
           errors={errors.unitid}
-          help="The IPEDS unit ID, when the school has one."
           inputMode="numeric"
           label="Unit ID"
           name="unitid"
@@ -430,7 +426,6 @@ export function ClubForm({
         />
         <TextField
           errors={errors.slug}
-          help="Lowercase letters, numbers, and single hyphens. Changing it keeps the old address working."
           label="Slug"
           name="slug"
           required
@@ -452,15 +447,11 @@ export function ClubForm({
               </option>
             ))}
           </select>
-          <span className="field-help">
-            Neither type implies the university endorses the club.
-          </span>
           <FieldError id="type-error" messages={errors.type} />
         </label>
       </div>
       <TextAreaField
         errors={errors.summary}
-        help="What the club is. Leave blank if the source does not say."
         label="Summary"
         maxLength={2000}
         name="summary"
@@ -468,7 +459,6 @@ export function ClubForm({
       />
       <TextAreaField
         errors={errors.how_to_join}
-        help="The club's own process for becoming a member, such as a form, a tryout, or a meeting. Leave blank if the source does not say."
         label="How to join"
         maxLength={2000}
         name="how_to_join"
@@ -491,12 +481,10 @@ export function ClubForm({
         ) : (
           <p className="field-help">No games yet.</p>
         )}
-        <span className="field-help">Clear a box to remove that game.</span>
       </fieldset>
       <TextField
         errors={errors.add_games}
-        help="Game names from the catalog, separated by commas."
-        label="Add games"
+        label="Add games, separated by commas"
         name="add_games"
         maxLength={2000}
       />
@@ -566,9 +554,6 @@ export function ClubLinksForm({ club }: { club: AdminClub }) {
           </fieldset>
         );
       })}
-      <p className="field-help">
-        Clear a row's label and URL to remove it. Save to add another row.
-      </p>
       <ReasonField errors={errors.reason} idPrefix="links" />
       <button aria-busy={pending || undefined} disabled={pending} type="submit">
         {pending ? "Saving…" : "Save links"}
@@ -608,7 +593,6 @@ export function GameForm({ game }: { game: AdminGame }) {
         />
         <TextField
           errors={errors.slug}
-          help="Lowercase letters, numbers, and single hyphens."
           label="Slug"
           name="slug"
           required
@@ -712,7 +696,7 @@ export function LogoUploadForm({ school }: { school: AdminSchool }) {
         Logo file
         <input
           accept="image/png,image/jpeg"
-          aria-describedby={`logo-file-help${fileErrors?.length ? " logo-file-error" : ""}`}
+          aria-describedby={fileErrors?.length ? "logo-file-error" : undefined}
           aria-invalid={fileErrors?.length ? true : undefined}
           name="file"
           onChange={(event) => {
@@ -726,10 +710,6 @@ export function LogoUploadForm({ school }: { school: AdminSchool }) {
           required
           type="file"
         />
-        <span className="field-help" id="logo-file-help">
-          PNG or JPEG, up to 5 MB and 4096 × 4096 pixels. The image is
-          re-encoded without metadata and scaled to at most 512 pixels.
-        </span>
         <FieldError id="logo-file-error" messages={fileErrors} />
       </label>
       <ReasonField errors={feedback.fieldErrors.reason} idPrefix="logo" />
@@ -750,7 +730,6 @@ export function CommandForm({
   id,
   expectedUpdatedAt,
   title,
-  description,
   submitLabel,
   returnPath,
   stepUpReady,
@@ -761,7 +740,6 @@ export function CommandForm({
   id: string;
   expectedUpdatedAt?: string;
   title: string;
-  description: string;
   submitLabel: string;
   returnPath: string;
   stepUpReady?: boolean;
@@ -782,7 +760,6 @@ export function CommandForm({
   return (
     <section className="command-panel" aria-labelledby={headingID}>
       <h3 id={headingID}>{title}</h3>
-      <p className="field-help">{description}</p>
       {policy.stepUp && !stepUpReady ? (
         <p className="notice">
           This action needs a recent identity confirmation.{" "}
@@ -995,7 +972,6 @@ function ReasonField({
         required
         rows={3}
       />
-      <span className="field-help">Recorded in the audit trail.</span>
       <FieldError id={errorID} messages={errors} />
     </label>
   );
@@ -1006,14 +982,12 @@ function TextAreaField({
   name,
   value,
   errors,
-  help,
   maxLength,
 }: {
   label: string;
   name: string;
   value?: string;
   errors?: string[];
-  help?: string;
   maxLength: number;
 }) {
   const errorID = `${name}-error`;
@@ -1028,7 +1002,6 @@ function TextAreaField({
         name={name}
         rows={4}
       />
-      {help ? <span className="field-help">{help}</span> : null}
       <FieldError id={errorID} messages={errors} />
     </label>
   );
@@ -1039,14 +1012,12 @@ function TextField({
   name,
   value,
   errors,
-  help,
   ...input
 }: {
   label: string;
   name: string;
   value?: string;
   errors?: string[];
-  help?: string;
   required?: boolean;
   maxLength?: number;
   type?: "url";
@@ -1064,7 +1035,6 @@ function TextField({
         spellCheck={false}
         {...input}
       />
-      {help ? <span className="field-help">{help}</span> : null}
       <FieldError id={errorID} messages={errors} />
     </label>
   );

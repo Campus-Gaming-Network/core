@@ -428,22 +428,13 @@
     padding: 0 var(--card-padding) var(--card-padding);
   }
 
-  /* The private password is always present so native submissions can send
-     it; it is highlighted while the Private card is selected. */
+  /* The private password is always in the DOM so native submissions can
+     send it; it shows only while the Private card is selected. */
   .event-private-password {
-    display: grid;
-    gap: var(--space-2);
-    border-left: 4px solid var(--color-border-strong);
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-subtle);
-
-    .form-help {
-      margin: 0;
-    }
+    display: none;
 
     .event-form:has(input[name="visibility"][value="private"]:checked) & {
-      border-left-color: var(--color-primary);
-      background: var(--color-primary-soft);
+      display: grid;
     }
   }
 

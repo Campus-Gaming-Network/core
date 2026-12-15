@@ -45,11 +45,6 @@ function SiteAdminsPage() {
       <header className="page-header">
         <div>
           <h1>Site admins</h1>
-          <p>
-            Every grant of full Admin Console access. Grant access from a
-            user&apos;s page; revoking ends all of that user&apos;s admin
-            sessions.
-          </p>
         </div>
       </header>
 
@@ -97,7 +92,6 @@ function SiteAdminsPage() {
               {grant.revoked_at ? null : (
                 <CommandForm
                   command="site_grant.revoke"
-                  description="Ends this user's Admin Console access and every admin session. The last active site admin cannot be revoked."
                   expectedUpdatedAt={grant.granted_at}
                   hiddenFields={{ grant_id: grant.id }}
                   id={grant.id}

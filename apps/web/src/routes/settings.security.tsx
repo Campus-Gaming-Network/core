@@ -45,10 +45,7 @@ function SecuritySettingsPage() {
 
   return (
     <>
-      <PageIntro
-        title="Email and password"
-        lede="Change the email and password you sign in with."
-      />
+      <PageIntro title="Email and password" />
       <PageNoticeView notice={pageNotice} />
       {/* Each answer remounts the forms, so a saved password does not stay
           typed in. */}

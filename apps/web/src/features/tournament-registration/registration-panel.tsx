@@ -167,11 +167,6 @@ export function RegistrationPanel({
         >
           Log in to register
         </ButtonLink>
-      ) : approval ? (
-        <p className="form-help">
-          The organizers approve each entry. Sending a request holds no spot
-          until they do.
-        </p>
       ) : null}
       {state !== "open" ? null : tournament.entry_type === "solo" ? (
         <SoloRegistration
@@ -293,12 +288,11 @@ function TeamRegistration({
           <input name="slug" type="hidden" value={slug} />
           <input name="team_slug" type="hidden" value={team.slug} />
           <fieldset>
-            <legend>{`Register ${team.name}`}</legend>
-            <p className="form-help">
+            <legend>
               {size === most
-                ? `Pick ${size} players.`
-                : `Pick ${size} to ${most} players.`}
-            </p>
+                ? `Pick ${size} players for ${team.name}`
+                : `Pick ${size} to ${most} players for ${team.name}`}
+            </legend>
             <div className="team-option-list">
               {team.members.map((member) => (
                 <label className="checkbox-field" key={member.public_id}>
@@ -503,10 +497,6 @@ export function RequestsCard({
           <p>No requests are waiting.</p>
         ) : (
           <>
-            <p className="form-help">
-              Oldest first. Approving gives the entrant the next seed. A
-              declined entrant can ask again; a removed one can't.
-            </p>
             <ol className="tournament-entrants">
               {requests.map((request) => (
                 <li key={request.id}>

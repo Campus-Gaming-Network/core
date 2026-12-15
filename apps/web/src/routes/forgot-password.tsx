@@ -26,9 +26,6 @@ function ForgotPasswordPage() {
     <main className="auth-page">
       <header className="auth-heading">
         <h1>Reset your password</h1>
-        <p className="lede">
-          Enter your email and we will send a reset link if the account exists.
-        </p>
       </header>
       <ForgotPasswordForm initialStatus={search.request} />
       <p className="auth-footer">

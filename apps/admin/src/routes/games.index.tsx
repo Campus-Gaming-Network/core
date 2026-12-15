@@ -71,12 +71,6 @@ function GamesPage() {
       <header className="page-header">
         <div>
           <h1>Games</h1>
-          <p>
-            Games users added from IGDB, or typed in, for their events and
-            teams. Open one to correct its name, slug, or cover, or to hide it.
-            A hidden game leaves game search, but events and teams that already
-            use it keep it.
-          </p>
         </div>
       </header>
 

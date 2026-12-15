@@ -133,9 +133,6 @@ function EventPeoplePage() {
       </Breadcrumbs>
       <header className="people-heading">
         <h1>{`Who's going to ${event.title}`}</h1>
-        <p className="lede">
-          People who chose to hide themselves are not shown.
-        </p>
       </header>
 
       <div className="people-tabs">
@@ -216,7 +213,6 @@ function EventPeopleError() {
     <RouteErrorView
       title="Attendees unavailable"
       heading="We could not load this list."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   );

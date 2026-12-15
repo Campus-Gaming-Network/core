@@ -80,7 +80,6 @@ function ClubEditorInvitePage() {
       />
       {usable && search.token ? (
         <>
-          <p className="lede">You have been asked to help run a club.</p>
           <form
             action={acceptClubEditorInvite.url}
             className="form-stack"
@@ -88,10 +87,6 @@ function ClubEditorInvitePage() {
             onSubmit={submit}
           >
             <input name="token" type="hidden" value={search.token} />
-            <p className="form-help">
-              As an editor you can change the club&apos;s page and remove
-              members. Its owners can remove you, and you can leave at any time.
-            </p>
             <div className="form-actions">
               <button disabled={mutation.pending} type="submit">
                 Accept invitation

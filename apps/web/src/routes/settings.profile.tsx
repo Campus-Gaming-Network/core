@@ -7,7 +7,7 @@ import {
   useEnhancedMutation,
 } from "../components/enhanced-mutation";
 import { useUnsavedChangesGuard } from "../components/unsaved-changes";
-import { FormField, RequiredFieldsNote } from "../components/form-field";
+import { FormField } from "../components/form-field";
 import { FormSection } from "../components/form-section";
 import { pageNoticeKey } from "../components/page-notice";
 import { PageNoticeView } from "../components/page-notice-view";
@@ -75,7 +75,6 @@ function SettingsProfilePage() {
     <>
       <PageIntro
         title="Edit profile"
-        lede="Show other players who you are and what you play."
         actions={
           <Link
             className="link"
@@ -203,11 +202,7 @@ function ProfileForm({
           message={mutation.message}
           summaryRef={mutation.errorSummaryRef}
         />
-        <RequiredFieldsNote />
-        <FormSection
-          title="About you"
-          description="How other players see you on your public profile."
-        >
+        <FormSection title="About you">
           <FormField
             errorId="profile-name-error"
             errors={mutation.fieldErrors.name}
@@ -248,10 +243,7 @@ function ProfileForm({
             />
           </FormField>
         </FormSection>
-        <FormSection
-          title="Social links"
-          description="Optional. Link to your profiles elsewhere. You can add up to three, and a Discord username."
-        >
+        <FormSection title="Social links">
           {socialRows.slice(0, shownSocialRows)}
           {shownSocialRows < socialRows.length ? (
             <details
@@ -280,10 +272,7 @@ function ProfileForm({
             />
           </FormField>
         </FormSection>
-        <FormSection
-          title="Privacy"
-          description="Choose how other signed-in people can find you."
-        >
+        <FormSection title="Privacy">
           <input name="show_in_lists" type="hidden" value="false" />
           <label className="checkbox-field">
             <input

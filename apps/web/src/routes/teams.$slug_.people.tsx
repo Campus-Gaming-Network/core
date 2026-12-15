@@ -117,9 +117,6 @@ function TeamPeoplePage() {
         </span>
         <div>
           <h1>{`People on ${team.name}`}</h1>
-          <p className="lede">
-            People who chose to hide themselves are not shown.
-          </p>
         </div>
       </header>
 
@@ -171,7 +168,6 @@ function TeamPeopleError() {
     <RouteErrorView
       title="Members unavailable"
       heading="We could not load this list."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   );

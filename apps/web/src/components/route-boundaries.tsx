@@ -9,7 +9,6 @@ type RoutePendingProps = {
 };
 
 type RouteErrorViewProps = {
-  description?: string;
   heading?: string;
   showNavigation?: boolean;
   /** The document title, before the site name. */
@@ -25,7 +24,6 @@ export function RoutePending({ message = "Loading page…" }: RoutePendingProps)
       <h1 className="visually-hidden">{message}</h1>
       <div className="route-pending__shapes" aria-hidden="true">
         <div className="route-pending__bar route-pending__bar--title" />
-        <div className="route-pending__bar route-pending__bar--lede" />
         <div className="route-pending__filters">
           <div className="route-pending__bar route-pending__bar--field" />
           <div className="route-pending__bar route-pending__bar--field" />
@@ -60,7 +58,6 @@ export function DefaultPending() {
  * JavaScript too.
  */
 export function RouteErrorView({
-  description = "This is usually temporary. Try again, and contact support if it keeps happening.",
   heading = "We could not load this page.",
   showNavigation = true,
   title = "Something went wrong",
@@ -86,11 +83,7 @@ export function RouteErrorView({
         <title>{`${title} | ${siteName}`}</title>
         <meta name="robots" content="noindex,nofollow" />
         <h1>{heading}</h1>
-        <p>
-          {offline
-            ? "You appear to be offline. Check your connection, then try again."
-            : description}
-        </p>
+        {offline ? <p>You appear to be offline.</p> : null}
         <div className="actions">
           <a className="button button--primary" href={href}>
             Try again
@@ -118,10 +111,6 @@ export function ListUnavailable({ heading }: { heading: string }) {
   return (
     <Surface variant="empty" role="alert">
       <h2>{heading}</h2>
-      <p>
-        This is usually temporary. Try again in a moment, and contact support if
-        it keeps happening.
-      </p>
       <div className="actions">
         <a className="button button--primary" href={href}>
           Try again
@@ -137,7 +126,6 @@ export function DefaultError() {
 }
 
 type NotFoundViewProps = {
-  description: string;
   heading: string;
   title?: string;
   actions: ReactNode;
@@ -148,7 +136,6 @@ type NotFoundViewProps = {
 // and the next steps.
 function NotFoundView({
   actions,
-  description,
   heading,
   title: pageTitle = "Page not found",
 }: NotFoundViewProps) {
@@ -158,17 +145,16 @@ function NotFoundView({
     <main className="route-state">
       <Surface variant="empty" className="route-state__panel">
         <title>{title}</title>
-        <meta name="description" content={description} />
+        <meta name="description" content={heading} />
         <meta name="robots" content="noindex,nofollow" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content={siteName} />
         <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
+        <meta property="og:description" content={heading} />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content={title} />
-        <meta name="twitter:description" content={description} />
+        <meta name="twitter:description" content={heading} />
         <h1>{heading}</h1>
-        <p>{description}</p>
         <div className="actions">{actions}</div>
       </Surface>
     </main>
@@ -179,7 +165,6 @@ export function DefaultNotFound() {
   return (
     <NotFoundView
       heading="We could not find that page."
-      description="The link may be broken or out of date, or the page may have moved. These places may help."
       actions={
         <>
           <Link className="button button--primary" to="/">
@@ -214,7 +199,6 @@ export function RecordNotFound({
       <NotFoundView
         title="Event not found"
         heading="We could not find that event."
-        description="The link may be broken, or the event may have been removed or made private. Browse upcoming events to find it."
         actions={
           <>
             <Link className="button button--primary" to="/events">
@@ -234,7 +218,6 @@ export function RecordNotFound({
       <NotFoundView
         title="Club not found"
         heading="We could not find that club."
-        description="The link may be broken, or the club may have been removed or hidden. Its school's page lists the clubs there."
         actions={
           <>
             <Link className="button button--primary" to="/schools">
@@ -254,7 +237,6 @@ export function RecordNotFound({
       <NotFoundView
         title="Team not found"
         heading="We could not find that team."
-        description="The link may be broken, or the team may have been removed. Browse teams to find it."
         actions={
           <>
             <Link className="button button--primary" to="/teams">
@@ -273,7 +255,6 @@ export function RecordNotFound({
     <NotFoundView
       title="School not found"
       heading="We could not find that school."
-      description="The link may be broken, or the school may not be on Campus Gaming Network yet. Search schools to find it."
       actions={
         <>
           <Link

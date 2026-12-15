@@ -61,11 +61,6 @@ export function OrganizersPanel({
       id="organizers"
     >
       <h2 id="organizers-heading">Organizers</h2>
-      <p className="form-help">
-        {viewerIsCreator
-          ? "Co-organizers can edit this event. Only you can cancel it or change who organizes it."
-          : "Co-organizers can edit this event. Only its creator can cancel it or change who organizes it."}
-      </p>
       <PageNoticeView notice={notice ? organizerNotices[notice] : undefined} />
       <FormErrorSummary
         fieldErrors={mutation.fieldErrors}
@@ -181,10 +176,6 @@ function InviteSection({
             type="email"
           />
         </label>
-        <p className="form-help">
-          We email them a link that works for seven days. They accept by signing
-          in with that address.
-        </p>
         <div className="form-actions">
           <button disabled={pending} type="submit">
             Send invitation

@@ -15,7 +15,6 @@ import {
   validateEventEnd,
   validateRecurrence,
 } from "./event-form-validation.js";
-import { recurrenceRuleLabel } from "./presentation.js";
 
 type Props = {
   mode: "create" | "edit";
@@ -69,11 +68,7 @@ export function EventScheduleFields({
       ] as const);
 
   return (
-    <FormSection
-      id="event-when"
-      title="When"
-      description="Enter the local start and end for the event. Repeats are optional."
-    >
+    <FormSection id="event-when" title="When">
       <FormField
         errorId="event-timezone-error"
         errors={errors("timezone")}
@@ -92,10 +87,6 @@ export function EventScheduleFields({
           ))}
         </select>
       </FormField>
-      <p className="form-help">
-        {mode === "create" && defaultTimeZone ? "Set from your profile. " : ""}
-        Times below are in {eventTimeZoneLabel(timeZone)}.
-      </p>
       <div className="split-fields">
         <FormField
           errorId="event-starts-at-error"
@@ -174,20 +165,8 @@ export function EventScheduleFields({
               />
             </FormField>
           </div>
-          <p className="form-help">
-            Pick a repeat and an end date to create a series, up to one year
-            from the start. Each occurrence is its own event: people RSVP to,
-            and organizers cancel, one at a time.
-          </p>
         </>
-      ) : (
-        <p className="form-help">
-          {event?.recurrence_rule
-            ? `This is one occurrence in a ${recurrenceRuleLabel(event.recurrence_rule).toLowerCase()} series. Changes apply only to this occurrence.`
-            : "Changes apply only to this event."}{" "}
-          Repeat settings cannot be changed after an event is created.
-        </p>
-      )}
+      ) : null}
     </FormSection>
   );
 }

@@ -142,9 +142,7 @@ export function EventSummary({
                     </span>
                   </a>
                 </>
-              ) : (
-                <small>The link is shared with people who are going.</small>
-              )}
+              ) : null}
             </div>
           </li>
         ) : null}
@@ -168,7 +166,7 @@ export function EventSummary({
             <Ticket aria-hidden="true" size={20} strokeWidth={1.75} />
             <div>
               <strong>Paid</strong>
-              <small>{event.payment_note || "Payment happens off CGN."}</small>
+              {event.payment_note ? <small>{event.payment_note}</small> : null}
               {paymentURL ? (
                 <a
                   className="text-action"

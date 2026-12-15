@@ -116,7 +116,6 @@ function GameDetailPage() {
           </div>
           <CommandForm
             command="game.refresh"
-            description="Re-reads this game from IGDB and replaces the cover if IGDB changed it. The name and slug are left as they are."
             expectedUpdatedAt={game.updated_at}
             id={game.id}
             returnPath={path}
@@ -135,7 +134,6 @@ function GameDetailPage() {
           </div>
           <CommandForm
             command="game.delete"
-            description="Soft-deletes a game no event or team uses. Hide a game that is in use instead."
             expectedUpdatedAt={game.updated_at}
             id={game.id}
             returnPath={path}

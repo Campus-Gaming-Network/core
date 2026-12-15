@@ -154,18 +154,7 @@ function EditEventPage() {
       <div className="form-page__layout">
         <FormSectionNav heading="Edit event" sections={eventFormSections} />
         <div className="form-page__body">
-          <PageIntro
-            title="Edit event"
-            lede={
-              <>
-                Editing <strong>{data.event.title}</strong>. Changes are saved
-                to this event only; its repeat settings cannot be changed.
-                {data.event.visibility === "private"
-                  ? " Leave the private password blank to keep the current one."
-                  : ""}
-              </>
-            }
-          />
+          <PageIntro title="Edit event" />
           {search.event === "failed" ? (
             <p role="alert">
               We could not update that event. Please try again.
@@ -208,7 +197,6 @@ function EditEventError() {
     <RouteErrorView
       title="Event editing unavailable"
       heading="We could not load this event for editing."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   );

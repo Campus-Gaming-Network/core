@@ -89,10 +89,6 @@ function SupportTicketsPage() {
       <header className="page-header">
         <div>
           <h1>Support tickets</h1>
-          <p>
-            Account and product requests from users. Open one to read the
-            message, assign it, and record the outcome.
-          </p>
         </div>
         <span className="count-badge">
           {tickets.support_tickets.length} on this page

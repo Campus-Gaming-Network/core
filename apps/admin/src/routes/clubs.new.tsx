@@ -51,11 +51,7 @@ function NewClubPage() {
             </Link>
           )}
           <h1>New club</h1>
-          <p>
-            {school
-              ? `The club belongs to ${school.name}. It is published and unclaimed, and its page says it is maintained by Campus Gaming Network.`
-              : "Start from the school's page in Schools, so the club belongs to the right school."}
-          </p>
+          {school ? null : <p>Start from the school&apos;s page in Schools.</p>}
         </div>
       </header>
       <CatalogNoticeView notice={search.notice} />

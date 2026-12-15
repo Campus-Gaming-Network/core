@@ -86,10 +86,6 @@ function ClubClaimsPage() {
       <header className="page-header">
         <div>
           <h1>Club claims</h1>
-          <p>
-            Officers asking to manage a listed club, or to add one that is not
-            listed. Open one to check the evidence, then approve or reject it.
-          </p>
         </div>
         <span className="count-badge">{page.claims.length} on this page</span>
       </header>

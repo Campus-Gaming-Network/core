@@ -285,7 +285,7 @@ test("a signed-in player registers with a native form, and a team registers with
     team,
     /<input type="hidden" name="team_slug" value="knights"\/>/,
   );
-  assert.match(team, /Pick 2 to 3 players\./);
+  assert.match(team, /<legend>Pick 2 to 3 players for [^<]+<\/legend>/);
   assert.match(
     team,
     /<input type="checkbox" name="roster" value="public-bo"\/>Bo/,
@@ -347,7 +347,6 @@ test("in an approval tournament a player requests to join, sees the payment note
     open,
     /<h2 id="event-registration-heading">Request to join<\/h2>/,
   );
-  assert.match(open, /The organizers approve each entry\./);
   assert.match(
     open,
     /<strong>Paid<\/strong><small>Entry is \$10\.<\/small><a class="text-action" href="https:\/\/pay\.example\/spring" rel="noopener noreferrer" target="_blank">Open payment link/,

@@ -329,7 +329,6 @@ export function ResultForms({
           value={entrant.entry_id}
         />
         <span className="choice-card-title">{entrantName(entrant)}</span>
-        <span className="choice-card-hint">{`Seed ${entrant.seed}`}</span>
       </label>
     ));
   return (
@@ -337,11 +336,6 @@ export function ResultForms({
       <h2 id="match-result-heading">
         {corrected ? "Correct the result" : "Enter the result"}
       </h2>
-      <p className="form-help">
-        {corrected
-          ? "The result can change until the winner's next match has a result. A new winner takes the old one's place in that match."
-          : "The winner moves on to their next match as soon as you save. The final's result completes the tournament."}
-      </p>
       <FormErrorSummary
         fieldErrors={mutation.fieldErrors}
         message={mutation.message}
@@ -395,9 +389,6 @@ export function ResultForms({
         <input name="walkover" type="hidden" value="true" />
         <fieldset className="choice-group">
           <legend>Walkover: who advances?</legend>
-          <p className="form-help">
-            For a no-show. The other side advances without a score.
-          </p>
           <div className="choice-cards">{winnerChoices("winner_entry_id")}</div>
         </fieldset>
         <Button disabled={mutation.pending} type="submit" variant="secondary">
@@ -425,11 +416,6 @@ export function GenerateBracketForm({ slug }: { slug: string }) {
   return (
     <Surface variant="panel" aria-labelledby="generate-bracket-heading">
       <h2 id="generate-bracket-heading">Bracket</h2>
-      <p className="form-help">
-        Builds a single-elimination bracket from the entrants in seed order,
-        with byes for the top seeds. You can build it again until a match has a
-        result; that replaces the current bracket.
-      </p>
       <FormErrorSummary
         fieldErrors={mutation.fieldErrors}
         message={mutation.message}
@@ -478,9 +464,6 @@ export function ScheduleForm({
   return (
     <Surface variant="panel" aria-labelledby="match-schedule-heading">
       <h2 id="match-schedule-heading">Match time</h2>
-      <p className="form-help">
-        {`In the event's time zone (${timeZone}), within the event's start and end. Scheduled matches show on the Schedule tab.`}
-      </p>
       <FormErrorSummary
         fieldErrors={mutation.fieldErrors}
         message={mutation.message}
@@ -493,7 +476,10 @@ export function ScheduleForm({
         onSubmit={submit}
       >
         {hidden}
-        <FormField errorId="match-time-error" label="Date and time">
+        <FormField
+          errorId="match-time-error"
+          label={`Date and time (${timeZone})`}
+        >
           <input
             defaultValue={
               match.scheduled_at

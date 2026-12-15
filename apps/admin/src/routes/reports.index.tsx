@@ -88,10 +88,6 @@ function ReportsPage() {
       <header className="page-header">
         <div>
           <h1>Reports</h1>
-          <p>
-            Reports users have filed about events and other users. Open one to
-            read it, assign it, and record the outcome.
-          </p>
         </div>
         <span className="count-badge">
           {reports.reports.length} on this page

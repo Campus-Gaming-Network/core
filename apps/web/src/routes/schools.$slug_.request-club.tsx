@@ -60,10 +60,7 @@ function RequestClubPage() {
           {school.name}
         </BreadcrumbLink>
       </Breadcrumbs>
-      <PageIntro
-        title={<>Request a club at {school.name}</>}
-        lede="Run a gaming club or esports program that is not listed? Once a site admin confirms you run it, the club gets a page and you become its owner."
-      />
+      <PageIntro title={<>Request a club at {school.name}</>} />
       {search.claim === "submitted" ? (
         <>
           <ClaimSubmitted>Your request is waiting for review.</ClaimSubmitted>

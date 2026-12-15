@@ -77,18 +77,15 @@ export const Route = createFileRoute("/clubs/$slug_/manage")({
 /** One card on the page. Each holds its own forms, so it is not a fieldset. */
 function ManageSection({
   children,
-  description,
   title,
 }: {
   children: ReactNode;
-  description: string;
   title: string;
 }) {
   const headingID = useId();
   return (
     <Surface aria-labelledby={headingID} variant="panel">
       <h2 id={headingID}>{title}</h2>
-      <p className="form-help">{description}</p>
       {children}
     </Surface>
   );
@@ -102,13 +99,14 @@ function ManageClubPage() {
       <main className="form-page">
         <PageIntro
           title="You do not manage this club"
-          lede={
-            <>
-              Only the club&apos;s owners and editors can change its page.{" "}
-              <Link params={{ slug }} to="/clubs/$slug">
-                Back to the club
-              </Link>
-            </>
+          actions={
+            <Link
+              className="button button--secondary"
+              params={{ slug }}
+              to="/clubs/$slug"
+            >
+              Back to the club
+            </Link>
           }
         />
       </main>
@@ -126,23 +124,12 @@ function ManageClubPage() {
         </BreadcrumbLink>
       </Breadcrumbs>
       <div className="form-page__body">
-        <PageIntro
-          title={<>Manage {club.name}</>}
-          lede={
-            <>
-              You are {owner ? "an owner" : "an editor"} of this club. Changes
-              show on the club&apos;s page right away.
-            </>
-          }
-        />
+        <PageIntro title={<>Manage {club.name}</>} />
         <PageNoticeView
           notice={search.club ? clubNotices[search.club] : undefined}
         />
 
-        <ManageSection
-          title="Club details"
-          description="What the club page says about the club."
-        >
+        <ManageSection title="Club details">
           <ClubCommandForm
             command="profile"
             fieldIds={{
@@ -237,10 +224,7 @@ function ManageClubPage() {
           </ClubCommandForm>
         </ManageSection>
 
-        <ManageSection
-          title="Links"
-          description="Labeled links to the club's site, Discord, or social pages. Leave a row blank to remove it."
-        >
+        <ManageSection title="Links">
           <ClubCommandForm
             command="links"
             fieldIds={{ links: "club-links-error" }}
@@ -252,10 +236,7 @@ function ManageClubPage() {
           </ClubCommandForm>
         </ManageSection>
 
-        <ManageSection
-          title="Confirm details"
-          description="Once the details and links above are right, confirm them. The club page shows the date, and after 90 days it says the club needs confirmation."
-        >
+        <ManageSection title="Confirm details">
           <p className="club-confirmed">
             {clubConfirmedLine(club) ??
               "No one has confirmed these details yet."}
@@ -344,14 +325,7 @@ function People({ management }: { management: ClubManagementDTO }) {
   const { club, members, ownership_offer: offer } = management;
   const owner = management.role === "owner";
   return (
-    <ManageSection
-      title="People"
-      description={
-        owner
-          ? "Editors can change the club's page and remove members. Offer the club to someone to hand it over; nothing changes until they accept, and you then become an editor."
-          : "Editors can change the club's page and remove members. Owners manage editors."
-      }
-    >
+    <ManageSection title="People">
       {offer ? (
         <div className="club-offer">
           <p>
@@ -431,10 +405,7 @@ function People({ management }: { management: ClubManagementDTO }) {
 function EditorInvites({ management }: { management: ClubManagementDTO }) {
   const { club, invites } = management;
   return (
-    <ManageSection
-      title="Invite an editor"
-      description="We email them a link that works once and expires in 7 days. They accept it while signed in with that address."
-    >
+    <ManageSection title="Invite an editor">
       <ClubCommandForm
         command="invite"
         fieldIds={{ email: "editor-email-error" }}

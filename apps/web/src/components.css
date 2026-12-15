@@ -1209,13 +1209,6 @@
     font-weight: 700;
   }
 
-  .choice-card-hint {
-    grid-column: 1 / -1;
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    line-height: 1.4;
-  }
-
   .choice-card {
     @media (hover: hover) {
       &:hover {
@@ -1227,10 +1220,6 @@
       border-color: var(--color-primary);
       background: var(--color-primary-soft);
       box-shadow: inset 0 0 0 1px var(--color-primary);
-
-      .choice-card-hint {
-        color: var(--color-text);
-      }
     }
 
     @supports selector(:has(*)) {
@@ -1282,11 +1271,6 @@
   .route-pending__bar--title {
     width: min(16rem, 60%);
     height: 2rem;
-  }
-
-  .route-pending__bar--lede {
-    width: min(28rem, 85%);
-    height: 1rem;
   }
 
   .route-pending__filters {

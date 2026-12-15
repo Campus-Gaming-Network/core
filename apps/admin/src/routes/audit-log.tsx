@@ -158,10 +158,6 @@ function AuditLogPage() {
       <header className="page-header">
         <div>
           <h1>Audit log</h1>
-          <p>
-            Every administrative change made through the Admin Console, newest
-            first. Open a record to see its own history.
-          </p>
         </div>
         <span className="count-badge">
           {page.audit_entries.length} on this page

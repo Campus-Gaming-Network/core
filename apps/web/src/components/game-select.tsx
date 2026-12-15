@@ -230,10 +230,6 @@ export function GameSelect({
             ) : null}
           </span>
         </label>
-        <p className="form-help picker__hint">
-          Search games on Campus Gaming Network and IGDB. Add as many as you
-          need.
-        </p>
         <input
           aria-activedescendant={
             showList && activeIndex >= 0
@@ -392,10 +388,6 @@ export function GameSelect({
           name="other_game"
           placeholder="Type the game's name"
         />
-        <span className="form-help">
-          It is added to this page only. It will not appear in the list for
-          other people.
-        </span>
         {otherGameErrors?.length ? (
           <span className="form-error" id={otherGameErrorId}>
             {otherGameErrors.join(" ")}

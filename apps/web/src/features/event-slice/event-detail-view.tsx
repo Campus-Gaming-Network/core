@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Check, Flag, Lock, Mail, Star } from "lucide-react";
+import { ArrowRight, Check, Flag, Lock, Star } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { BreadcrumbLink, Breadcrumbs } from "../../components/breadcrumbs";
 import { ButtonLink } from "../../components/button-link";
@@ -333,16 +333,9 @@ export function VisibleEventView({
                 {cancelled ? null : event.viewer_rsvp === "yes" ? (
                   <p className="connection-banner">
                     <Check aria-hidden="true" size={18} strokeWidth={2.5} />
-                    You&apos;re going. We emailed you a confirmation with a
-                    calendar file.
+                    You&apos;re going.
                   </p>
-                ) : (
-                  <p className="rsvp-help">
-                    <Mail aria-hidden="true" size={14} strokeWidth={1.75} />
-                    Answer yes and we will email you a confirmation with a
-                    calendar file.
-                  </p>
-                )}
+                ) : null}
               </section>
             )}
           </EventSummary>
@@ -456,11 +449,6 @@ export function VisibleEventView({
               aria-labelledby="event-cancel-title"
             >
               <h2 id="event-cancel-title">Cancel this event</h2>
-              <p className="form-help">
-                {
-                  "Everyone who RSVP'd is emailed, and the page comes down a day later."
-                }
-              </p>
               <div className="actions">
                 <CancelEventForm slug={event.slug} />
               </div>

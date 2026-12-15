@@ -28,7 +28,7 @@ import {
 import { DirectorySidebar } from "../components/directory-sidebar";
 import { FormErrorSummary } from "../components/enhanced-mutation";
 import { EventCounts } from "../components/event-counts";
-import { FormField, RequiredFieldsNote } from "../components/form-field";
+import { FormField } from "../components/form-field";
 import { FormSection } from "../components/form-section";
 import { FormSectionNav } from "../components/form-section-nav";
 import { KeyInformation } from "../components/key-information";
@@ -107,21 +107,9 @@ const sections = [
 ] as const;
 
 const visibilityOptions = [
-  {
-    value: "public",
-    label: "Public",
-    hint: "Listed for everyone and open to RSVP.",
-  },
-  {
-    value: "unlisted",
-    label: "Unlisted",
-    hint: "Hidden from lists. Anyone with the link can view.",
-  },
-  {
-    value: "private",
-    label: "Private",
-    hint: "Guests need the event password.",
-  },
+  { value: "public", label: "Listed publicly" },
+  { value: "unlisted", label: "Anyone with the link" },
+  { value: "private", label: "Password required" },
 ] as const;
 
 export const Route = createFileRoute("/styleguide")({
@@ -154,10 +142,14 @@ function StyleguidePage() {
 
   return (
     <main className="styleguide-page">
-      <PageIntro
-        title="Every style in the web app, on one page"
-        lede="Colors, type, buttons, forms, and the pieces built from them, drawn by the same components and stylesheets as the rest of the site. The events, schools, and people are made up, so their links lead to pages that do not exist. Each specimen is labelled with its component and source file. This page makes no API calls and its images are inline."
-      >
+      <PageIntro title="Every style in the web app, on one page">
+        <p className="styleguide-intro">
+          Colors, type, buttons, forms, and the pieces built from them, drawn by
+          the same components and stylesheets as the rest of the site. The
+          events, schools, and people are made up, so their links lead to pages
+          that do not exist. Each specimen is labelled with its component and
+          source file. This page makes no API calls and its images are inline.
+        </p>
         <p className="styleguide-intro">
           A few pieces need the server, a clock, or a full page of their own and
           cannot render here as they do on the site: the RSVP form, the 404 and
@@ -252,15 +244,6 @@ function StyleguidePage() {
           </div>
         </div>
         <div className="styleguide-spec">
-          <p className="styleguide-label">.lede</p>
-          <div>
-            <p className="lede">
-              Discover tournaments, casual meetups, and teams at schools near
-              you. Everything you need to show up and play is in one place.
-            </p>
-          </div>
-        </div>
-        <div className="styleguide-spec">
           <p className="styleguide-label">body</p>
           <div>
             <p>
@@ -273,9 +256,7 @@ function StyleguidePage() {
         <div className="styleguide-spec">
           <p className="styleguide-label">.form-help</p>
           <div>
-            <p className="form-help">
-              Fields are required unless marked optional.
-            </p>
+            <p className="form-help">No one has registered yet.</p>
           </div>
         </div>
         <div className="styleguide-spec">
@@ -919,7 +900,6 @@ function FormsSection() {
 
       <div className="styleguide-two">
         <form className="form-stack" onSubmit={keepOnPage}>
-          <RequiredFieldsNote />
           <FormField errorId="styleguide-name-error" label="Name">
             <input defaultValue={exampleViewer.name} type="text" />
           </FormField>
@@ -1057,11 +1037,7 @@ function FormsSection() {
         className="form-stack sectioned-form sectioned-form--cards event-form"
         onSubmit={keepOnPage}
       >
-        <FormSection
-          description="What the event is called and when it runs."
-          id="styleguide-form-basics"
-          title="Basics"
-        >
+        <FormSection id="styleguide-form-basics" title="Basics">
           <FormField errorId="styleguide-event-title-error" label="Title">
             <input defaultValue="Rocket League 3v3 Bracket" type="text" />
           </FormField>
@@ -1074,11 +1050,7 @@ function FormsSection() {
             </FormField>
           </div>
         </FormSection>
-        <FormSection
-          description="Private events unlock with a password you share."
-          id="styleguide-form-visibility"
-          title="Who can see it"
-        >
+        <FormSection id="styleguide-form-visibility" title="Who can see it">
           <fieldset className="choice-group">
             <legend>Visibility</legend>
             <div className="choice-cards">
@@ -1091,7 +1063,6 @@ function FormsSection() {
                     value={option.value}
                   />
                   <span className="choice-card-title">{option.label}</span>
-                  <span className="choice-card-hint">{option.hint}</span>
                 </label>
               ))}
             </div>
@@ -1103,16 +1074,9 @@ function FormsSection() {
             >
               <PasswordInput />
             </FormField>
-            <p className="form-help">
-              This box is highlighted while Private is selected.
-            </p>
           </div>
         </FormSection>
-        <FormSection
-          description="A note guests see before they RSVP."
-          id="styleguide-form-limits"
-          title="Limits"
-        >
+        <FormSection id="styleguide-form-limits" title="Limits">
           <FormField
             characterCount
             errorId="styleguide-event-notes-error"
@@ -1758,10 +1722,7 @@ function DangerSection() {
                 another organizer; without one it is cancelled.
               </p>
               <form className="form-stack sectioned-form" onSubmit={keepOnPage}>
-                <FormSection
-                  description="Your email address becomes available for a new account afterwards."
-                  title="Confirm deletion"
-                >
+                <FormSection title="Confirm deletion">
                   <FormField
                     errorId="styleguide-delete-error"
                     label="Type DELETE to confirm"

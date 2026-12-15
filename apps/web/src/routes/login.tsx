@@ -66,9 +66,6 @@ function LoginPage() {
     <main className="auth-page">
       <header className="auth-heading">
         <h1>Log in</h1>
-        <p className="lede">
-          Welcome back. Use the email and password you signed up with.
-        </p>
       </header>
       <LoginForm
         next={search.next}
