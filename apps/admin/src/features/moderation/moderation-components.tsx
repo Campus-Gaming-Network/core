@@ -351,8 +351,8 @@ export function QueueMutationForm({
           <textarea
             aria-describedby={
               feedback.fieldErrors.resolution_note
-                ? "resolution-note-help resolution-note-error"
-                : "resolution-note-help"
+                ? "resolution-note-error"
+                : undefined
             }
             aria-invalid={
               Boolean(feedback.fieldErrors.resolution_note) || undefined
@@ -362,10 +362,6 @@ export function QueueMutationForm({
             name="resolution_note"
             rows={6}
           />
-          <span className="field-help" id="resolution-note-help">
-            Visible to authorized operators. Audit history records only whether
-            this note changed.
-          </span>
           <FieldError
             id="resolution-note-error"
             messages={feedback.fieldErrors.resolution_note}

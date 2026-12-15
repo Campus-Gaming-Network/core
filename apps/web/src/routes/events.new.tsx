@@ -97,10 +97,7 @@ function NewEventPage() {
       <div className="form-page__layout">
         <FormSectionNav heading="Create event" sections={eventFormSections} />
         <div className="form-page__body">
-          <PageIntro
-            title="Create event"
-            lede="Get people playing together. Start with the basics; you can fill in the details after you create it."
-          />
+          <PageIntro title="Create event" />
           {search.event === "failed" ? (
             <p role="alert">
               We could not create that event. Please try again.
@@ -135,7 +132,6 @@ function NewEventError() {
     <RouteErrorView
       title="Event creation unavailable"
       heading="We could not load the event form."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   );

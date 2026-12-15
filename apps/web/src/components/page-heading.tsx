@@ -48,13 +48,11 @@ export function PageHeading({
 export function PageIntro({
   actions,
   children,
-  lede,
   title,
   variant = "page",
 }: {
   actions?: ReactNode;
   children?: ReactNode;
-  lede?: ReactNode;
   title: ReactNode;
   variant?: "page" | "directory";
 }) {
@@ -64,7 +62,6 @@ export function PageIntro({
     >
       <div>
         <h1>{title}</h1>
-        {lede ? <p className="lede">{lede}</p> : null}
         {children}
       </div>
       {actions}

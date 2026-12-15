@@ -175,9 +175,6 @@ export function SchoolSearchSelect({
           </option>
         ))}
       </select>
-      <span className="form-help">
-        Use the school search above to load more choices.
-      </span>
       {initialSearchFailed ? (
         <span className="form-error">
           We couldn’t load schools. Try the search again.

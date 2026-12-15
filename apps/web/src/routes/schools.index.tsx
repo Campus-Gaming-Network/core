@@ -109,11 +109,7 @@ function SchoolsPage() {
 
   return (
     <main className="directory-page">
-      <PageIntro
-        variant="directory"
-        title="Schools"
-        lede="Find your campus and see who is playing there. Follow a school to keep up with its events and teams."
-      />
+      <PageIntro variant="directory" title="Schools" />
 
       <PageNoticeView
         notice={search.follow ? schoolBrowseNotices[search.follow] : undefined}

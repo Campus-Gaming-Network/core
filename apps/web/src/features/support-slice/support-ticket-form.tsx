@@ -4,7 +4,7 @@ import { CircleCheck } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Callout } from "../../components/callout";
 import { FormErrorSummary } from "../../components/enhanced-mutation";
-import { FormField, RequiredFieldsNote } from "../../components/form-field";
+import { FormField } from "../../components/form-field";
 import { FormSection } from "../../components/form-section";
 import { useIdempotencyKey } from "../../components/idempotency-key";
 import { emailInputProps } from "../auth-flow-slice/field-props";
@@ -125,11 +125,7 @@ export function SupportTicketForm({
         </div>
       ) : null}
 
-      <RequiredFieldsNote />
-      <FormSection
-        title="Contact"
-        description="Tell us how to reach you about this request."
-      >
+      <FormSection title="Contact">
         <div className="split-fields">
           <FormField
             errorId="contact_email-error"
@@ -159,10 +155,7 @@ export function SupportTicketForm({
           </FormField>
         </div>
       </FormSection>
-      <FormSection
-        title="Request"
-        description="Describe what happened and what you need."
-      >
+      <FormSection title="Request">
         <FormField
           errorId="subject-error"
           errors={result.fieldErrors.subject}

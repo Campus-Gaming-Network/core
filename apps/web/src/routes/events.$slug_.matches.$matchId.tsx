@@ -74,7 +74,6 @@ export const Route = createFileRoute("/events/$slug_/matches/$matchId")({
     <RouteErrorView
       title="Match unavailable"
       heading="We could not load this match."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   ),

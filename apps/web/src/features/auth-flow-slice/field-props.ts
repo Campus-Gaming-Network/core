@@ -11,8 +11,5 @@ export const emailInputProps = {
   maxLength: 320,
 } as const;
 
-/** The password length the API enforces; the form says it up front. */
+/** The password length the API enforces. */
 export const passwordRules = { minLength: 8, maxLength: 256 } as const;
-
-export const passwordHint =
-  "Use at least 8 characters. A few random words make a strong password that is easy to remember.";

@@ -168,7 +168,6 @@ function ClubClaimDetailPage() {
           <ApproveForm claim={claim} returnPath={path} />
           <CommandForm
             command="club_claim.reject"
-            description="Close the claim without changing the club. The applicant is emailed that it was not approved; your reason is the review note and is not sent to them."
             expectedUpdatedAt={claim.updated_at}
             id={claim.id}
             returnPath={path}
@@ -196,7 +195,6 @@ function ApproveForm({
     return (
       <CommandForm
         command="club_claim.approve"
-        description="Make the applicant the club's owner. The club page then reads Managed by the club, and the applicant is emailed."
         expectedUpdatedAt={claim.updated_at}
         id={claim.id}
         returnPath={returnPath}
@@ -216,7 +214,6 @@ function ApproveForm({
   return (
     <CommandForm
       command="club_claim.approve"
-      description="Create the club, published under this school, and make the applicant its owner. The applicant is emailed."
       expectedUpdatedAt={claim.updated_at}
       id={claim.id}
       returnPath={returnPath}

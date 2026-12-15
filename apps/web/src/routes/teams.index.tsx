@@ -162,7 +162,6 @@ function TeamsPage() {
       <PageIntro
         variant="directory"
         title="Teams"
-        lede="Find players who share your games. Build a team at your school or across campuses."
         actions={
           authenticated ? (
             <ButtonLink variant="primary" to="/teams/new">

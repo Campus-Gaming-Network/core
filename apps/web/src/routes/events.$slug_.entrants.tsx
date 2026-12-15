@@ -48,7 +48,6 @@ export const Route = createFileRoute("/events/$slug_/entrants")({
     <RouteErrorView
       title="Entrants unavailable"
       heading="We could not load this tournament's entrants."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   ),

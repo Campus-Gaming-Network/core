@@ -34,11 +34,6 @@ function ResetPasswordPage() {
     <main className="auth-page">
       <header className="auth-heading">
         <h1>Choose a new password</h1>
-        {search.token ? (
-          <p className="lede">
-            You will log in with it next. Pick one you do not use anywhere else.
-          </p>
-        ) : null}
       </header>
       {search.token ? (
         <ResetPasswordForm token={search.token} />

@@ -72,9 +72,6 @@ function ConfirmEmailChangePage() {
         </>
       ) : usable && search.token ? (
         <>
-          <p className="lede">
-            Select Confirm email to start using this address for your account.
-          </p>
           <ConfirmEmailChangeForm token={search.token} />
         </>
       ) : (

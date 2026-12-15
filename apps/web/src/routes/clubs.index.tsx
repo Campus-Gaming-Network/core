@@ -162,11 +162,7 @@ function ClubsPage() {
 
   return (
     <main className="directory-page">
-      <PageIntro
-        variant="directory"
-        title="Clubs"
-        lede="Gaming clubs and esports programs at schools across the US. Find one at your school and see how to join."
-      />
+      <PageIntro variant="directory" title="Clubs" />
 
       <Callout
         action={

@@ -77,10 +77,7 @@ export function ChangePasswordForm({
         message={message}
         summaryRef={mutation.errorSummaryRef}
       />
-      <FormSection
-        title="Change password"
-        description="Enter your current password, then the new one. Other devices signed in to your account will be signed out."
-      >
+      <FormSection title="Change password">
         {/* Lets a password manager pair the new password with this account. */}
         <input
           aria-hidden="true"
@@ -116,7 +113,6 @@ export function ChangePasswordForm({
             required
           />
         </FormField>
-        <p className="form-help">Use at least 8 characters.</p>
         <div>
           <button disabled={mutation.pending} type="submit">
             {mutation.pending ? "Changing…" : "Change password"}
@@ -160,10 +156,11 @@ export function ChangeEmailForm({
         message={message}
         summaryRef={mutation.errorSummaryRef}
       />
-      <FormSection
-        title="Change email"
-        description={`You sign in with ${currentEmail}. We will send a link to the new address, and your email changes when you follow it. We will also tell ${currentEmail} about the change.`}
-      >
+      <FormSection title="Change email">
+        <label>
+          <span>Current email</span>
+          <input readOnly type="email" value={currentEmail} />
+        </label>
         <FormField
           errorId="email-new_email-error"
           errors={fieldErrors.new_email}

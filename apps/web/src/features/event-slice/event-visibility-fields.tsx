@@ -19,21 +19,9 @@ type Props = {
 };
 
 const visibilityOptions = [
-  {
-    value: "public",
-    label: "Public",
-    hint: "Listed in search and browse. Anyone can view it.",
-  },
-  {
-    value: "unlisted",
-    label: "Unlisted",
-    hint: "Not listed. Anyone with the link can view it.",
-  },
-  {
-    value: "private",
-    label: "Private",
-    hint: "Not listed. Details stay locked until someone enters the password.",
-  },
+  { value: "public", label: "Listed publicly" },
+  { value: "unlisted", label: "Anyone with the link" },
+  { value: "private", label: "Password required" },
 ] as const;
 
 export function EventVisibilityFields({
@@ -54,11 +42,7 @@ export function EventVisibilityFields({
   useCustomValidity(passwordRef, passwordError);
 
   return (
-    <FormSection
-      id="event-visibility"
-      title="Visibility"
-      description="Choose who can find and open the event page."
-    >
+    <FormSection id="event-visibility" title="Visibility">
       <fieldset className="choice-group">
         <legend>Who can see it</legend>
         <div className="choice-cards">
@@ -79,7 +63,6 @@ export function EventVisibilityFields({
                 )}
               />
               <span className="choice-card-title">{option.label}</span>
-              <span className="choice-card-hint">{option.hint}</span>
             </label>
           ))}
         </div>
@@ -90,8 +73,8 @@ export function EventVisibilityFields({
       </fieldset>
 
       {/* The password stays in the form for every visibility so a native
-        submission can always send it. CSS only emphasizes it while
-        Private is selected; the server validates the combination. */}
+        submission can always send it. CSS shows it only while Private is
+        selected; the server validates the combination. */}
       <div className="event-private-password">
         <FormField
           errorId="event-private-password-error"
@@ -100,7 +83,8 @@ export function EventVisibilityFields({
             passwordError,
             visibility !== "private" || attempted || passwordTouched,
           )}
-          label="Private event password"
+          label={mode === "edit" ? "New event password" : "Event password"}
+          optional={mode === "edit"}
         >
           <PasswordInput
             autoComplete="off"
@@ -109,22 +93,10 @@ export function EventVisibilityFields({
             name="private_password"
             onBlur={() => setPasswordTouched(true)}
             onChange={(change) => setPassword(change.currentTarget.value)}
-            placeholder={
-              mode === "edit"
-                ? "Leave blank to keep current password"
-                : "Required for private events"
-            }
             ref={passwordRef}
             value={password}
           />
         </FormField>
-        <p className="form-help">
-          {visibility !== "private"
-            ? "Only used when visibility is Private."
-            : mode === "edit"
-              ? "Leave blank to keep the current password, or enter a new one of at least 8 characters."
-              : "Required. Use at least 8 characters and share it with the people you invite."}
-        </p>
       </div>
     </FormSection>
   );

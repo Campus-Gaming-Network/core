@@ -25,11 +25,6 @@ function StepUpPage() {
       <header className="page-header">
         <div>
           <h1>Confirm your identity</h1>
-          <p>
-            Suspending accounts and changing site-admin access need a sign-in
-            from the last 10 minutes. Continue to sign in again through
-            Cloudflare Access; you will return to the page you came from.
-          </p>
         </div>
       </header>
       {search.error ? (

@@ -8,7 +8,7 @@ import {
   FormErrorSummary,
   useEnhancedMutation,
 } from "../../components/enhanced-mutation";
-import { FormField, RequiredFieldsNote } from "../../components/form-field";
+import { FormField } from "../../components/form-field";
 import { FormSection } from "../../components/form-section";
 import { Surface } from "../../components/surface";
 import type { EventDTO } from "../event-slice/contracts";
@@ -243,12 +243,8 @@ export function SettingsForm({
         message={mutation.message}
         summaryRef={mutation.errorSummaryRef}
       />
-      <RequiredFieldsNote />
 
-      <FormSection
-        title="Game and entry"
-        description="What is played, and whether players enter alone or as teams."
-      >
+      <FormSection title="Game and entry">
         <FormField errorId="tournament-game-error" label="Game">
           <select defaultValue={gameID} name="game_id" required>
             {event.games.map((game) => (
@@ -258,9 +254,6 @@ export function SettingsForm({
             ))}
           </select>
         </FormField>
-        <p className="form-help">
-          One of the event's games. Add a game to the event to choose it here.
-        </p>
         {fixed && tournament ? (
           <>
             <input
@@ -289,10 +282,10 @@ export function SettingsForm({
             <div className="choice-cards">
               {(
                 [
-                  ["solo", "Solo", "Each player registers themselves"],
-                  ["team", "Teams", "A team's owner or a captain registers it"],
+                  ["solo", "Individual players"],
+                  ["team", "Teams"],
                 ] as const
-              ).map(([value, label, hint]) => (
+              ).map(([value, label]) => (
                 <label className="choice-card" key={value}>
                   <input
                     defaultChecked={entryType === value}
@@ -305,7 +298,6 @@ export function SettingsForm({
                     value={value}
                   />
                   <span className="choice-card-title">{label}</span>
-                  <span className="choice-card-hint">{hint}</span>
                 </label>
               ))}
             </div>
@@ -317,7 +309,7 @@ export function SettingsForm({
           {fixed ? null : (
             <FormField
               errorId="tournament-team-size-error"
-              label="Team size (team entry only)"
+              label="Team size"
               optional
             >
               <input
@@ -332,7 +324,7 @@ export function SettingsForm({
           )}
           <FormField
             errorId="tournament-substitutes-error"
-            label="Substitutes (team entry only)"
+            label="Substitutes"
             optional
           >
             <input
@@ -344,30 +336,19 @@ export function SettingsForm({
               type="number"
             />
           </FormField>
-          <p className="form-help">
-            Players a team fields, 2 to 20, and extra roster places, up to the
-            team size.
-          </p>
         </div>
       </FormSection>
 
-      <FormSection
-        title="Registration"
-        description="Who gets in, how many can enter, and when registration closes."
-      >
+      <FormSection title="Registration">
         <fieldset className="choice-group">
           <legend>Who gets in</legend>
           <div className="choice-cards">
             {(
               [
-                ["open", "Open", "Anyone signed in registers"],
-                [
-                  "approval",
-                  "Organizer approval",
-                  "Players request to join, and you approve each one",
-                ],
+                ["open", "Anyone can register"],
+                ["approval", "You approve each entry"],
               ] as const
-            ).map(([value, label, hint]) => (
+            ).map(([value, label]) => (
               <label className="choice-card" key={value}>
                 <input
                   defaultChecked={
@@ -379,21 +360,11 @@ export function SettingsForm({
                   value={value}
                 />
                 <span className="choice-card-title">{label}</span>
-                <span className="choice-card-hint">{hint}</span>
               </label>
             ))}
           </div>
         </fieldset>
-        <p className="form-help">
-          Use approval for a paid, invite-only, or vetted bracket. A request
-          holds no spot until you approve it on the event page. If the event is
-          paid, players see its payment note and link when they sign up.
-        </p>
-        <FormField
-          errorId="tournament-cap-error"
-          label="Entrant cap (leave blank for no limit)"
-          optional
-        >
+        <FormField errorId="tournament-cap-error" label="Entrant cap" optional>
           <input
             defaultValue={tournament?.entrant_cap?.toString() ?? ""}
             inputMode="numeric"
@@ -403,9 +374,6 @@ export function SettingsForm({
             type="number"
           />
         </FormField>
-        <p className="form-help">
-          Counts entries, so teams in a team tournament. There is no waitlist.
-        </p>
         <FormField
           errorId="tournament-closes-error"
           label="Registration closes"
@@ -425,17 +393,10 @@ export function SettingsForm({
             type="datetime-local"
           />
         </FormField>
-        <p className="form-help">
-          In the event's time zone. Leave it blank to close registration when
-          the event starts.
-        </p>
         <p className="form-help">Format: single elimination.</p>
       </FormSection>
 
-      <FormSection
-        title="Bracket"
-        description="Running the bracket on start.gg, Challonge, Battlefy, or another site? Link it here."
-      >
+      <FormSection title="Bracket">
         <FormField
           errorId="tournament-bracket-error"
           label="Bracket link"
@@ -449,17 +410,9 @@ export function SettingsForm({
             type="url"
           />
         </FormField>
-        <p className="form-help">
-          The event page shows it as a link to an outside site. Leave it blank
-          to remove it. With an outside bracket, mark the tournament complete
-          here when it ends.
-        </p>
       </FormSection>
 
-      <FormSection
-        title="Rules and prizes"
-        description="Shown on the event page. Plain text."
-      >
+      <FormSection title="Rules and prizes">
         <FormField
           characterCount
           errorId="tournament-rules-error"
@@ -548,11 +501,6 @@ export function SeedsPanel({
         </>
       ) : (
         <>
-          <p className="form-help">
-            Seed 1 is the strongest. The bracket puts the top seeds furthest
-            apart and gives them any byes. A bracket generated before you change
-            the seeds keeps its order until you generate it again.
-          </p>
           <FormErrorSummary
             fieldErrors={mutation.fieldErrors}
             message={mutation.message}

@@ -30,7 +30,6 @@ export const Route = createFileRoute("/events/$slug_/bracket")({
     <RouteErrorView
       title="Bracket unavailable"
       heading="We could not load this bracket."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   ),

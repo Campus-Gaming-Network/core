@@ -23,10 +23,6 @@ function NewSchoolPage() {
             ← Schools
           </Link>
           <h1>New school</h1>
-          <p>
-            New schools are active and appear on the public site immediately.
-            The IPEDS unit ID is optional.
-          </p>
         </div>
       </header>
       <CatalogNoticeView notice={search.notice} />

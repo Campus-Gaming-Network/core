@@ -25,7 +25,6 @@ export const Route = createFileRoute("/events/$slug_/schedule")({
     <RouteErrorView
       title="Schedule unavailable"
       heading="We could not load this tournament's schedule."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   ),

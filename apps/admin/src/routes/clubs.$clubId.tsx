@@ -153,7 +153,6 @@ function ClubDetailPage() {
                     {member.role === "owner" ? null : (
                       <CommandForm
                         command="club.remove_member"
-                        description="They come off the club's people list and lose any editor role. They may join again; the club and what it published stay as they are."
                         expectedUpdatedAt={club.updated_at}
                         hiddenFields={{ user_id: member.user_id }}
                         id={club.id}
@@ -178,7 +177,6 @@ function ClubDetailPage() {
             </div>
             <CommandForm
               command="club.check"
-              description="Record that you re-checked the club's public source today. The club page shows the date."
               expectedUpdatedAt={club.updated_at}
               id={club.id}
               returnPath={path}
@@ -188,7 +186,6 @@ function ClubDetailPage() {
             {club.is_active ? (
               <CommandForm
                 command="club.hide"
-                description="Take the club off the public site. Its page returns not found and its school no longer lists it."
                 expectedUpdatedAt={club.updated_at}
                 id={club.id}
                 returnPath={path}
@@ -198,7 +195,6 @@ function ClubDetailPage() {
             ) : (
               <CommandForm
                 command="club.unhide"
-                description="Publish the club again with its current details."
                 expectedUpdatedAt={club.updated_at}
                 id={club.id}
                 returnPath={path}

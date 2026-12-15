@@ -43,10 +43,7 @@ function DataSettingsPage() {
 
   return (
     <>
-      <PageIntro
-        title="Your data"
-        lede="Download a copy of what Campus Gaming Network holds about you, and find where to correct it."
-      />
+      <PageIntro title="Your data" />
       <PageNoticeView
         notice={search.export ? dataExportNotices[search.export] : undefined}
       />
@@ -72,10 +69,6 @@ function DataSettingsPage() {
               type="password"
             />
           </label>
-          <p className="form-help">
-            We ask for your password because the file includes your email
-            address and activity. Each download is recorded.
-          </p>
           <div className="form-actions">
             <button type="submit">Download your data</button>
           </div>
@@ -123,7 +116,6 @@ function DataSettingsError() {
     <RouteErrorView
       title="Account settings unavailable"
       heading="We could not load your account settings."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   );

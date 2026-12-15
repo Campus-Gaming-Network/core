@@ -65,10 +65,7 @@ export function DeleteAccountForm() {
               summaryRef={mutation.errorSummaryRef}
             />
           ) : null}
-          <FormSection
-            title="Confirm deletion"
-            description="Your email address becomes available for a new account afterwards."
-          >
+          <FormSection title="Confirm deletion">
             <FormField
               errorId="delete-account-error"
               errors={errors}

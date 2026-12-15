@@ -68,17 +68,12 @@ function MetricsPage() {
       <header className="page-header">
         <div>
           <h1>Metrics</h1>
-          <p>
-            Accounts that made a signed-in request, counted by UTC day through{" "}
-            {metrics.as_of}. Today&apos;s count is the day so far. Anonymous
-            visits are in Plausible.
-          </p>
         </div>
       </header>
 
       <section aria-labelledby="active-heading">
         <div className="section-heading">
-          <h2 id="active-heading">Active accounts</h2>
+          <h2 id="active-heading">{`Active accounts through ${metrics.as_of} UTC`}</h2>
         </div>
         <div className="summary-grid">
           <div className="summary-card">
@@ -114,10 +109,6 @@ function MetricsPage() {
             </div>
           ))}
         </div>
-        <p className="empty-copy">
-          Club joins count memberships in any role. A club someone left or an
-          account that was deleted no longer counts on past days.
-        </p>
       </section>
 
       <section aria-labelledby="days-heading">

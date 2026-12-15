@@ -36,10 +36,7 @@ function SupportPage() {
 
   return (
     <main className="prose">
-      <PageIntro
-        title="Get support"
-        lede="Stuck on something, or found a problem? Tell us what happened and we will help."
-      />
+      <PageIntro title="Get support" />
       {search.topic === "privacy" ? (
         <Callout icon="shield">
           <strong>Privacy request.</strong> Tell us what you want corrected or

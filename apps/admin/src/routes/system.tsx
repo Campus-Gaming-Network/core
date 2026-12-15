@@ -32,10 +32,6 @@ function SystemPage() {
       <header className="page-header">
         <div>
           <h1>System</h1>
-          <p>
-            Whether the services this site depends on are answering, and how
-            much email is waiting to be sent. Checked each time this page loads.
-          </p>
         </div>
       </header>
 

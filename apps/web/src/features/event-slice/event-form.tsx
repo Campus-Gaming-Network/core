@@ -1,3 +1,4 @@
+import { useHydrated } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import {
@@ -5,7 +6,7 @@ import {
   FormErrorSummary,
   useEnhancedMutation,
 } from "../../components/enhanced-mutation.js";
-import { FormField, RequiredFieldsNote } from "../../components/form-field";
+import { FormField } from "../../components/form-field";
 import { GameSelect } from "../../components/game-select";
 import { catalogGamesFromSummaries } from "../game-picker/game-select-helpers";
 import { useUnsavedChangesGuard } from "../../components/unsaved-changes";
@@ -54,21 +55,9 @@ export type EventFieldErrors = (
   ready?: boolean,
 ) => string[] | undefined;
 
-const formatHints = {
-  in_person:
-    "People show up in person: add the place and address. An online link is not needed.",
-  online:
-    "People join online: add the link they join with. A place and address are not needed.",
-  hybrid:
-    "People can show up or join online: add the place and address, and the online link.",
-} as const;
+const audienceOptions = ["open", "collegiate", "campus", "members"] as const;
 
-const audienceOptions = [
-  { value: "open", hint: "anyone can come" },
-  { value: "collegiate", hint: "students at any school" },
-  { value: "campus", hint: "students and staff of the host school" },
-  { value: "members", hint: "members of the hosting group" },
-] as const;
+type EventFormat = "online" | "in_person" | "hybrid";
 
 export function EventForm({
   mode,
@@ -95,9 +84,8 @@ export function EventForm({
   const selectedSchool = event?.host_school ?? defaultSchool;
   const selectedSchoolID = event?.host_school.id ?? defaultSchoolID ?? "";
   // Most campus gaming events are played online, so a new event starts there.
-  const [format, setFormat] = useState<keyof typeof formatHints>(
-    event?.format ?? "online",
-  );
+  const hydrated = useHydrated();
+  const [format, setFormat] = useState<EventFormat>(event?.format ?? "online");
   // Incomplete-but-not-wrong values, such as a repeat with no end date, are
   // flagged only after a submit attempt.
   const [attempted, setAttempted] = useState(false);
@@ -153,12 +141,7 @@ export function EventForm({
           summaryRef={mutation.errorSummaryRef}
         />
 
-        <RequiredFieldsNote />
-        <FormSection
-          id="event-basics"
-          title="Event basics"
-          description="Tell people what is happening and why they should come."
-        >
+        <FormSection id="event-basics" title="Event basics">
           <FormField
             errorId="event-title-error"
             errors={errors("title")}
@@ -197,9 +180,7 @@ export function EventForm({
             <select
               name="format"
               onChange={(change) =>
-                setFormat(
-                  change.currentTarget.value as keyof typeof formatHints,
-                )
+                setFormat(change.currentTarget.value as EventFormat)
               }
               required
               value={format}
@@ -229,12 +210,6 @@ export function EventForm({
               ))}
             </select>
           </FormField>
-          {event?.tournament ? (
-            <p className="form-help">
-              This event has tournament settings, so its type stays Tournament.
-              Delete the draft settings to change it.
-            </p>
-          ) : null}
 
           {/* Only a viewer who owns or captains a team, or owns or edits a
               club, gets the choice; the event then reads "Hosted by" the team
@@ -280,12 +255,6 @@ export function EventForm({
               </select>
             </FormField>
           ) : null}
-          {hostClubs.length > 0 ? (
-            <p className="form-help">
-              A club hosts events at its own school, and any of its owners or
-              editors can change or cancel them.
-            </p>
-          ) : null}
 
           {/* No audience is preselected: an event created before the field
             existed has none, and its organizer must choose one to save. */}
@@ -301,8 +270,8 @@ export function EventForm({
             >
               <option value="">Choose an audience</option>
               {audienceOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {eventAudienceLabels[option.value]} ({option.hint})
+                <option key={option} value={option}>
+                  {eventAudienceLabels[option]}
                 </option>
               ))}
             </select>
@@ -317,11 +286,7 @@ export function EventForm({
           mode={mode}
         />
 
-        <FormSection
-          id="event-where"
-          title="Where"
-          description="Pick the host school, then say where people should show up or join."
-        >
+        <FormSection id="event-where" title="Where">
           <EventSchoolPicker
             defaultSchool={selectedSchool}
             defaultSchoolID={selectedSchoolID}
@@ -337,10 +302,9 @@ export function EventForm({
             id="event-school-error"
             messages={errors("host_school_id")}
           />
-          <p className="form-help" id="event-format-hint">
-            {formatHints[format]}
-          </p>
-          <div className="split-fields">
+          {/* Hidden only once the page is interactive, so without JavaScript
+            every field stays available whatever the format. */}
+          <div hidden={hydrated && format === "online"}>
             <FormField
               errorId="event-location-name-error"
               errors={errors("location_name")}
@@ -356,6 +320,8 @@ export function EventForm({
                 placeholder="Student Union"
               />
             </FormField>
+          </div>
+          <div hidden={hydrated && format === "in_person"}>
             <FormField
               errorId="event-online-url-error"
               errors={errors("online_url")}
@@ -375,28 +341,26 @@ export function EventForm({
               />
             </FormField>
           </div>
-          <FormField
-            errorId="event-address-error"
-            errors={errors("address")}
-            label="Address"
-            optional
-            characterCount
-          >
-            <input
-              defaultValue={event?.address ?? ""}
-              autoComplete="off"
-              maxLength={1000}
-              name="address"
-              placeholder="Street, city, state"
-            />
-          </FormField>
+          <div hidden={hydrated && format === "online"}>
+            <FormField
+              errorId="event-address-error"
+              errors={errors("address")}
+              label="Address"
+              optional
+              characterCount
+            >
+              <input
+                defaultValue={event?.address ?? ""}
+                autoComplete="off"
+                maxLength={1000}
+                name="address"
+                placeholder="Street, city, state"
+              />
+            </FormField>
+          </div>
         </FormSection>
 
-        <FormSection
-          id="event-games"
-          title="Games and capacity"
-          description="Choose what will be played and how many can attend."
-        >
+        <FormSection id="event-games" title="Games and capacity">
           <GameSelect
             catalog={catalogGamesFromSummaries(games)}
             errorId="event-game-ids-error"
@@ -426,11 +390,6 @@ export function EventForm({
                     ))}
                   </select>
                 </FormField>
-                <p className="form-help">
-                  Choose the games you will play, or type a name below. Leave it
-                  empty for a meeting that is not about a game. Hold Ctrl (Cmd
-                  on Mac) to choose several.
-                </p>
               </>
             }
             initialGames={catalogGamesFromSummaries(event?.games ?? [])}
@@ -439,15 +398,10 @@ export function EventForm({
             otherGameErrorId="event-other-game-error"
             otherGameErrors={errors("other_game")}
           />
-          {event?.tournament ? (
-            <p className="form-help">
-              {`The tournament is played in ${event.tournament.game.name}, so that game stays on the event while it has settings.`}
-            </p>
-          ) : null}
           <FormField
             errorId="event-capacity-error"
             errors={errors("capacity")}
-            label="Capacity (leave blank for no limit)"
+            label="Capacity"
             optional
           >
             <input

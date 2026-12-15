@@ -78,10 +78,6 @@ function UsersPage() {
       <header className="page-header">
         <div>
           <h1>Users</h1>
-          <p>
-            Find an account by the start of its email or name, then open it to
-            change its trust level, suspend it, or grant admin access.
-          </p>
         </div>
       </header>
 

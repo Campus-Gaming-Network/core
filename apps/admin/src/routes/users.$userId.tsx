@@ -164,7 +164,6 @@ function UserDetailPage() {
               <h2 id="related-queues">Queues for this user</h2>
             </div>
           </div>
-          <p className="field-help">Open a queue filtered to this account.</p>
           <div className="related-actions">
             {canReadSupport ? (
               <Link
@@ -223,7 +222,6 @@ function UserDetailPage() {
           {capabilities.includes("trust_grants.manage") ? (
             <CommandForm
               command="user.trust"
-              description="Staff and faculty accounts show a visible role indicator. Removing it restores the email-derived level."
               expectedUpdatedAt={user.updated_at}
               id={user.id}
               returnPath={path}
@@ -247,7 +245,6 @@ function UserDetailPage() {
             user.account_status === "active" ? (
               <CommandForm
                 command="user.suspend"
-                description="Blocks sign-in and ends every public and admin session for this account."
                 expectedUpdatedAt={user.updated_at}
                 id={user.id}
                 returnPath={path}
@@ -258,7 +255,6 @@ function UserDetailPage() {
             ) : (
               <CommandForm
                 command="user.reactivate"
-                description="Lets the account sign in again."
                 expectedUpdatedAt={user.updated_at}
                 id={user.id}
                 returnPath={path}
@@ -278,7 +274,6 @@ function UserDetailPage() {
             ) : (
               <CommandForm
                 command="site_grant.grant"
-                description="Gives this account the full Admin Console. It must be active and email-verified."
                 expectedUpdatedAt={user.updated_at}
                 hiddenFields={{ user_id: user.id }}
                 id={user.id}

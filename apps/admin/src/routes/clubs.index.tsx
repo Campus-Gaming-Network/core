@@ -78,10 +78,6 @@ function ClubsPage() {
       <header className="page-header">
         <div>
           <h1>Clubs</h1>
-          <p>
-            Search every club, including hidden ones. New clubs start from a
-            school's page, so each belongs to the right school.
-          </p>
         </div>
       </header>
 

@@ -77,7 +77,6 @@ function InboxPage() {
     <main className="inbox-page">
       <PageIntro
         title="Notifications"
-        lede="Updates about events you are going to, events you organize, and your teams."
         actions={
           anyUnread ? (
             <form
@@ -215,7 +214,6 @@ function InboxError() {
     <RouteErrorView
       title="Notifications unavailable"
       heading="We could not load your notifications."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   );

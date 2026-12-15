@@ -6,8 +6,7 @@ import { FieldError, fieldErrorProps } from "./enhanced-mutation.js";
  * A label wrapping one control and its validation text. The control is the
  * only child; it gains `aria-invalid` and `aria-describedby` when `errors` is
  * not empty. `errorId` is the id the error renders under, which the form's
- * error summary links back to. `optional` adds "(optional)" to the label;
- * a form with optional fields also shows RequiredFieldsNote. `characterCount`
+ * error summary links back to. `optional` adds "(optional)" to the label. `characterCount`
  * adds a CharacterCount under the control for the control's `maxLength`.
  */
 export function FormField({
@@ -55,17 +54,5 @@ export function FormField({
       <FieldError id={errorId} messages={errors} />
       {limit ? <CharacterCount hintId={hintId} limit={limit} /> : null}
     </label>
-  );
-}
-
-/**
- * Says how a form marks its fields. Forms mark the optional fields because
- * they are the smaller group.
- */
-export function RequiredFieldsNote() {
-  return (
-    <p className="form-help required-fields-note">
-      Fields are required unless marked optional.
-    </p>
   );
 }

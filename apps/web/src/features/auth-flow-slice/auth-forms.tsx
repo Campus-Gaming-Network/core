@@ -1,14 +1,10 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  cloneElement,
   useEffect,
-  useId,
   useRef,
   useState,
   type FormEvent,
-  type ReactElement,
-  type ReactNode,
   type RefObject,
 } from "react";
 import {
@@ -27,7 +23,7 @@ import {
   signup,
   verifyEmail,
 } from "./auth-flow.functions";
-import { emailInputProps, passwordHint, passwordRules } from "./field-props";
+import { emailInputProps, passwordRules } from "./field-props";
 import { resendVerificationMessage } from "./presentation";
 import { SchoolSearchSelect } from "../../components/school-search-select";
 import { detectTimeZone } from "./timezone";
@@ -92,10 +88,7 @@ export function SignupForm({
         }
         summaryRef={mutation.errorSummaryRef}
       />
-      <FormSection
-        title="Account details"
-        description="Use an email address you can check. We send a verification link before you can log in."
-      >
+      <FormSection title="Account details">
         <FormField
           errorId="name-error"
           errors={mutation.fieldErrors.name}
@@ -123,10 +116,9 @@ export function SignupForm({
             required
           />
         </FormField>
-        <HintedField
+        <FormField
           errorId="password-error"
           errors={mutation.fieldErrors.password}
-          hint={passwordHint}
           label="Password"
         >
           <input
@@ -137,13 +129,10 @@ export function SignupForm({
             {...passwordRules}
             required
           />
-        </HintedField>
+        </FormField>
         <DeviceTimeZone />
       </FormSection>
-      <FormSection
-        title="Your campus"
-        description="Start typing the name of the school you attend, then choose it."
-      >
+      <FormSection title="Your campus">
         <div>
           <SchoolSearchSelect
             defaultSchool={schools.find(
@@ -187,10 +176,7 @@ export function SignupForm({
           messages={mutation.fieldErrors.age_confirmed}
         />
       </FormSection>
-      <FormSection
-        title="Terms and privacy"
-        description="Read both before you create an account. The links open the exact versions you are accepting."
-      >
+      <FormSection title="Terms and privacy">
         {policies ? (
           <>
             <input
@@ -313,12 +299,6 @@ export function ForgotPasswordForm({
       <button type="submit" disabled={mutation.pending}>
         {mutation.pending ? "Sending…" : "Send reset link"}
       </button>
-      {mutation.status === "success" || initialStatus === "sent" ? (
-        <p className="auth-help">
-          The email can take a few minutes. Check your spam folder if it does
-          not show up. You can send another link from this page.
-        </p>
-      ) : null}
     </form>
   );
 }
@@ -351,10 +331,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
         summaryRef={mutation.errorSummaryRef}
       />
       <FieldError id="token-error" messages={mutation.fieldErrors.token} />
-      <HintedField
+      <FormField
         errorId="password-error"
         errors={mutation.fieldErrors.password}
-        hint={passwordHint}
         label="New password"
       >
         <input
@@ -365,7 +344,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           {...passwordRules}
           required
         />
-      </HintedField>
+      </FormField>
       <button type="submit" disabled={mutation.pending}>
         {mutation.pending ? "Resetting…" : "Reset password"}
       </button>
@@ -543,52 +522,6 @@ export function VerifyEmailForm({ token }: { token: string }) {
         </section>
       ) : null}
     </>
-  );
-}
-
-/**
- * A labeled control with a line of help under it. The help is tied to the
- * control with `aria-describedby`, next to any error. FormField has no help
- * line, so this repeats its markup.
- */
-function HintedField({
-  children,
-  errorId,
-  errors,
-  hint,
-  hintId: givenHintId,
-  label,
-}: {
-  children: ReactElement<{
-    "aria-describedby"?: string;
-    "aria-labelledby"?: string;
-    "aria-invalid"?: boolean;
-  }>;
-  errorId: string;
-  errors?: string[];
-  hint: ReactNode;
-  hintId?: string;
-  label: string;
-}) {
-  const labelId = useId();
-  const ownHintId = useId();
-  const hintId = givenHintId ?? ownHintId;
-  const errorProps = fieldErrorProps(errors, errorId);
-  return (
-    <label>
-      <span id={labelId}>{label}</span>
-      {cloneElement(children, {
-        "aria-labelledby": labelId,
-        ...errorProps,
-        "aria-describedby":
-          [errorProps["aria-describedby"], hintId].filter(Boolean).join(" ") ||
-          undefined,
-      })}
-      <FieldError id={errorId} messages={errors} />
-      <span className="form-help" id={hintId}>
-        {hint}
-      </span>
-    </label>
   );
 }
 

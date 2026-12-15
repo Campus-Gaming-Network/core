@@ -138,7 +138,6 @@ function SchoolDetailPage() {
             {school.logo_url ? (
               <CommandForm
                 command="school.logo_remove"
-                description="Removes the uploaded logo. Public pages show the bundled logo when there is one, otherwise the school's initial."
                 expectedUpdatedAt={school.updated_at}
                 id={school.id}
                 returnPath={path}
@@ -157,9 +156,6 @@ function SchoolDetailPage() {
               <h2 id="school-clubs">Clubs</h2>
             </div>
           </div>
-          <p className="field-help">
-            Student clubs and university programs at this school.
-          </p>
           <div className="actions">
             <Link search={{ school: school.id }} to="/clubs">
               View clubs at {school.name}
@@ -198,7 +194,6 @@ function SchoolDetailPage() {
           {state === "active" ? (
             <CommandForm
               command="school.deactivate"
-              description="Hides the school from public search and pickers. Existing events and teams keep their link."
               expectedUpdatedAt={school.updated_at}
               id={school.id}
               returnPath={path}
@@ -208,7 +203,6 @@ function SchoolDetailPage() {
           ) : (
             <CommandForm
               command="school.reactivate"
-              description="Shows the school on the public site again."
               expectedUpdatedAt={school.updated_at}
               id={school.id}
               returnPath={path}
@@ -218,7 +212,6 @@ function SchoolDetailPage() {
           )}
           <CommandForm
             command="school.delete"
-            description="Soft-deletes a school with no users, events, teams, follows, or admin grants. Deactivate a school that has history instead."
             expectedUpdatedAt={school.updated_at}
             id={school.id}
             returnPath={path}
@@ -253,7 +246,6 @@ function SchoolDetailPage() {
                   {grant.revoked_at ? (
                     <CommandForm
                       command="school_grant.grant"
-                      description="Restores this user's school-admin access."
                       expectedUpdatedAt={grant.updated_at}
                       hiddenFields={{ user_id: grant.user_id }}
                       id={school.id}
@@ -264,7 +256,6 @@ function SchoolDetailPage() {
                   ) : (
                     <CommandForm
                       command="school_grant.revoke"
-                      description="Removes this user's school-admin access and ends their sessions."
                       expectedUpdatedAt={grant.updated_at}
                       hiddenFields={{ grant_id: grant.id }}
                       id={school.id}
@@ -282,7 +273,6 @@ function SchoolDetailPage() {
           {state !== "deleted" ? (
             <CommandForm
               command="school_grant.grant"
-              description="Enter the email address of an active, email-verified account."
               id={school.id}
               returnPath={path}
               submitLabel="Grant access"

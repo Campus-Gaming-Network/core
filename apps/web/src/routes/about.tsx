@@ -17,11 +17,6 @@ function AboutPage() {
     <main className="about-page">
       <header className="about-hero">
         <h1>About Campus Gaming Network</h1>
-        <p className="lede">
-          One place for college gamers in the United States to find events,
-          teams, clubs, and other players at their own school and at other
-          campuses.
-        </p>
       </header>
       <section aria-labelledby="about-why">
         <h2 id="about-why">Why it exists</h2>
@@ -97,10 +92,6 @@ function AboutPage() {
       >
         <div>
           <h2 id="about-support">Support the project</h2>
-          <p className="muted">
-            Donations are optional and help pay for hosting and development.
-            Donating does not change your account or unlock anything.
-          </p>
         </div>
         <a
           className="button button--secondary"

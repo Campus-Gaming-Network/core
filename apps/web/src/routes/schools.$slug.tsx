@@ -410,10 +410,7 @@ function SchoolPage() {
                   Clubs are unavailable right now. Please check back soon.
                 </p>
               ) : clubs.clubs.length === 0 ? (
-                <p className="panel__body muted">
-                  No clubs are listed yet. Run one? Request it, and it gets a
-                  page once we confirm you run it.
-                </p>
+                <p className="panel__body muted">No clubs are listed yet.</p>
               ) : (
                 <div className="list directory-list school-page__rows">
                   {clubs.clubs.map((club) => (

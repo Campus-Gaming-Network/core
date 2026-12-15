@@ -42,11 +42,6 @@ export function ProfileGamesEditor({
       variant="panel"
     >
       <h2 id="games-heading">Games</h2>
-      <p className="form-help">
-        Show other players what you play. Your lists appear on your public
-        profile. A game is in one list at a time, so adding it to another list
-        moves it.
-      </p>
       {page.status === "ready" ? (
         profileGameLists.map((list) => (
           <GameListEditor

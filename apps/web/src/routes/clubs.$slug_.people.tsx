@@ -76,7 +76,7 @@ export const Route = createFileRoute("/clubs/$slug_/people")({
   head: ({ loaderData }) => {
     if (!loaderData) return unavailablePeopleHead();
     const head = peopleHead({
-      title: `People in ${loaderData.club.name}`,
+      title: `People who joined ${loaderData.club.name} on CGN`,
       description: `The people who joined ${loaderData.club.name} on Campus Gaming Network.`,
       path: `/clubs/${encodeURIComponent(loaderData.club.slug)}/people`,
       publicOrigin: loaderData.publicOrigin,
@@ -116,12 +116,7 @@ function ClubPeoplePage() {
           {club.name.slice(0, 1).toUpperCase()}
         </span>
         <div>
-          <h1>{`People in ${club.name}`}</h1>
-          <p className="lede">
-            People who joined on Campus Gaming Network, which is not membership
-            in the club itself. People who chose to hide themselves are not
-            shown.
-          </p>
+          <h1>{`People who joined ${club.name} on CGN`}</h1>
         </div>
       </header>
 
@@ -173,7 +168,6 @@ function ClubPeopleError() {
     <RouteErrorView
       title="Members unavailable"
       heading="We could not load this list."
-      description="Please try again in a moment."
       showNavigation={false}
     />
   );

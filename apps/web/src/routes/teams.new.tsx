@@ -13,7 +13,7 @@ import {
   useEnhancedMutation,
 } from "../components/enhanced-mutation";
 import { useUnsavedChangesGuard } from "../components/unsaved-changes";
-import { FormField, RequiredFieldsNote } from "../components/form-field";
+import { FormField } from "../components/form-field";
 import { FormSection } from "../components/form-section";
 import { PasswordInput } from "../components/password-input";
 import {
@@ -98,10 +98,7 @@ function NewTeamPage() {
       <div className="form-page__layout">
         <FormSectionNav heading="Create team" sections={teamFormSections} />
         <div className="form-page__body">
-          <PageIntro
-            title="Create team"
-            lede="Give your team a name, pick the games you play, and invite your people."
-          />
+          <PageIntro title="Create team" />
           <NoScriptSchoolSearch
             action="/teams/new"
             query={search.school_q ?? ""}
@@ -186,12 +183,7 @@ function CreateTeamForm({
           summaryRef={mutation.errorSummaryRef}
         />
 
-        <RequiredFieldsNote />
-        <FormSection
-          id="team-basics"
-          title="Team basics"
-          description="Tell players what your team is about."
-        >
+        <FormSection id="team-basics" title="Team basics">
           <FormField
             errorId="team-name-error"
             errors={nameErrors}
@@ -212,11 +204,7 @@ function CreateTeamForm({
           </FormField>
         </FormSection>
 
-        <FormSection
-          id="team-campus"
-          title="Campus and games"
-          description="Link the team to a school and choose the games it plays."
-        >
+        <FormSection id="team-campus" title="Campus and games">
           <SchoolSearchSelect
             className="team-school-field"
             defaultSchool={
@@ -235,7 +223,7 @@ function CreateTeamForm({
             initialSchools={schools}
             initialSearchFailed={schoolSearchFailed}
             invalid={Boolean(schoolErrors?.length)}
-            label="School link (optional)"
+            label="School link"
             name="school_id"
             valueField="id"
           />
@@ -269,11 +257,7 @@ function CreateTeamForm({
           />
         </FormSection>
 
-        <FormSection
-          id="team-access"
-          title="Member access"
-          description="Share this password with the people you want on the team. Anyone can see the team page; only people with the password can join."
-        >
+        <FormSection id="team-access" title="Member access">
           <FormField
             errorId="team-password-error"
             errors={passwordErrors}

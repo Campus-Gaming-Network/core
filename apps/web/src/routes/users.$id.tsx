@@ -356,13 +356,7 @@ function ReportUserForm({ userID }: { userID: string }) {
         errors={reasonErrors}
         label="Reason"
       >
-        <textarea
-          maxLength={2000}
-          name="reason"
-          placeholder="Tell us what looks unsafe, abusive, spammy, or misleading."
-          required
-          rows={4}
-        />
+        <textarea maxLength={2000} name="reason" required rows={4} />
       </FormField>
       <button disabled={pending} type="submit">
         {pending ? "Submitting…" : "Submit report"}

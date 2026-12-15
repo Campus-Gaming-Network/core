@@ -21,7 +21,7 @@ export function PolicyPage({ document }: { document: PolicyDocument }) {
   );
   return (
     <main className="prose policy-page" id="policy-top">
-      <PageIntro title={document.heading} lede={<>{document.lede}</>}>
+      <PageIntro title={document.heading}>
         <p className="policy-meta">
           <span>Version {document.version}</span>
           <span>Effective {effective}</span>
@@ -30,6 +30,7 @@ export function PolicyPage({ document }: { document: PolicyDocument }) {
       <div className={hasContents ? "policy-layout has-contents" : undefined}>
         {hasContents ? <PolicyContents sections={sections} /> : null}
         <div className="policy-body">
+          <p>{document.lede}</p>
           {document.paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}

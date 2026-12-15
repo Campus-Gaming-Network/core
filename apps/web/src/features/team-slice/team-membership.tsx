@@ -38,9 +38,6 @@ export function TeamActions({
     return (
       <>
         <h2 className="team-panel__title">Join this team</h2>
-        <p className="form-help">
-          Log in, then enter the password the team shared with you.
-        </p>
         <ButtonLink
           variant="primary"
           to="/login"
@@ -63,14 +60,7 @@ export function TeamActions({
         <span>Your role</span>
         <StatusLabel tone="info">{teamRoleLabel(viewer)}</StatusLabel>
       </p>
-      {viewer === "owner" ? (
-        <p className="form-help">
-          You can manage members, captains, and ownership below. To leave the
-          team, transfer ownership to another member first.
-        </p>
-      ) : (
-        <LeaveTeamForm slug={slug} />
-      )}
+      {viewer === "owner" ? null : <LeaveTeamForm slug={slug} />}
     </>
   );
 }
@@ -158,10 +148,6 @@ export function TeamJoinForm({ slug }: { slug: string }) {
     >
       <input name="slug" type="hidden" value={slug} />
       <h2 className="team-panel__title">Join this team</h2>
-      <p className="form-help">
-        Enter the password the team shared with you. You only need it to join;
-        anyone can see this page.
-      </p>
       <FormErrorSummary
         fieldErrors={mutation.fieldErrors}
         fieldIds={{ password: "team-join-password-error" }}
@@ -204,10 +190,6 @@ export function TeamManagementPanel({
         aria-labelledby="captain-management"
       >
         <h3 id="captain-management">Members and captains</h3>
-        <p className="form-help">
-          Owners can make or remove captains and remove members at any time. A
-          removed member can rejoin with the team password.
-        </p>
         {manageableMembers.length > 0 ? (
           <ul className="team-management-list">
             {manageableMembers.map((member) => (
@@ -219,9 +201,7 @@ export function TeamManagementPanel({
             ))}
           </ul>
         ) : (
-          <p className="form-help">
-            Members will appear here after they join with the team password.
-          </p>
+          <p className="form-help">No members yet.</p>
         )}
       </section>
 
@@ -457,10 +437,6 @@ export function TransferOwnershipForm({
           ))}
         </select>
       </label>
-      <p className="form-help">
-        Ownership transfer is immediate. You will remain a member after the
-        transfer.
-      </p>
       <Button
         variant="destructive"
         disabled={pending}
