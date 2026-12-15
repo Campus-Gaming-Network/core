@@ -57,11 +57,12 @@ export const Route = createFileRoute("/events/$slug_/tournament")({
         statusCode: 307,
       });
     }
-    // The detail read runs last because of its private cache policy. A
-    // tournament without settings yet answers these reads as unavailable.
-    const entries = await getTournamentEntries({ data: { slug: params.slug } });
-    const bracket = await getTournamentMatches({ data: { slug: params.slug } });
-    const detail = await getEventDetail({ data: { slug: params.slug } });
+    // A tournament without settings yet answers these reads as unavailable.
+    const [entries, bracket, detail] = await Promise.all([
+      getTournamentEntries({ data: { slug: params.slug } }),
+      getTournamentMatches({ data: { slug: params.slug } }),
+      getEventDetail({ data: { slug: params.slug } }),
+    ]);
     if (detail.status === "not_found") throw notFound();
     if (detail.status !== "found") {
       throw new Error("Event detail is unavailable");
