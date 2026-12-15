@@ -150,9 +150,9 @@
     border: 1px solid var(--color-card-border);
     border-radius: var(--radius-control);
     padding: var(--space-4);
-    color: var(--color-text) !important;
+    color: var(--color-text);
     background: var(--color-surface);
-    text-decoration: none !important;
+    text-decoration: none;
 
     /* Each way in has its own color on a chip behind its icon. */
     svg {
@@ -194,7 +194,7 @@
 
   .home-scope--current {
     border-color: var(--color-primary);
-    color: var(--color-identity-text) !important;
+    color: var(--color-identity-text);
     background: var(--color-primary);
 
     svg,
@@ -289,8 +289,8 @@
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
-    color: var(--color-text) !important;
-    text-decoration: none !important;
+    color: var(--color-text);
+    text-decoration: none;
 
     .school-directory-mark {
       width: 2.25rem;

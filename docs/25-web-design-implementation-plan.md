@@ -520,11 +520,14 @@ route.
 Every rule sits in a cascade layer. `styles.css` declares the order, lowest
 to highest: `base` (tokens and bare-element defaults), `components` (the
 shell, layouts, and shared components), `features` (a route area's own
-sheet), `overrides` (disabled and pending states and touch target sizes,
-which no route rule may undo), and `utilities` (single-purpose classes such
-as `.visually-hidden` and `.muted`). A later layer wins whatever the
-specificity, so a route's sheet overrides a shared component with a plain
-class selector. Wrap a new route stylesheet in `@layer features { ... }`; a
+sheet), `overrides` (disabled and pending states, touch target sizes, and
+what print must force, which no route rule may undo), and `utilities`
+(single-purpose classes such as `.visually-hidden` and `.muted`). A later
+layer wins whatever the specificity, so a route's sheet overrides a shared
+component with a plain class selector. Do not use `!important` to win: put
+the rule in the layer that should win, or, within one layer, match the
+weight of the rule it competes with. The reduced-motion resets are the only
+exception. Wrap a new route stylesheet in `@layer features { ... }`; a
 rule outside every layer would outrank all of them, and
 `apps/web/tests/stylesheet-layers.test.ts` fails if one appears. Rules nest
 with native CSS nesting (`&:hover`, `@media` inside a rule); the build
