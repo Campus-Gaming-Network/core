@@ -52,17 +52,19 @@ db/migrations/  NNNNNN_name.up.sql, forward-only
 
 A domain package holds the domain's types, a consumer-facing `Repository`
 interface, a `PostgresRepository` that implements it, input validation, and the
-domain's sentinel errors. `internal/teams/teams.go` is a good reference: one
-file, about 1,300 lines, covering create, join, roles, and leave.
+domain's sentinel errors. `internal/teams` is a good reference: `teams.go`
+holds the types, validation, create, and list; `membership.go` holds join,
+roles, and leave; `team_sql.go` holds the shared select and scan code. Split a
+package's files by area like this once one grows past a few hundred lines.
 
 ## How a request flows
 
 ```mermaid
 sequenceDiagram
     participant BFF as Web BFF
-    participant MW as Middleware<br/>httpapi/router.go
+    participant MW as Middleware<br/>httpapi/router_middleware.go
     participant H as Handler<br/>httpapi/team_handlers.go
-    participant Repo as Repository<br/>teams/teams.go
+    participant Repo as Repository<br/>teams/membership.go
     participant PG as Postgres
 
     BFF->>MW: POST /teams/varsity/join (session cookie, visitor headers)
@@ -81,7 +83,7 @@ sequenceDiagram
 ### Middleware
 
 `NewRouter` in `internal/httpapi/router.go` builds every dependency and wraps
-the mux, outermost first:
+the mux, outermost first (the first three are in `router_middleware.go`):
 
 1. `withRequestLogging` — one structured line per request.
 2. `withSecurityHeaders` — `Cache-Control: no-store` and a deny-all CSP by
