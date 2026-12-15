@@ -820,8 +820,7 @@
   /* Only while the column is beside the content. Stacked under it, its cards
      line up with the ones above. */
   @media (min-width: 64.01rem) {
-    .layout-detail__aside,
-    .home-aside {
+    .layout-detail__aside {
       --card-padding: var(--space-4);
     }
   }
