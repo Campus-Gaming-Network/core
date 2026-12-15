@@ -18,8 +18,8 @@ Work is grouped **Now** (building toward the first public release), **Next** (pl
 
 **First release slice:** auth → home school on signup → schools search/follow → events + games → teams → dashboard.
 
-**Engineering backlog:** [17 — Codebase review action plan](./17-codebase-review-action-plan.md)
-orders the 2026-09-05 review findings and records each item's status.
+**Engineering backlog:** open [GitHub Issues](https://github.com/Campus-Gaming-Network/core/issues).
+The 2026-09-05 review's [action plan](https://github.com/Campus-Gaming-Network/core/blob/next/docs/archive/17-codebase-review-action-plan.md) is complete and archived.
 
 **School seed:** 6,243 operating schools (4,943 main · **1,300 branch**). Import all, `is_active=true`; branch campuses use the same UI/UX; review later in the Admin Console.
 

@@ -2,8 +2,8 @@
 
 Actionable backlog from the 2026-09-05 codebase review of `next` at `5da5f14`.
 This document turns the review findings into an ordered execution plan. Product
-scope still comes from [01 — Product](./01-product.md), and delivery status still
-lives in [10 — Delivery status](./10-delivery-status.md). When they disagree on
+scope still comes from [01 — Product](../01-product.md), and delivery status still
+lives in [10 — Delivery status](../10-delivery-status.md). When they disagree on
 which engineering work to do next, use the priority order here until this review
 backlog is closed or deliberately reprioritized.
 
@@ -28,10 +28,10 @@ rehearsal has passed.
 - Do not mark an item complete until all acceptance criteria and verification
   steps pass.
 - Record an item's status only in this document. Update the next tasks in
-  [00 — Current state](./00-current-state.md) when the queue order changes, and
-  tick the matching [10 — Delivery status](./10-delivery-status.md) checkbox
+  [00 — Current state](../00-current-state.md) when the queue order changes, and
+  tick the matching [10 — Delivery status](../10-delivery-status.md) checkbox
   when an item ships a user-facing feature.
-- Record a short decision in [11 — Implementation decisions](./11-implementation-decisions.md)
+- Record a short decision in [11 — Implementation decisions](../11-implementation-decisions.md)
   when a fix establishes a new cross-cutting rule.
 
 Use `Ready`, `Needs product rule confirmation`, `In progress`, `Blocked`, and
@@ -88,19 +88,19 @@ All review items are done or deliberately deferred.
 
 ### Implementation map
 
-| Items                | Primary starting points                                                                                                                                                                                                                                                                                                                                                                         |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CGN-001`            | [`request-boundary.server.ts`](../apps/web/src/server/request-boundary.server.ts), [`visitor-identity.server.ts`](../apps/web/src/server/visitor-identity.server.ts), [`auth_handlers.go`](../apps/api/internal/httpapi/auth_handlers.go), [`visitor_identity.go`](../apps/api/internal/httpapi/visitor_identity.go), and [`limiter.go`](../apps/api/internal/ratelimit/limiter.go)             |
-| `CGN-002`–`CGN-004`  | [`auth-flow-operations.server.ts`](../apps/web/src/features/auth-flow-slice/auth-flow-operations.server.ts), [`auth-flow.functions.ts`](../apps/web/src/features/auth-flow-slice/auth-flow.functions.ts), [`auth/service.go`](../apps/api/internal/auth/service.go), [`auth/tokens.go`](../apps/api/internal/auth/tokens.go), and [`users.go`](../apps/api/internal/users/users.go)             |
-| `CGN-005`–`CGN-006`  | [`catalog-operations.server.ts`](../apps/web/src/features/school-slice/catalog-operations.server.ts), [`event-form.tsx`](../apps/web/src/features/event-slice/event-form.tsx), [`team.functions.ts`](../apps/web/src/features/team-slice/team.functions.ts), the school/event/team routes, and Go repositories                                                                                  |
-| `CGN-007`–`CGN-009`  | [`event-operations.server.ts`](../apps/web/src/features/event-slice/event-operations.server.ts), [`contracts.ts`](../apps/web/src/features/event-slice/contracts.ts), [`event-form.tsx`](../apps/web/src/features/event-slice/event-form.tsx), [`event_handlers.go`](../apps/api/internal/httpapi/event_handlers.go), and the capability-based [`events`](../apps/api/internal/events/) package |
-| `CGN-010`            | [`auth/mailer.go`](../apps/api/internal/auth/mailer.go), [`events/mailer.go`](../apps/api/internal/events/mailer.go), account/event services, and [`db/migrations`](../db/migrations/)                                                                                                                                                                                                          |
-| `CGN-011`–`CGN-012`  | [`__root.tsx`](../apps/web/src/routes/__root.tsx), [`viewer.server.ts`](../apps/web/src/server/viewer.server.ts), [`bff.server.ts`](../apps/web/src/server/bff.server.ts), and [`auth/postgres.go`](../apps/api/internal/auth/postgres.go)                                                                                                                                                      |
-| `CGN-013`            | [`config.go`](../apps/api/internal/config/config.go), [`main.go`](../apps/api/cmd/api/main.go), and deployment configuration under [`railway`](../railway/)                                                                                                                                                                                                                                     |
-| `CGN-014`, `CGN-020` | Public routes, feature `presentation.ts` modules, [`api.server.ts`](../apps/web/src/server/api.server.ts), and shared route-boundary components                                                                                                                                                                                                                                                 |
-| `CGN-015`            | [`playwright.config.ts`](../apps/web/playwright.config.ts), [`phase4.spec.ts`](../apps/web/tests/e2e/phase4.spec.ts), [`docker-compose.yml`](../docker-compose.yml), and [`ci.yml`](../.github/workflows/ci.yml)                                                                                                                                                                                |
-| `CGN-016`–`CGN-018`  | The capability-based [`events`](../apps/api/internal/events/) package, [`users/deletion.go`](../apps/api/internal/users/deletion.go), HTTP handlers and route-family tests under [`httpapi`](../apps/api/internal/httpapi/), and feature-local Start operations/functions                                                                                                                       |
-| `CGN-019`            | [`docs`](./), starting with [`04 — API`](./04-api.md) and [`10 — Delivery status`](./10-delivery-status.md)                                                                                                                                                                                                                                                                                     |
+| Items                | Primary starting points                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CGN-001`            | [`request-boundary.server.ts`](../../apps/web/src/server/request-boundary.server.ts), [`visitor-identity.server.ts`](../../apps/web/src/server/visitor-identity.server.ts), [`auth_handlers.go`](../../apps/api/internal/httpapi/auth_handlers.go), [`visitor_identity.go`](../../apps/api/internal/httpapi/visitor_identity.go), and [`limiter.go`](../../apps/api/internal/ratelimit/limiter.go)             |
+| `CGN-002`–`CGN-004`  | [`auth-flow-operations.server.ts`](../../apps/web/src/features/auth-flow-slice/auth-flow-operations.server.ts), [`auth-flow.functions.ts`](../../apps/web/src/features/auth-flow-slice/auth-flow.functions.ts), [`auth/service.go`](../../apps/api/internal/auth/service.go), [`auth/tokens.go`](../../apps/api/internal/auth/tokens.go), and [`users.go`](../../apps/api/internal/users/users.go)             |
+| `CGN-005`–`CGN-006`  | [`catalog-operations.server.ts`](../../apps/web/src/features/school-slice/catalog-operations.server.ts), [`event-form.tsx`](../../apps/web/src/features/event-slice/event-form.tsx), [`team.functions.ts`](../../apps/web/src/features/team-slice/team.functions.ts), the school/event/team routes, and Go repositories                                                                                        |
+| `CGN-007`–`CGN-009`  | [`event-operations.server.ts`](../../apps/web/src/features/event-slice/event-operations.server.ts), [`contracts.ts`](../../apps/web/src/features/event-slice/contracts.ts), [`event-form.tsx`](../../apps/web/src/features/event-slice/event-form.tsx), [`event_handlers.go`](../../apps/api/internal/httpapi/event_handlers.go), and the capability-based [`events`](../../apps/api/internal/events/) package |
+| `CGN-010`            | [`auth/mailer.go`](../../apps/api/internal/auth/mailer.go), [`events/mailer.go`](../../apps/api/internal/events/mailer.go), account/event services, and [`db/migrations`](../../db/migrations/)                                                                                                                                                                                                                |
+| `CGN-011`–`CGN-012`  | [`__root.tsx`](../../apps/web/src/routes/__root.tsx), [`viewer.server.ts`](../../apps/web/src/server/viewer.server.ts), [`bff.server.ts`](../../apps/web/src/server/bff.server.ts), and [`auth/postgres.go`](../../apps/api/internal/auth/postgres.go)                                                                                                                                                         |
+| `CGN-013`            | [`config.go`](../../apps/api/internal/config/config.go), [`main.go`](../../apps/api/cmd/api/main.go), and deployment configuration under [`railway`](../../railway/)                                                                                                                                                                                                                                           |
+| `CGN-014`, `CGN-020` | Public routes, feature `presentation.ts` modules, [`api.server.ts`](../../apps/web/src/server/api.server.ts), and shared route-boundary components                                                                                                                                                                                                                                                             |
+| `CGN-015`            | [`playwright.config.ts`](../../apps/web/playwright.config.ts), [`phase4.spec.ts`](../../apps/web/tests/e2e/phase4.spec.ts), [`docker-compose.yml`](../../docker-compose.yml), and [`ci.yml`](../../.github/workflows/ci.yml)                                                                                                                                                                                   |
+| `CGN-016`–`CGN-018`  | The capability-based [`events`](../../apps/api/internal/events/) package, [`users/deletion.go`](../../apps/api/internal/users/deletion.go), HTTP handlers and route-family tests under [`httpapi`](../../apps/api/internal/httpapi/), and feature-local Start operations/functions                                                                                                                             |
+| `CGN-019`            | [`docs`](../), starting with [`04 — API`](../04-api.md) and [`10 — Delivery status`](../10-delivery-status.md)                                                                                                                                                                                                                                                                                                 |
 
 ---
 
@@ -112,7 +112,7 @@ All review items are done or deliberately deferred.
 **Size:** M  
 **Status:** Complete (2026-09-05)
 
-**Depends on:** Deployment trust boundary in [13 — Deployment plan](./13-deployment-plan.md)
+**Depends on:** Deployment trust boundary in [13 — Deployment plan](../13-deployment-plan.md)
 
 **Completed:** The BFF now selects a normalized visitor address from Railway's
 trusted `X-Real-IP`, or from Cloudflare's `CF-Connecting-IP` when an
@@ -780,7 +780,7 @@ is complete:
 - Notify active yes/maybe attendees when account deletion archives their event.
 - Confirm retention windows, legal-hold ownership, and the manual purge runbook.
 - Configure staging/production, backups, restore rehearsal, DNS, real Resend,
-  monitoring, and the manual smoke checklist in [13 — Deployment plan](./13-deployment-plan.md).
+  monitoring, and the manual smoke checklist in [13 — Deployment plan](../13-deployment-plan.md).
 
 Do not treat a green local test suite as completion of these external launch
 gates.
@@ -917,7 +917,7 @@ and review harder.
 **Status:** Done (2026-09-28)  
 **Depends on:** None
 
-**Completed:** [The docs index](./README.md#sources-of-truth) now names one
+**Completed:** [The docs index](../README.md#sources-of-truth) now names one
 owner for each kind of fact and has a short checklist for changes that alter
 documented behavior; `AGENTS.md` points to it. The current-state doc no longer
 keeps its own changelog, delivery status points to 00 for the milestone and to
