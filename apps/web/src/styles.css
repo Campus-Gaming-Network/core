@@ -109,7 +109,6 @@
     --sidebar-width: 14.5rem;
     --aside-width: 20rem;
     --header-height: 3.5rem;
-    /* Rubik 700 for page and section headings. */
     --font-heading: Rubik, Inter, sans-serif;
     /* Rubik ExtraBold Italic, bundled in Latin only: keep it to the wordmark
        and date tiles, or it would fall back mid-word on accented names. */
@@ -340,8 +339,6 @@
     }
   }
 
-  /* The brand: the two-panel mark and the CGN wordmark. The link's
-     aria-label gives the full name. */
   .brand {
     display: inline-flex;
     flex: none;
@@ -691,7 +688,6 @@
     padding: 0;
     list-style: none;
 
-    /* Each icon gets a 44px target. */
     a {
       display: grid;
       place-items: center;
@@ -712,10 +708,8 @@
     }
   }
 
-  /* Phone header: the brand, the account controls, and a Menu button. The
-     global links collapse into a panel under the header band, one 44px row
-     each, the current page marked by a left bar. Without script the root
-     route's noscript style shows the links instead. */
+  /* Without script the root route's noscript style shows the global links
+     instead of the Menu button. */
   @media (max-width: 42rem) {
     .site-header {
       gap: var(--space-2);
@@ -936,8 +930,7 @@
       color 120ms ease;
   }
 
-  /* Primary actions are solid Azure 600, darker on hover, and a 1px nudge
-     while pressed. Green is kept for success states only. */
+  /* Green is kept for success states only. */
   .button--primary,
   button[type="submit"] {
     border-color: var(--color-primary);

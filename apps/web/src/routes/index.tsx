@@ -303,9 +303,6 @@ function HomePage() {
   );
 }
 
-// One of the home page's event previews: a heading over the rows, each its
-// own card, with a link to the full list, which shows the same events in the
-// same order.
 function HomeEventsSection({
   empty,
   events,

@@ -7,10 +7,8 @@ const identifierSchema = z.string().trim().min(1);
 const timestampSchema = z.iso.datetime({ offset: true });
 const nonNegativeIntegerSchema = z.number().int().nonnegative();
 
-// How many events each dashboard list asks the API for. A list this long may
-// have been cut off, so the page cannot treat its length as a total.
-// The most events the dashboard reads per list (the API's maximum). Most
-// lists preview a few; the interested list shows them all.
+// The API's maximum. A list this long may have been cut off, so the page
+// cannot treat its length as a total.
 export const dashboardEventLimit = 25;
 
 const schoolSummarySchema = z.object({

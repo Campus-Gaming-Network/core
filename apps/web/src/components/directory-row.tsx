@@ -33,7 +33,6 @@ export function DirectoryRow({
   /** Host or school, then location; empty parts are left out. */
   meta: (string | undefined)[];
   name: string;
-  /** Status badges, shown beside the name. */
   status?: ReactNode;
   /** Plain facts as neutral tags; a repeated label shows once. */
   tags?: string[];

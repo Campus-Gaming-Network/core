@@ -6,10 +6,6 @@
    rule here is in the components layer that styles.css declares. */
 
 @layer components {
-  /* A directory row: the identity tile, an optional picture (an event's
-     game cover), the copy, and an arrow. The copy is the name with its
-     status badges, a time line, a muted host or place line, and one line of
-     tags and counts. The whole row is the link. */
   .directory-row {
     display: grid;
     grid-template-columns: auto auto minmax(0, 1fr) auto;
@@ -133,8 +129,6 @@
     }
   }
 
-  /* A phone-width list: the date tile and the copy. The cover and arrow go,
-     badges sit above the name, and a long name wraps to two lines. */
   @container (max-width: 29.99rem) {
     .directory-row,
     .directory-row:not(:has(.directory-row__media)) {
@@ -176,8 +170,8 @@
     background: var(--color-tag);
   }
 
-  /* A light-blue tile. It clips its contents, so the today/now label
-     across the bottom follows the tile's rounded corners. */
+  /* The tile clips its contents, so the today/now label across the bottom
+     follows the tile's rounded corners. */
   .calendar-date {
     display: grid;
     width: 4rem;
@@ -247,9 +241,6 @@
     font-size: 1.75rem;
   }
 
-  /* A white band across the page under the header, drawn like the
-     header's: a spread shadow that ends at the band's bottom edge, with a
-     hairline under it. */
   .detail-hero {
     margin-bottom: var(--space-6);
     padding-block: var(--space-6) var(--space-7);
@@ -593,13 +584,8 @@
     }
   }
 
-  /* ==== Sidebar (DirectorySidebar on the home page) ====
-     A light column with the viewer's school and the schools they follow
-     (reference sheet 12). It holds no section links; the header is the one
-     global navigation. A school name that does not fit ends in an ellipsis.
-     Every grid here uses a minmax(0, 1fr) column: an auto column grows to
-     fit an unwrapped name, so the ellipsis would never apply. Hidden below
-     the tablet width. */
+  /* Every grid here uses a minmax(0, 1fr) column: an auto column grows to
+     fit an unwrapped school name, so the ellipsis would never apply. */
   .directory-sidebar {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -718,8 +704,6 @@
     }
   }
 
-  /* The banner after an action ("RSVP saved."): a tinted bar with an icon
-     and a colored left edge, so the result is hard to miss. */
   .page-notice {
     display: flex;
     align-items: center;
@@ -1055,7 +1039,6 @@
     max-width: 48rem;
   }
 
-  /* Outside a form's card, the way back sits under the note before it. */
   .form-page > .callout + .actions {
     margin-top: var(--space-4);
   }
@@ -1154,8 +1137,7 @@
     }
   }
 
-  /* Choice cards: a radio group drawn as cards (event visibility). The
-     radios are native inputs inside labels, so the group works without
+  /* The radios are native inputs inside labels, so the group works without
      JavaScript; :has() adds the selected and focus treatments. */
   .choice-group {
     display: block;
@@ -1385,9 +1367,8 @@
     aspect-ratio: 1;
   }
 
-  /* ==== Target size (WCAG 2.5.8) ====
-     Standalone text links and disclosure summaries render 21px tall; grow
-     their hit area to 24px without changing how the text sits. */
+  /* WCAG 2.5.8: standalone text links and disclosure summaries render 21px
+     tall; grow their hit area to 24px without changing how the text sits. */
   .panel__header a,
   .section-heading a,
   .text-action,
@@ -1418,8 +1399,7 @@
     height: 1.5rem;
   }
 
-  /* ==== Motion ====
-     The shared reset in styles.css stops transitions and smooth scrolling;
+  /* The shared reset in styles.css stops transitions and smooth scrolling;
      also stop animations. */
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -1430,8 +1410,7 @@
     }
   }
 
-  /* ==== Windows High Contrast / forced colors ====
-     Forced colors drops backgrounds, box-shadows and gradients, so anything
+  /* Forced colors drops backgrounds, box-shadows and gradients, so anything
      that carried meaning through them is redrawn with borders, outlines, or
      underlines in system colors. */
   @media (forced-colors: active) {
@@ -1726,12 +1705,6 @@
     }
   }
 
-  /* ==== Directory filters (FilterToolbar) ====
-     A search field, then a row of compact buttons. An unset filter reads as
-     plain text, an applied one turns light blue, and one a tab has set shows
-     a lock. The menus are native disclosures and the rest are native
-     controls, so it all works without JavaScript, and Apply filters is
-     hidden once the form applies changes itself. */
   .filter-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -1763,7 +1736,6 @@
     min-width: 0;
   }
 
-  /* A long row of filters sits under the search field. */
   .filter-toolbar--folds {
     .filter-toolbar__search {
       max-width: none;
@@ -2190,8 +2162,6 @@
       max-width: none;
     }
 
-    /* The search field and the Filters button share a line, and the filters
-       open under them as one column whose menus unfold in place. */
     .filter-toolbar--folds {
       .filter-toolbar__search {
         flex: 1 1 0;
@@ -2233,8 +2203,8 @@
     }
   }
 
-  /* Character count under a long field. The over-limit state also changes
-     the wording, so it never relies on color alone. */
+  /* The over-limit state also changes the wording, so it never relies on
+     color alone. */
   .character-count {
     display: block;
     margin-top: calc(var(--space-1) * -1);
@@ -2538,7 +2508,6 @@
     display: grid;
     gap: var(--space-2);
 
-    /* A picked value is a light-blue token with its remove button. */
     li {
       display: flex;
       align-items: center;
@@ -2696,8 +2665,7 @@
     }
   }
 
-  /* ---- Keyboard focus ----
-     Outset ring for free-standing controls is the global one. Clipped or
+  /* The outset ring for free-standing controls is the global one. Clipped or
      edge-to-edge elements get the same ring drawn inside their box. */
   .directory-row:focus-visible,
   .tabs__link:focus-visible,
@@ -2797,9 +2765,8 @@
     }
   }
 
-  /* ---- Invalid ----
-     A red edge drawn as an inset ring on the 1px border, so the field does
-     not grow when it becomes invalid. */
+  /* The red edge is an inset ring on the 1px border, so the field does not
+     grow when it becomes invalid. */
   input[aria-invalid="true"],
   select[aria-invalid="true"],
   textarea[aria-invalid="true"] {
@@ -2938,7 +2905,6 @@
       }
     }
 
-    /* Phone: a sheet from the bottom edge. */
     @media (max-width: 40rem) {
       width: 100%;
       max-width: 100%;
@@ -3022,9 +2988,7 @@
     max-inline-size: 68ch;
   }
 
-  /* ==== Membership panel ====
-     A titled panel: what joining asks for, then the one action. The
-     password toggle drops under the field as a quiet text control so a
+  /* The password toggle drops under the field as a quiet text control so a
      narrow panel keeps one full-width input instead of a field and a button
      fighting for the row. */
   .team-panel__title {
@@ -3063,11 +3027,10 @@
     gap: var(--space-2);
   }
 
-  /* ==== Owner controls ====
-     Captains first as a ruled list. Transfer ownership is its own block
-     under a red rule, so the one action that hands the team away is never
-     mistaken for the routine captain buttons above it. It stays a rule,
-     not a box, because it sits inside the manage card. */
+  /* Transfer ownership is its own block under a red rule, so the one action
+     that hands the team away is never mistaken for the routine captain
+     buttons above it. It stays a rule, not a box, because it sits inside the
+     manage card. */
   .team-manage {
     display: grid;
     gap: var(--space-2);
@@ -3220,7 +3183,6 @@
     }
   }
 
-  /* A centered column under a dark band that meets the site header. */
   .about-page {
     display: grid;
     gap: var(--space-6);
@@ -3626,10 +3588,9 @@
     }
   }
 
-  /* ==== Reflow and resilience (WCAG 1.4.10, 1.4.12) ====
-     Long names, tags, and URLs wrap instead of widening the page, and rows
-     and grids give their children permission to shrink at 320 CSS px, with
-     larger text, and with user text spacing. */
+  /* WCAG 1.4.10 and 1.4.12: long names, tags, and URLs wrap instead of
+     widening the page, and rows and grids let their children shrink at 320
+     CSS px, with larger text, and with user text spacing. */
   .tag {
     max-width: 100%;
     overflow-wrap: anywhere;
@@ -3693,9 +3654,6 @@
     }
   }
 
-  /* Reflow, continued: the header, filter fields, and school card wrap
-     rather than overflow; times in the event summary may break at small
-     widths. */
   .site-header {
     flex-wrap: wrap;
     row-gap: var(--space-2);
@@ -3728,8 +3686,7 @@
     white-space: normal;
   }
 
-  /* Touch targets
-     On touch devices, primary actions reach about 44px and text-only actions
+  /* On touch devices, primary actions reach about 44px and text-only actions
      keep the visual size but gain padding so the hit area is larger. */
   @media (pointer: coarse) {
     .site-header nav a.button,
@@ -3905,10 +3862,9 @@
    pending, and touch target sizes. They sit in the overrides layer, above
    features, so no route rule can undo them however specific it is. */
 @layer overrides {
-  /* ---- Disabled and aria-disabled ----
-     Muted text on a flat tint with a dashed edge: readable (about 6:1), and
-     the dashed edge means it does not rely on color. The :not(#_) raises
-     weight above component rules that color their own buttons. */
+  /* Readable (about 6:1), and the dashed edge means disabled does not rely
+     on color. The :not(#_) raises weight above component rules that color
+     their own buttons. */
   button:is(:disabled, [aria-disabled="true"]):not(
       #_,
       .link,
@@ -3944,15 +3900,12 @@
     text-decoration-style: dashed;
   }
 
-  /* Disabled header links use the header's own muted color. */
   .site-header nav a[aria-disabled="true"]:not(.button, #_),
   .site-header nav button:disabled:not(.account-menu__item, #_) {
     color: var(--color-header-muted);
   }
 
-  /* ---- Pending ----
-     A pending control keeps its text ("Saving…") and shows the wait cursor.
-     It is not dashed: it is working, not unavailable. */
+  /* A pending control is not dashed: it is working, not unavailable. */
   button[aria-busy="true"]:not(#_, .link),
   .button[aria-busy="true"]:not(#_) {
     border-style: solid;

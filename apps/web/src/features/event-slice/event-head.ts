@@ -20,8 +20,6 @@ export const restrictedEventPreview = {
 type LinkTag = Record<string, string>;
 
 /**
- * The head of an event page.
- *
  * Only a public event open to everyone, or to students at any school, shows
  * its title, description, and details here, and only that event gets
  * structured data. An unlisted event keeps a normal link preview, because its
@@ -29,8 +27,6 @@ type LinkTag = Record<string, string>;
  * and an event for one campus or group get a generic card and stay out of
  * search: a link preview is public to everyone who sees the link, and the
  * chat that unfurls it has no way to check who is allowed in.
- *
- * `extraLinks` are the route's own links, such as its stylesheet.
  */
 export function eventDetailHead(
   loaderData:

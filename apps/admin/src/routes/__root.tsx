@@ -116,7 +116,7 @@ const environmentLabels = {
   production: "Production",
 } as const;
 
-/** Sidebar navigation. `icon` is the path data of a 16px stroked glyph. */
+/** `icon` is the path data of a 16px stroked glyph. */
 const navigationSections: {
   title?: string;
   items: {

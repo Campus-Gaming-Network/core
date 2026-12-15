@@ -344,8 +344,8 @@ export type CatalogAuditEntry = z.output<typeof catalogAuditEntrySchema>;
 export type CatalogAuditPage = z.output<typeof catalogAuditPageSchema>;
 export type CatalogFieldErrors = Record<string, string[] | undefined>;
 
-// List search. Every list accepts a literal prefix search, a state filter,
-// and one opaque cursor direction.
+// Every list accepts a literal prefix search, a state filter, and one opaque
+// cursor direction.
 export const catalogListKinds = {
   schools: ["active", "inactive", "deleted"],
   games: ["active", "inactive", "deleted"],

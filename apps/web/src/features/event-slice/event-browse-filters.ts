@@ -29,8 +29,6 @@ export function paginationSearch(
   };
 }
 
-/** The filters that share the More filters menu. */
-
 /** Filters from the narrowest to the broadest, for the empty-results shortcut. */
 export const restrictiveOrder = [
   "q",
@@ -51,12 +49,6 @@ export const scopeFilterKeys: Record<EventScope, string | undefined> = {
   online: "format",
   tournaments: "type",
 };
-
-/**
- * The applied filters with readable values. The school and game are named by
- * the filter's own lookup, the viewer's home school, or a listed event, and
- * otherwise stay generic.
- */
 
 /**
  * The applied filters with readable values. The school and game are named by
@@ -148,8 +140,6 @@ export function appliedEventFilters(
     });
   return filters;
 }
-
-/** "May 1, 2031" for a filter's YYYY-MM-DD date, the same in every zone. */
 
 /** "May 1, 2031" for a filter's YYYY-MM-DD date, the same in every zone. */
 function formatFilterDate(date: string): string {

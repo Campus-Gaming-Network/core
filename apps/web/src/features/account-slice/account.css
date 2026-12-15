@@ -22,7 +22,6 @@
       margin-top: var(--space-5);
     }
 
-    /* The sectioned settings forms keep their fields and text this wide. */
     > .panel > .form-stack {
       max-width: 40rem;
     }
