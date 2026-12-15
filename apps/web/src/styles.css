@@ -248,7 +248,7 @@
 
 @layer components {
   /* Not in base: components.css stops transitions outright under reduced
-     motion, and an !important in an earlier layer would outrank it. */
+     motion, and an in an earlier layer would outrank it. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -430,7 +430,7 @@
 
   .site-nav__links a {
     align-self: stretch;
-    min-height: var(--header-height) !important;
+    min-height: var(--header-height);
   }
 
   /* The current page's underline sits on the header's edge for every link,
@@ -770,7 +770,7 @@
 
     .site-header nav .site-nav__links a:not(.button) {
       width: 100%;
-      min-height: 2.75rem !important;
+      min-height: 2.75rem;
       padding: 0 var(--gutter);
       font-size: var(--text-md);
 
@@ -1835,11 +1835,11 @@
   }
 
   label.checkbox-field {
-    display: flex !important;
+    display: flex;
     min-height: 2.5rem;
     align-items: center;
     gap: var(--space-3);
-    font-weight: 400 !important;
+    font-weight: 400;
   }
 
   [role="alert"],
@@ -1886,10 +1886,12 @@
     }
   }
 
-  .form-error-summary {
-    border: 3px solid var(--color-danger) !important;
-    padding: var(--space-4) !important;
-    background: var(--color-surface) !important;
+  /* The attribute matches the weight of the shared alert rule above, so this
+     later rule wins and the summary keeps its full border. */
+  .form-error-summary[role="alert"] {
+    border: 3px solid var(--color-danger);
+    padding: var(--space-4);
+    background: var(--color-surface);
 
     &:focus {
       outline: 3px solid var(--color-focus);

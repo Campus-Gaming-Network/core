@@ -521,10 +521,10 @@
     min-height: 2.75rem;
     align-items: center;
     padding: 0 var(--space-3);
-    color: var(--color-text) !important;
+    color: var(--color-text);
     font-size: var(--text-sm);
     font-weight: 600;
-    text-decoration: none !important;
+    text-decoration: none;
     white-space: nowrap;
 
     &:first-child {
@@ -552,8 +552,8 @@
 
     @media (hover: hover) {
       &:hover:not([aria-current]) {
-        color: var(--color-link) !important;
-        text-decoration: underline !important;
+        color: var(--color-link);
+        text-decoration: underline;
       }
     }
   }
@@ -648,9 +648,9 @@
     gap: var(--space-2);
     border-radius: var(--radius-small);
     padding: var(--space-1) var(--space-2);
-    color: var(--color-text) !important;
+    color: var(--color-text);
     font-weight: 500;
-    text-decoration: none !important;
+    text-decoration: none;
   }
 
   @media (hover: hover) {
@@ -1107,10 +1107,10 @@
       gap: var(--space-3);
       border-radius: var(--radius-small);
       padding: var(--space-1) var(--space-2);
-      color: var(--color-text) !important;
+      color: var(--color-text);
       font-size: var(--text-sm);
       font-weight: 500;
-      text-decoration: none !important;
+      text-decoration: none;
 
       &::before {
         display: inline-grid;
@@ -1129,7 +1129,7 @@
     }
 
     li:first-child a {
-      color: var(--color-tag-text) !important;
+      color: var(--color-tag-text);
       background: var(--color-tag);
       font-weight: 700;
 
@@ -1185,18 +1185,20 @@
     gap: var(--space-3);
   }
 
-  .choice-card {
-    display: grid !important;
+  /* The element in the selector matches the weight of `.form-stack label`,
+     which every choice card sits inside, so this later rule wins. */
+  label.choice-card {
+    display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
     align-items: center;
-    gap: var(--space-1) var(--space-2) !important;
+    gap: var(--space-1) var(--space-2);
     border: 1px solid var(--color-control-border);
     border-radius: var(--radius-control);
     padding: var(--space-3);
     background: var(--color-panel);
     cursor: pointer;
-    font-weight: 400 !important;
+    font-weight: 400;
 
     input[type="radio"] {
       cursor: pointer;
@@ -1572,6 +1574,8 @@
     }
   }
 
+  /* The print layout. What paper must force over every rule is in the
+     overrides layer at the end of this file. */
   @media print {
     @page {
       size: auto;
@@ -1580,8 +1584,6 @@
 
     html,
     body {
-      background: #fff !important;
-      color: #000 !important;
       line-height: 1.4;
     }
 
@@ -1591,94 +1593,8 @@
       font-size: 11pt;
     }
 
-    *,
-    *::before,
-    *::after {
-      background-image: none !important;
-      box-shadow: none !important;
-      text-shadow: none !important;
-    }
-
-    /* Chrome, navigation, and controls that do nothing on paper. */
-    .skip-link,
-    .site-header,
-    .site-footer,
-    .site-nav,
-    .breadcrumbs,
-    [aria-label="Breadcrumb"],
-    .tabs,
-    .people-tabs,
-    .pagination,
-    .search-bar,
-    .filter-toolbar,
-    .button,
-    .results-heading .button,
-    .directory-sidebar,
-    .directory-row__arrow,
-    .event-summary__action,
-    .rsvp-help,
-    .event-manage,
-    .safety-details,
-    .actions,
-    .form-actions,
-    .copy-link,
-    .text-action,
-    .link.with-arrow,
-    .detail-card-body > .link,
-    .detail-hero__cover,
-    .policy-contents,
-    .back-to-top,
-    .faq-topics,
-    .faq-copy,
-    button,
-    form,
-    dialog,
-    [role="dialog"],
-    [aria-label="Event sections"],
-    [aria-label="Share"] {
-      display: none !important;
-    }
-
     .detail-hero {
-      background: #fff !important;
-      box-shadow: none !important;
-      clip-path: none !important;
-      color: #000 !important;
-      border: 0.75pt solid #000 !important;
-      border-radius: 0 !important;
-      padding: 6pt 8pt !important;
-      min-height: 0 !important;
-      height: auto !important;
       break-inside: avoid;
-    }
-
-    .detail-hero__tile {
-      display: none !important;
-    }
-
-    .about-hero,
-    .about-hero * {
-      color: #000 !important;
-      background: transparent !important;
-      border-image: none !important;
-    }
-
-    .detail-hero,
-    .detail-hero * {
-      color: #000 !important;
-      background: transparent !important;
-    }
-
-    main,
-    .prose,
-    .event-page,
-    .people-page,
-    .directory-page {
-      display: block !important;
-      width: auto !important;
-      max-width: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
     }
 
     h1 {
@@ -1693,13 +1609,11 @@
     h2,
     h3,
     summary {
-      color: #000 !important;
       break-after: avoid;
     }
 
     a,
     a:visited {
-      color: #000 !important;
       text-decoration: underline;
     }
 
@@ -1715,85 +1629,24 @@
     .empty-state,
     .layout-detail__aside > *,
     .callout {
-      background: #fff !important;
-      border: 0.5pt solid #666 !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
       break-inside: avoid;
     }
 
-    .tag,
-    .tag-list > * {
-      background: #fff !important;
-      color: #000 !important;
-      border: 0.5pt solid #000 !important;
-    }
-
-    .lede,
-    .policy-version,
-    .people-note,
-    .detail-hero__meta,
-    .detail-card-row small,
-    .directory-row small {
-      color: #000 !important;
-    }
-
-    .team-mark,
-    .school-directory-mark {
-      display: none !important;
-    }
-
-    svg {
-      display: none !important;
-    }
-
-    .layout-detail,
-    .layout-with-sidebar {
-      display: block !important;
-    }
-
-    .layout-detail__main,
     .layout-detail__aside {
-      width: auto !important;
-      max-width: none !important;
-    }
-
-    .layout-detail__aside {
-      position: static !important;
-      max-height: none !important;
-      overflow: visible !important;
       margin-top: 12pt;
     }
 
     .event-summary__facts {
       padding: 0;
       margin: 8pt 0;
-      border: 0 !important;
-      display: block !important;
 
       li {
-        display: block !important;
         margin: 0 0 4pt;
         break-inside: avoid;
       }
 
       small {
         display: block;
-      }
-    }
-
-    .event-game-cover {
-      display: none !important;
-    }
-
-    .detail-card-row {
-      display: block !important;
-      padding: 4pt 8pt !important;
-      border-bottom: 0.25pt solid #999 !important;
-
-      div,
-      small {
-        display: block !important;
       }
     }
 
@@ -1805,69 +1658,23 @@
     }
 
     .people-list {
-      display: block !important;
-      border: 0 !important;
-      border-radius: 0 !important;
-      background: #fff !important;
       columns: 3 12rem;
       column-gap: 18pt;
 
       > li {
-        display: block !important;
-        padding: 3pt 0 !important;
-        border: 0 !important;
-        border-bottom: 0.25pt solid #999 !important;
         break-inside: avoid;
       }
-    }
-
-    .avatar,
-    .person .avatar {
-      display: none !important;
-    }
-
-    .person {
-      display: block !important;
-    }
-
-    .person__text small,
-    small {
-      color: #000 !important;
-    }
-
-    .list {
-      border: 0 !important;
     }
 
     .list > *,
     .directory-row,
     .list-item {
-      display: block !important;
-      padding: 4pt 0 !important;
-      border: 0 !important;
-      border-bottom: 0.25pt solid #666 !important;
-      background: #fff !important;
       break-inside: avoid;
-    }
-
-    .directory-row__identity,
-    .directory-row__media {
-      display: none !important;
     }
 
     .directory-row__copy,
     .directory-row__copy > * {
       display: block;
-    }
-
-    .directory-row__tags {
-      display: inline !important;
-    }
-
-    .directory-row,
-    .directory-row * {
-      color: #000 !important;
-      text-decoration: none !important;
     }
 
     .directory-row__name {
@@ -1878,28 +1685,17 @@
       display: block;
 
       > * {
-        display: inline !important;
         margin-right: 10pt;
       }
     }
 
     /* "5 going" and "19 interested" are separate spans; keep them apart. */
     .event-counts span {
-      display: inline !important;
       margin-right: 10pt;
     }
 
     .directory-row__name {
       break-after: avoid;
-    }
-
-    /* Text pages: open every FAQ answer. Chromium exposes the closed content
-       of <details> through ::details-content; other engines need the open
-       attribute. */
-    details::details-content {
-      content-visibility: visible !important;
-      display: block !important;
-      height: auto !important;
     }
 
     details > summary {
@@ -2460,7 +2256,7 @@
      marks the current one. */
   .form-section-nav {
     &[data-tracking] li:first-child a:not([aria-current]) {
-      color: var(--color-text) !important;
+      color: var(--color-text);
       background: transparent;
       font-weight: 500;
 
@@ -2472,7 +2268,7 @@
     }
 
     a[aria-current] {
-      color: var(--color-tag-text) !important;
+      color: var(--color-tag-text);
       background: var(--color-tag);
       font-weight: 700;
 
@@ -4082,8 +3878,8 @@
     align-items: center;
     gap: var(--space-3);
     min-width: 0;
-    color: var(--color-text) !important;
-    text-decoration: none !important;
+    color: var(--color-text);
+    text-decoration: none;
   }
 
   .popular-games__copy {
@@ -4190,6 +3986,273 @@
     label:has(> input[type="checkbox"], > input[type="radio"]):not(#_) {
       min-height: 2.75rem;
       align-items: center;
+    }
+  }
+
+  /* Print: what paper must force over every component and route rule
+     (hidden chrome, black ink, no shading, open FAQ answers). The layer puts
+     it above them without !important; the print layout stays in the
+     components layer. */
+  @media print {
+    html,
+    body {
+      background: #fff;
+      color: #000;
+    }
+
+    *,
+    *::before,
+    *::after {
+      background-image: none;
+      box-shadow: none;
+      text-shadow: none;
+    }
+
+    /* Chrome, navigation, and controls that do nothing on paper. */
+    .skip-link,
+    .site-header,
+    .site-footer,
+    .site-nav,
+    .breadcrumbs,
+    [aria-label="Breadcrumb"],
+    .tabs,
+    .people-tabs,
+    .pagination,
+    .search-bar,
+    .filter-toolbar,
+    .button,
+    .results-heading .button,
+    .directory-sidebar,
+    .directory-row__arrow,
+    .event-summary__action,
+    .rsvp-help,
+    .event-manage,
+    .safety-details,
+    .actions,
+    .form-actions,
+    .copy-link,
+    .text-action,
+    .link.with-arrow,
+    .detail-card-body > .link,
+    .detail-hero__cover,
+    .policy-contents,
+    .back-to-top,
+    .faq-topics,
+    .faq-copy,
+    button,
+    form,
+    dialog,
+    [role="dialog"],
+    [aria-label="Event sections"],
+    [aria-label="Share"] {
+      display: none;
+    }
+
+    .detail-hero {
+      background: #fff;
+      box-shadow: none;
+      clip-path: none;
+      color: #000;
+      border: 0.75pt solid #000;
+      border-radius: 0;
+      padding: 6pt 8pt;
+      min-height: 0;
+      height: auto;
+    }
+
+    .detail-hero__tile {
+      display: none;
+    }
+
+    .about-hero,
+    .about-hero * {
+      color: #000;
+      background: transparent;
+      border-image: none;
+    }
+
+    .detail-hero,
+    .detail-hero * {
+      color: #000;
+      background: transparent;
+    }
+
+    main,
+    .prose,
+    .event-page,
+    .people-page,
+    .directory-page {
+      display: block;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1,
+    h2,
+    h3,
+    summary {
+      color: #000;
+    }
+
+    a,
+    a:visited {
+      color: #000;
+    }
+
+    .panel,
+    .detail-card,
+    .empty-state,
+    .layout-detail__aside > *,
+    .callout {
+      background: #fff;
+      border: 0.5pt solid #666;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .tag,
+    .tag-list > * {
+      background: #fff;
+      color: #000;
+      border: 0.5pt solid #000;
+    }
+
+    .lede,
+    .policy-version,
+    .people-note,
+    .detail-hero__meta,
+    .detail-card-row small,
+    .directory-row small {
+      color: #000;
+    }
+
+    .team-mark,
+    .school-directory-mark {
+      display: none;
+    }
+
+    svg {
+      display: none;
+    }
+
+    .layout-detail,
+    .layout-with-sidebar {
+      display: block;
+    }
+
+    .layout-detail__main,
+    .layout-detail__aside {
+      width: auto;
+      max-width: none;
+    }
+
+    .layout-detail__aside {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .event-summary__facts {
+      border: 0;
+      display: block;
+
+      li {
+        display: block;
+      }
+    }
+
+    .event-game-cover {
+      display: none;
+    }
+
+    .detail-card-row {
+      display: block;
+      padding: 4pt 8pt;
+      border-bottom: 0.25pt solid #999;
+
+      div,
+      small {
+        display: block;
+      }
+    }
+
+    .people-list {
+      display: block;
+      border: 0;
+      border-radius: 0;
+      background: #fff;
+
+      > li {
+        display: block;
+        padding: 3pt 0;
+        border: 0;
+        border-bottom: 0.25pt solid #999;
+      }
+    }
+
+    .avatar,
+    .person .avatar {
+      display: none;
+    }
+
+    .person {
+      display: block;
+    }
+
+    .person__text small,
+    small {
+      color: #000;
+    }
+
+    .list {
+      border: 0;
+    }
+
+    .list > *,
+    .directory-row,
+    .list-item {
+      display: block;
+      padding: 4pt 0;
+      border: 0;
+      border-bottom: 0.25pt solid #666;
+      background: #fff;
+    }
+
+    .directory-row__identity,
+    .directory-row__media {
+      display: none;
+    }
+
+    .directory-row__tags {
+      display: inline;
+    }
+
+    .directory-row,
+    .directory-row * {
+      color: #000;
+      text-decoration: none;
+    }
+
+    .directory-row__counts {
+      > * {
+        display: inline;
+      }
+    }
+
+    /* "5 going" and "19 interested" are separate spans; keep them apart. */
+    .event-counts span {
+      display: inline;
+    }
+
+    /* Text pages: open every FAQ answer. Chromium exposes the closed content
+       of <details> through ::details-content; other engines need the open
+       attribute. */
+    details::details-content {
+      content-visibility: visible;
+      display: block;
+      height: auto;
     }
   }
 }
