@@ -380,10 +380,6 @@ export function SchoolForm({ school }: { school?: AdminSchool }) {
 }
 
 /**
- * Corrects a stored game. Admins never create games: users add them from
- * IGDB in the event and team forms.
- */
-/**
  * Creates a club under `schoolID`, or edits `club`. The club's games show as
  * checkboxes to keep; more are added by typing their names, which the server
  * matches to the catalog.
@@ -577,6 +573,10 @@ export function ClubLinksForm({ club }: { club: AdminClub }) {
   );
 }
 
+/**
+ * Corrects a stored game. Admins never create games: users add them from
+ * IGDB in the event and team forms.
+ */
 export function GameForm({ game }: { game: AdminGame }) {
   const runSave = useServerFn(saveGame);
   const { submit, pending, version, feedback, formRef } = useCatalogSubmit(
