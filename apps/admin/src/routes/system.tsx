@@ -31,7 +31,6 @@ function SystemPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Operations</p>
           <h1>System</h1>
           <p>
             Whether the services this site depends on are answering, and how

@@ -8,7 +8,7 @@ import {
   Trophy,
   type LucideIcon,
 } from "lucide-react";
-import { StatusLabel } from "../../components/status-label.js";
+import { StatusLabel, type TagTint } from "../../components/status-label.js";
 import type { EventBrowseItemDTO } from "./contracts.js";
 import { eventAudienceLabels, eventTypeLabels } from "./presentation.js";
 
@@ -31,6 +31,18 @@ export const eventAudienceIcons: Record<EventAudience, LucideIcon> = {
   members: Shield,
 };
 
+// Each type has its own pale color, so a list of events can be scanned by
+// kind. Audience tags stay gray, so the two never blur together.
+const eventTypeTints: Record<Exclude<EventType, "other">, TagTint> = {
+  game_night: "blue",
+  lan: "teal",
+  tournament: "brown",
+  watch_party: "rose",
+  tryout: "indigo",
+  meeting: "slate",
+  workshop: "plum",
+};
+
 /**
  * An event's type as a tag, with its icon when the type has one. "Other" says
  * nothing about the event, so it shows no tag.
@@ -39,7 +51,7 @@ export function EventTypeTag({ type }: { type: EventType }) {
   if (type === "other") return null;
   const Icon = eventTypeIcons[type];
   return (
-    <StatusLabel>
+    <StatusLabel tint={eventTypeTints[type]}>
       {Icon ? <Icon aria-hidden="true" size={12} strokeWidth={2.25} /> : null}
       {eventTypeLabels[type]}
     </StatusLabel>
@@ -57,8 +69,8 @@ function EventAudienceTag({ audience }: { audience: EventAudience }) {
 }
 
 /**
- * An event's type and audience as plain gray tags: they are facts, not
- * statuses. The format is left to the location line ("Online", or the place
+ * An event's type, in its own color, and audience, in gray, as tags: they
+ * are facts, not statuses. The format is left to the location line ("Online", or the place
  * then "+ online"), and the cost to the event page. A fact the event does not state is left out.
  */
 export function EventFacts({

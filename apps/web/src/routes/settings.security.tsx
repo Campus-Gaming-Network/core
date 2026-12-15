@@ -67,7 +67,7 @@ function SecurityPending() {
 function SecurityError() {
   return (
     <RouteErrorView
-      eyebrow="Account unavailable"
+      title="Account unavailable"
       heading="We could not load your account."
     />
   );

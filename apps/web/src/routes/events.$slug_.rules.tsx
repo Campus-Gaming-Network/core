@@ -17,7 +17,7 @@ export const Route = createFileRoute("/events/$slug_/rules")({
   pendingComponent: () => <RoutePending message="Loading the rules…" />,
   errorComponent: () => (
     <RouteErrorView
-      eyebrow="Rules unavailable"
+      title="Rules unavailable"
       heading="We could not load this tournament's rules."
       description="Please try again in a moment."
       showNavigation={false}

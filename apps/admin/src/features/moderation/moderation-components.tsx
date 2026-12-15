@@ -262,7 +262,6 @@ export function QueueMutationForm({
     <section className="detail-panel" aria-labelledby="workflow-heading">
       <div className="panel-heading">
         <div>
-          <p className="eyebrow">Workflow</p>
           <h2 id="workflow-heading">Review and assignment</h2>
         </div>
       </div>
@@ -397,7 +396,6 @@ export function AuditPanel({
     <section className="detail-panel" aria-labelledby="audit-heading">
       <div className="panel-heading">
         <div>
-          <p className="eyebrow">History</p>
           <h2 id="audit-heading">Audit trail</h2>
         </div>
       </div>

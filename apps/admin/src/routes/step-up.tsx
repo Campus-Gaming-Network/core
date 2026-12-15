@@ -24,7 +24,6 @@ function StepUpPage() {
     <div className="page-stack detail-page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Recent authentication</p>
           <h1>Confirm your identity</h1>
           <p>
             Suspending accounts and changing site-admin access need a sign-in

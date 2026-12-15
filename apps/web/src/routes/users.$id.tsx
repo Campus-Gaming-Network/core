@@ -378,7 +378,7 @@ function PublicProfilePending() {
 function PublicProfileError() {
   return (
     <RouteErrorView
-      eyebrow="Profile unavailable"
+      title="Profile unavailable"
       heading="We could not load this profile."
     />
   );

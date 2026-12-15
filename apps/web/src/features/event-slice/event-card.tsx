@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { StatusLabel } from "../../components/status-label";
 import { CalendarDate } from "../../components/calendar-date";
+import { schoolTone } from "../../components/school-identity";
 import {
   DirectoryRow,
   directoryRowClassName,
@@ -45,6 +46,7 @@ export function EventCard({
             relativeDay
             startsAt={event.starts_at}
             timezone={event.timezone}
+            tone={schoolTone(event.host_school.slug)}
           />
         }
         media={<EventGameThumb games={event.games} />}

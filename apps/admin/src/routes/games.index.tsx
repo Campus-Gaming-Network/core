@@ -70,7 +70,6 @@ function GamesPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Catalog</p>
           <h1>Games</h1>
           <p>
             Games users added from IGDB, or typed in, for their events and

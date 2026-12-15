@@ -133,7 +133,7 @@ function NewEventPending() {
 function NewEventError() {
   return (
     <RouteErrorView
-      eyebrow="Event creation unavailable"
+      title="Event creation unavailable"
       heading="We could not load the event form."
       description="Please try again in a moment."
       showNavigation={false}

@@ -77,7 +77,7 @@ function RootComponent() {
   if (admin.status === "unauthorized") {
     return (
       <AccessState
-        eyebrow="Access required"
+        title="Access required"
         heading="Sign in through Cloudflare Access."
         message="A current Access identity and an active CGN site-admin grant are required."
       />
@@ -86,7 +86,7 @@ function RootComponent() {
   if (admin.status === "forbidden") {
     return (
       <AccessState
-        eyebrow="Site admin required"
+        title="Site admin required"
         heading="This account cannot open the Admin Console."
         message="Ask an authorized operator to review your site-admin grant."
       />
@@ -95,7 +95,7 @@ function RootComponent() {
   if (admin.status === "unavailable") {
     return (
       <AccessState
-        eyebrow="Temporarily unavailable"
+        title="Temporarily unavailable"
         heading="We could not verify administrative access."
         message="No protected content was loaded. Try again after the control plane recovers."
       />
@@ -368,19 +368,18 @@ function ThemeToggle() {
 }
 
 function AccessState({
-  eyebrow,
   heading,
   message,
+  title,
 }: {
-  eyebrow: string;
   heading: string;
   message: string;
+  title: string;
 }) {
   return (
     <main className="state-page">
-      <title>{adminTitle(eyebrow)}</title>
+      <title>{adminTitle(title)}</title>
       <ThemeToggle />
-      <p className="eyebrow">{eyebrow}</p>
       <h1>{heading}</h1>
       <p>{message}</p>
     </main>

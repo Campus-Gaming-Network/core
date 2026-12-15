@@ -24,7 +24,6 @@ function AdminOverview() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Overview</p>
           <h1>Waiting work</h1>
           <p>Reports and support tickets that still need a decision.</p>
         </div>

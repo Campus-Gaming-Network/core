@@ -147,7 +147,7 @@ function SchoolList({
 function YourSchoolsError() {
   return (
     <RouteErrorView
-      eyebrow="Your schools unavailable"
+      title="Your schools unavailable"
       heading="We could not load your schools."
     />
   );

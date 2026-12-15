@@ -17,7 +17,7 @@ export const Route = createFileRoute("/events/$slug_/prizes")({
   pendingComponent: () => <RoutePending message="Loading the prizes…" />,
   errorComponent: () => (
     <RouteErrorView
-      eyebrow="Prizes unavailable"
+      title="Prizes unavailable"
       heading="We could not load this tournament's prizes."
       description="Please try again in a moment."
       showNavigation={false}

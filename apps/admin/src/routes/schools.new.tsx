@@ -22,7 +22,6 @@ function NewSchoolPage() {
           <Link className="back-link" to="/schools">
             ← Schools
           </Link>
-          <p className="eyebrow">Catalog</p>
           <h1>New school</h1>
           <p>
             New schools are active and appear on the public site immediately.

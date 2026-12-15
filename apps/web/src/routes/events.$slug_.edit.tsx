@@ -126,7 +126,6 @@ function EditEventPage() {
     return (
       <main className="prose">
         <Surface variant="empty">
-          <p className="eyebrow">Edit event</p>
           <h1>{editDenials[data.reason].heading}</h1>
           <p>{editDenials[data.reason].detail}</p>
           <div className="actions">
@@ -207,7 +206,7 @@ function EditEventPending() {
 function EditEventError() {
   return (
     <RouteErrorView
-      eyebrow="Event editing unavailable"
+      title="Event editing unavailable"
       heading="We could not load this event for editing."
       description="Please try again in a moment."
       showNavigation={false}

@@ -67,7 +67,6 @@ function MetricsPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Operations</p>
           <h1>Metrics</h1>
           <p>
             Accounts that made a signed-in request, counted by UTC day through{" "}

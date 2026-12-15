@@ -44,7 +44,6 @@ function SiteAdminsPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Access</p>
           <h1>Site admins</h1>
           <p>
             Every grant of full Admin Console access. Grant access from a

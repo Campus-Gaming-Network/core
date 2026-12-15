@@ -61,7 +61,7 @@ function YourTeamsPage() {
 function YourTeamsError() {
   return (
     <RouteErrorView
-      eyebrow="Your teams unavailable"
+      title="Your teams unavailable"
       heading="We could not load your teams."
     />
   );

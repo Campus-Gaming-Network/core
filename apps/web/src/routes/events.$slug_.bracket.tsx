@@ -28,7 +28,7 @@ export const Route = createFileRoute("/events/$slug_/bracket")({
   pendingComponent: () => <RoutePending message="Loading the bracket…" />,
   errorComponent: () => (
     <RouteErrorView
-      eyebrow="Bracket unavailable"
+      title="Bracket unavailable"
       heading="We could not load this bracket."
       description="Please try again in a moment."
       showNavigation={false}

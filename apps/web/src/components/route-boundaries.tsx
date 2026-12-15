@@ -10,9 +10,10 @@ type RoutePendingProps = {
 
 type RouteErrorViewProps = {
   description?: string;
-  eyebrow?: string;
   heading?: string;
   showNavigation?: boolean;
+  /** The document title, before the site name. */
+  title?: string;
 };
 
 // Placeholders shaped like the redesigned pages (heading, filter row, compact
@@ -60,9 +61,9 @@ export function DefaultPending() {
  */
 export function RouteErrorView({
   description = "This is usually temporary. Try again, and contact support if it keeps happening.",
-  eyebrow = "Something went wrong",
   heading = "We could not load this page.",
   showNavigation = true,
+  title = "Something went wrong",
 }: RouteErrorViewProps) {
   const href = useLocation({ select: (location) => location.href });
   const [offline, setOffline] = useState(false);
@@ -82,9 +83,8 @@ export function RouteErrorView({
   return (
     <main className="route-state">
       <Surface variant="empty" className="route-state__panel" role="alert">
-        <title>{`${eyebrow} | ${siteName}`}</title>
+        <title>{`${title} | ${siteName}`}</title>
         <meta name="robots" content="noindex,nofollow" />
-        <p className="route-state__kicker">{eyebrow}</p>
         <h1>{heading}</h1>
         <p>
           {offline
@@ -167,7 +167,6 @@ function NotFoundView({
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
-        <p className="route-state__kicker">404</p>
         <h1>{heading}</h1>
         <p>{description}</p>
         <div className="actions">{actions}</div>

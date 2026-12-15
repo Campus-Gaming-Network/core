@@ -121,7 +121,7 @@ function DataSettingsPending() {
 function DataSettingsError() {
   return (
     <RouteErrorView
-      eyebrow="Account settings unavailable"
+      title="Account settings unavailable"
       heading="We could not load your account settings."
       description="Please try again in a moment."
       showNavigation={false}

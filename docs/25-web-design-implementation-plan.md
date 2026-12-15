@@ -49,6 +49,9 @@ section wins.
   now" is a green band with navy text. Live red (`#e5243b`) is reserved for
   a livestream tied to an event, which the product does not have, so it is
   not used.
+- No eyebrow labels: no small uppercase label sits above a page title,
+  headline, or section heading, including on error pages. The heading says
+  what the page or section is on its own.
 - Type: Inter for body text and controls (400, 600, and 700); Rubik 700
   upright (`--font-heading`) for page titles and the home page's section
   headings; Rubik ExtraBold Italic (`--font-display`) for the "CGN" wordmark
@@ -74,8 +77,9 @@ section wins.
   one of ten pale tones fixed by its slug (`schoolTone`,
   `data-school-tone`). The tones are not the school's colors, and none is
   red or green.
-- Spacing stays on the 4px scale (`--space-*`). No gradients; shadows only on
-  menus and dialogs.
+- Spacing stays on the 4px scale (`--space-*`). No gradients, except the
+  home page's welcome: a pale blue wash with a faint blue glow by the copy
+  and a mint glow by the covers. Shadows only on menus and dialogs.
 - Every card takes its inside edge from `--card-padding`: 24px, or 16px in a
   side column and on a phone. Its heading, text, rows, and forms all start on
   that edge. A card heading is 19px with 12px under it. Cards sit 24px apart,
@@ -93,8 +97,9 @@ section wins.
   its button line up in a row; a small button is 32px (40px on a coarse
   pointer).
 - **Tags** come in three kinds that look different from one another:
-  - a static tag (event type, audience, game): a gray pill, not
-    interactive;
+  - a static tag (event type, audience, game): a pill in sentence case, not
+    interactive. Gray, except an event type, which has its own pale tint
+    from the school monogram palette (`tint` on `StatusLabel`);
   - a removable token for an applied filter or a picked value: a light-blue
     pill with a labelled remove button ("Remove Street Fighter 6");
   - a status badge (`StatusLabel`): small uppercase text on a filled pill,
@@ -163,8 +168,8 @@ note under Approved direction.
   more than 200 ms it is `aria-busy`, softened, with a thin sweep (static under
   reduced motion). After Previous or Next the region scrolls into view and takes
   focus, and "/" outside a text field focuses the first search field.
-- **Directory row** (`DirectoryRow`): an identity tile (a light-blue
-  calendar date, a team initial, or a school logo or monogram), on event rows
+- **Directory row** (`DirectoryRow`): an identity tile (a calendar
+  date, on event rows tinted with the host school's tone (`schoolTone`), a team initial, or a school logo or monogram), on event rows
   the first game's portrait cover at a fixed 3:4 size or a controller tile
   (it stands for the games, so event rows list no game names as tags; its
   alt text names them), the copy, and an arrow. The copy is the name in navy
@@ -184,8 +189,10 @@ note under Approved direction.
   width the cover and arrow drop out, the badges sit above the name, and the
   name wraps to two lines. The browse API does not return the viewer's RSVP,
   so rows show no Going badge, and cost is left to the event page.
-- **Tags** (`StatusLabel`): with no tone, a gray pill for a fact (event
-  type, audience, a game). With a tone or lifecycle status, a badge in
+- **Tags** (`StatusLabel`): with no tone, a gray pill for a fact (audience,
+  a game), or with `tint` a pale colored one (event type: Game night blue,
+  LAN teal, Tournament brown, Watch party rose, Tryout indigo, Meeting
+  slate, Workshop plum). With a tone or lifecycle status, a badge in
   small capitals: Upcoming info blue, "Happening now" green, Full navy
   (`strong`), the viewer's Going Mint (`mint`), Cancelled danger. An applied
   directory filter is a light-blue button. The event format is said in the location line.
@@ -219,10 +226,10 @@ note under Approved direction.
   school" and "Schools you follow", long names ending in an ellipsis; no
   section links, since the header is the one global navigation), then a
   welcome panel, three event shortcuts under it (My school or Find your
-  school, Online, Nationwide, as white tiles with Azure icons), then "Your upcoming
+  school, Online, Nationwide, as white tiles, each icon on a chip of its own color: blue, teal, brown), then "Your upcoming
   events" and "From schools you follow" (up to three rows each, left out when
-  empty), then "Events this week" and "More events" (each a Rubik heading over one card per event row)
-  beside popular schools, "Popular
+  empty), then "Events this week" and "More events" (each a Rubik heading over one card per event row),
+  then, in a row under them that stacks on a narrow screen, popular schools, "Popular
   games" (hidden when no game has an upcoming public event), and a "Host
   something" panel. The school page's side column shows "Popular games at
   \<school>" under About, on the same terms. Its header shows the school's teams, upcoming events, and members under the location, leaving out any that are zero, or nothing when the counts cannot be read. A visitor gets no left column, and the welcome

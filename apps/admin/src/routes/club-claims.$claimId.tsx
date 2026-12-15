@@ -56,10 +56,8 @@ function ClubClaimDetailPage() {
           <Link className="back-link" to="/club-claims">
             ← Club claims
           </Link>
-          <p className="eyebrow">
-            {claim.kind === "claim" ? "Claim" : "New club request"}
-          </p>
           <h1>{claim.club_name}</h1>
+          <p>{claim.kind === "claim" ? "Claim" : "New club request"}</p>
           <CopyIdButton entity="claim" id={claim.id} />
         </div>
         <StateBadge state={claim.status} />
@@ -70,7 +68,6 @@ function ClubClaimDetailPage() {
       <section className="detail-panel" aria-labelledby="claim-facts">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">Submitted claim</p>
             <h2 id="claim-facts">Claim information</h2>
           </div>
         </div>
@@ -145,7 +142,6 @@ function ClubClaimDetailPage() {
         <section className="detail-panel" aria-labelledby="claim-others">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Same club</p>
               <h2 id="claim-others">Other pending claims</h2>
             </div>
           </div>
@@ -166,7 +162,6 @@ function ClubClaimDetailPage() {
         <section className="detail-panel" aria-labelledby="claim-review">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Review</p>
               <h2 id="claim-review">Decision</h2>
             </div>
           </div>

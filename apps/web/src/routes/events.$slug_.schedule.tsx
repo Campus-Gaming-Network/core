@@ -23,7 +23,7 @@ export const Route = createFileRoute("/events/$slug_/schedule")({
   pendingComponent: () => <RoutePending message="Loading the schedule…" />,
   errorComponent: () => (
     <RouteErrorView
-      eyebrow="Schedule unavailable"
+      title="Schedule unavailable"
       heading="We could not load this tournament's schedule."
       description="Please try again in a moment."
       showNavigation={false}

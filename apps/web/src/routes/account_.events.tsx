@@ -169,7 +169,7 @@ function YourEventsPage() {
 function YourEventsError() {
   return (
     <RouteErrorView
-      eyebrow="Your events unavailable"
+      title="Your events unavailable"
       heading="We could not load your events."
     />
   );

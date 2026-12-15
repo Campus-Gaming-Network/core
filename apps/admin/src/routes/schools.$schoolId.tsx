@@ -62,7 +62,6 @@ function SchoolDetailPage() {
           <Link className="back-link" to="/schools">
             ← Schools
           </Link>
-          <p className="eyebrow">School</p>
           <h1>{school.name}</h1>
           <CopyIdButton entity="school" id={school.id} />
         </div>
@@ -74,7 +73,6 @@ function SchoolDetailPage() {
       <section className="detail-panel" aria-labelledby="school-facts">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">Current record</p>
             <h2 id="school-facts">School information</h2>
           </div>
         </div>
@@ -104,7 +102,6 @@ function SchoolDetailPage() {
       <section className="detail-panel" aria-labelledby="school-logo">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">Public image</p>
             <h2 id="school-logo">Logo</h2>
           </div>
         </div>
@@ -157,7 +154,6 @@ function SchoolDetailPage() {
         <section className="detail-panel" aria-labelledby="school-clubs">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Public profile</p>
               <h2 id="school-clubs">Clubs</h2>
             </div>
           </div>
@@ -185,7 +181,6 @@ function SchoolDetailPage() {
         <section className="detail-panel" aria-labelledby="school-edit">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Catalog record</p>
               <h2 id="school-edit">Edit school</h2>
             </div>
           </div>
@@ -197,7 +192,6 @@ function SchoolDetailPage() {
         <section className="detail-panel" aria-labelledby="school-lifecycle">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Lifecycle</p>
               <h2 id="school-lifecycle">Visibility and removal</h2>
             </div>
           </div>
@@ -238,7 +232,6 @@ function SchoolDetailPage() {
         <section className="detail-panel" aria-labelledby="school-admins">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Access</p>
               <h2 id="school-admins">School admins</h2>
             </div>
           </div>

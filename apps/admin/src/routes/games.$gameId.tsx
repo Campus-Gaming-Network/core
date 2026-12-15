@@ -45,7 +45,6 @@ function GameDetailPage() {
           <Link className="back-link" to="/games">
             ← Games
           </Link>
-          <p className="eyebrow">Game</p>
           <h1>{game.name}</h1>
           <CopyIdButton entity="game" id={game.id} />
         </div>
@@ -57,7 +56,6 @@ function GameDetailPage() {
       <section className="detail-panel" aria-labelledby="game-facts">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">Current record</p>
             <h2 id="game-facts">Game information</h2>
           </div>
         </div>
@@ -102,7 +100,6 @@ function GameDetailPage() {
         <section className="detail-panel" aria-labelledby="game-edit">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Catalog record</p>
               <h2 id="game-edit">Edit game</h2>
             </div>
           </div>
@@ -114,7 +111,6 @@ function GameDetailPage() {
         <section className="detail-panel" aria-labelledby="game-igdb">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">IGDB</p>
               <h2 id="game-igdb">Sync</h2>
             </div>
           </div>
@@ -134,7 +130,6 @@ function GameDetailPage() {
         <section className="detail-panel" aria-labelledby="game-removal">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Lifecycle</p>
               <h2 id="game-removal">Removal</h2>
             </div>
           </div>

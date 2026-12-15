@@ -214,7 +214,7 @@ function EventPeoplePending() {
 function EventPeopleError() {
   return (
     <RouteErrorView
-      eyebrow="Attendees unavailable"
+      title="Attendees unavailable"
       heading="We could not load this list."
       description="Please try again in a moment."
       showNavigation={false}

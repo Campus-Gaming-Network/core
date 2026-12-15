@@ -591,7 +591,7 @@ function SchoolPending() {
 function SchoolError() {
   return (
     <RouteErrorView
-      eyebrow="School unavailable"
+      title="School unavailable"
       heading="We could not load this school."
     />
   );

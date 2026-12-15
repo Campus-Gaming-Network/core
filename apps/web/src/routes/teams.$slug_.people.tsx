@@ -169,7 +169,7 @@ function TeamPeoplePending() {
 function TeamPeopleError() {
   return (
     <RouteErrorView
-      eyebrow="Members unavailable"
+      title="Members unavailable"
       heading="We could not load this list."
       description="Please try again in a moment."
       showNavigation={false}

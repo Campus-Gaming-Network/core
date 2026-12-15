@@ -921,7 +921,7 @@ function EventPending() {
 function EventError() {
   return (
     <RouteErrorView
-      eyebrow="Event unavailable"
+      title="Event unavailable"
       heading="We could not load this event."
       description="This is usually temporary. Try again in a moment."
     />

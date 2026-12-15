@@ -157,7 +157,6 @@ function AuditLogPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Access</p>
           <h1>Audit log</h1>
           <p>
             Every administrative change made through the Admin Console, newest

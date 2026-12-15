@@ -155,7 +155,6 @@ function StyleguidePage() {
   return (
     <main className="styleguide-page">
       <PageIntro
-        eyebrow="Style guide"
         title="Every style in the web app, on one page"
         lede="Colors, type, buttons, forms, and the pieces built from them, drawn by the same components and stylesheets as the rest of the site. The events, schools, and people are made up, so their links lead to pages that do not exist. Each specimen is labelled with its component and source file. This page makes no API calls and its images are inline."
       >
@@ -182,7 +181,6 @@ function StyleguidePage() {
         id="styleguide-colors"
       >
         <div className="section-heading">
-          <p className="eyebrow">Tokens</p>
           <h2 id="styleguide-colors-title">Colors</h2>
         </div>
         <p className="styleguide-intro">
@@ -240,7 +238,6 @@ function StyleguidePage() {
         id="styleguide-typography"
       >
         <div className="section-heading">
-          <p className="eyebrow">Type</p>
           <h2 id="styleguide-typography-title">Typography</h2>
         </div>
         <p className="styleguide-intro">
@@ -248,12 +245,6 @@ function StyleguidePage() {
           title of this page is the standard page heading; the home page hero
           sets its heading one step larger.
         </p>
-        <div className="styleguide-spec">
-          <p className="styleguide-label">.eyebrow</p>
-          <div>
-            <p className="eyebrow">Your campus is playing</p>
-          </div>
-        </div>
         <div className="styleguide-spec">
           <p className="styleguide-label">.section-heading h2</p>
           <div className="section-heading">
@@ -312,7 +303,6 @@ function StyleguidePage() {
         id="styleguide-buttons"
       >
         <div className="section-heading">
-          <p className="eyebrow">Actions</p>
           <h2 id="styleguide-buttons-title">Buttons</h2>
         </div>
         <p className="styleguide-intro">
@@ -369,7 +359,6 @@ function StyleguidePage() {
         id="styleguide-notices"
       >
         <div className="section-heading">
-          <p className="eyebrow">Feedback</p>
           <h2 id="styleguide-notices-title">Notices</h2>
         </div>
         <p className="styleguide-intro">
@@ -442,7 +431,6 @@ function StyleguidePage() {
         id="styleguide-labels"
       >
         <div className="section-heading">
-          <p className="eyebrow">State at a glance</p>
           <h2 id="styleguide-labels-title">Labels</h2>
         </div>
         <p className="styleguide-intro">
@@ -543,7 +531,6 @@ function StyleguidePage() {
         id="styleguide-marks"
       >
         <div className="section-heading">
-          <p className="eyebrow">People, schools, dates</p>
           <h2 id="styleguide-marks-title">Marks</h2>
         </div>
         <p className="styleguide-intro">
@@ -734,7 +721,6 @@ function StyleguidePage() {
         id="styleguide-lists"
       >
         <div className="section-heading">
-          <p className="eyebrow">Browsing</p>
           <h2 id="styleguide-lists-title">Lists and cards</h2>
           <Link to="/events">Browse all events</Link>
         </div>
@@ -876,7 +862,6 @@ function StyleguidePage() {
         id="styleguide-disclosure"
       >
         <div className="section-heading">
-          <p className="eyebrow">Open on request</p>
           <h2 id="styleguide-disclosure-title">Disclosure</h2>
         </div>
         <div className="faq-group">
@@ -924,7 +909,6 @@ function FormsSection() {
       id="styleguide-forms"
     >
       <div className="section-heading">
-        <p className="eyebrow">Input</p>
         <h2 id="styleguide-forms-title">Forms</h2>
       </div>
       <p className="styleguide-intro">
@@ -1156,7 +1140,6 @@ function NavigationSection() {
       id="styleguide-navigation"
     >
       <div className="section-heading">
-        <p className="eyebrow">Getting around</p>
         <h2 id="styleguide-navigation-title">Navigation</h2>
       </div>
       <p className="styleguide-intro">
@@ -1255,7 +1238,6 @@ function DetailHeaderSection() {
       id="styleguide-detail-header"
     >
       <div className="section-heading">
-        <p className="eyebrow">Event, school, and team pages</p>
         <h2 id="styleguide-detail-header-title">Detail page header</h2>
       </div>
       <p className="styleguide-intro">
@@ -1426,7 +1408,6 @@ function EventControlsSection() {
       id="styleguide-event-controls"
     >
       <div className="section-heading">
-        <p className="eyebrow">On an event page</p>
         <h2 id="styleguide-event-controls-title">Event controls</h2>
       </div>
       <p className="styleguide-intro">
@@ -1540,7 +1521,6 @@ function FiltersSection() {
       id="styleguide-filters"
     >
       <div className="section-heading">
-        <p className="eyebrow">Narrowing a list</p>
         <h2 id="styleguide-filters-title">Filters</h2>
       </div>
       <p className="styleguide-intro">
@@ -1637,7 +1617,6 @@ function PageStatesSection() {
       id="styleguide-page-states"
     >
       <div className="section-heading">
-        <p className="eyebrow">Loading and failing</p>
         <h2 id="styleguide-page-states-title">Page states</h2>
       </div>
       <p className="styleguide-intro">
@@ -1685,7 +1664,6 @@ function PageStatesSection() {
         >
           <div className="route-state">
             <Surface variant="empty" className="route-state__panel">
-              <p className="route-state__kicker">Something went wrong</p>
               <h3>We could not load this page.</h3>
               <p>
                 This is usually temporary. Try again, and contact support if it
@@ -1709,7 +1687,6 @@ function PageStatesSection() {
         >
           <div className="route-state">
             <Surface variant="empty" className="route-state__panel">
-              <p className="route-state__kicker">404</p>
               <h3>We could not find that page.</h3>
               <p>
                 The link may be broken, or the event, team, or school may have
@@ -1750,7 +1727,6 @@ function DangerSection() {
       id="styleguide-danger"
     >
       <div className="section-heading">
-        <p className="eyebrow">Confirming</p>
         <h2 id="styleguide-danger-title">Danger zone and dialog</h2>
       </div>
       <p className="styleguide-intro">

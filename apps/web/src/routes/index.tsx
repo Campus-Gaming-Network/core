@@ -87,7 +87,6 @@ function HomePage() {
         />
         <section className="home-welcome" aria-labelledby="page-title">
           <div className="home-welcome__copy">
-            <p className="eyebrow">Campus Gaming Network</p>
             {viewer ? (
               <>
                 <h1 id="page-title">Welcome back, {firstName}</h1>
