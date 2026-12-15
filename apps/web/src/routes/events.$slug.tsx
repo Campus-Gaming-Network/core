@@ -126,13 +126,12 @@ export const Route = createFileRoute("/events/$slug")({
   loader: async ({ context, params }): Promise<EventRouteData> => {
     // Cookie forwarding, upstream validation, and private-event access checks
     // stay behind these server functions. The loader only consumes their safe
-    // serializable DTOs.
-    // The detail read deliberately runs last because it applies the stricter
-    // private cache policy required for unlock-sensitive event responses.
-    // Running these server functions concurrently lets their response-header
-    // side effects race in the development runtime.
-    const session = await getEventViewerSession();
-    const detail = await getEventDetail({ data: { slug: params.slug } });
+    // serializable DTOs. The reads run together: the stricter private cache
+    // policy sticks however they finish (setViewerResponseCache).
+    const [session, detail] = await Promise.all([
+      getEventViewerSession(),
+      getEventDetail({ data: { slug: params.slug } }),
+    ]);
 
     if (detail.status === "not_found") {
       throw notFound();
@@ -151,43 +150,37 @@ export const Route = createFileRoute("/events/$slug")({
     // result and never fails the page.
     const visible = isLockedEvent(detail.event) ? undefined : detail.event;
     const tournament = visible?.tournament;
-    // A tournament's entrants take the place of who's going, and an open
-    // team tournament needs the viewer's teams for its registration forms.
-    const entries = tournament
-      ? await getTournamentEntries({ data: { slug: params.slug } })
-      : undefined;
-    // A bracket exists only once the tournament has started.
-    const bracket =
-      tournament && bracketMayExist(tournament)
-        ? await getTournamentMatches({ data: { slug: params.slug } })
-        : undefined;
+    const slug = params.slug;
+    const [entries, bracket, registrationTeams, attendees, activity] =
+      await Promise.all([
+        // A tournament's entrants take the place of who's going, and an open
+        // team tournament needs the viewer's teams for its registration forms.
+        tournament ? getTournamentEntries({ data: { slug } }) : undefined,
+        // A bracket exists only once the tournament has started.
+        tournament && bracketMayExist(tournament)
+          ? getTournamentMatches({ data: { slug } })
+          : undefined,
+        session.authenticated &&
+        tournament?.entry_type === "team" &&
+        tournament.status === "registration_open" &&
+        !tournament.viewer_entry
+          ? getRegistrationTeams({ data: { slug } })
+          : undefined,
+        session.authenticated && visible && !tournament && !visible.cancelled_at
+          ? getEventAttendees({
+              data: { slug, response: "yes", limit: peoplePreviewSize },
+            })
+          : undefined,
+        // A log that cannot be read leaves the Updates section out.
+        visible
+          ? getEventActivity({
+              data: { slug, limit: eventUpdatesPreviewSize },
+            })
+          : undefined,
+      ]);
     const viewerMatch = tournament
       ? viewerBracketMatch(tournament, bracket)
       : undefined;
-    const registrationTeams =
-      session.authenticated &&
-      tournament?.entry_type === "team" &&
-      tournament.status === "registration_open" &&
-      !tournament.viewer_entry
-        ? await getRegistrationTeams({ data: { slug: params.slug } })
-        : undefined;
-    const attendees =
-      session.authenticated && visible && !tournament && !visible.cancelled_at
-        ? await getEventAttendees({
-            data: {
-              slug: params.slug,
-              response: "yes",
-              limit: peoplePreviewSize,
-            },
-          })
-        : undefined;
-    // The latest changes, read after the detail like the attendees. A log
-    // that cannot be read leaves the Updates section out.
-    const activity = isLockedEvent(detail.event)
-      ? undefined
-      : await getEventActivity({
-          data: { slug: params.slug, limit: eventUpdatesPreviewSize },
-        });
 
     return {
       event: detail.event,

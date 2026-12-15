@@ -3,6 +3,7 @@ import {
   getCookie,
   getRequest,
   getRequestHeaders,
+  getResponseHeader,
   setCookie,
   setResponseHeader,
 } from "@tanstack/react-start/server";
@@ -178,8 +179,12 @@ export function setPrivateNoStoreResponse(): void {
   setResponseHeader("cache-control", "private, no-store");
 }
 
+// A loader may run several reads at once, and each sets the cache policy as it
+// finishes. Once one read has marked the response private, a later read must
+// not loosen it, or the header would depend on which read finished last.
 export function setViewerResponseCache(hasSessionCookie: boolean): void {
   setResponseHeader("vary", "Cookie");
+  if (getResponseHeader("cache-control") === "private, no-store") return;
   setResponseHeader(
     "cache-control",
     hasSessionCookie
