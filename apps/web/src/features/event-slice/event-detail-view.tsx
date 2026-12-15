@@ -360,7 +360,6 @@ export function VisibleEventView({
             </div>
           </Surface>
 
-          {/* A cancelled event has no attendee list to show. */}
           {cancelled ? null : tournament ? (
             <EntrantsCard
               entries={entries ?? { status: "unavailable" }}

@@ -6,15 +6,10 @@ import type { NavigationViewer } from "../features/event-slice/contracts";
 import { Avatar } from "./avatar";
 
 /**
- * The signed-in header's account menu: the viewer's avatar and first name open
- * a disclosure with View profile, Your events, Your schools, Your teams,
- * Settings, and Log out. The server HTML already holds it
- * for a signed-in viewer.
- *
- * The panel is a disclosure of plain links and a native POST form, not an ARIA
- * menu, so it asks for no arrow-key handling: Tab walks through it. It closes
- * on Escape (returning focus to the trigger), on a pointer press or focus
- * outside it, on picking a link, and on any navigation.
+ * A disclosure of plain links and a native POST form, not an ARIA menu, so it
+ * asks for no arrow-key handling: Tab walks through it. It closes on Escape
+ * (returning focus to the trigger), on a pointer press or focus outside it, on
+ * picking a link, and on any navigation.
  */
 export function AccountMenu({
   viewer,

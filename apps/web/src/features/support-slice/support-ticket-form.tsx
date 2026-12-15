@@ -58,7 +58,6 @@ export function SupportTicketForm({
             : emptyErrors,
       });
       if (next.status === "success") {
-        // The ticket is sent: start the next one empty with a fresh key.
         form.reset();
         idempotency.rotate();
       }

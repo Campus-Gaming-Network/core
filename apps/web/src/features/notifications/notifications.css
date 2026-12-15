@@ -1,7 +1,4 @@
 @layer features {
-  /* The notifications page: one row per notice, newest first. An unread
-     notice says "New" in words and has a tinted border and background, so
-     its state never rests on color alone. */
   .inbox-page {
     display: grid;
     gap: var(--space-5);

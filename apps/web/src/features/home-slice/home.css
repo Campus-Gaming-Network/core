@@ -154,7 +154,6 @@
     background: var(--color-surface);
     text-decoration: none;
 
-    /* Each way in has its own color on a chip behind its icon. */
     svg {
       box-sizing: content-box;
       flex: none;

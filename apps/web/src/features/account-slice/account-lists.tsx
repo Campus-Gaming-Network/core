@@ -57,7 +57,6 @@ export function AccountEventSection({
   );
 }
 
-/** The viewer's events as rows, each linking to its event. */
 export function AccountEventList({
   events,
   variant,
