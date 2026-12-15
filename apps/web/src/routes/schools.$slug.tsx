@@ -197,9 +197,15 @@ function SchoolPage() {
           {website ? (
             <>
               {location ? " · " : null}
-              <a className="with-arrow" href={website}>
+              <a
+                className="with-arrow"
+                href={website}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
                 {new URL(website).hostname}
                 <ArrowUpRight aria-hidden="true" size={14} strokeWidth={2.25} />
+                <span className="visually-hidden"> (opens in a new tab)</span>
               </a>
             </>
           ) : null}
