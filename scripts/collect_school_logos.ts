@@ -71,9 +71,9 @@ type Logo = {
   sha256: string;
   download_url: string;
   retrieved_at: string;
-  /** The source file's facts, when the bundled copy was downscaled. */
   /** Copyrighted artwork kept on Wikipedia under its non-free content policy. */
   non_free?: true;
+  /** The source file's facts, when the bundled copy was downscaled. */
   resized_from?: {
     width: number;
     height: number;
