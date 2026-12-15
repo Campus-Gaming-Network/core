@@ -332,7 +332,7 @@ queue UI are tracked as `AC-003`, `AC-008`, and `AC-012` in
 - [x] **Forwarded-IP rate limits:** the BFF forwards an authenticated,
       normalized visitor address from Railway or Cloudflare, and the API keys
       limits by visitor, target, and account (`CGN-001` in
-      [17](./17-codebase-review-action-plan.md)). The limiter is still
+      [17](https://github.com/Campus-Gaming-Network/core/blob/next/docs/archive/17-codebase-review-action-plan.md)). The limiter is still
       process-local, so run one API instance until it is replaced.
 
 ## Completion gate

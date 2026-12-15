@@ -6,7 +6,7 @@ Quick re-entry point for Campus Gaming Network. Read this first after time away;
 the detailed product and engineering context remains in the other documents in
 this folder.
 
-**Last updated:** 2026-10-29
+**Last updated:** 2026-12-14
 
 ## Where we are
 
@@ -34,8 +34,8 @@ Make the events-and-teams product polished and reliable enough for real users,
 and build out clubs ([05 — Roadmap, Phase 6a](./05-roadmap.md#phase-6a--clubs)).
 Production deployment will be revisited later.
 
-Every item in [17 — Codebase review action plan](./17-codebase-review-action-plan.md)
-is done. Engineering work comes from the open
+Every item in the [codebase review action plan](https://github.com/Campus-Gaming-Network/core/blob/next/docs/archive/17-codebase-review-action-plan.md) is done, and the plan
+is archived. Engineering work comes from the open
 [GitHub Issues](https://github.com/Campus-Gaming-Network/core/issues).
 
 ## Next tasks
@@ -72,7 +72,7 @@ Admin Console work continues under
 ## Recently completed
 
 Completed work is recorded where it is tracked instead of being repeated here:
-review items in [17 — Codebase review action plan](./17-codebase-review-action-plan.md),
+review items in the archived [codebase review action plan](https://github.com/Campus-Gaming-Network/core/blob/next/docs/archive/17-codebase-review-action-plan.md),
 Admin Console tickets in [20 — Admin Console v1 engineering plan](./20-admin-console-v1-engineering-plan.md),
 and features and launch gates in [10 — Delivery status](./10-delivery-status.md).
 `git log` has the full change history.
@@ -93,4 +93,3 @@ and features and launch gates in [10 — Delivery status](./10-delivery-status.m
 - [13 — Deployment plan](./13-deployment-plan.md) — launch setup and smoke test
 - [08 — Open questions](./08-open-questions.md) — unresolved decisions
 - [16 — Legal and data-lifecycle plan](./16-legal-and-data-lifecycle-plan.md) — legal blockers, retention targets, and pre-launch lifecycle checklist
-- [17 — Codebase review action plan](./17-codebase-review-action-plan.md) — prioritized review findings, acceptance criteria, and work order

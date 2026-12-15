@@ -8,36 +8,36 @@ These docs are the source of truth for product intent, domain rules, architectur
 
 ## Reading order
 
-| Doc                                                                                 | Purpose                                                                                                                  |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| [00 — Current state](./00-current-state.md)                                         | Quick re-entry point: where we are, what is next, and what is blocked                                                    |
-| [01 — Product](./01-product.md)                                                     | Vision, principles, personas, feature inventory, launch scope                                                            |
-| [02 — Domain model](./02-domain-model.md)                                           | Entities, relationships, and business rules                                                                              |
-| [03 — Database](./03-database.md)                                                   | Schema conventions, tables, soft deletes, audit/system logs                                                              |
-| [04 — API](./04-api.md)                                                             | BFF pattern, Go services, endpoint surface                                                                               |
-| [05 — Roadmap](./05-roadmap.md)                                                     | Phased delivery from first release → production → later                                                                  |
-| [06 — Architecture](./06-architecture.md)                                           | Stack, hosting, Docker, observability, security                                                                          |
-| [07 — Permissions](./07-permissions.md)                                             | Roles, ACLs, impersonation, and the Admin Console                                                                        |
-| [08 — Open questions](./08-open-questions.md)                                       | Unresolved product/tech decisions                                                                                        |
-| [09 — School data](./09-school-data.md)                                             | One-time College Scorecard seed; the Admin Console owns the catalog after it                                             |
-| [10 — Delivery status](./10-delivery-status.md)                                     | Status tracker and remaining Now/Next/Later work                                                                         |
-| [11 — Implementation decisions](./11-implementation-decisions.md)                   | Concrete engineering choices for Phase 0 and early implementation work                                                   |
-| [13 — Railway deployment guide](./13-deployment-plan.md)                            | Step-by-step Railway, PostgreSQL, Resend, Cloudflare, backup, launch, and rollback runbook                               |
-| [14 — Architecture diagrams](./14-architecture-diagrams.md)                         | Mermaid overviews of the frontend, backend, and complete system                                                          |
-| [16 — Legal and data-lifecycle plan](./16-legal-and-data-lifecycle-plan.md)         | Pre-launch policy blockers, retention targets, account deletion, and operations follow-up                                |
-| [17 — Codebase review action plan](./17-codebase-review-action-plan.md)             | Prioritized engineering backlog from the 2026-09-05 architecture, correctness, reliability, and product-readiness review |
-| [20 — Admin Console v1 engineering plan](./20-admin-console-v1-engineering-plan.md) | Security architecture, implementation tickets, release gates, and rollout plan for the separate privileged surface       |
-| [21 — Admin Console security test plan](./21-admin-console-security-test-plan.md)   | Threat-driven automated and staging test matrix required before the Admin Console can ship                               |
-| [22 — Admin Console access runbook](./22-admin-console-access-runbook.md)           | Cloudflare Access, first-admin bootstrap, recovery, revocation, and emergency-disable procedures                         |
-| [23 — Admin Console operations runbook](./23-admin-console-operations-runbook.md)   | Alerts and dashboard queries, containment, secret rotation, restore, incident response, and the drill log                |
-| [24 — Admin Console security review](./24-admin-console-security-review.md)         | The AC-014 review record: findings, decisions on open items, dependency and secret review, and what is still owed        |
-| [25 — Web design implementation plan](./25-web-design-implementation-plan.md)       | Approved visual direction, reusable component inventory, route/state mapping, and phased web delivery plan               |
-| [26 — Frontend onboarding](./26-frontend-onboarding.md)                             | How web data flows, page and form patterns, security, and where to start on a new page                                   |
-| [27 — Backend onboarding](./27-backend-onboarding.md)                               | How a Go API request flows, errors, permissions, migrations, and where to start on a new endpoint                        |
-| [Go style](./go-style.md)                                                           | Go conventions for the API                                                                                               |
+| Doc                                                                                 | Purpose                                                                                                            |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [00 — Current state](./00-current-state.md)                                         | Quick re-entry point: where we are, what is next, and what is blocked                                              |
+| [01 — Product](./01-product.md)                                                     | Vision, principles, personas, feature inventory, launch scope                                                      |
+| [02 — Domain model](./02-domain-model.md)                                           | Entities, relationships, and business rules                                                                        |
+| [03 — Database](./03-database.md)                                                   | Schema conventions, tables, soft deletes, audit/system logs                                                        |
+| [04 — API](./04-api.md)                                                             | BFF pattern, Go services, endpoint surface                                                                         |
+| [05 — Roadmap](./05-roadmap.md)                                                     | Phased delivery from first release → production → later                                                            |
+| [06 — Architecture](./06-architecture.md)                                           | Stack, hosting, Docker, observability, security                                                                    |
+| [07 — Permissions](./07-permissions.md)                                             | Roles, ACLs, impersonation, and the Admin Console                                                                  |
+| [08 — Open questions](./08-open-questions.md)                                       | Unresolved product/tech decisions                                                                                  |
+| [09 — School data](./09-school-data.md)                                             | One-time College Scorecard seed; the Admin Console owns the catalog after it                                       |
+| [10 — Delivery status](./10-delivery-status.md)                                     | Status tracker and remaining Now/Next/Later work                                                                   |
+| [11 — Implementation decisions](./11-implementation-decisions.md)                   | Concrete engineering choices for Phase 0 and early implementation work                                             |
+| [13 — Railway deployment guide](./13-deployment-plan.md)                            | Step-by-step Railway, PostgreSQL, Resend, Cloudflare, backup, launch, and rollback runbook                         |
+| [14 — Architecture diagrams](./14-architecture-diagrams.md)                         | Mermaid overviews of the frontend, backend, and complete system                                                    |
+| [16 — Legal and data-lifecycle plan](./16-legal-and-data-lifecycle-plan.md)         | Pre-launch policy blockers, retention targets, account deletion, and operations follow-up                          |
+| [20 — Admin Console v1 engineering plan](./20-admin-console-v1-engineering-plan.md) | Security architecture, implementation tickets, release gates, and rollout plan for the separate privileged surface |
+| [21 — Admin Console security test plan](./21-admin-console-security-test-plan.md)   | Threat-driven automated and staging test matrix required before the Admin Console can ship                         |
+| [22 — Admin Console access runbook](./22-admin-console-access-runbook.md)           | Cloudflare Access, first-admin bootstrap, recovery, revocation, and emergency-disable procedures                   |
+| [23 — Admin Console operations runbook](./23-admin-console-operations-runbook.md)   | Alerts and dashboard queries, containment, secret rotation, restore, incident response, and the drill log          |
+| [24 — Admin Console security review](./24-admin-console-security-review.md)         | The AC-014 review record: findings, decisions on open items, dependency and secret review, and what is still owed  |
+| [25 — Web design implementation plan](./25-web-design-implementation-plan.md)       | Approved visual direction, reusable component inventory, route/state mapping, and phased web delivery plan         |
+| [26 — Frontend onboarding](./26-frontend-onboarding.md)                             | How web data flows, page and form patterns, security, and where to start on a new page                             |
+| [27 — Backend onboarding](./27-backend-onboarding.md)                               | How a Go API request flows, errors, permissions, migrations, and where to start on a new endpoint                  |
+| [Go style](./go-style.md)                                                           | Go conventions for the API                                                                                         |
 
-Completed plans and evidence records (the Phase 1 plan, Pass v0 checklist, and
-TanStack Start migration records) are kept in [`archive/`](../docs/archive/) for
+Completed plans and evidence records (the Phase 1 plan, Pass v0 checklist,
+TanStack Start migration records, and the 2026-09-05 codebase review action
+plan) are kept in [`archive/`](../docs/archive/) for
 history only.
 
 ## Sources of truth
@@ -55,7 +55,6 @@ restating the fact, so a change needs one edit.
 | Roles and permissions                           | [07 — Permissions](./07-permissions.md)                                                             |
 | Engineering decisions and cross-cutting rules   | [11 — Implementation decisions](./11-implementation-decisions.md)                                   |
 | Feature and launch-gate checklist               | [10 — Delivery status](./10-delivery-status.md)                                                     |
-| Review backlog items and their status           | [17 — Codebase review action plan](./17-codebase-review-action-plan.md)                             |
 | Admin Console tickets and their status          | [20 — Admin Console v1 engineering plan](./20-admin-console-v1-engineering-plan.md)                 |
 | Current milestone, next tasks, and blockers     | [00 — Current state](./00-current-state.md)                                                         |
 | Toolchain versions                              | `apps/api/go.mod`, `.node-version`, `packageManager` in `package.json`, and each app's `Dockerfile` |
@@ -103,7 +102,7 @@ would add a second description of each endpoint to maintain.
 - **US launch only** — international schools are out of scope at launch.
 - **Not yet scheduled** — on-site payments, waitlists, invite links, feature flags, near-you, custom event banners. Admin Console v1 is in progress and release-gated: it runs on staging and is not deployed to production.
 - **Events ≠ tournaments** — events are things you attend; tournaments are competitions you enter. A tournament (specified in [01](./01-product.md#tournaments); single elimination is built, other formats are planned) is attached to one tournament-type event and shows on its page; the type alone is a label for browse.
-- **Clubs ≠ teams** — clubs belong to schools and are being built ([05 — Phase 6a](./05-roadmap.md#phase-6a--clubs)): club pages, a clubs directory, and Admin Console club management exist; claims and joining come next. Teams are supported now (public pages; password to join).
+- **Clubs ≠ teams** — clubs belong to schools ([05 — Phase 6a](./05-roadmap.md#phase-6a--clubs)): club pages, a clubs directory, claims, owners and editors, joining, and Admin Console club management exist; seeding clubs from the research list and recruiting posts remain. Teams are supported now (public pages; password to join).
 - **Event visibility** — `public` · `unlisted` · `private` (blurred/gated + password modal).
 - **RSVP vs interested** — RSVP = yes/no/maybe; interested = favorite (separate).
 - **Capacity** — optional; counts **RSVP yes only**; full blocks new yes; no waitlist yet.

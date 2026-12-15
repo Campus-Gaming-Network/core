@@ -133,7 +133,10 @@ export default defineConfig({
     siteTitle: "CGN Docs",
     nav: [
       { text: "Current state", link: "/current-state" },
-      { text: "Action plan", link: "/codebase-review-action-plan" },
+      {
+        text: "Open issues",
+        link: "https://github.com/Campus-Gaming-Network/core/issues",
+      },
       { text: "Open product", link: "http://localhost:3000" },
     ],
     sidebar,
