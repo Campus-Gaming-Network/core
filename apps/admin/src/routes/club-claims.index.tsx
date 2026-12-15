@@ -85,7 +85,6 @@ function ClubClaimsPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Moderation</p>
           <h1>Club claims</h1>
           <p>
             Officers asking to manage a listed club, or to add one that is not

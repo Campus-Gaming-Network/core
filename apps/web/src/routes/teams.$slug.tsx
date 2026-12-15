@@ -759,7 +759,7 @@ function TeamPending() {
 function TeamError() {
   return (
     <RouteErrorView
-      eyebrow="Team unavailable"
+      title="Team unavailable"
       heading="We could not load this team."
     />
   );

@@ -42,7 +42,7 @@ export const Route = createFileRoute("/clubs/$slug_/claim")({
   pendingComponent: () => <RoutePending message="Loading claim form…" />,
   errorComponent: () => (
     <RouteErrorView
-      eyebrow="Claim unavailable"
+      title="Claim unavailable"
       heading="We could not load the claim form."
     />
   ),

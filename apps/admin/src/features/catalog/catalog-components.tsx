@@ -862,7 +862,6 @@ export function CatalogAuditPanel({
     <section className="detail-panel" aria-labelledby="audit-heading">
       <div className="panel-heading">
         <div>
-          <p className="eyebrow">History</p>
           <h2 id="audit-heading">Audit trail</h2>
         </div>
       </div>

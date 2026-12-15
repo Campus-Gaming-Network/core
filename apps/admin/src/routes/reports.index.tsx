@@ -87,7 +87,6 @@ function ReportsPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Moderation</p>
           <h1>Reports</h1>
           <p>
             Reports users have filed about events and other users. Open one to

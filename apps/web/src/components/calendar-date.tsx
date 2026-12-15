@@ -9,7 +9,9 @@ import { eventWeekday } from "../features/event-slice/presentation";
  * `relativeDay`, an event starting today or tomorrow shows "Today" or
  * "Tomorrow" in place of the weekday, highlighted, from the server HTML on.
  * `inProgress` marks an event that is happening now: "Now", in green, from
- * the first render, since the API says so.
+ * the first render, since the API says so. `tone` is the host school's tone
+ * (`schoolTone`), which tints the tile in event lists so neighboring rows
+ * from different schools look different.
  */
 export function CalendarDate({
   decorative = false,
@@ -18,6 +20,7 @@ export function CalendarDate({
   size = "default",
   startsAt,
   timezone,
+  tone,
 }: {
   decorative?: boolean;
   inProgress?: boolean;
@@ -25,6 +28,7 @@ export function CalendarDate({
   size?: "default" | "large";
   startsAt: string;
   timezone: string;
+  tone?: number;
 }) {
   const soon = useEventRelativeDay({ starts_at: startsAt, timezone });
   const relative = inProgress ? "Now" : relativeDay ? soon : undefined;
@@ -50,6 +54,7 @@ export function CalendarDate({
       ]
         .filter(Boolean)
         .join(" ")}
+      data-school-tone={tone}
       dateTime={startsAt}
     >
       <span className="calendar-date__month">{month}</span>

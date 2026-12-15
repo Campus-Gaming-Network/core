@@ -462,16 +462,9 @@
       @apply mt-2 mb-0;
     }
 
-    p:not(.eyebrow) {
+    p {
       @apply mt-2 mb-0 max-w-3xl text-admin-muted;
     }
-  }
-
-  .eyebrow {
-    @apply m-0 font-normal text-admin-subtle uppercase;
-    font-size: 12px;
-    line-height: 1;
-    letter-spacing: 1px;
   }
 
   .count-badge,
@@ -954,7 +947,7 @@
       letter-spacing: -0.01em;
     }
 
-    p:not(.eyebrow) {
+    p {
       @apply m-0 max-w-xl text-admin-muted;
     }
 

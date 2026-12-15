@@ -860,22 +860,9 @@
     }
   }
 
-  .page-heading .eyebrow + h1 {
-    margin-top: var(--space-1);
-  }
-
   .page-heading .actions,
   .directory-heading .actions {
     margin: 0;
-  }
-
-  .eyebrow {
-    margin: 0;
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
 
   .lede {
@@ -896,10 +883,6 @@
     h2 {
       margin: 0;
       font-size: var(--text-lg);
-    }
-
-    .eyebrow {
-      flex-basis: 100%;
     }
 
     > a {
@@ -1368,6 +1351,43 @@
     border-color: var(--color-mint-edge);
     color: var(--color-mint-text);
     background: var(--color-mint);
+  }
+
+  /* Tinted facts keep the plain tag's sentence case, so a color never turns
+     a fact into a status. The pairs are the school monogram tones below. */
+  .tag--tint-blue {
+    color: #12326b;
+    background: #e4ecf8;
+  }
+
+  .tag--tint-teal {
+    color: #0b5c63;
+    background: #dff0f0;
+  }
+
+  .tag--tint-slate {
+    color: #3a4a5c;
+    background: #e7ebf0;
+  }
+
+  .tag--tint-plum {
+    color: #5b2a6e;
+    background: #efe4f3;
+  }
+
+  .tag--tint-rose {
+    color: #86266f;
+    background: #f6e3f1;
+  }
+
+  .tag--tint-indigo {
+    color: #3b3f99;
+    background: #e6e7f7;
+  }
+
+  .tag--tint-brown {
+    color: #6b3f1d;
+    background: #f2e8de;
   }
 
   .tag-list {

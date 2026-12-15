@@ -213,7 +213,7 @@ function InboxPending() {
 function InboxError() {
   return (
     <RouteErrorView
-      eyebrow="Notifications unavailable"
+      title="Notifications unavailable"
       heading="We could not load your notifications."
       description="Please try again in a moment."
       showNavigation={false}

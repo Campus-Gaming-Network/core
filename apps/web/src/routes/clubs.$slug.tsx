@@ -405,7 +405,7 @@ function ClubPending() {
 function ClubError() {
   return (
     <RouteErrorView
-      eyebrow="Club unavailable"
+      title="Club unavailable"
       heading="We could not load this club."
     />
   );

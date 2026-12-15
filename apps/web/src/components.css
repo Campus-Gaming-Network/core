@@ -190,6 +190,16 @@
     line-height: 1;
   }
 
+  /* In event lists the tile takes its host school's tone, the same pale
+     tones a school's monogram uses, so it never reads as a status. */
+  .calendar-date[data-school-tone] {
+    background: var(--school-tone);
+
+    .calendar-date__month {
+      color: var(--school-tone-text);
+    }
+  }
+
   .calendar-date__month {
     color: var(--color-muted);
     font-size: 0.6875rem;
@@ -1251,15 +1261,6 @@
     p {
       max-width: var(--measure-width);
     }
-  }
-
-  .route-state__kicker {
-    margin: 0 0 var(--space-2);
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 
   .route-state__panel .actions {

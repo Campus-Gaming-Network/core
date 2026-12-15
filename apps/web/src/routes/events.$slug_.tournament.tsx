@@ -104,7 +104,7 @@ export const Route = createFileRoute("/events/$slug_/tournament")({
   ),
   errorComponent: () => (
     <RouteErrorView
-      eyebrow="Tournament settings unavailable"
+      title="Tournament settings unavailable"
       heading="We could not load this tournament's settings."
       description="Please try again in a moment."
       showNavigation={false}

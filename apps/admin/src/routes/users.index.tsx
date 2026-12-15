@@ -77,7 +77,6 @@ function UsersPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Accounts</p>
           <h1>Users</h1>
           <p>
             Find an account by the start of its email or name, then open it to

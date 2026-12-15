@@ -52,7 +52,6 @@ function ClubDetailPage() {
           <Link className="back-link" to="/clubs">
             ← Clubs
           </Link>
-          <p className="eyebrow">Club</p>
           <h1>{club.name}</h1>
           <CopyIdButton entity="club" id={club.id} />
         </div>
@@ -64,7 +63,6 @@ function ClubDetailPage() {
       <section className="detail-panel" aria-labelledby="club-facts">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">Current record</p>
             <h2 id="club-facts">Club information</h2>
           </div>
         </div>
@@ -119,7 +117,6 @@ function ClubDetailPage() {
           <section className="detail-panel" aria-labelledby="club-edit">
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">Public profile</p>
                 <h2 id="club-edit">Club details</h2>
               </div>
             </div>
@@ -132,7 +129,6 @@ function ClubDetailPage() {
           <section className="detail-panel" aria-labelledby="club-links">
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">Public profile</p>
                 <h2 id="club-links">Links</h2>
               </div>
             </div>
@@ -142,7 +138,6 @@ function ClubDetailPage() {
           <section className="detail-panel" aria-labelledby="club-people">
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">Joined on CGN</p>
                 <h2 id="club-people">People</h2>
               </div>
             </div>
@@ -178,7 +173,6 @@ function ClubDetailPage() {
           <section className="detail-panel" aria-labelledby="club-actions">
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">Lifecycle</p>
                 <h2 id="club-actions">Actions</h2>
               </div>
             </div>

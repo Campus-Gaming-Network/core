@@ -88,7 +88,6 @@ function SupportTicketsPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Operations</p>
           <h1>Support tickets</h1>
           <p>
             Account and product requests from users. Open one to read the

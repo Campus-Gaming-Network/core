@@ -48,14 +48,12 @@ export function PageHeading({
 export function PageIntro({
   actions,
   children,
-  eyebrow,
   lede,
   title,
   variant = "page",
 }: {
   actions?: ReactNode;
   children?: ReactNode;
-  eyebrow?: ReactNode;
   lede?: ReactNode;
   title: ReactNode;
   variant?: "page" | "directory";
@@ -65,7 +63,6 @@ export function PageIntro({
       className={variant === "page" ? "page-heading" : "directory-heading"}
     >
       <div>
-        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
         <h1>{title}</h1>
         {lede ? <p className="lede">{lede}</p> : null}
         {children}

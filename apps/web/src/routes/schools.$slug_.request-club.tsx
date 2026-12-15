@@ -42,7 +42,7 @@ export const Route = createFileRoute("/schools/$slug_/request-club")({
   pendingComponent: () => <RoutePending message="Loading request form…" />,
   errorComponent: () => (
     <RouteErrorView
-      eyebrow="Request unavailable"
+      title="Request unavailable"
       heading="We could not load the request form."
     />
   ),

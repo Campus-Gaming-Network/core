@@ -69,7 +69,6 @@ function SchoolsPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Catalog</p>
           <h1>Schools</h1>
           <p>
             Search every school, including inactive and deleted records. The

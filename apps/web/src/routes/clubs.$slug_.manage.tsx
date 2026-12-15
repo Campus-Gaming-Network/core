@@ -67,7 +67,7 @@ export const Route = createFileRoute("/clubs/$slug_/manage")({
   pendingComponent: () => <RoutePending message="Loading club…" />,
   errorComponent: () => (
     <RouteErrorView
-      eyebrow="Club unavailable"
+      title="Club unavailable"
       heading="We could not load this club's settings."
     />
   ),

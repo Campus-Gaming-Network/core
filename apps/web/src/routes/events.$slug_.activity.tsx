@@ -85,7 +85,7 @@ export const Route = createFileRoute("/events/$slug_/activity")({
   pendingComponent: () => <RoutePending message="Loading updates…" />,
   errorComponent: () => (
     <RouteErrorView
-      eyebrow="Updates unavailable"
+      title="Updates unavailable"
       heading="We could not load this event's updates."
       description="Please try again in a moment."
       showNavigation={false}

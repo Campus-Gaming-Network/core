@@ -310,7 +310,7 @@ function NewTeamPending() {
 function NewTeamError() {
   return (
     <RouteErrorView
-      eyebrow="Team creation unavailable"
+      title="Team creation unavailable"
       heading="We could not load the team form."
     />
   );

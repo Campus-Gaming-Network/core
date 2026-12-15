@@ -50,7 +50,6 @@ function NewClubPage() {
               ← Clubs
             </Link>
           )}
-          <p className="eyebrow">Catalog</p>
           <h1>New club</h1>
           <p>
             {school

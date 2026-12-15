@@ -77,7 +77,6 @@ function ClubsPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Catalog</p>
           <h1>Clubs</h1>
           <p>
             Search every club, including hidden ones. New clubs start from a

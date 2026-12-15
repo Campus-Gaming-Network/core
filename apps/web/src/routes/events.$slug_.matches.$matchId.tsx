@@ -72,7 +72,7 @@ export const Route = createFileRoute("/events/$slug_/matches/$matchId")({
   pendingComponent: () => <RoutePending message="Loading the match…" />,
   errorComponent: () => (
     <RouteErrorView
-      eyebrow="Match unavailable"
+      title="Match unavailable"
       heading="We could not load this match."
       description="Please try again in a moment."
       showNavigation={false}

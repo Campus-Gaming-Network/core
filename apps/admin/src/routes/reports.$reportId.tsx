@@ -52,10 +52,10 @@ function ReportDetailPage() {
           <Link className="back-link" to="/reports">
             ← Reports
           </Link>
-          <p className="eyebrow">
+          <h1>{report.target_name ?? `Unknown ${report.target_type}`}</h1>
+          <p>
             {report.target_type === "event" ? "Event report" : "User report"}
           </p>
-          <h1>{report.target_name ?? `Unknown ${report.target_type}`}</h1>
           <CopyIdButton entity="report" id={report.id} />
         </div>
         <QueueStatusBadge status={report.status} />
@@ -66,7 +66,6 @@ function ReportDetailPage() {
       <section className="detail-panel" aria-labelledby="report-heading">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">Submitted report</p>
             <h2 id="report-heading">Report information</h2>
           </div>
         </div>

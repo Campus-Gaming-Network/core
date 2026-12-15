@@ -694,7 +694,7 @@ function EventsPending() {
 function EventsError() {
   return (
     <RouteErrorView
-      eyebrow="Events unavailable"
+      title="Events unavailable"
       heading="We could not load events."
       description="Please try again in a moment."
       showNavigation={false}

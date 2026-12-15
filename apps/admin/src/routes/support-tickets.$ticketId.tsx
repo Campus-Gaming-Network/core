@@ -50,7 +50,6 @@ function SupportTicketDetailPage() {
           <Link className="back-link" to="/support-tickets">
             ← Support tickets
           </Link>
-          <p className="eyebrow">Support ticket</p>
           <h1>{ticket.subject}</h1>
           <CopyIdButton entity="support ticket" id={ticket.id} />
         </div>
@@ -62,7 +61,6 @@ function SupportTicketDetailPage() {
       <section className="detail-panel" aria-labelledby="ticket-heading">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">Submitted request</p>
             <h2 id="ticket-heading">Contact and message</h2>
           </div>
         </div>

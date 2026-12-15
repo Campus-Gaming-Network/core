@@ -107,7 +107,6 @@ function UserDetailPage() {
           <Link className="back-link" to="/users">
             ← Users
           </Link>
-          <p className="eyebrow">Account</p>
           <h1>{user.name}</h1>
           <CopyIdButton entity="user" id={user.id} />
         </div>
@@ -119,7 +118,6 @@ function UserDetailPage() {
       <section className="detail-panel" aria-labelledby="user-facts">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">Current account</p>
             <h2 id="user-facts">Account summary</h2>
           </div>
         </div>
@@ -163,7 +161,6 @@ function UserDetailPage() {
         <section className="detail-panel" aria-labelledby="related-queues">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Related activity</p>
               <h2 id="related-queues">Queues for this user</h2>
             </div>
           </div>
@@ -195,7 +192,6 @@ function UserDetailPage() {
         <section className="detail-panel" aria-labelledby="reports-against">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Moderation</p>
               <h2 id="reports-against">Reports against this user</h2>
             </div>
             <span className="count-badge">{reports.length}</span>
@@ -220,7 +216,6 @@ function UserDetailPage() {
         <section className="detail-panel" aria-labelledby="user-actions">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Actions</p>
               <h2 id="user-actions">Account actions</h2>
             </div>
           </div>

@@ -3,6 +3,7 @@ import { Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { ButtonLink } from "../../components/button-link";
 import { CalendarDate } from "../../components/calendar-date";
+import { schoolTone } from "../../components/school-identity";
 import {
   DirectoryRow,
   directoryRowClassName,
@@ -82,6 +83,7 @@ export function AccountEventList({
                 relativeDay
                 startsAt={event.starts_at}
                 timezone={event.timezone}
+                tone={schoolTone(event.host_school.slug)}
               />
             }
             media={<EventGameThumb decorative games={event.games} />}
