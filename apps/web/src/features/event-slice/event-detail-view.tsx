@@ -1,0 +1,715 @@
+import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { ArrowRight, Check, Flag, Lock, Mail, Star } from "lucide-react";
+import { type FormEvent, useRef, useState } from "react";
+import { BreadcrumbLink, Breadcrumbs } from "../../components/breadcrumbs";
+import { ButtonLink } from "../../components/button-link";
+import { Callout } from "../../components/callout";
+import { DetailHero } from "../../components/detail-hero";
+import { ConfirmDialog } from "../../components/confirm-dialog";
+import {
+  FormErrorSummary,
+  useEnhancedMutation,
+} from "../../components/enhanced-mutation";
+import { FormField } from "../../components/form-field";
+import { PasswordInput } from "../../components/password-input";
+import { useIdempotencyKey } from "../../components/idempotency-key";
+import { PageNoticeView } from "../../components/page-notice-view";
+import { Person } from "../../components/person";
+import { StatusLabel } from "../../components/status-label";
+import {
+  cancelEvent,
+  reportEvent,
+  setEventInterest,
+  unlockEvent,
+} from "./event.functions";
+import { useRenderedAt } from "./event-relative-day";
+import type { EventDTO } from "./contracts";
+import {
+  eventDetailNotices,
+  eventEndTime,
+  eventLifecycleLabel,
+  eventTypeLabels,
+  eventVisibilityLabel,
+  type EventDetailNotice,
+} from "./presentation";
+import { EventSummary } from "./event-summary";
+import {
+  peoplePreviewSize,
+  type PeopleListResult,
+} from "../people-slice/contracts";
+import { PeoplePreview, PeopleSignedOut } from "../people-slice/people-views";
+import { verificationDetail } from "../people-slice/presentation";
+import { schoolMonogram, schoolTone } from "../../components/school-identity";
+import { formString } from "../../components/form-string";
+import { EventActivityList } from "../event-activity/activity-list";
+import { type EventActivityEntry } from "../event-activity/contracts";
+import { Button } from "../../components/button";
+import { RSVPControl } from "../../components/rsvp-control";
+import { Surface } from "../../components/surface";
+import {
+  EntrantsCard,
+  RegistrationPanel,
+  RequestsCard,
+} from "../tournament-registration/registration-panel";
+import {
+  type RegistrationTeamDTO,
+  type TournamentEntriesResult,
+  type TournamentListResult,
+  type TournamentNotice,
+} from "../tournament-registration/contracts";
+import {
+  TournamentTabs,
+  ViewerMatchCard,
+} from "../tournament-bracket/bracket-views";
+import type { ViewerMatch } from "../tournament-bracket/viewer-match";
+
+export function LockedEventView({
+  slug,
+  authenticated,
+  notice,
+}: {
+  slug: string;
+  authenticated: boolean;
+  notice?: EventDetailNotice;
+}) {
+  return (
+    <main className="prose">
+      <DetailHero tile={<Lock size={36} strokeWidth={2} />}>
+        <h1>This event is private.</h1>
+        <p className="detail-hero__meta">
+          Enter the password the organizer shared with you to see the details.
+        </p>
+      </DetailHero>
+      <Callout icon="lock">
+        Nothing private is sent to the browser until the password checks out.
+      </Callout>
+      <PageNoticeView
+        notice={notice ? eventDetailNotices[notice] : undefined}
+      />
+      <UnlockEventForm slug={slug} />
+      <div className="actions">
+        <ButtonLink variant="secondary" to="/events">
+          Browse public events
+        </ButtonLink>
+        {authenticated ? null : (
+          <ButtonLink
+            variant="primary"
+            to="/login"
+            search={{ next: `/events/${slug}` }}
+          >
+            Log in
+          </ButtonLink>
+        )}
+      </div>
+    </main>
+  );
+}
+
+export function VisibleEventView({
+  attendees,
+  entries,
+  updates,
+  event,
+  authenticated,
+  hasBracket,
+  hasSchedule,
+  idempotencyKey,
+  notice,
+  publicOrigin,
+  registrationTeams,
+  tournamentNotice,
+  viewerMatch,
+}: {
+  attendees?: PeopleListResult;
+  entries?: TournamentEntriesResult;
+  updates: EventActivityEntry[];
+  event: EventDTO;
+  authenticated: boolean;
+  hasBracket: boolean;
+  hasSchedule: boolean;
+  idempotencyKey: string;
+  notice?: EventDetailNotice;
+  publicOrigin: string;
+  registrationTeams?: TournamentListResult<RegistrationTeamDTO>;
+  tournamentNotice?: TournamentNotice;
+  viewerMatch?: ViewerMatch;
+}) {
+  const renderedAt = useRenderedAt();
+  const organizer = event.organizers?.[0];
+  const cancelled = Boolean(event.cancelled_at);
+  // Registration replaces RSVP on an event with a tournament.
+  const tournament = event.tournament;
+  // An event that has ended can no longer be changed, except that a
+  // tournament in progress can still be completed in its settings.
+  const canManage =
+    event.viewer_can_edit &&
+    (event.lifecycle !== "ended" || tournament?.status === "in_progress");
+  const status = cancelled ? (
+    <StatusLabel tone="danger">Cancelled</StatusLabel>
+  ) : event.lifecycle === "ended" || event.lifecycle === "full" ? (
+    <StatusLabel status={event.lifecycle}>
+      {eventLifecycleLabel(event.lifecycle)}
+    </StatusLabel>
+  ) : null;
+
+  // The first game stands for the games, as on the event's row.
+  const leadGame = event.games[0];
+  const leadCoverURL = leadGame?.has_cover
+    ? `/api/games/${encodeURIComponent(leadGame.slug)}/cover`
+    : undefined;
+
+  return (
+    <main className="event-page">
+      <DetailHero
+        breadcrumbs={
+          <Breadcrumbs current={event.title}>
+            <BreadcrumbLink to="/events">Events</BreadcrumbLink>
+          </Breadcrumbs>
+        }
+        actions={
+          canManage ? (
+            <>
+              {event.lifecycle === "ended" ? null : (
+                <ButtonLink
+                  variant="secondary"
+                  to="/events/$slug/edit"
+                  params={{ slug: event.slug }}
+                >
+                  Edit event
+                </ButtonLink>
+              )}
+              {event.event_type === "tournament" || tournament ? (
+                <ButtonLink
+                  variant="secondary"
+                  to="/events/$slug/tournament"
+                  params={{ slug: event.slug }}
+                >
+                  {tournament ? "Tournament settings" : "Set up tournament"}
+                </ButtonLink>
+              ) : null}
+            </>
+          ) : undefined
+        }
+        coverURL={leadCoverURL}
+        logoURL={event.host_school.logo_url}
+        tile={schoolMonogram(event.host_school.name)}
+        tone={schoolTone(event.host_school.slug)}
+      >
+        {/* A running event says so as loudly as the green "Now" band on its
+            directory tile. */}
+        {event.lifecycle === "happening_now" && !cancelled ? (
+          <p className="event-now">
+            <span className="event-now__label">Happening now</span>
+            <span className="event-now__until">
+              Until {eventEndTime(event)}
+            </span>
+          </p>
+        ) : null}
+        {status || event.visibility !== "public" ? (
+          <div className="tag-list">
+            {status}
+            {event.visibility === "public" ? null : (
+              <StatusLabel>
+                {eventVisibilityLabel(event.visibility)}
+              </StatusLabel>
+            )}
+          </div>
+        ) : null}
+        <h1>{event.title}</h1>
+        {/* A team or club hosts; a person only organizes. The school is where
+            the event belongs, never its host, since a student's own event is
+            not run by their school. */}
+        <p className="detail-hero__meta">
+          {event.event_type && event.event_type !== "other"
+            ? `${eventTypeLabels[event.event_type]} · `
+            : null}
+          {event.host_team ? (
+            <>
+              Hosted by{" "}
+              <Link to="/teams/$slug" params={{ slug: event.host_team.slug }}>
+                {event.host_team.name}
+              </Link>
+              {" · "}
+            </>
+          ) : event.host_club ? (
+            <>
+              Hosted by{" "}
+              <Link to="/clubs/$slug" params={{ slug: event.host_club.slug }}>
+                {event.host_club.name}
+              </Link>
+              {" · "}
+            </>
+          ) : organizer ? (
+            <>
+              Organized by{" "}
+              <Link to="/users/$id" params={{ id: organizer.public_id }}>
+                {organizer.name}
+              </Link>
+              {" · "}
+            </>
+          ) : null}
+          <Link to="/schools/$slug" params={{ slug: event.host_school.slug }}>
+            {event.host_school.name}
+          </Link>
+        </p>
+      </DetailHero>
+      {cancelled ? (
+        <PageNoticeView
+          notice={{
+            message:
+              "This event was cancelled. RSVPs are closed, and this page comes down a day after the cancellation.",
+            severity: "danger",
+          }}
+        />
+      ) : null}
+
+      {tournament && !cancelled ? (
+        <TournamentTabs
+          current="overview"
+          hasBracket={hasBracket}
+          hasSchedule={hasSchedule}
+          slug={event.slug}
+          tournament={tournament}
+        />
+      ) : null}
+      {tournament && !cancelled && viewerMatch ? (
+        <ViewerMatchCard
+          result={viewerMatch}
+          slug={event.slug}
+          team={tournament.entry_type === "team"}
+          timeZone={event.timezone}
+        />
+      ) : null}
+
+      <PageNoticeView
+        notice={notice ? eventDetailNotices[notice] : undefined}
+      />
+
+      {/* The summary comes first so a phone shows it right under the hero; on
+          a wide screen it sits in the side column. */}
+      <div className="layout-detail event-layout">
+        <aside className="layout-detail__aside" aria-label="Event summary">
+          <EventSummary
+            event={event}
+            publicOrigin={publicOrigin}
+            renderedAt={renderedAt}
+          >
+            {tournament && !cancelled ? (
+              <RegistrationPanel
+                authenticated={authenticated}
+                event={event}
+                notice={tournamentNotice}
+                renderedAt={renderedAt}
+                teams={registrationTeams}
+                tournament={tournament}
+              >
+                {authenticated ? <InterestEventForm event={event} /> : null}
+              </RegistrationPanel>
+            ) : (
+              <section
+                className="event-summary__action"
+                aria-labelledby="event-rsvp-heading"
+              >
+                <h2 id="event-rsvp-heading">Are you going?</h2>
+                {cancelled ? (
+                  <p className="rsvp-note">
+                    RSVPs are closed because this event was cancelled.
+                  </p>
+                ) : authenticated ? (
+                  <>
+                    <RSVPControl event={event} />
+                    <InterestEventForm event={event} />
+                  </>
+                ) : (
+                  <ButtonLink
+                    variant="primary"
+                    to="/login"
+                    search={{ next: `/events/${event.slug}` }}
+                  >
+                    Log in to RSVP
+                  </ButtonLink>
+                )}
+                {cancelled ? null : event.viewer_rsvp === "yes" ? (
+                  <p className="connection-banner">
+                    <Check aria-hidden="true" size={18} strokeWidth={2.5} />
+                    You&apos;re going. We emailed you a confirmation with a
+                    calendar file.
+                  </p>
+                ) : (
+                  <p className="rsvp-help">
+                    <Mail aria-hidden="true" size={14} strokeWidth={1.75} />
+                    Answer yes and we will email you a confirmation with a
+                    calendar file.
+                  </p>
+                )}
+              </section>
+            )}
+          </EventSummary>
+        </aside>
+
+        <div className="layout-detail__main">
+          <Surface
+            variant="card"
+            className="event-about"
+            aria-labelledby="event-about-title"
+          >
+            <h2 id="event-about-title">About this event</h2>
+            <div className="detail-card-body">
+              <p>{event.description || "Event details are coming soon."}</p>
+            </div>
+          </Surface>
+
+          {/* A cancelled event has no attendee list to show. */}
+          {cancelled ? null : tournament ? (
+            <EntrantsCard
+              entries={entries ?? { status: "unavailable" }}
+              preview={peoplePreviewSize}
+              slug={event.slug}
+              tournament={tournament}
+            />
+          ) : authenticated ? (
+            <Surface variant="card" aria-labelledby="event-people-title">
+              <h2 id="event-people-title">{"Who's going"}</h2>
+              <PeoplePreview
+                empty="No one has RSVP'd yet."
+                result={attendees ?? { status: "unavailable" }}
+              />
+              <div className="detail-card-body">
+                <Link
+                  aria-label={`See everyone going to ${event.title}`}
+                  className="link with-arrow"
+                  to="/events/$slug/people"
+                  params={{ slug: event.slug }}
+                >
+                  See everyone
+                  <ArrowRight aria-hidden="true" size={14} strokeWidth={2.25} />
+                </Link>
+              </div>
+            </Surface>
+          ) : (
+            <Surface aria-labelledby="event-people-title" variant="panel">
+              <h2 id="event-people-title">{"Who's going"}</h2>
+              <PeopleSignedOut
+                message="Log in to see who's going."
+                next={`/events/${event.slug}`}
+              />
+            </Surface>
+          )}
+
+          {!cancelled &&
+          tournament?.registration_mode === "approval" &&
+          event.viewer_can_edit &&
+          entries?.status === "ready" ? (
+            <RequestsCard
+              canDecide={tournament.status === "registration_open"}
+              requests={entries.requests}
+              slug={event.slug}
+            />
+          ) : null}
+
+          {event.organizers && event.organizers.length > 0 ? (
+            <Surface variant="card" aria-labelledby="event-organizers">
+              <h2 id="event-organizers">Organizers</h2>
+              <div className="detail-card-body">
+                <ul className="organizer-list">
+                  {event.organizers.map((organizer) => (
+                    <li key={organizer.id}>
+                      <Person
+                        detail={verificationDetail(organizer)}
+                        id={organizer.id}
+                        profileId={organizer.public_id}
+                        name={organizer.name}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Surface>
+          ) : null}
+
+          {updates.length > 0 ? (
+            <Surface variant="card" aria-labelledby="event-updates-title">
+              <h2 id="event-updates-title">Updates</h2>
+              <div className="detail-card-body">
+                <EventActivityList
+                  entries={updates}
+                  timeZone={event.timezone}
+                />
+                <Link
+                  aria-label={`See the full history of ${event.title}`}
+                  className="link with-arrow"
+                  to="/events/$slug/activity"
+                  params={{ slug: event.slug }}
+                >
+                  See full history
+                  <ArrowRight aria-hidden="true" size={14} strokeWidth={2.25} />
+                </Link>
+              </div>
+            </Surface>
+          ) : null}
+
+          {event.viewer_can_cancel && event.lifecycle !== "ended" ? (
+            <Surface
+              variant="panel"
+              className="event-manage"
+              aria-labelledby="event-cancel-title"
+            >
+              <h2 id="event-cancel-title">Cancel this event</h2>
+              <p className="form-help">
+                {
+                  "Everyone who RSVP'd is emailed, and the page comes down a day later."
+                }
+              </p>
+              <div className="actions">
+                <CancelEventForm slug={event.slug} />
+              </div>
+            </Surface>
+          ) : null}
+
+          {authenticated ? (
+            <details className="safety-details">
+              <summary>
+                <Flag aria-hidden="true" size={14} strokeWidth={1.75} />
+                Report this event
+              </summary>
+              <ReportEventForm
+                slug={event.slug}
+                idempotencyKey={idempotencyKey}
+              />
+            </details>
+          ) : null}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export function InterestEventForm({ event }: { event: EventDTO }) {
+  const runSetEventInterest = useServerFn(setEventInterest);
+  const mutation = useEnhancedMutation(
+    "We could not update your interest. Please try again.",
+  );
+  const interested = !event.viewer_interested;
+
+  async function submit(formEvent: FormEvent<HTMLFormElement>) {
+    formEvent.preventDefault();
+    await mutation.execute(() =>
+      runSetEventInterest({ data: { slug: event.slug, interested } }),
+    );
+  }
+
+  return (
+    <form
+      action={setEventInterest.url}
+      className="interest-form"
+      method="post"
+      onSubmit={submit}
+    >
+      <input name="slug" type="hidden" value={event.slug} />
+      <input name="interested" type="hidden" value={String(interested)} />
+      {mutation.message ? <p role="alert">{mutation.message}</p> : null}
+      <button
+        className={
+          event.viewer_interested ? "interest-toggle is-on" : "interest-toggle"
+        }
+        disabled={mutation.pending}
+        type="submit"
+      >
+        <Star
+          aria-hidden="true"
+          fill={event.viewer_interested ? "currentColor" : "none"}
+          size={16}
+          strokeWidth={1.75}
+        />
+        {mutation.pending
+          ? "Saving interest…"
+          : event.viewer_interested
+            ? "Remove interested"
+            : "I'm interested"}
+      </button>
+    </form>
+  );
+}
+
+export function CancelEventForm({ slug }: { slug: string }) {
+  const runCancelEvent = useServerFn(cancelEvent);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [confirming, setConfirming] = useState(false);
+  const mutation = useEnhancedMutation(
+    "We could not cancel that event. Please try again.",
+  );
+
+  async function submit(formEvent: FormEvent<HTMLFormElement>) {
+    formEvent.preventDefault();
+    if (!confirming) {
+      setConfirming(true);
+      return;
+    }
+    await mutation.execute(() => runCancelEvent({ data: { slug } }));
+  }
+
+  return (
+    <form action={cancelEvent.url} method="post" onSubmit={submit}>
+      <input name="slug" type="hidden" value={slug} />
+      <Button
+        variant="destructive"
+        disabled={mutation.pending}
+        ref={triggerRef}
+        type="submit"
+      >
+        Cancel event
+      </Button>
+      <ConfirmDialog
+        cancelLabel="Keep event"
+        confirmLabel="Yes, cancel event"
+        heading="Cancel this event?"
+        onClose={() => setConfirming(false)}
+        open={confirming}
+        pending={mutation.pending}
+        returnFocusRef={triggerRef}
+      >
+        <p>
+          Attendees will no longer be able to RSVP. This action cannot be
+          undone.
+        </p>
+        {mutation.message ? <p role="alert">{mutation.message}</p> : null}
+      </ConfirmDialog>
+    </form>
+  );
+}
+
+export function ReportEventForm({
+  slug,
+  idempotencyKey,
+}: {
+  slug: string;
+  idempotencyKey: string;
+}) {
+  const runReportEvent = useServerFn(reportEvent);
+  const idempotency = useIdempotencyKey(idempotencyKey);
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [reasonErrors, setReasonErrors] = useState<string[] | undefined>();
+
+  async function submit(formEvent: FormEvent<HTMLFormElement>) {
+    formEvent.preventDefault();
+    const formElement = formEvent.currentTarget;
+    const form = new FormData(formElement);
+    setPending(true);
+    setMessage("");
+    setFailed(false);
+    setReasonErrors(undefined);
+    try {
+      const result = await runReportEvent({
+        data: {
+          slug,
+          reason: formString(form, "reason"),
+          idempotency_key: idempotency.key,
+        },
+      });
+      if (result.status === "error") {
+        setFailed(true);
+        setMessage(
+          result.fieldErrors?.reason?.length
+            ? result.message
+            : "We could not submit that report. Please try again.",
+        );
+        setReasonErrors(result.fieldErrors?.reason);
+      } else {
+        setMessage(result.message);
+        formElement.reset();
+        idempotency.rotate();
+      }
+    } catch {
+      setFailed(true);
+      setMessage("We could not submit that report. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <form
+      action={reportEvent.url}
+      className="form-stack report-form"
+      method="post"
+      onSubmit={submit}
+    >
+      <input name="slug" type="hidden" value={slug} />
+      <input name="idempotency_key" type="hidden" value={idempotency.key} />
+      {message ? (
+        <p role={failed ? "alert" : "status"} aria-live="polite">
+          {message}
+        </p>
+      ) : null}
+      <FormField
+        errorId="event-report-reason-error"
+        errors={reasonErrors}
+        label="Reason"
+      >
+        <textarea maxLength={2000} name="reason" required rows={3} />
+      </FormField>
+      <button disabled={pending} type="submit">
+        {pending ? "Submitting…" : "Submit report"}
+      </button>
+    </form>
+  );
+}
+
+export function UnlockEventForm({ slug }: { slug: string }) {
+  const runUnlockEvent = useServerFn(unlockEvent);
+  const mutation = useEnhancedMutation(
+    "We could not unlock that event. Please try again.",
+  );
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+
+    await mutation.execute(() =>
+      runUnlockEvent({
+        data: {
+          slug,
+          password: formString(form, "password"),
+        },
+      }),
+    );
+  }
+
+  const passwordErrors = mutation.fieldErrors.password;
+
+  return (
+    <form
+      action={unlockEvent.url}
+      className="inline-form private-unlock-form"
+      method="post"
+      onSubmit={submit}
+    >
+      <input type="hidden" name="slug" value={slug} />
+      <FormErrorSummary
+        fieldErrors={mutation.fieldErrors}
+        fieldIds={{ password: "event-password-error" }}
+        message={mutation.message}
+        summaryRef={mutation.errorSummaryRef}
+      />
+      <FormField
+        errorId="event-password-error"
+        errors={passwordErrors}
+        label="Event password"
+      >
+        <PasswordInput
+          name="password"
+          autoComplete="off"
+          required
+          minLength={8}
+          maxLength={256}
+        />
+      </FormField>
+      <button type="submit" disabled={mutation.pending}>
+        {mutation.pending ? "Unlocking…" : "Unlock event"}
+      </button>
+    </form>
+  );
+}

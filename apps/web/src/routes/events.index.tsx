@@ -20,7 +20,6 @@ import {
   activeFilterChips,
   mostRestrictiveChip,
   resultsAnnouncement,
-  type AppliedFilter,
 } from "../components/directory-filters";
 import {
   ClearFiltersLink,
@@ -60,13 +59,11 @@ import { EventScopeTabs } from "../features/event-slice/event-scope-tabs";
 import {
   currentEventScope,
   eventScopeSearch,
-  type EventScope,
 } from "../features/event-slice/event-scope";
 import { getEventsBrowse } from "../features/event-slice/event.functions";
 import {
   eventsBrowseInput,
   validateEventsSearch,
-  type EventsSearch,
 } from "../features/event-slice/contracts";
 import {
   eventAudienceLabels,
@@ -84,6 +81,12 @@ import {
 import { PageIntro } from "../components/page-heading";
 import { Surface } from "../components/surface";
 import { ownedSearch } from "../search-params";
+import {
+  paginationSearch,
+  restrictiveOrder,
+  scopeFilterKeys,
+  appliedEventFilters,
+} from "../features/event-slice/event-browse-filters";
 
 const validateSearch = ownedSearch(validateEventsSearch, {
   game: true,
@@ -530,29 +533,6 @@ function EventsPage() {
   );
 }
 
-function paginationSearch(
-  search: EventsSearch,
-  cursor: Pick<EventsSearch, "after" | "before">,
-): EventsSearch {
-  return {
-    ...(search.game ? { game: search.game } : {}),
-    ...(search.school ? { school: search.school } : {}),
-    ...(search.format ? { format: search.format } : {}),
-    ...(search.audience ? { audience: search.audience } : {}),
-    ...(search.type ? { type: search.type } : {}),
-    ...(search.cost ? { cost: search.cost } : {}),
-    ...(search.repeats ? { repeats: search.repeats } : {}),
-    ...(search.q ? { q: search.q } : {}),
-    ...(search.from ? { from: search.from } : {}),
-    ...(search.to ? { to: search.to } : {}),
-    ...(search.scope ? { scope: search.scope } : {}),
-    ...(search.school_q ? { school_q: search.school_q } : {}),
-    ...(search.game_q ? { game_q: search.game_q } : {}),
-    ...cursor,
-  };
-}
-
-/** The filters that share the More filters menu. */
 const moreFilterKeys = ["type", "audience", "cost", "repeats"];
 
 const eventFormats = ["online", "in_person", "hybrid"] as const;
@@ -566,126 +546,6 @@ const noGameFilterChoices: GameFilterChoices = {
   games: [],
   gameSearchFailed: false,
 };
-
-/** Filters from the narrowest to the broadest, for the empty-results shortcut. */
-const restrictiveOrder = [
-  "q",
-  "school",
-  "type",
-  "game",
-  "from",
-  "to",
-  "audience",
-  "format",
-  "cost",
-  "repeats",
-];
-
-const scopeFilterKeys: Record<EventScope, string | undefined> = {
-  all: undefined,
-  "my-school": "school",
-  online: "format",
-  tournaments: "type",
-};
-
-/**
- * The applied filters with readable values. The school and game are named by
- * the filter's own lookup, the viewer's home school, or a listed event, and
- * otherwise stay generic.
- */
-function appliedEventFilters(
-  search: EventsSearch,
-  browse: {
-    events: { host_school: { slug: string; name: string } }[];
-  },
-  namedSchool: { slug: string; name: string } | undefined,
-  namedGame: { slug: string; name: string } | undefined,
-): AppliedFilter[] {
-  const filters: AppliedFilter[] = [];
-  if (search.game)
-    filters.push({
-      key: "game",
-      name: "Game",
-      value: search.game,
-      label: namedGame?.slug === search.game ? namedGame.name : search.game,
-    });
-  if (search.school)
-    filters.push({
-      key: "school",
-      name: "School",
-      value: search.school,
-      label:
-        (namedSchool?.slug === search.school ? namedSchool.name : undefined) ??
-        browse.events.find((event) => event.host_school.slug === search.school)
-          ?.host_school.name ??
-        "Selected school",
-    });
-  if (search.format)
-    filters.push({
-      key: "format",
-      name: "Format",
-      value: search.format,
-      label: eventFormatLabel(search.format),
-    });
-  if (search.type)
-    filters.push({
-      key: "type",
-      name: "Type",
-      value: search.type,
-      label: eventTypeLabels[search.type],
-    });
-  if (search.audience)
-    filters.push({
-      key: "audience",
-      name: "Audience",
-      value: search.audience,
-      label: eventAudienceLabels[search.audience],
-    });
-  if (search.cost)
-    filters.push({
-      key: "cost",
-      name: "Cost",
-      value: search.cost,
-      label: "Free",
-    });
-  if (search.repeats)
-    filters.push({
-      key: "repeats",
-      name: "Repeats",
-      value: search.repeats,
-      label: "Hidden",
-    });
-  if (search.q)
-    filters.push({
-      key: "q",
-      name: "Keyword",
-      value: search.q,
-      label: `“${search.q}”`,
-    });
-  if (search.from)
-    filters.push({
-      key: "from",
-      name: "From",
-      value: search.from,
-      label: formatFilterDate(search.from),
-    });
-  if (search.to)
-    filters.push({
-      key: "to",
-      name: "To",
-      value: search.to,
-      label: formatFilterDate(search.to),
-    });
-  return filters;
-}
-
-/** "May 1, 2031" for a filter's YYYY-MM-DD date, the same in every zone. */
-function formatFilterDate(date: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
-}
 
 function EventsPending() {
   return <RoutePending message="Loading events…" />;
