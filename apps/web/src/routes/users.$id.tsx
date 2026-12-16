@@ -23,7 +23,7 @@ import { validatePublicProfileSearch } from "../features/public-profile/contract
 import { SocialLinkIcon } from "../features/public-profile/social-link-icon";
 import profileCSS from "../features/public-profile/profile.css?url";
 import { ProfileGameLists } from "../features/profile-games/profile-game-lists";
-import { socialSite } from "../features/public-profile/social-sites";
+import { linkHost, socialSite } from "../features/public-profile/social-sites";
 import {
   getPublicProfilePage,
   reportUser,
@@ -178,9 +178,17 @@ function PublicProfilePage() {
                     </li>
                   ) : (
                     <li key={link.id ?? `${link.label}-${link.url}`}>
-                      <a className="social-link" href={link.url}>
+                      {/* Members write these links, so they pass no ranking. */}
+                      <a
+                        className="social-link"
+                        href={link.url}
+                        rel="ugc nofollow noopener"
+                      >
                         <SocialLinkIcon site={socialSite(link.url)} />
                         {link.label.trim() || "Profile link"}
+                        <span className="social-link__host">
+                          {linkHost(link.url)}
+                        </span>
                       </a>
                     </li>
                   ),

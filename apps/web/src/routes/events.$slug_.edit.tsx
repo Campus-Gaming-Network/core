@@ -1,4 +1,5 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
 import { Breadcrumbs, BreadcrumbLink } from "../components/breadcrumbs";
 import { FormSectionNav } from "../components/form-section-nav";
 import { ButtonLink } from "../components/button-link";
@@ -21,6 +22,7 @@ import eventCSS from "../features/event-slice/events.css?url";
 import { PageIntro } from "../components/page-heading";
 import { Surface } from "../components/surface";
 import { ownedSearch } from "../search-params";
+import { respondForbidden } from "../server/response-status.server";
 
 type EditEventRouteData =
   | (Extract<EditEventPageResult, { status: "ready" }> & {
@@ -28,6 +30,12 @@ type EditEventRouteData =
       invites?: OrganizerInvitesResult;
     })
   | Extract<EditEventPageResult, { status: "denied" }>;
+
+// Only the first render is a response with a status; a navigation in the
+// browser has none to set.
+const forbidResponse = createIsomorphicFn()
+  .server(respondForbidden)
+  .client(() => undefined);
 
 const validateSearch = ownedSearch(
   (search) => ({
@@ -53,6 +61,12 @@ export const Route = createFileRoute("/events/$slug_/edit")({
     if (result.status === "not_found") throw notFound();
     if (result.status === "error") {
       throw new Error("Event editing is unavailable");
+    }
+    if (
+      result.status === "denied" &&
+      (result.reason === "forbidden" || result.reason === "locked")
+    ) {
+      forbidResponse();
     }
     if (result.status === "ready" && result.event.viewer_is_creator) {
       const invites = await getOrganizerInvites({

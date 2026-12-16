@@ -65,3 +65,26 @@ test("a profile outage is an error rather than a missing profile", async () => {
   );
   assert.equal(response?.type === "render" && response.status, 500);
 });
+
+test("a member's link carries ugc nofollow and shows the host it goes to", async () => {
+  vi.mocked(getPublicProfilePage).mockResolvedValue({
+    status: "found",
+    profile: {
+      ...routeProfile,
+      social_links: [
+        { kind: "url", label: "My Twitch", url: "https://www.example.test/x" },
+      ],
+    },
+    viewer: "anonymous",
+    hasSessionCookie: false,
+  });
+  const { render } = await loadRoute(Route, "/users/$id", "/users/public-user");
+  const link = render()
+    .replaceAll("<!-- -->", "")
+    .match(/<a class="social-link"[^>]*>.*?<\/a>/)?.[0];
+  assert.match(link ?? "", /rel="ugc nofollow noopener"/);
+  assert.match(
+    link ?? "",
+    /My Twitch<span class="social-link__host">example\.test<\/span>/,
+  );
+});

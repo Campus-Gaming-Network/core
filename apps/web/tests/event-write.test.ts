@@ -831,3 +831,27 @@ test("an event takes games from the list, from search, or typed in, or none at a
     { game_ids: [], igdb_game_ids: [], other_game: "" },
   );
 });
+
+test("an edit the API refuses for permission says so", async () => {
+  const form = validEventForm();
+  form.set("recurrence_rule", "");
+  const validated = validateCreateEventServerInput(form);
+  if (!validated.valid) assert.fail("payload was invalid");
+  const refused = await updateEventOperation(
+    {
+      slug: "someone-elses-event",
+      ...withoutCreateOnlyFields(validated.value),
+    },
+    {
+      api: client(async () =>
+        Response.json({ error: "not_event_organizer" }, { status: 403 }),
+      ),
+      cookieHeader: "cgn_session=value",
+      reportError: () => undefined,
+    },
+  );
+  assert.deepEqual(refused, {
+    status: "error",
+    message: "Only an event organizer can change that event.",
+  });
+});

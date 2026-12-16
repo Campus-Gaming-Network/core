@@ -21,6 +21,10 @@ export function getRouter() {
     defaultPendingComponent: DefaultPending,
     defaultErrorComponent: DefaultError,
     defaultNotFoundComponent: DefaultNotFound,
+    // A path under a record's page that no route matches, like
+    // /events/<slug>/manage, would otherwise render that record's page with a
+    // 404 status, since the page has no outlet for the not-found view.
+    notFoundMode: "root",
     defaultOnCatch: (error) => {
       void import("./error-monitor").then(({ reportBrowserError }) =>
         reportBrowserError(error),

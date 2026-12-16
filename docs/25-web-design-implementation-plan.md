@@ -288,6 +288,10 @@ note under Approved direction.
   A missing event, team, or school slug answers 404 with its own title,
   `noindex`, and next steps (a missing school links to `/schools?q=` with words
   taken from the slug); error views say so when the browser is offline.
+  A path no route matches, including one under a record's page such as
+  `/events/<slug>/manage`, answers 404 with the site's not-found view, not the
+  record's page. The event edit page answers 403 when it refuses a viewer who
+  cannot edit the event or has not unlocked it.
 - **Images fail soft**: game covers and school logos share
   `useImageFailure`, which also catches failures before hydration, and fall
   back to the controller tile or the initial in a box of the same size. The
