@@ -14,10 +14,13 @@ export const Route = createFileRoute("/confirm-email-change")({
   validateSearch: (
     search: Record<string, unknown>,
   ): ConfirmEmailChangeSearch => ({
-    ...(typeof search.token === "string" &&
-      search.token.length <= 512 && { token: search.token }),
-    ...(search.changed === "complete" && { changed: "complete" as const }),
-    ...(search.error === "invalid-link" && { error: "invalid-link" as const }),
+    ...(typeof search.token === "string" && search.token.length <= 512
+      ? { token: search.token }
+      : {}),
+    ...(search.changed === "complete" ? { changed: "complete" as const } : {}),
+    ...(search.error === "invalid-link"
+      ? { error: "invalid-link" as const }
+      : {}),
   }),
   loader: async ({ context }) => {
     await establishPrivateAuthPage();

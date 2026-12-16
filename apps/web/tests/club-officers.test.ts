@@ -26,7 +26,7 @@ function recordingClient(respond: (url: string) => Response) {
       url,
       method: init?.method,
       cookie: new Headers(init?.headers).get("cookie"),
-      ...(init?.body && { body: JSON.parse(String(init.body)) }),
+      ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}),
     });
     return respond(url);
   };

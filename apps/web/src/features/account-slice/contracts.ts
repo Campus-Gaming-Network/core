@@ -107,8 +107,8 @@ export function validateYourEventsSearch(search: Record<string, unknown>): {
   const created = eventPageCursorSchema.safeParse(search.created);
   const past = eventPageCursorSchema.safeParse(search.past);
   return {
-    ...(created.success && { created: created.data }),
-    ...(past.success && { past: past.data }),
+    ...(created.success ? { created: created.data } : {}),
+    ...(past.success ? { past: past.data } : {}),
   };
 }
 
@@ -285,15 +285,15 @@ export function validateUpdateProfileInput(
           timezone: formString(input, "timezone"),
           social_links: socialLinksFromForm(input),
           // A form without the field sends no Discord username.
-          ...(input.has("discord_username") && {
-            discord_username: formString(input, "discord_username"),
-          }),
+          ...(input.has("discord_username")
+            ? { discord_username: formString(input, "discord_username") }
+            : {}),
           // An unchecked checkbox sends nothing, so the form puts a "false"
           // before it and the last value wins. A form without the field
           // leaves the setting alone.
-          ...(input.has("show_in_lists") && {
-            show_in_lists: input.getAll("show_in_lists").at(-1) === "true",
-          }),
+          ...(input.has("show_in_lists")
+            ? { show_in_lists: input.getAll("show_in_lists").at(-1) === "true" }
+            : {}),
         }
       : input;
   const parsed = updateProfileInputSchema.safeParse(candidate);

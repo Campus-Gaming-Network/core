@@ -744,7 +744,7 @@ async function collectAthletics(): Promise<void> {
               sha256,
               download_url: downloadURL.href,
               retrieved_at: retrieved,
-              ...(nonFree && { non_free: true as const }),
+              ...(nonFree ? { non_free: true as const } : {}),
             });
             break;
           } catch (error) {

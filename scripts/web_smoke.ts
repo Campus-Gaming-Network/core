@@ -1768,7 +1768,7 @@ async function postNativeForm(
     accept: "text/html",
     "content-type": "application/x-www-form-urlencoded",
     origin: originHeader,
-    ...(cookie && { cookie }),
+    ...(cookie ? { cookie } : {}),
   };
   return smokeFetch(
     action,

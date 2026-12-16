@@ -110,9 +110,9 @@ export async function newEventPageOperation(
   return {
     status: "ready",
     defaultSchoolID: viewer.profile.home_school_id,
-    ...(viewer.profile.home_school && {
-      defaultSchool: viewer.profile.home_school,
-    }),
+    ...(viewer.profile.home_school
+      ? { defaultSchool: viewer.profile.home_school }
+      : {}),
     // The profile's zone comes from the browser at signup, which is wrong for
     // an organizer away from campus; the home school's state is not.
     defaultTimeZone:

@@ -63,8 +63,8 @@ export async function getNavigationSessionOperation({
         id: profile.id,
         publicId: profile.public_id,
         name: profile.name,
-        ...(unreadNotifications !== undefined && { unreadNotifications }),
-        ...(profile.timezone && { timeZone: profile.timezone }),
+        ...(unreadNotifications === undefined ? {} : { unreadNotifications }),
+        ...(profile.timezone ? { timeZone: profile.timezone } : {}),
       },
     };
   } catch {
@@ -117,15 +117,17 @@ export async function getEventsViewerOperation({
       status: "authenticated",
       authenticated: true,
       timeZone: profile.timezone,
-      ...(profile.home_school && {
-        homeSchool: {
-          name: profile.home_school.name,
-          slug: profile.home_school.slug,
-          ...(profile.home_school.state && {
-            state: profile.home_school.state,
-          }),
-        },
-      }),
+      ...(profile.home_school
+        ? {
+            homeSchool: {
+              name: profile.home_school.name,
+              slug: profile.home_school.slug,
+              ...(profile.home_school.state
+                ? { state: profile.home_school.state }
+                : {}),
+            },
+          }
+        : {}),
     };
   } catch (error) {
     reportError(error);

@@ -190,9 +190,9 @@ export function validateResultInput(
     match_id: inputValue(input, "match_id"),
     winner_entry_id: inputValue(input, "winner_entry_id"),
     walkover,
-    ...(!walkover && {
-      scores: [inputValue(input, "score1"), inputValue(input, "score2")],
-    }),
+    ...(walkover
+      ? {}
+      : { scores: [inputValue(input, "score1"), inputValue(input, "score2")] }),
   };
   const parsed = resultInputSchema.safeParse(values);
   if (parsed.success) return { valid: true, value: parsed.data };
@@ -200,8 +200,8 @@ export function validateResultInput(
   const matchID = z.uuid().safeParse(values.match_id);
   return {
     valid: false,
-    ...(slug.success && { slug: slug.data }),
-    ...(matchID.success && { matchID: matchID.data }),
+    ...(slug.success ? { slug: slug.data } : {}),
+    ...(matchID.success ? { matchID: matchID.data } : {}),
   };
 }
 
@@ -228,8 +228,8 @@ export function validateScheduleInput(
   const matchID = z.uuid().safeParse(values.match_id);
   return {
     valid: false,
-    ...(slug.success && { slug: slug.data }),
-    ...(matchID.success && { matchID: matchID.data }),
+    ...(slug.success ? { slug: slug.data } : {}),
+    ...(matchID.success ? { matchID: matchID.data } : {}),
   };
 }
 

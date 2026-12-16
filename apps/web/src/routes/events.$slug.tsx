@@ -136,14 +136,14 @@ export const Route = createFileRoute("/events/$slug")({
     return {
       event: detail.event,
       authenticated: session.authenticated,
-      ...(attendees && { attendees }),
-      ...(entries && { entries }),
+      ...(attendees ? { attendees } : {}),
+      ...(entries ? { entries } : {}),
       hasBracket: bracket?.status === "ready" && bracket.matches.length > 0,
       hasSchedule:
         bracket?.status === "ready" &&
         bracket.matches.some((match) => match.scheduled_at !== undefined),
-      ...(viewerMatch && { viewerMatch }),
-      ...(registrationTeams && { registrationTeams }),
+      ...(viewerMatch ? { viewerMatch } : {}),
+      ...(registrationTeams ? { registrationTeams } : {}),
       updates: activity?.status === "found" ? activity.page.entries : [],
       publicOrigin: context.publicOrigin,
       idempotencyKey: newIdempotencyKey(),
@@ -169,8 +169,8 @@ function validateEventSearch(search: Record<string, unknown>): EventSearch {
   const event = pageNoticeKey(eventDetailNotices, search.event);
   const tournament = tournamentNoticeKey(search.tournament);
   return {
-    ...(event && { event }),
-    ...(tournament && { tournament }),
+    ...(event ? { event } : {}),
+    ...(tournament ? { tournament } : {}),
   };
 }
 

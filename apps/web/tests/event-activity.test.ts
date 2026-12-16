@@ -292,7 +292,7 @@ async function renderLog(
 ) {
   vi.mocked(getEventActivity).mockResolvedValue({
     status: "found",
-    page: { entries, ...(nextCursor && { next_cursor: nextCursor }) },
+    page: { entries, ...(nextCursor ? { next_cursor: nextCursor } : {}) },
   });
   vi.mocked(getEventDetail).mockResolvedValue({
     status: "found",

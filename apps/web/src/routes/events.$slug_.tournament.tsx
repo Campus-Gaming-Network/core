@@ -45,8 +45,8 @@ export const Route = createFileRoute("/events/$slug_/tournament")({
     const settings = settingsNoticeKey(search.settings);
     const bracket = bracketNoticeKey(search.bracket);
     return {
-      ...(settings && { settings }),
-      ...(bracket && { bracket }),
+      ...(settings ? { settings } : {}),
+      ...(bracket ? { bracket } : {}),
     };
   },
   loader: async ({ context, params }): Promise<TournamentSettingsRouteData> => {

@@ -21,7 +21,7 @@ export function directoryRowLinkLabels(
     .join(" ");
   return {
     "aria-labelledby": `${labelID}-name`,
-    ...(described && { "aria-describedby": described }),
+    ...(described ? { "aria-describedby": described } : {}),
   };
 }
 

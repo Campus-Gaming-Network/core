@@ -10,7 +10,6 @@ export default defineConfig({
       "vite-plus/prefer-vite-plus-imports": "error",
       "typescript/no-explicit-any": "error",
       "cgn/typescript-only": "error",
-      "cgn/no-empty-conditional-spread": "error",
     },
     options: { typeAware: true, typeCheck: true },
     overrides: [

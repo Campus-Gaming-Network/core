@@ -58,7 +58,7 @@ export async function clubDetailOperation(
     const { data } = await api({
       path: `/clubs/${encodeURIComponent(slug)}`,
       cache: "no-store",
-      ...(cookieHeader && { cookieHeader }),
+      ...(cookieHeader ? { cookieHeader } : {}),
       responseSchema: clubDtoSchema,
     });
     return {
@@ -125,8 +125,10 @@ export async function clubsBrowsePageOperation(
         })),
         has_more: data.has_more,
         has_previous: data.has_previous,
-        ...(data.next_cursor && { next_cursor: data.next_cursor }),
-        ...(data.previous_cursor && { previous_cursor: data.previous_cursor }),
+        ...(data.next_cursor ? { next_cursor: data.next_cursor } : {}),
+        ...(data.previous_cursor
+          ? { previous_cursor: data.previous_cursor }
+          : {}),
         clubsUnavailable: false,
       }),
       (error: unknown) => {

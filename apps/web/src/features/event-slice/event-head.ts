@@ -78,9 +78,11 @@ export function eventDetailHead(
       description: eventPreviewDescription(event),
       path,
       breadcrumbs: [{ name: "Events", path: "/events" }],
-      ...(logo && { image: logo, imageAlt: `${event.host_school.name} logo` }),
+      ...(logo
+        ? { image: logo, imageAlt: `${event.host_school.name} logo` }
+        : {}),
       noIndex: !indexable,
-      ...(indexable && { jsonLd: eventJsonLd(event, publicOrigin) }),
+      ...(indexable ? { jsonLd: eventJsonLd(event, publicOrigin) } : {}),
     }),
     extraLinks,
   );
@@ -116,7 +118,7 @@ function eventJsonLd(
   const physical = {
     "@type": "Place",
     name: event.location_name || event.host_school.name,
-    ...(event.address && { address: event.address }),
+    ...(event.address ? { address: event.address } : {}),
   };
   const virtual = { "@type": "VirtualLocation", url };
   const attendance = {
@@ -129,9 +131,9 @@ function eventJsonLd(
     "@context": "https://schema.org",
     "@type": "Event",
     name: event.title,
-    ...(event.description && {
-      description: previewText(event.description, 500),
-    }),
+    ...(event.description
+      ? { description: previewText(event.description, 500) }
+      : {}),
     url,
     startDate: isoWithOffset(event.starts_at, event.timezone),
     endDate: isoWithOffset(event.ends_at, event.timezone),
@@ -157,19 +159,23 @@ function eventJsonLd(
       previewImageUrl(publicOrigin, event.host_school.logo_url) ??
         absoluteUrl(publicOrigin, "/og-default.png"),
     ],
-    ...(event.cost === "free" && { isAccessibleForFree: true }),
-    ...(event.cost !== "unspecified" && {
-      offers: {
-        "@type": "Offer",
-        url,
-        // The API holds no price, so only a free event states one.
-        ...(event.cost === "free" && { price: "0", priceCurrency: "USD" }),
-        availability:
-          event.lifecycle === "full"
-            ? "https://schema.org/SoldOut"
-            : "https://schema.org/InStock",
-      },
-    }),
+    ...(event.cost === "free" ? { isAccessibleForFree: true } : {}),
+    ...(event.cost === "unspecified"
+      ? {}
+      : {
+          offers: {
+            "@type": "Offer",
+            url,
+            // The API holds no price, so only a free event states one.
+            ...(event.cost === "free"
+              ? { price: "0", priceCurrency: "USD" }
+              : {}),
+            availability:
+              event.lifecycle === "full"
+                ? "https://schema.org/SoldOut"
+                : "https://schema.org/InStock",
+          },
+        }),
   };
 }
 

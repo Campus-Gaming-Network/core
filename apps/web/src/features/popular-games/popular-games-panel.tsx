@@ -33,7 +33,7 @@ export function PopularGamesPanel({
             <Link
               className="popular-games__game"
               to="/events"
-              search={{ game: game.slug, ...(school && { school }) }}
+              search={{ game: game.slug, ...(school ? { school } : {}) }}
             >
               <GameTile coverURL={covers[index]?.coverURL} />
               <span className="popular-games__copy">

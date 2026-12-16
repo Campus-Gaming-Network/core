@@ -56,7 +56,7 @@ export const Route = createFileRoute("/events/$slug_/matches/$matchId")({
     return {
       ...data,
       match,
-      ...(next && { next }),
+      ...(next ? { next } : {}),
       rounds: Math.max(...matches.map((candidate) => candidate.round)),
     };
   },

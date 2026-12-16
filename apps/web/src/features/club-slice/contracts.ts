@@ -187,12 +187,12 @@ export function validateClubsSearch(
   const after = tolerantSearchValue(search.after, 2048);
   const before = tolerantSearchValue(search.before, 2048);
   return {
-    ...(q && { q }),
-    ...(school && { school }),
-    ...(type.success && { type: type.data }),
-    ...(game && { game }),
-    ...(schoolQuery && { school_q: schoolQuery }),
-    ...(gameQuery && { game_q: gameQuery }),
+    ...(q ? { q } : {}),
+    ...(school ? { school } : {}),
+    ...(type.success ? { type: type.data } : {}),
+    ...(game ? { game } : {}),
+    ...(schoolQuery ? { school_q: schoolQuery } : {}),
+    ...(gameQuery ? { game_q: gameQuery } : {}),
     // Only one direction pages at a time; forward wins.
     ...(after ? { after } : before ? { before } : {}),
   };
@@ -650,9 +650,10 @@ export function validateClubManageSearch(
   const value = Array.isArray(search.club) ? search.club[0] : search.club;
   const report = reportContentNoticeKey(search);
   return {
-    ...(typeof value === "string" &&
-      Object.hasOwn(clubNotices, value) && { club: value as ClubNotice }),
-    ...(report && { report }),
+    ...(typeof value === "string" && Object.hasOwn(clubNotices, value)
+      ? { club: value as ClubNotice }
+      : {}),
+    ...(report ? { report } : {}),
   };
 }
 
@@ -667,10 +668,12 @@ export function validateEditorInviteSearch(
   const token = typeof search.token === "string" ? search.token.trim() : "";
   const result = search.result;
   return {
-    ...(token && token.length <= 200 && { token }),
-    ...((result === "invalid" ||
-      result === "wrong-account" ||
-      result === "failed") && { result }),
+    ...(token && token.length <= 200 ? { token } : {}),
+    ...(result === "invalid" ||
+    result === "wrong-account" ||
+    result === "failed"
+      ? { result }
+      : {}),
   };
 }
 

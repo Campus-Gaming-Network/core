@@ -31,8 +31,8 @@ export function validateNewEventSearch(
   );
   const event = boundedSearchValue(search.event, eventFilterSchema);
   return {
-    ...(schoolQuery && { school_q: schoolQuery }),
-    ...(event === "failed" && { event }),
+    ...(schoolQuery ? { school_q: schoolQuery } : {}),
+    ...(event === "failed" ? { event } : {}),
   };
 }
 
@@ -92,42 +92,42 @@ export function validateEventsSearch(
   const gameQuery = boundedSearchValue(search.game_q, eventGameQuerySchema);
 
   return {
-    ...(search.sort === "recent" && { sort: "recent" as const }),
-    ...(game && { game }),
-    ...(school && { school }),
-    ...(state.success && { state: state.data }),
-    ...(schoolQuery && { school_q: schoolQuery }),
-    ...(gameQuery && { game_q: gameQuery }),
-    ...(format.success && { format: format.data }),
-    ...(audience.success && { audience: audience.data }),
-    ...(type.success && { type: type.data }),
-    ...(search.cost === "free" && { cost: "free" as const }),
-    ...(search.repeats === "hide" && { repeats: "hide" as const }),
-    ...(keyword && { q: keyword }),
-    ...(from && { from }),
-    ...(to && { to }),
-    ...(scope.success && { scope: scope.data }),
-    ...(after && { after }),
-    ...(before && { before }),
-    ...(event && { event }),
+    ...(search.sort === "recent" ? { sort: "recent" as const } : {}),
+    ...(game ? { game } : {}),
+    ...(school ? { school } : {}),
+    ...(state.success ? { state: state.data } : {}),
+    ...(schoolQuery ? { school_q: schoolQuery } : {}),
+    ...(gameQuery ? { game_q: gameQuery } : {}),
+    ...(format.success ? { format: format.data } : {}),
+    ...(audience.success ? { audience: audience.data } : {}),
+    ...(type.success ? { type: type.data } : {}),
+    ...(search.cost === "free" ? { cost: "free" as const } : {}),
+    ...(search.repeats === "hide" ? { repeats: "hide" as const } : {}),
+    ...(keyword ? { q: keyword } : {}),
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+    ...(scope.success ? { scope: scope.data } : {}),
+    ...(after ? { after } : {}),
+    ...(before ? { before } : {}),
+    ...(event ? { event } : {}),
   };
 }
 
 export function eventsBrowseInput(search: EventsSearch): EventsBrowseInput {
   return {
-    ...(search.sort && { sort: search.sort }),
-    ...(search.game && { game: search.game }),
-    ...(search.school && { school: search.school }),
-    ...(search.state && { state: search.state }),
-    ...(search.format && { format: search.format }),
-    ...(search.audience && { audience: search.audience }),
-    ...(search.type && { type: search.type }),
-    ...(search.cost && { cost: search.cost }),
-    ...(search.repeats && { repeats: search.repeats }),
-    ...(search.q && { q: search.q }),
-    ...(search.from && { from: search.from }),
-    ...(search.to && { to: search.to }),
-    ...(search.after && { after: search.after }),
-    ...(search.before && { before: search.before }),
+    ...(search.sort ? { sort: search.sort } : {}),
+    ...(search.game ? { game: search.game } : {}),
+    ...(search.school ? { school: search.school } : {}),
+    ...(search.state ? { state: search.state } : {}),
+    ...(search.format ? { format: search.format } : {}),
+    ...(search.audience ? { audience: search.audience } : {}),
+    ...(search.type ? { type: search.type } : {}),
+    ...(search.cost ? { cost: search.cost } : {}),
+    ...(search.repeats ? { repeats: search.repeats } : {}),
+    ...(search.q ? { q: search.q } : {}),
+    ...(search.from ? { from: search.from } : {}),
+    ...(search.to ? { to: search.to } : {}),
+    ...(search.after ? { after: search.after } : {}),
+    ...(search.before ? { before: search.before } : {}),
   };
 }

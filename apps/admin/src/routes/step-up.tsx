@@ -6,7 +6,7 @@ import { completeStepUp } from "../server/step-up.server";
 export const Route = createFileRoute("/step-up")({
   validateSearch: (search: Record<string, unknown>) => ({
     return: safeReturnPath(search.return),
-    ...(search.error === "failed" && { error: "failed" as const }),
+    ...(search.error === "failed" ? { error: "failed" as const } : {}),
   }),
   server: {
     handlers: {

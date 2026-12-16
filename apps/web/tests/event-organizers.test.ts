@@ -35,7 +35,7 @@ test("organizer changes call the named endpoints and return to the edit page or 
   const calls: Array<{ body?: unknown; method?: string; url: string }> = [];
   const api = client(async (input, init) => {
     calls.push({
-      ...(init?.body && { body: JSON.parse(bodyText(init)) }),
+      ...(init?.body ? { body: JSON.parse(bodyText(init)) } : {}),
       method: init?.method,
       url: requestURL(input),
     });

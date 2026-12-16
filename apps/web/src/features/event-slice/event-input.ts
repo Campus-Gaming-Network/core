@@ -38,7 +38,7 @@ export function validateLoginServerInput(
   const candidate = {
     email: normalizedInputValue(input, "email"),
     password: normalizedInputValue(input, "password"),
-    ...(next && { next }),
+    ...(next ? { next } : {}),
   };
   const parsed = loginInputSchema.safeParse(candidate);
   return parsed.success
@@ -181,12 +181,12 @@ function eventWriteCandidate(
     cost: normalizedInputValue(input, "cost") || "unspecified",
     payment_note: normalizedInputValue(input, "payment_note"),
     payment_url: normalizedInputValue(input, "payment_url"),
-    ...(hasInputField(input, "recurrence_rule") && {
-      recurrence_rule: normalizedInputValue(input, "recurrence_rule"),
-    }),
-    ...(hasInputField(input, "recurrence_until") && {
-      recurrence_until: normalizedInputValue(input, "recurrence_until"),
-    }),
+    ...(hasInputField(input, "recurrence_rule")
+      ? { recurrence_rule: normalizedInputValue(input, "recurrence_rule") }
+      : {}),
+    ...(hasInputField(input, "recurrence_until")
+      ? { recurrence_until: normalizedInputValue(input, "recurrence_until") }
+      : {}),
   };
 }
 
@@ -278,7 +278,7 @@ function validationFailure(
     valid: false,
     message: "Check the highlighted fields and try again.",
     fieldErrors,
-    ...(slug && { slug }),
+    ...(slug ? { slug } : {}),
   };
 }
 

@@ -205,8 +205,8 @@ const settingsFormSchema = z
         game_id: form.game_id,
         entry_type: form.entry_type,
         ...team,
-        ...(cap !== undefined && { entrant_cap: cap }),
-        ...(closes !== undefined && { registration_closes_at: closes }),
+        ...(cap === undefined ? {} : { entrant_cap: cap }),
+        ...(closes === undefined ? {} : { registration_closes_at: closes }),
         format: "single_elimination",
         rules: form.rules.trim(),
         prizes: form.prizes.trim(),
@@ -302,7 +302,7 @@ function validated<T>(
   const parsed = schema.safeParse(values);
   if (parsed.success) return { valid: true, value: parsed.data };
   const slug = slugSchema.safeParse(values.slug);
-  return { valid: false, ...(slug.success && { slug: slug.data }) };
+  return { valid: false, ...(slug.success ? { slug: slug.data } : {}) };
 }
 
 function inputValues(input: object | FormData, field: string): string[] {

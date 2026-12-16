@@ -98,8 +98,8 @@ export function validateSupportSearch(
   const value = firstString(search.support);
   const topic = firstString(search.topic);
   return {
-    ...((value === "failed" || value === "submitted") && { support: value }),
-    ...((topic === "privacy" || topic === "club") && { topic }),
+    ...(value === "failed" || value === "submitted" ? { support: value } : {}),
+    ...(topic === "privacy" || topic === "club" ? { topic } : {}),
   };
 }
 

@@ -410,7 +410,9 @@ function EventsPage() {
             </FilterMenu>
           )}
           <FilterMenu
-            count={filters.filter(({ key }) => moreFilterKeys.has(key)).length}
+            count={
+              filters.filter(({ key }) => moreFilterKeys.includes(key)).length
+            }
             icon={
               <SlidersHorizontal aria-hidden="true" size={16} strokeWidth={2} />
             }
@@ -569,7 +571,7 @@ function EventsPage() {
   );
 }
 
-const moreFilterKeys = new Set(["type", "audience", "cost", "repeats"]);
+const moreFilterKeys = ["type", "audience", "cost", "repeats"];
 
 const eventFormats = ["online", "in_person", "hybrid"] as const;
 

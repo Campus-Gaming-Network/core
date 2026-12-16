@@ -47,7 +47,7 @@ export function FormField({
         {optional ? <span className="field-optional"> (optional)</span> : null}
       </span>
       {cloneElement(children, {
-        ...(!children.props["aria-label"] && { "aria-labelledby": labelID }),
+        ...(children.props["aria-label"] ? {} : { "aria-labelledby": labelID }),
         ...errorProps,
         "aria-describedby": describedBy || undefined,
       })}

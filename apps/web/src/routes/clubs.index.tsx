@@ -358,12 +358,12 @@ export function paginationSearch(
   cursor: Pick<ClubsSearch, "after" | "before">,
 ): ClubsSearch {
   return {
-    ...(search.q && { q: search.q }),
-    ...(search.school && { school: search.school }),
-    ...(search.type && { type: search.type }),
-    ...(search.game && { game: search.game }),
-    ...(search.school_q && { school_q: search.school_q }),
-    ...(search.game_q && { game_q: search.game_q }),
+    ...(search.q ? { q: search.q } : {}),
+    ...(search.school ? { school: search.school } : {}),
+    ...(search.type ? { type: search.type } : {}),
+    ...(search.game ? { game: search.game } : {}),
+    ...(search.school_q ? { school_q: search.school_q } : {}),
+    ...(search.game_q ? { game_q: search.game_q } : {}),
     ...cursor,
   };
 }

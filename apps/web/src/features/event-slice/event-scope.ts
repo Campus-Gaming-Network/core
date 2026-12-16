@@ -37,17 +37,19 @@ export function eventScopeSearch(
   homeSchoolSlug: string | undefined,
 ): EventsSearch {
   return {
-    ...(scope !== "all" && { scope }),
-    ...(search.game && { game: search.game }),
-    ...(scope === "my-school" && homeSchoolSlug && { school: homeSchoolSlug }),
-    ...(search.state && { state: search.state }),
-    ...(scope === "online" && { format: "online" as const }),
-    ...(search.audience && { audience: search.audience }),
-    ...(scope === "tournaments" && { type: "tournament" as const }),
-    ...(search.cost && { cost: search.cost }),
-    ...(search.repeats && { repeats: search.repeats }),
-    ...(search.q && { q: search.q }),
-    ...(search.from && { from: search.from }),
-    ...(search.to && { to: search.to }),
+    ...(scope === "all" ? {} : { scope }),
+    ...(search.game ? { game: search.game } : {}),
+    ...(scope === "my-school" && homeSchoolSlug
+      ? { school: homeSchoolSlug }
+      : {}),
+    ...(search.state ? { state: search.state } : {}),
+    ...(scope === "online" ? { format: "online" as const } : {}),
+    ...(search.audience ? { audience: search.audience } : {}),
+    ...(scope === "tournaments" ? { type: "tournament" as const } : {}),
+    ...(search.cost ? { cost: search.cost } : {}),
+    ...(search.repeats ? { repeats: search.repeats } : {}),
+    ...(search.q ? { q: search.q } : {}),
+    ...(search.from ? { from: search.from } : {}),
+    ...(search.to ? { to: search.to } : {}),
   };
 }

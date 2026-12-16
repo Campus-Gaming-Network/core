@@ -153,9 +153,9 @@ export function validateSignupSearch(
   const auth = firstString(search.auth);
 
   return {
-    ...(q && { q }),
-    ...(schoolId && { school_id: schoolId }),
-    ...((auth === "created" || auth === "failed") && { auth }),
+    ...(q ? { q } : {}),
+    ...(schoolId ? { school_id: schoolId } : {}),
+    ...(auth === "created" || auth === "failed" ? { auth } : {}),
   };
 }
 
@@ -181,8 +181,8 @@ export function validateResetPasswordSearch(
   const token = firstString(search.token);
   const reset = firstString(search.reset);
   return {
-    ...(token && { token }),
-    ...(reset === "failed" && { reset: "failed" as const }),
+    ...(token ? { token } : {}),
+    ...(reset === "failed" ? { reset: "failed" as const } : {}),
   };
 }
 
@@ -202,10 +202,10 @@ export function validateVerifyEmailSearch(
   const verified = firstString(search.verified);
 
   return {
-    ...(token && { token }),
-    ...(error === "invalid-link" && { error: "invalid-link" as const }),
-    ...((resend === "sent" || resend === "failed") && { resend }),
-    ...(verified === "complete" && { verified: "complete" as const }),
+    ...(token ? { token } : {}),
+    ...(error === "invalid-link" ? { error: "invalid-link" as const } : {}),
+    ...(resend === "sent" || resend === "failed" ? { resend } : {}),
+    ...(verified === "complete" ? { verified: "complete" as const } : {}),
   };
 }
 

@@ -23,16 +23,7 @@ export default defineConfig(({ mode }) => ({
       "vite-plus/prefer-vite-plus-imports": "error",
       "typescript/no-explicit-any": "error",
       "cgn/typescript-only": "error",
-      "cgn/no-empty-conditional-spread": "error",
     },
-    overrides: [
-      {
-        // The Playwright suites are paused (CLAUDE.md); leave their files as
-        // they are until they come back.
-        files: ["tests/e2e*/**", "playwright*.config.ts"],
-        rules: { "cgn/no-empty-conditional-spread": "off" },
-      },
-    ],
   },
   test: {
     // Unit tests only; the Playwright suites live under tests/e2e*.

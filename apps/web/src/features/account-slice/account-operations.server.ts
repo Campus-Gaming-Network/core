@@ -132,9 +132,9 @@ export async function accountDashboardOperation(
     status: "found",
     profile,
     dashboardEvents: dashboardEvents.data,
-    ...(profile.home_school && {
-      homeSchool: withBundledSchoolLogo(profile.home_school),
-    }),
+    ...(profile.home_school
+      ? { homeSchool: withBundledSchoolLogo(profile.home_school) }
+      : {}),
     followedSchools: followedSchools.data,
     teams: teams.data,
     unavailable: {
@@ -255,7 +255,7 @@ export async function directorySidebarOperation(
   const { home_school: homeSchool } = loaded.profile;
   return {
     status: "found",
-    ...(homeSchool && { homeSchool: withBundledSchoolLogo(homeSchool) }),
+    ...(homeSchool ? { homeSchool: withBundledSchoolLogo(homeSchool) } : {}),
     followedSchools: followed.data
       .slice(0, sidebarFollowedSchoolLimit)
       .map(withBundledSchoolLogo),
@@ -508,6 +508,6 @@ function securityFailure(
     status: "error",
     message: entry.message,
     notice,
-    ...(entry.field && { fieldErrors: { [entry.field]: [entry.message] } }),
+    ...(entry.field ? { fieldErrors: { [entry.field]: [entry.message] } } : {}),
   };
 }

@@ -81,8 +81,8 @@ export function validateAcceptOrganizerInviteSearch(
   const token = z.string().trim().min(1).max(512).safeParse(search.token);
   const result = z.enum(acceptOrganizerInviteResults).safeParse(search.result);
   return {
-    ...(token.success && { token: token.data }),
-    ...(result.success && { result: result.data }),
+    ...(token.success ? { token: token.data } : {}),
+    ...(result.success ? { result: result.data } : {}),
   };
 }
 
@@ -144,7 +144,7 @@ function validated<T>(
   const parsed = schema.safeParse(values);
   if (parsed.success) return { valid: true, value: parsed.data };
   const slug = slugSchema.safeParse(values.slug);
-  return { valid: false, ...(slug.success && { slug: slug.data }) };
+  return { valid: false, ...(slug.success ? { slug: slug.data } : {}) };
 }
 
 function inputValue(input: object | FormData, field: string): string {

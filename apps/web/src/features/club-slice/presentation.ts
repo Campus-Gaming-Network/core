@@ -80,17 +80,19 @@ export function clubHead(club: ClubDTO | undefined, publicOrigin?: string) {
         path: `/schools/${encodeURIComponent(club.school.slug)}`,
       },
     ],
-    ...(cover && {
-      image: cover,
-      imageAlt: `${club.games.find((g) => g.has_cover)?.name} cover art`,
-    }),
+    ...(cover
+      ? {
+          image: cover,
+          imageAlt: `${club.games.find((g) => g.has_cover)?.name} cover art`,
+        }
+      : {}),
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "Organization",
       name: club.name,
       url: absoluteUrl(publicOrigin, path),
       description,
-      ...(cover && { image: cover }),
+      ...(cover ? { image: cover } : {}),
       parentOrganization: {
         "@type": "CollegeOrUniversity",
         name: club.school.name,

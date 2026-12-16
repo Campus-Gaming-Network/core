@@ -216,7 +216,7 @@ export function validateRegisterInput(
   const teamSlug = inputValue(input, "team_slug");
   return validated(registerInputSchema, {
     slug: inputValue(input, "slug"),
-    ...(teamSlug && { team_slug: teamSlug }),
+    ...(teamSlug ? { team_slug: teamSlug } : {}),
     roster: inputValues(input, "roster"),
   });
 }
@@ -228,7 +228,7 @@ export function validateEntryInput(
   return validated(entryInputSchema, {
     slug: inputValue(input, "slug"),
     entry_id: inputValue(input, "entry_id"),
-    ...(returnTo && { return_to: returnTo }),
+    ...(returnTo ? { return_to: returnTo } : {}),
   });
 }
 
@@ -239,7 +239,7 @@ function validated<T>(
   const parsed = schema.safeParse(values);
   if (parsed.success) return { valid: true, value: parsed.data };
   const slug = slugSchema.safeParse(values.slug);
-  return { valid: false, ...(slug.success && { slug: slug.data }) };
+  return { valid: false, ...(slug.success ? { slug: slug.data } : {}) };
 }
 
 function inputValue(input: object | FormData, field: string): string {
