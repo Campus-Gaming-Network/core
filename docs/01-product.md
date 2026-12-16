@@ -150,7 +150,8 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
 
 ### Trust & safety
 
-- Report events and users; basic blocked-language filtering runs before text is
+- Report events, users, teams, and clubs; a member has one open report per
+  target at a time. Basic blocked-language filtering runs before text is
   stored for names, bios, event/team text, reports, and support messages
 - Site admins review all reports
 - Soft-delete events; deleted/missing event shows a clear “no longer exists” page

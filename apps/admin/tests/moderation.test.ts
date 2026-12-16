@@ -3,6 +3,7 @@ import { test } from "vite-plus/test";
 import type { ApiClient } from "../src/server/api.server.js";
 import {
   auditPageSchema,
+  reportTargetURL,
   reportsPageSchema,
   supportTicketsPageSchema,
   validateModerationDetailSearch,
@@ -296,5 +297,24 @@ test("a report's history accepts the entry written when its assignee deletes the
       previous_cursor: "",
     }).audit_entries,
     [entry],
+  );
+});
+
+test("report targets link to their public page, and reported users do not", () => {
+  const origin = "https://campus.example";
+  assert.deepEqual(
+    ["event", "team", "club", "user"].map((target_type) =>
+      reportTargetURL(origin, { target_type, target_slug: "spam/one" }),
+    ),
+    [
+      "https://campus.example/events/spam%2Fone",
+      "https://campus.example/teams/spam%2Fone",
+      "https://campus.example/clubs/spam%2Fone",
+      undefined,
+    ],
+  );
+  assert.equal(
+    reportTargetURL(undefined, { target_type: "team", target_slug: "spam" }),
+    undefined,
   );
 });

@@ -77,11 +77,11 @@ test("every failure notice renders as an alert and every other notice as an anno
       // announced (a region that arrives already filled is not).
       const [opening, closing] = failure
         ? [
-            '<div class="page-notice page-notice--danger" role="alert">',
+            '<div class="page-notice page-notice--danger" role="alert" tabindex="-1">',
             `${message}</div>`,
           ]
         : [
-            '<div class="page-notice page-notice--success">',
+            '<div class="page-notice page-notice--success" tabindex="-1">',
             `${message}</div><p aria-live="polite" class="visually-hidden" role="status"></p>`,
           ];
       assert.ok(markup.startsWith(opening), `${page} ${key}`);

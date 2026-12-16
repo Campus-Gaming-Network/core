@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/auth"
@@ -67,37 +68,36 @@ func (r *Router) handleSupportTickets(w http.ResponseWriter, req *http.Request) 
 }
 
 func (r *Router) handleReportEvent(w http.ResponseWriter, req *http.Request, slug string) {
-	if r.safety == nil {
-		writeError(w, http.StatusServiceUnavailable, "database_unavailable")
-		return
-	}
-	userID, err := auth.RequireUser(req.Context())
-	if err != nil {
-		writeError(w, http.StatusUnauthorized, "authentication_required")
-		return
-	}
-	if !r.allowAccount("report-event", userID) {
-		rateLimitExceeded(w, r)
-		return
-	}
-	key, ok := idempotencyKey(w, req)
-	if !ok {
-		return
-	}
-
-	var request reportRequest
-	if !decodeJSON(w, req, &request) {
-		return
-	}
-	report, err := r.safety.ReportEvent(req.Context(), userID, slug, request.Reason, key)
-	if err != nil {
-		writeApplicationError(w, err, "report_failed")
-		return
-	}
-	writeJSON(w, http.StatusCreated, report)
+	r.handleReport(w, req, "report-event", func(ctx context.Context, userID, reason, key string) (safety.Report, error) {
+		return r.safety.ReportEvent(ctx, userID, slug, reason, key)
+	})
 }
 
 func (r *Router) handleReportUser(w http.ResponseWriter, req *http.Request, targetPublicID string) {
+	r.handleReport(w, req, "report-user", func(ctx context.Context, userID, reason, key string) (safety.Report, error) {
+		return r.safety.ReportUser(ctx, userID, targetPublicID, reason, key)
+	})
+}
+
+func (r *Router) handleReportTeam(w http.ResponseWriter, req *http.Request, slug string) {
+	r.handleReport(w, req, "report-team", func(ctx context.Context, userID, reason, key string) (safety.Report, error) {
+		return r.safety.ReportTeam(ctx, userID, slug, reason, key)
+	})
+}
+
+func (r *Router) handleReportClub(w http.ResponseWriter, req *http.Request) {
+	slug := req.PathValue("slug")
+	r.handleReport(w, req, "report-club", func(ctx context.Context, userID, reason, key string) (safety.Report, error) {
+		return r.safety.ReportClub(ctx, userID, slug, reason, key)
+	})
+}
+
+func (r *Router) handleReport(
+	w http.ResponseWriter,
+	req *http.Request,
+	rateLimitName string,
+	submit func(ctx context.Context, userID, reason, key string) (safety.Report, error),
+) {
 	if r.safety == nil {
 		writeError(w, http.StatusServiceUnavailable, "database_unavailable")
 		return
@@ -107,7 +107,7 @@ func (r *Router) handleReportUser(w http.ResponseWriter, req *http.Request, targ
 		writeError(w, http.StatusUnauthorized, "authentication_required")
 		return
 	}
-	if !r.allowAccount("report-user", userID) {
+	if !r.allowAccount(rateLimitName, userID) {
 		rateLimitExceeded(w, r)
 		return
 	}
@@ -120,7 +120,7 @@ func (r *Router) handleReportUser(w http.ResponseWriter, req *http.Request, targ
 	if !decodeJSON(w, req, &request) {
 		return
 	}
-	report, err := r.safety.ReportUser(req.Context(), userID, targetPublicID, request.Reason, key)
+	report, err := submit(req.Context(), userID, request.Reason, key)
 	if err != nil {
 		writeApplicationError(w, err, "report_failed")
 		return

@@ -1,5 +1,5 @@
 import { CircleAlert, CircleCheck, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PageNotice } from "./page-notice.js";
 
 /**
@@ -18,12 +18,22 @@ export function PageNoticeView({ notice }: { notice?: PageNotice }) {
   const [interactive, setInteractive] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const noticeRef = useRef<HTMLDivElement>(null);
+  const mounted = useRef(false);
   const message = notice?.message;
 
   useEffect(() => {
     setInteractive(true);
     setDismissed(false);
     setAnnouncement(message ?? "");
+    // A notice that arrives after a form saved in place takes focus only when
+    // the form's busy button dropped it to the page body; a notice in the
+    // first page load leaves focus where the browser put it.
+    const arrived = mounted.current;
+    mounted.current = true;
+    if (arrived && message && document.activeElement === document.body) {
+      noticeRef.current?.focus();
+    }
   }, [message]);
 
   if (!notice) return null;
@@ -34,7 +44,9 @@ export function PageNoticeView({ notice }: { notice?: PageNotice }) {
       {dismissed ? null : (
         <div
           className={`page-notice page-notice--${notice.severity}`}
+          ref={noticeRef}
           role={danger ? "alert" : undefined}
+          tabIndex={-1}
         >
           <Icon aria-hidden="true" size={20} strokeWidth={2} />
           <p>{notice.message}</p>

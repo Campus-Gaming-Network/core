@@ -123,3 +123,30 @@ test("only a rejected session cookie reports the session as ended", async () => 
 
   assert.deepEqual(rejected, ["rejected session"]);
 });
+
+test("API responses arrive without bidi controls that would reorder the page", async () => {
+  const [rightToLeftOverride, firstStrongIsolate, popIsolate] = [
+    0x202e, 0x2068, 0x2069,
+  ].map((code) => String.fromCharCode(code));
+  const api = createApiClient({
+    baseUrl: "http://api:8080",
+    fetcher: async () =>
+      Response.json({
+        team: { name: `abc${rightToLeftOverride}DDDD` },
+        members: [`${firstStrongIsolate}gnp.exe${popIsolate}`],
+      }),
+  });
+
+  const result = await api({
+    path: "teams/knights",
+    responseSchema: z.object({
+      team: z.object({ name: z.string() }),
+      members: z.array(z.string()),
+    }),
+  });
+
+  assert.deepEqual(result.data, {
+    team: { name: "abcDDDD" },
+    members: ["gnp.exe"],
+  });
+});

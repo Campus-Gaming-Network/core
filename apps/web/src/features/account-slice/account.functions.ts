@@ -174,7 +174,7 @@ export const changeHomeSchool = createServerFn({
     if (!data.valid) {
       if (nativeForm) {
         throw redirect({
-          href: "/settings/profile?settings=school-change-failed",
+          href: "/settings/profile?settings=school-change-failed#school",
           statusCode: 303,
         });
       }
@@ -191,7 +191,7 @@ export const changeHomeSchool = createServerFn({
     });
     if (nativeForm) {
       throw redirect({
-        href: `/settings/profile?settings=${notice}`,
+        href: `/settings/profile?settings=${notice}#school`,
         statusCode: 303,
       });
     }
@@ -234,7 +234,7 @@ export const deleteAccount = createServerFn({
         href:
           result.status === "success"
             ? result.redirectTo
-            : "/settings/delete-account?account=delete-failed",
+            : `/settings/delete-account?account=${result.notice}`,
         statusCode: 303,
       });
     }

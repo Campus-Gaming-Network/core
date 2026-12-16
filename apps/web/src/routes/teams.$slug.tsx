@@ -5,6 +5,9 @@ import { DetailHero } from "../components/detail-hero";
 import { StatusLabel } from "../components/status-label";
 import { TabLink, Tabs } from "../components/tabs";
 import { PageNoticeView } from "../components/page-notice-view";
+import { newIdempotencyKey } from "../components/idempotency-key";
+import { reportContentNotices } from "../features/content-report/contracts";
+import { ReportSection } from "../features/content-report/report-section";
 import {
   RecordNotFound,
   RouteErrorView,
@@ -50,6 +53,7 @@ type TeamRouteData = {
   members: PeopleListResult;
   hasSessionCookie: boolean;
   publicOrigin: string;
+  idempotencyKey: string;
 };
 
 export const Route = createFileRoute("/teams/$slug")({
@@ -85,6 +89,7 @@ export const Route = createFileRoute("/teams/$slug")({
       members,
       hasSessionCookie: detail.hasSessionCookie,
       publicOrigin: context.publicOrigin,
+      idempotencyKey: newIdempotencyKey(),
     };
   },
   staleTime: 0,
@@ -111,7 +116,8 @@ export const Route = createFileRoute("/teams/$slug")({
 });
 
 function TeamPage() {
-  const { events, members, ownerRoster, team, viewer } = Route.useLoaderData();
+  const { events, idempotencyKey, members, ownerRoster, team, viewer } =
+    Route.useLoaderData();
   const search = Route.useSearch();
   const location = team.school ? schoolLocation(team.school, "") : "";
 
@@ -161,7 +167,13 @@ function TeamPage() {
       </Tabs>
 
       <PageNoticeView
-        notice={search.team ? teamDetailNotices[search.team] : undefined}
+        notice={
+          search.report
+            ? reportContentNotices[search.report]
+            : search.team
+              ? teamDetailNotices[search.team]
+              : undefined
+        }
       />
 
       <div className="layout-detail">
@@ -249,6 +261,14 @@ function TeamPage() {
           </section>
         </aside>
       </div>
+      {viewer === "owner" ? null : (
+        <ReportSection
+          idempotencyKey={idempotencyKey}
+          signedIn={viewer !== "anonymous"}
+          slug={team.slug}
+          target="team"
+        />
+      )}
     </main>
   );
 }

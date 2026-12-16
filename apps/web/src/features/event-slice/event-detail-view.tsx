@@ -579,16 +579,22 @@ export function ReportEventForm({
   const idempotency = useIdempotencyKey(idempotencyKey);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
-  const [failed, setFailed] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [reasonErrors, setReasonErrors] = useState<string[] | undefined>();
+
+  if (submitted) {
+    return (
+      <p aria-live="polite" role="status">
+        {message}
+      </p>
+    );
+  }
 
   async function submit(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault();
-    const formElement = formEvent.currentTarget;
-    const form = new FormData(formElement);
+    const form = new FormData(formEvent.currentTarget);
     setPending(true);
     setMessage("");
-    setFailed(false);
     setReasonErrors(undefined);
     try {
       const result = await runReportEvent({
@@ -598,21 +604,13 @@ export function ReportEventForm({
           idempotency_key: idempotency.key,
         },
       });
+      setMessage(result.message);
       if (result.status === "error") {
-        setFailed(true);
-        setMessage(
-          result.fieldErrors?.reason?.length
-            ? result.message
-            : "We could not submit that report. Please try again.",
-        );
         setReasonErrors(result.fieldErrors?.reason);
       } else {
-        setMessage(result.message);
-        formElement.reset();
-        idempotency.rotate();
+        setSubmitted(true);
       }
     } catch {
-      setFailed(true);
       setMessage("We could not submit that report. Please try again.");
     } finally {
       setPending(false);
@@ -629,7 +627,7 @@ export function ReportEventForm({
       <input name="slug" type="hidden" value={slug} />
       <input name="idempotency_key" type="hidden" value={idempotency.key} />
       {message ? (
-        <p role={failed ? "alert" : "status"} aria-live="polite">
+        <p role="alert" aria-live="polite">
           {message}
         </p>
       ) : null}

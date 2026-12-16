@@ -148,7 +148,11 @@ const profileSocialLinkInputSchema = z.object({
     .trim()
     .min(1, "Social link URL is required.")
     .max(500, "Social link URL must be 500 characters or fewer.")
-    .refine(isHTTPURL, "Social link URL must use HTTP or HTTPS."),
+    // Zod runs every check, so an empty URL is left to the required message.
+    .refine(
+      (value) => value === "" || isHTTPURL(value),
+      "Social link URL must use HTTP or HTTPS.",
+    ),
 });
 
 const updateProfileInputSchema = z.object({
@@ -175,6 +179,10 @@ const updateProfileInputSchema = z.object({
 });
 
 const deleteAccountInputSchema = z.object({
+  current_password: z
+    .string()
+    .min(1, "Enter your password.")
+    .max(256, "Password must be 256 characters or fewer."),
   confirm: z
     .string()
     .trim()
@@ -243,7 +251,14 @@ export type DirectorySidebarResult =
     };
 
 export type AccountProfileResult =
-  | { status: "found"; profile: AccountProfileDTO }
+  | {
+      status: "found";
+      profile: AccountProfileDTO & {
+        home_school?: WithSchoolLogo<
+          NonNullable<AccountProfileDTO["home_school"]>
+        >;
+      };
+    }
   | { status: "unauthenticated" }
   | { status: "error"; message: "Account details are unavailable." };
 
@@ -311,7 +326,10 @@ export function validateDeleteAccountInput(
 ): ValidatedAccountInput<z.output<typeof deleteAccountInputSchema>> {
   const candidate =
     input instanceof FormData
-      ? { confirm: formString(input, "confirm") }
+      ? {
+          current_password: formString(input, "current_password"),
+          confirm: formString(input, "confirm"),
+        }
       : input;
   const parsed = deleteAccountInputSchema.safeParse(candidate);
   return parsed.success

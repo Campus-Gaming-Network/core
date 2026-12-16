@@ -3,9 +3,11 @@ import { StatusLabel } from "../../components/status-label";
 import { CalendarDate } from "../../components/calendar-date";
 import { useDisplayTimeZone } from "../../components/display-time-zone";
 import { schoolTone } from "../../components/school-identity";
+import { useId } from "react";
 import {
   DirectoryRow,
   directoryRowClassName,
+  directoryRowLinkLabels,
 } from "../../components/directory-row";
 import { EventCounts } from "../../components/event-counts";
 import type { EventBrowseItemDTO } from "./contracts.js";
@@ -33,15 +35,25 @@ export function EventCard({
   showTeam?: boolean;
 }) {
   const timezone = useDisplayTimeZone(event.timezone);
+  const labelID = useId();
+  const detail = eventStartTime({ ...event, timezone });
+  // A hosting team leads, even on its school's own page.
+  const meta = [
+    showTeam ? (event.host_team ?? event.host_club)?.name : undefined,
+    showHost ? event.host_school.name : undefined,
+    eventPlace(event),
+  ];
   return (
     <Link
       className={directoryRowClassName}
       to="/events/$slug"
       params={{ slug: event.slug }}
+      {...directoryRowLinkLabels(labelID, { detail, meta })}
     >
       <DirectoryRow
         counts={<EventCounts event={event} />}
-        detail={eventStartTime({ ...event, timezone })}
+        detail={detail}
+        labelID={labelID}
         identity={
           <CalendarDate
             inProgress={event.lifecycle === "happening_now"}
@@ -52,12 +64,7 @@ export function EventCard({
           />
         }
         media={<EventGameThumb games={event.games} />}
-        // A hosting team leads, even on its school's own page.
-        meta={[
-          showTeam ? (event.host_team ?? event.host_club)?.name : undefined,
-          showHost ? event.host_school.name : undefined,
-          eventPlace(event),
-        ]}
+        meta={meta}
         name={event.title}
         status={
           <>

@@ -64,6 +64,10 @@ type changeEmailRequest struct {
 	NewEmail        string `json:"new_email"`
 }
 
+type deleteAccountRequest struct {
+	CurrentPassword string `json:"current_password"`
+}
+
 type changeHomeSchoolRequest struct {
 	SchoolID string `json:"school_id"`
 }
@@ -434,6 +438,21 @@ func (r *Router) handleMe(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	if req.Method == http.MethodDelete {
+		// A session left open on a shared computer must not be enough to
+		// delete the account, so the holder confirms their password. The
+		// per-account limit stops that check from being used to guess it.
+		if !r.allowAccount("account-delete", userID) {
+			rateLimitExceeded(w, r)
+			return
+		}
+		var input deleteAccountRequest
+		if !decodeJSON(w, req, &input) {
+			return
+		}
+		if err := r.account.VerifyCurrentPassword(req.Context(), userID, input.CurrentPassword); err != nil {
+			writeApplicationError(w, err, "account_delete_failed")
+			return
+		}
 		if err := r.account.DeleteAccount(req.Context(), userID); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				err = apperror.Wrap(apperror.KindNotFound, "account_not_found", err)
@@ -619,7 +638,7 @@ func decodeJSON(w http.ResponseWriter, req *http.Request, destination any) bool 
 		writeError(w, http.StatusBadRequest, "invalid_json")
 		return false
 	}
-	decoder := json.NewDecoder(bytes.NewReader(body))
+	decoder := json.NewDecoder(bytes.NewReader(stripBidiControls(body)))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(destination); err != nil {
 		writeDecodeError(w, err)

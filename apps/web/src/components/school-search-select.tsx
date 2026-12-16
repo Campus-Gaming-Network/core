@@ -41,6 +41,7 @@ type Props = {
   required?: boolean;
   describedBy?: string;
   invalid?: boolean;
+  onValueChange?: (value: string) => void;
 };
 
 /**
@@ -64,6 +65,7 @@ export function SchoolSearchSelect({
   required,
   describedBy,
   invalid,
+  onValueChange,
 }: Props) {
   const statusID = useId();
   // False on the server and until hydration: the search waits for it, and
@@ -200,6 +202,7 @@ export function SchoolSearchSelect({
 
   function choose(school: SchoolOption) {
     setSelectedValue(school[valueField]);
+    onValueChange?.(school[valueField]);
     setRetainedSchool(school);
     setQuery("");
     setOpen(false);
@@ -209,6 +212,7 @@ export function SchoolSearchSelect({
 
   function change() {
     setSelectedValue("");
+    onValueChange?.("");
     setAnnouncement("Choice cleared. Type to search for a school.");
     focusAfter.current = "input";
   }

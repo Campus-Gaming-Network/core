@@ -3,6 +3,7 @@ package httpapi
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/config"
@@ -39,5 +40,27 @@ func TestSlugsRejectDoublyEncodedNUL(t *testing.T) {
 		if response.Code != http.StatusBadRequest || response.Body.String() != "{\"error\":\""+test.code+"\"}\n" {
 			t.Errorf("%s: response = %d %s, want 400 %s", target, response.Code, response.Body.String(), test.code)
 		}
+	}
+}
+
+func TestDecodeJSONStripsBidiControls(t *testing.T) {
+	escape := func(code string) string { return `\` + "u" + code }
+	body := `{"name":"abc` + string(rune(0x202E)) + `DDDD","bio":"x` + escape("202E") + `gnp.exe` + escape("2066") + `y` + escape("2069") +
+		`","label":"\` + escape("202e") + ` stays text"}`
+	request := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
+	type fields struct {
+		Name  string `json:"name"`
+		Bio   string `json:"bio"`
+		Label string `json:"label"`
+	}
+	var got fields
+
+	if !decodeJSON(httptest.NewRecorder(), request, &got) {
+		t.Fatal("decodeJSON refused the body")
+	}
+
+	want := fields{Name: "abcDDDD", Bio: "xgnp.exey", Label: escape("202e") + " stays text"}
+	if got != want {
+		t.Fatalf("decoded = %+v, want %+v", got, want)
 	}
 }

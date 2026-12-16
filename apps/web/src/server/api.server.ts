@@ -183,6 +183,8 @@ export function safeApiErrorMessage(error: unknown): string {
       "The tournament's game must stay on the event while it has settings.",
     private_event_locked: "Unlock that private event before RSVPing.",
     rate_limited: "Too many attempts. Please try again later.",
+    report_already_open:
+      "You already reported this, and moderators have not finished reviewing it.",
   };
 
   return messages[error.code] ?? "Something went wrong. Please try again.";
@@ -199,10 +201,18 @@ async function readPayload(response: Response): Promise<unknown> {
   }
 
   try {
-    return JSON.parse(text) as unknown;
+    return JSON.parse(text, withoutBidiControls) as unknown;
   } catch {
     return text;
   }
+}
+
+// The API strips these on input, but a row saved before it did would still
+// reverse the text displayed after it, outside its own field.
+const bidiControls = /[\u202A-\u202E\u2066-\u2069]/g;
+
+function withoutBidiControls(_key: string, value: unknown): unknown {
+  return typeof value === "string" ? value.replace(bidiControls, "") : value;
 }
 
 function errorCode(payload: unknown, status: number): string {

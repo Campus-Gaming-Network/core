@@ -455,6 +455,8 @@ function EventsPage() {
               { label: "Soonest first" },
               { value: "recent", label: "Recently added" },
             ]}
+            search={currentSearch}
+            to="/events"
             value={search.sort}
           />
         </FilterToolbar>
