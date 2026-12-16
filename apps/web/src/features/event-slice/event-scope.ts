@@ -42,6 +42,7 @@ export function eventScopeSearch(
     ...(scope === "my-school" && homeSchoolSlug
       ? { school: homeSchoolSlug }
       : {}),
+    ...(search.state ? { state: search.state } : {}),
     ...(scope === "online" ? { format: "online" as const } : {}),
     ...(search.audience ? { audience: search.audience } : {}),
     ...(scope === "tournaments" ? { type: "tournament" as const } : {}),

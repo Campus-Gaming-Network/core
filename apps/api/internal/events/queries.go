@@ -291,6 +291,7 @@ func (r *PostgresRepository) publicListFilter(params ListParams) (string, []any)
 		AND ($6 = '' OR e.cost = $6)
 		AND ($8 = '' OR ht.slug = $8)
 		AND ($12 = '' OR hc.slug = $12)
+		AND ($13 = '' OR s.state = $13)
 		AND ($9 = '' OR e.title ILIKE '%' || $9 || '%')
 		AND ($10 = '' OR (e.starts_at AT TIME ZONE e.timezone)::date >= $10::date)
 		AND ($11 = '' OR (e.starts_at AT TIME ZONE e.timezone)::date <= $11::date)
@@ -299,7 +300,7 @@ func (r *PostgresRepository) publicListFilter(params ListParams) (string, []any)
 	arguments := []any{
 		params.GameSlug, params.SchoolSlug, params.Format, params.Audience, params.EventType,
 		params.Cost, r.now(), params.TeamSlug, likePattern(params.Query), params.FromDate, params.ToDate,
-		params.ClubSlug,
+		params.ClubSlug, params.State,
 	}
 	if params.HideRepeats {
 		whereClause += " AND e.recurrence_rule IS NULL AND e.recurrence_parent_id IS NULL"

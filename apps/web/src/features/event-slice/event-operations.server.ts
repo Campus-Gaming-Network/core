@@ -656,6 +656,7 @@ async function readEvents(api: ApiClient, input: EventsBrowseInput) {
   if (input.sort) search.set("sort", input.sort);
   if (input.game) search.set("game", input.game);
   if (input.school) search.set("school", input.school);
+  if (input.state) search.set("state", input.state);
   if (input.format) search.set("format", input.format);
   if (input.audience) search.set("audience", input.audience);
   if (input.type) search.set("type", input.type);

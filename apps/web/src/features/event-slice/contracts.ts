@@ -220,11 +220,15 @@ export const gamesBrowseResponseDtoSchema = z.object({
   games: z.array(gameSummaryDtoSchema),
 });
 
+export const eventStateSchema = z.string().regex(/^[A-Z]{2}$/);
+
 export const eventsBrowseInputSchema = z.object({
   // The default order, soonest first, is left out.
   sort: z.literal("recent").optional(),
   game: eventFilterSchema.optional(),
   school: eventFilterSchema.optional(),
+  // The host school's two-letter state code.
+  state: eventStateSchema.optional(),
   format: eventFormatSchema.optional(),
   audience: eventAudienceSchema.optional(),
   type: eventTypeSchema.optional(),
@@ -493,7 +497,11 @@ export type EventViewerSessionResult =
       message: "We could not verify your session. Please try again.";
     };
 
-export type EventsViewerHomeSchool = { name: string; slug: string };
+export type EventsViewerHomeSchool = {
+  name: string;
+  slug: string;
+  state?: string;
+};
 
 /**
  * The strict session result plus the signed-in viewer's home school. The

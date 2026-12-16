@@ -250,6 +250,8 @@ type ListParams struct {
 	SchoolSlug string
 	TeamSlug   string
 	ClubSlug   string
+	// State keeps events hosted at a school with this two-letter state code.
+	State string
 	// Query keeps events whose title contains it, ignoring case.
 	Query     string
 	Format    string
