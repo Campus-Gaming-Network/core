@@ -37,10 +37,29 @@ export const teamDetailNotices = {
   },
   left: { message: "You left the team.", severity: "success" },
   "member-removed": { message: "Member removed.", severity: "success" },
+  edited: { message: "Team details saved.", severity: "success" },
+  "password-reset": {
+    message:
+      "Join password changed. Members stay on the team; new members need the new password.",
+    severity: "success",
+  },
+} as const satisfies Record<string, PageNotice>;
+
+/** Outcomes of a post without JavaScript that returns to the edit page. */
+export const editTeamNotices = {
+  "edit-failed": {
+    message: "We could not save the team's details. Please try again.",
+    severity: "danger",
+  },
+  "password-failed": {
+    message: "We could not change the join password. Please try again.",
+    severity: "danger",
+  },
 } as const satisfies Record<string, PageNotice>;
 
 export type TeamBrowseNotice = keyof typeof teamBrowseNotices;
 export type TeamDetailNotice = keyof typeof teamDetailNotices;
+export type EditTeamNotice = keyof typeof editTeamNotices;
 
 const teamsDescription =
   "Browse collegiate gaming teams and find one to join on your campus.";
@@ -122,6 +141,15 @@ export function newTeamHead(publicOrigin?: string) {
     title: "Start a team",
     description: newTeamDescription,
     path: "/teams/new",
+    noIndex: true,
+  });
+}
+
+export function editTeamHead(slug: string, publicOrigin?: string) {
+  return pageHead(publicOrigin, {
+    title: "Edit team",
+    description: "Change a team's details and join password.",
+    path: `/teams/${encodeURIComponent(slug)}/edit`,
     noIndex: true,
   });
 }

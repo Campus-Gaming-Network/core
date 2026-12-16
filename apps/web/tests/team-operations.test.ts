@@ -17,6 +17,9 @@ import {
 } from "../src/features/team-slice/contracts.js";
 import {
   createTeamOperation,
+  editTeamOperation,
+  editTeamPageOperation,
+  resetTeamPasswordOperation,
   joinTeamOperation,
   leaveTeamOperation,
   removeTeamMemberOperation,
@@ -855,4 +858,100 @@ test("an owner who tries to leave is told to transfer ownership first", async ()
     status: "error",
     message: "Transfer ownership to another member before you leave the team.",
   });
+});
+
+function editPage(viewerRole: string | undefined, sessionCookieValue?: string) {
+  return editTeamPageOperation(
+    { slug: "team-a", schoolQuery: "" },
+    {
+      api: client(async (input) =>
+        requestURL(input).endsWith("/games")
+          ? Response.json({ games: [] })
+          : Response.json({ ...team, viewer_role: viewerRole }),
+      ),
+      cookieHeader: sessionCookieValue ? "cgn_session=s" : "",
+      ...(sessionCookieValue ? { sessionCookieValue } : {}),
+      reportError: () => {},
+    },
+  );
+}
+
+test("only the team's owner gets the edit page", async () => {
+  const results = await Promise.all([
+    editPage("owner", "s"),
+    editPage("captain", "s"),
+    editPage(undefined, "s"),
+    editPage("owner"),
+  ]);
+
+  assert.deepEqual(
+    results.map((result) => result.status),
+    ["ready", "forbidden", "forbidden", "unauthenticated"],
+  );
+});
+
+test("a team edit and a join password reset post to their endpoints and return to the team", async () => {
+  const calls: { url: string; body: unknown }[] = [];
+  const api = client(async (input, init) => {
+    const url = requestURL(input);
+    if (url.endsWith("/me")) return Response.json(profile);
+    calls.push({ url, body: JSON.parse(bodyText(init)) });
+    return url.endsWith("/password")
+      ? new Response(null, { status: 204 })
+      : Response.json({ ...team, slug: "team/a" });
+  });
+  const dependencies = {
+    api,
+    cookieHeader: "cgn_session=server-only",
+    sessionCookieValue: "server-only",
+  };
+
+  const results = await Promise.all([
+    editTeamOperation(
+      {
+        slug: "team/a",
+        name: "Renamed",
+        description: "",
+        school_id: "",
+        game_ids: ["game-1"],
+        igdb_game_ids: [],
+        other_game: "",
+      },
+      dependencies,
+    ),
+    resetTeamPasswordOperation(
+      { slug: "team/a", password: "NewTeamPass8" },
+      dependencies,
+    ),
+  ]);
+
+  assert.deepEqual(
+    { calls, results },
+    {
+      calls: [
+        {
+          url: "http://api:8080/teams/team%2Fa/profile",
+          body: {
+            name: "Renamed",
+            description: "",
+            school_id: "",
+            game_ids: ["game-1"],
+            igdb_game_ids: [],
+            other_game: "",
+          },
+        },
+        {
+          url: "http://api:8080/teams/team%2Fa/password",
+          body: { password: "NewTeamPass8" },
+        },
+      ],
+      results: [
+        { status: "success", redirectTo: "/teams/team%2Fa?team=edited" },
+        {
+          status: "success",
+          redirectTo: "/teams/team%2Fa?team=password-reset",
+        },
+      ],
+    },
+  );
 });

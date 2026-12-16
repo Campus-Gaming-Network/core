@@ -39,6 +39,18 @@ type removeTeamMemberRequest struct {
 	UserID string `json:"user_id"`
 }
 
+type editTeamProfileRequest struct {
+	Name        string   `json:"name"`
+	Description string   `json:"description"`
+	SchoolID    string   `json:"school_id"`
+	GameIDs     []string `json:"game_ids"`
+	pickedGames
+}
+
+type resetTeamPasswordRequest struct {
+	Password string `json:"password"`
+}
+
 func (r *Router) handleTeams(w http.ResponseWriter, req *http.Request) {
 	if req.URL.Path != "/teams" {
 		http.NotFound(w, req)
@@ -271,6 +283,22 @@ func (r *Router) handleTeamPath(w http.ResponseWriter, req *http.Request) {
 		r.handleLeaveTeam(w, req, parts[0])
 		return
 	}
+	if len(parts) == 2 && parts[1] == "profile" {
+		if req.Method != http.MethodPost {
+			methodNotAllowed(w, http.MethodPost)
+			return
+		}
+		r.handleEditTeamProfile(w, req, parts[0])
+		return
+	}
+	if len(parts) == 2 && parts[1] == "password" {
+		if req.Method != http.MethodPost {
+			methodNotAllowed(w, http.MethodPost)
+			return
+		}
+		r.handleResetTeamPassword(w, req, parts[0])
+		return
+	}
 	if len(parts) == 2 && parts[1] == "remove-member" {
 		if req.Method != http.MethodPost {
 			methodNotAllowed(w, http.MethodPost)
@@ -445,6 +473,91 @@ func (r *Router) handleRemoveTeamMember(w http.ResponseWriter, req *http.Request
 		return
 	}
 	writeJSON(w, http.StatusOK, team)
+}
+
+func (r *Router) handleEditTeamProfile(w http.ResponseWriter, req *http.Request, slug string) {
+	if r.teams == nil {
+		writeError(w, http.StatusServiceUnavailable, "database_unavailable")
+		return
+	}
+	userID, err := auth.RequireUser(req.Context())
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "authentication_required")
+		return
+	}
+	var request editTeamProfileRequest
+	if !decodeJSON(w, req, &request) {
+		return
+	}
+	if !r.checkPickedGames(w, userID, request.pickedGames) {
+		return
+	}
+	input := teamstore.ProfileInput{
+		Name:        request.Name,
+		Description: request.Description,
+		SchoolID:    request.SchoolID,
+		GameIDs:     request.GameIDs,
+	}
+	if request.pickedGames.pending() {
+		input.GameIDs = append(input.GameIDs, pendingGameID)
+	}
+	if err := teamstore.ValidateProfileInput(input); err != nil {
+		writeApplicationError(w, err, "team_edit_failed")
+		return
+	}
+	// Picked games are imported into the catalog, so only the owner's edit
+	// may import them; UpdateProfile checks ownership for everything else.
+	if len(request.IGDBGameIDs) > 0 || strings.TrimSpace(request.OtherGame) != "" {
+		role, err := r.teams.MembershipRole(req.Context(), slug, userID)
+		if err != nil {
+			writeApplicationError(w, err, "team_edit_failed")
+			return
+		}
+		if role != teamstore.RoleOwner {
+			writeApplicationError(w, teamstore.ErrNotTeamOwner, "team_edit_failed")
+			return
+		}
+	}
+	var ok bool
+	if input.GameIDs, ok = r.resolvePickedGames(w, req, request.GameIDs, request.pickedGames); !ok {
+		return
+	}
+	team, err := r.teams.UpdateProfile(req.Context(), slug, userID, input)
+	if err != nil {
+		writeApplicationError(w, err, "team_edit_failed")
+		return
+	}
+	writeJSON(w, http.StatusOK, team)
+}
+
+func (r *Router) handleResetTeamPassword(w http.ResponseWriter, req *http.Request, slug string) {
+	if r.teams == nil {
+		writeError(w, http.StatusServiceUnavailable, "database_unavailable")
+		return
+	}
+	userID, err := auth.RequireUser(req.Context())
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "authentication_required")
+		return
+	}
+	var request resetTeamPasswordRequest
+	if !decodeJSON(w, req, &request) {
+		return
+	}
+	if err := teamstore.ValidateJoinPassword(request.Password); err != nil {
+		writeApplicationError(w, err, "team_password_reset_failed")
+		return
+	}
+	passwordHash, err := auth.HashPassword(request.Password)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "team_password_reset_failed")
+		return
+	}
+	if err := r.teams.SetPassword(req.Context(), slug, userID, passwordHash); err != nil {
+		writeApplicationError(w, err, "team_password_reset_failed")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (r *Router) decorateTeamForViewer(req *http.Request, slug string, team *teamstore.Team) error {

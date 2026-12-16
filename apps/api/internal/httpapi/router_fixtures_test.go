@@ -208,6 +208,8 @@ func (r *fakeSafetyRepository) reportOrDefault(targetType string) (safety.Report
 }
 
 type fakeTeamRepository struct {
+	profileEdits       []teamstore.ProfileInput
+	passwordResets     []string
 	listPublicCalled   bool
 	listParams         teamstore.ListParams
 	listForUserCalled  bool
@@ -392,6 +394,19 @@ func (r *fakeTeamRepository) RemoveMember(_ context.Context, slug string, ownerU
 	role := teamstore.RoleOwner
 	team.ViewerRole = &role
 	return team, nil
+}
+
+func (r *fakeTeamRepository) UpdateProfile(_ context.Context, _ string, _ string, input teamstore.ProfileInput) (teamstore.Team, error) {
+	r.profileEdits = append(r.profileEdits, input)
+	if r.err != nil {
+		return teamstore.Team{}, r.err
+	}
+	return testTeam(), nil
+}
+
+func (r *fakeTeamRepository) SetPassword(_ context.Context, _ string, _ string, passwordHash string) error {
+	r.passwordResets = append(r.passwordResets, passwordHash)
+	return r.err
 }
 
 type fakeEventRepository struct {

@@ -201,7 +201,7 @@ export function TeamManagementPanel({
             ))}
           </ul>
         ) : (
-          <p className="form-help">No members yet.</p>
+          <p className="form-help">No one else has joined yet.</p>
         )}
       </section>
 

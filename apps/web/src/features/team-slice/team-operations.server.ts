@@ -1,3 +1,4 @@
+import * as z from "zod";
 import { ApiError, type ApiClient } from "../../server/api.server.js";
 import { apiErrorReporter } from "../../server/api-error-reporter.server.js";
 import { optionalViewerProfile } from "../../server/viewer.server.js";
@@ -14,7 +15,11 @@ import {
   teamsPageSize,
   teamsResponseDtoSchema,
   type CreateTeamInput,
+  type EditTeamInput,
+  type EditTeamPageInput,
+  type EditTeamPageResult,
   type JoinTeamInput,
+  type ResetTeamPasswordInput,
   type NewTeamPageInput,
   type NewTeamPageResult,
   type SetTeamCaptainInput,
@@ -156,6 +161,90 @@ export async function newTeamPageOperation(
   }
 }
 
+/**
+ * The edit page for the team's owner: the team, the game catalog, and a
+ * school search for the page's no-JavaScript school picker. Anyone else gets
+ * `forbidden`; the API refuses their writes either way.
+ */
+export async function editTeamPageOperation(
+  { slug, schoolQuery }: EditTeamPageInput,
+  {
+    api,
+    cookieHeader,
+    sessionCookieValue,
+    reportError = defaultErrorReporter,
+  }: AuthorizedDependencies,
+): Promise<EditTeamPageResult> {
+  if (!sessionCookieValue) return { status: "unauthenticated" };
+  const detail = await teamDetailOperation(
+    { slug },
+    { api, cookieHeader, reportError },
+  );
+  if (detail.status === "not_found") return { status: "not_found" };
+  if (detail.status !== "found") return { status: "error" };
+  if (detail.viewerRole !== "owner") {
+    return { status: "forbidden", team: detail.team };
+  }
+  try {
+    const [games, schools] = await Promise.all([
+      api({
+        path: "/games",
+        cache: "no-store",
+        responseSchema: catalogGamesResponseDtoSchema,
+      }),
+      schoolQuery.length >= 2
+        ? readSchools(api, schoolQuery)
+            .then((found) => ({ found, failed: false }))
+            .catch((error: unknown) => {
+              reportError(error);
+              return { found: [], failed: true };
+            })
+        : Promise.resolve({ found: [], failed: false }),
+    ]);
+    return {
+      status: "ready",
+      team: detail.team,
+      games: games.data.games,
+      schools: schools.found,
+      schoolSearchFailed: schools.failed,
+    };
+  } catch (error) {
+    reportError(error);
+    return { status: "error" };
+  }
+}
+
+export async function editTeamOperation(
+  { slug, ...details }: EditTeamInput,
+  dependencies: AuthorizedDependencies,
+): Promise<TeamMutationResult> {
+  return authorizedTeamMutation(
+    dependencies,
+    () => ({
+      path: `/teams/${encodeURIComponent(slug)}/profile`,
+      method: "POST" as const,
+      body: details,
+    }),
+    "edited",
+  );
+}
+
+export async function resetTeamPasswordOperation(
+  { slug, password }: ResetTeamPasswordInput,
+  dependencies: AuthorizedDependencies,
+): Promise<TeamMutationResult> {
+  return authorizedTeamMutation(
+    dependencies,
+    () => ({
+      path: `/teams/${encodeURIComponent(slug)}/password`,
+      method: "POST" as const,
+      body: { password },
+    }),
+    "password-reset",
+    slug,
+  );
+}
+
 export async function createTeamOperation(
   { idempotency_key, ...input }: CreateTeamInput,
   dependencies: AuthorizedDependencies,
@@ -266,7 +355,11 @@ async function authorizedTeamMutation(
     | "captain-updated"
     | "ownership-transferred"
     | "left"
-    | "member-removed",
+    | "member-removed"
+    | "edited"
+    | "password-reset",
+  // Set for a command the API answers with 204 and no team.
+  noContentSlug?: string,
 ): Promise<TeamMutationResult> {
   try {
     // The session is derived from the incoming request, never function input.
@@ -281,15 +374,26 @@ async function authorizedTeamMutation(
       return { status: "error", message: "Please log in to continue." };
     }
 
-    const { data } = await api({
-      ...request(),
-      cookieHeader,
-      cache: "no-store",
-      responseSchema: teamMutationResponseDtoSchema,
-    });
+    let slug = noContentSlug;
+    if (slug === undefined) {
+      const { data } = await api({
+        ...request(),
+        cookieHeader,
+        cache: "no-store",
+        responseSchema: teamMutationResponseDtoSchema,
+      });
+      slug = data.slug;
+    } else {
+      await api({
+        ...request(),
+        cookieHeader,
+        cache: "no-store",
+        responseSchema: z.undefined(),
+      });
+    }
     return {
       status: "success",
-      redirectTo: `/teams/${encodeURIComponent(data.slug)}?team=${notice}`,
+      redirectTo: `/teams/${encodeURIComponent(slug)}?team=${notice}`,
     };
   } catch (error) {
     reportError(error);
@@ -339,6 +443,9 @@ export function safeTeamMutationMessage(error: unknown): string {
     invalid_team_password: "That team password did not match.",
     invalid_team_role: "Choose a valid team member and role.",
     not_team_owner: "Only the team owner can manage members.",
+    team_edit_failed: "We could not save the team's details. Please try again.",
+    team_password_reset_failed:
+      "We could not change the join password. Please try again.",
     rate_limited: "Too many attempts. Please try again later.",
     team_captain_failed:
       "We could not update that captain role. Please try again.",

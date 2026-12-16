@@ -76,6 +76,7 @@ import { Route as EventsSlugScheduleRouteImport } from './routes/events.$slug_.s
 import { Route as EventsSlugTournamentRouteImport } from './routes/events.$slug_.tournament'
 import { Route as SchoolsSlugPeopleRouteImport } from './routes/schools.$slug_.people'
 import { Route as SchoolsSlugRequestClubRouteImport } from './routes/schools.$slug_.request-club'
+import { Route as TeamsSlugEditRouteImport } from './routes/teams.$slug_.edit'
 import { Route as TeamsSlugPeopleRouteImport } from './routes/teams.$slug_.people'
 import { Route as ApiEventsSlugCalendarDoticsRouteImport } from './routes/api.events.$slug.calendar[.]ics'
 import { Route as ApiGamesSlugCoverRouteImport } from './routes/api.games.$slug.cover'
@@ -416,6 +417,11 @@ const SchoolsSlugRequestClubRoute = SchoolsSlugRequestClubRouteImport.update({
   path: '/$slug/request-club',
   getParentRoute: () => SchoolsRoute,
 } as any)
+const TeamsSlugEditRoute = TeamsSlugEditRouteImport.update({
+  id: '/$slug_/edit',
+  path: '/$slug/edit',
+  getParentRoute: () => TeamsRoute,
+} as any)
 const TeamsSlugPeopleRoute = TeamsSlugPeopleRouteImport.update({
   id: '/$slug_/people',
   path: '/$slug/people',
@@ -507,6 +513,7 @@ export interface FileRoutesByFullPath {
   '/events/$slug/tournament': typeof EventsSlugTournamentRoute
   '/schools/$slug/people': typeof SchoolsSlugPeopleRoute
   '/schools/$slug/request-club': typeof SchoolsSlugRequestClubRoute
+  '/teams/$slug/edit': typeof TeamsSlugEditRoute
   '/teams/$slug/people': typeof TeamsSlugPeopleRoute
   '/api/events/$slug/calendar.ics': typeof ApiEventsSlugCalendarDoticsRoute
   '/api/games/$slug/cover': typeof ApiGamesSlugCoverRoute
@@ -576,6 +583,7 @@ export interface FileRoutesByTo {
   '/events/$slug/tournament': typeof EventsSlugTournamentRoute
   '/schools/$slug/people': typeof SchoolsSlugPeopleRoute
   '/schools/$slug/request-club': typeof SchoolsSlugRequestClubRoute
+  '/teams/$slug/edit': typeof TeamsSlugEditRoute
   '/teams/$slug/people': typeof TeamsSlugPeopleRoute
   '/api/events/$slug/calendar.ics': typeof ApiEventsSlugCalendarDoticsRoute
   '/api/games/$slug/cover': typeof ApiGamesSlugCoverRoute
@@ -650,6 +658,7 @@ export interface FileRoutesById {
   '/events/$slug_/tournament': typeof EventsSlugTournamentRoute
   '/schools/$slug_/people': typeof SchoolsSlugPeopleRoute
   '/schools/$slug_/request-club': typeof SchoolsSlugRequestClubRoute
+  '/teams/$slug_/edit': typeof TeamsSlugEditRoute
   '/teams/$slug_/people': typeof TeamsSlugPeopleRoute
   '/api/events/$slug/calendar.ics': typeof ApiEventsSlugCalendarDoticsRoute
   '/api/games/$slug/cover': typeof ApiGamesSlugCoverRoute
@@ -725,6 +734,7 @@ export interface FileRouteTypes {
     | '/events/$slug/tournament'
     | '/schools/$slug/people'
     | '/schools/$slug/request-club'
+    | '/teams/$slug/edit'
     | '/teams/$slug/people'
     | '/api/events/$slug/calendar.ics'
     | '/api/games/$slug/cover'
@@ -794,6 +804,7 @@ export interface FileRouteTypes {
     | '/events/$slug/tournament'
     | '/schools/$slug/people'
     | '/schools/$slug/request-club'
+    | '/teams/$slug/edit'
     | '/teams/$slug/people'
     | '/api/events/$slug/calendar.ics'
     | '/api/games/$slug/cover'
@@ -867,6 +878,7 @@ export interface FileRouteTypes {
     | '/events/$slug_/tournament'
     | '/schools/$slug_/people'
     | '/schools/$slug_/request-club'
+    | '/teams/$slug_/edit'
     | '/teams/$slug_/people'
     | '/api/events/$slug/calendar.ics'
     | '/api/games/$slug/cover'
@@ -1392,6 +1404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchoolsSlugRequestClubRouteImport
       parentRoute: typeof SchoolsRoute
     }
+    '/teams/$slug_/edit': {
+      id: '/teams/$slug_/edit'
+      path: '/$slug/edit'
+      fullPath: '/teams/$slug/edit'
+      preLoaderRoute: typeof TeamsSlugEditRouteImport
+      parentRoute: typeof TeamsRoute
+    }
     '/teams/$slug_/people': {
       id: '/teams/$slug_/people'
       path: '/$slug/people'
@@ -1499,6 +1518,7 @@ interface TeamsRouteChildren {
   TeamsSlugRoute: typeof TeamsSlugRoute
   TeamsNewRoute: typeof TeamsNewRoute
   TeamsIndexRoute: typeof TeamsIndexRoute
+  TeamsSlugEditRoute: typeof TeamsSlugEditRoute
   TeamsSlugPeopleRoute: typeof TeamsSlugPeopleRoute
 }
 
@@ -1506,6 +1526,7 @@ const TeamsRouteChildren: TeamsRouteChildren = {
   TeamsSlugRoute: TeamsSlugRoute,
   TeamsNewRoute: TeamsNewRoute,
   TeamsIndexRoute: TeamsIndexRoute,
+  TeamsSlugEditRoute: TeamsSlugEditRoute,
   TeamsSlugPeopleRoute: TeamsSlugPeopleRoute,
 }
 

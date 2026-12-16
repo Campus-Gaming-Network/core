@@ -499,3 +499,29 @@ func TestHandleLeaveAndRemoveTeamMemberMapErrors(t *testing.T) {
 		})
 	}
 }
+
+// The join password reaches the store only as a hash, a short one never
+// reaches it, and the store's ownership refusal is the caller's 403.
+func TestHandleResetTeamPasswordStoresOnlyAHashForTheOwner(t *testing.T) {
+	repository := &fakeTeamRepository{}
+	reset := func(body string) int {
+		response := httptest.NewRecorder()
+		authenticatedTeamPathHandler(repository).ServeHTTP(response,
+			authenticatedEventRequest(http.MethodPost, "/teams/varsity-rocket-league/password", body))
+		return response.Code
+	}
+	statuses := []int{reset(`{"password":"short"}`), reset(`{"password":"new-join-secret"}`)}
+	if want := []int{http.StatusBadRequest, http.StatusNoContent}; !reflect.DeepEqual(statuses, want) {
+		t.Fatalf("statuses = %v, want %v", statuses, want)
+	}
+	if len(repository.passwordResets) != 1 || !auth.ComparePassword(repository.passwordResets[0], "new-join-secret") {
+		t.Fatalf("stored = %q, want one hash of the new password", repository.passwordResets)
+	}
+
+	refused := httptest.NewRecorder()
+	authenticatedTeamPathHandler(&fakeTeamRepository{err: teamstore.ErrNotTeamOwner}).ServeHTTP(refused,
+		authenticatedEventRequest(http.MethodPost, "/teams/varsity-rocket-league/password", `{"password":"new-join-secret"}`))
+	if refused.Code != http.StatusForbidden || !strings.Contains(refused.Body.String(), "not_team_owner") {
+		t.Fatalf("non-owner reset = %d %s, want 403 not_team_owner", refused.Code, refused.Body.String())
+	}
+}

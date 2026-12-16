@@ -16,8 +16,10 @@ import type {
   WithSchoolLogo,
 } from "../school-slice/contracts.js";
 import {
+  editTeamNotices,
   teamDetailNotices,
   teamBrowseNotices,
+  type EditTeamNotice,
   type TeamDetailNotice,
   type TeamBrowseNotice,
 } from "./presentation.js";
@@ -140,29 +142,46 @@ const teamPasswordSchema = z
   .min(8, "Password must be at least 8 characters.")
   .max(200, "Password must be 200 characters or fewer.");
 
+const teamDetailsShape = {
+  name: teamNameSchema,
+  description: teamDescriptionSchema,
+  school_id: z.string().trim().max(200),
+  game_ids: z.array(identifierSchema).max(25, "Choose 25 games or fewer."),
+  igdb_game_ids: pickedIGDBGameIDsSchema,
+  other_game: otherGameSchema,
+};
+
+function requireAGame(
+  team: { game_ids: string[]; igdb_game_ids: number[]; other_game: string },
+  context: z.RefinementCtx,
+) {
+  if (
+    team.game_ids.length + team.igdb_game_ids.length === 0 &&
+    team.other_game === ""
+  ) {
+    context.addIssue({
+      code: "custom",
+      message: noGameChosenMessage,
+      path: ["game_ids"],
+    });
+  }
+}
+
 const createTeamInputSchema = z
   .object({
-    name: teamNameSchema,
-    description: teamDescriptionSchema,
-    school_id: z.string().trim().max(200),
-    game_ids: z.array(identifierSchema).max(25, "Choose 25 games or fewer."),
-    igdb_game_ids: pickedIGDBGameIDsSchema,
-    other_game: otherGameSchema,
+    ...teamDetailsShape,
     password: teamPasswordSchema,
     idempotency_key: z.uuid("Reload the page and try again."),
   })
-  .superRefine((team, context) => {
-    if (
-      team.game_ids.length + team.igdb_game_ids.length === 0 &&
-      team.other_game === ""
-    ) {
-      context.addIssue({
-        code: "custom",
-        message: noGameChosenMessage,
-        path: ["game_ids"],
-      });
-    }
-  });
+  .superRefine(requireAGame);
+
+const editTeamInputSchema = teamSlugInputSchema
+  .extend(teamDetailsShape)
+  .superRefine(requireAGame);
+
+const resetTeamPasswordInputSchema = teamSlugInputSchema.extend({
+  password: teamPasswordSchema,
+});
 
 const joinTeamInputSchema = teamSlugInputSchema.extend({
   password: teamPasswordSchema,
@@ -182,6 +201,10 @@ const removeTeamMemberInputSchema = teamSlugInputSchema.extend({
 });
 
 export const newTeamPageInputSchema = z.object({
+  schoolQuery: filterSchema,
+});
+
+export const editTeamPageInputSchema = teamSlugInputSchema.extend({
   schoolQuery: filterSchema,
 });
 
@@ -210,6 +233,30 @@ export type RemoveTeamMemberInput = z.output<
   typeof removeTeamMemberInputSchema
 >;
 export type NewTeamPageInput = z.output<typeof newTeamPageInputSchema>;
+export type EditTeamPageInput = z.output<typeof editTeamPageInputSchema>;
+export type EditTeamInput = z.output<typeof editTeamInputSchema>;
+export type EditTeamFormInput = z.input<typeof editTeamInputSchema>;
+export type ResetTeamPasswordInput = z.output<
+  typeof resetTeamPasswordInputSchema
+>;
+
+export type EditTeamPageResult =
+  | {
+      status: "ready";
+      team: TeamDTO;
+      games: GameSummaryDTO[];
+      schools: SchoolSummaryDTO[];
+      schoolSearchFailed: boolean;
+    }
+  | { status: "forbidden"; team: TeamDTO }
+  | { status: "unauthenticated" }
+  | { status: "not_found" }
+  | { status: "error" };
+
+export type EditTeamSearch = {
+  school_q?: string;
+  team?: EditTeamNotice;
+};
 
 export type TeamsSearch = {
   /** The default order, newest first, is left out. */
@@ -357,6 +404,48 @@ export function validateCreateTeamServerInput(
     idempotency_key: inputValue(input, "idempotency_key"),
   };
   return validationResult(createTeamInputSchema.safeParse(candidate));
+}
+
+export function validateEditTeamSearch(
+  search: Record<string, unknown>,
+): EditTeamSearch {
+  const schoolQuery = tolerantSearchValue(search.school_q, 200);
+  const team = pageNoticeKey(editTeamNotices, search.team);
+  return {
+    ...(schoolQuery ? { school_q: schoolQuery } : {}),
+    ...(team ? { team } : {}),
+  };
+}
+
+export function validateEditTeamServerInput(
+  input: EditTeamFormInput | FormData,
+): ValidatedTeamInput<EditTeamInput> {
+  const candidate = {
+    slug: inputValue(input, "slug"),
+    name: inputValue(input, "name"),
+    description: inputValue(input, "description"),
+    school_id: inputValue(input, "school_id"),
+    game_ids: inputValues(input, "game_ids"),
+    igdb_game_ids: inputValues(input, "igdb_game_ids"),
+    other_game: inputValue(input, "other_game"),
+  };
+  return validationResult(
+    editTeamInputSchema.safeParse(candidate),
+    validFailureSlug(candidate.slug),
+  );
+}
+
+export function validateResetTeamPasswordServerInput(
+  input: ResetTeamPasswordInput | FormData,
+): ValidatedTeamInput<ResetTeamPasswordInput> {
+  const candidate = {
+    slug: inputValue(input, "slug"),
+    password: inputValue(input, "password"),
+  };
+  return validationResult(
+    resetTeamPasswordInputSchema.safeParse(candidate),
+    validFailureSlug(candidate.slug),
+  );
 }
 
 export function validateJoinTeamServerInput(
