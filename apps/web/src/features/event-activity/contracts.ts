@@ -17,6 +17,14 @@ export const eventActivityActions = [
   "event.creator_transferred",
   "event.match_result",
   "event.match_result_corrected",
+  "event.tournament_created",
+  "event.tournament_status",
+  "event.entry_registered",
+  "event.entry_requested",
+  "event.entry_approved",
+  "event.entry_declined",
+  "event.entry_removed",
+  "event.entry_withdrawn",
 ] as const;
 
 /**

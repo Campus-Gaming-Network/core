@@ -1,4 +1,5 @@
 import type { EventDTO } from "../event-slice/contracts.js";
+import { tournamentStatusLabels } from "../tournament-settings/presentation.js";
 import {
   eventAudienceLabels,
   eventFormatLabel,
@@ -27,6 +28,14 @@ const actionSummaries = {
   "event.creator_transferred": "The creator role was handed to a co-organizer",
   "event.match_result": "Match result entered",
   "event.match_result_corrected": "Match result corrected",
+  "event.tournament_created": "Tournament set up",
+  "event.tournament_status": "Tournament status changed",
+  "event.entry_registered": "Entrant registered",
+  "event.entry_requested": "Entrant asked to join",
+  "event.entry_approved": "Entry approved",
+  "event.entry_declined": "Entry declined",
+  "event.entry_removed": "Entry removed",
+  "event.entry_withdrawn": "Entrant withdrew",
 } as const satisfies Record<EventActivityEntry["action"], string>;
 
 const changedOnlyLines: Record<string, string> = {
@@ -127,6 +136,18 @@ function changeLines(change: EventActivityChange, timeZone: string): string[] {
         ...gameLine("Games removed", before),
         ...gameLine("Games added", after),
       ];
+    case "status":
+      return [
+        fromTo(
+          "Status",
+          label(before, tournamentStatusLabels),
+          label(after, tournamentStatusLabels),
+        ),
+      ];
+    case "entrant": {
+      const name = named(after);
+      return [`Entrant: ${name === "none" ? "Deleted account" : name}`];
+    }
     case "result":
       return [
         before === undefined

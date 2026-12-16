@@ -27,7 +27,31 @@ const (
 	// match's result and a change to it; their single change is "result".
 	ActionMatchResult          = "event.match_result"
 	ActionMatchResultCorrected = "event.match_result_corrected"
+	// ActionTournamentCreated adds tournament settings to the event, and
+	// ActionTournamentStatus records a move between tournament statuses as a
+	// "status" change.
+	ActionTournamentCreated = "event.tournament_created"
+	ActionTournamentStatus  = "event.tournament_status"
+	// The entry actions record a change to one tournament entry as an
+	// "entrant" change naming the player or team.
+	ActionEntryRegistered = "event.entry_registered"
+	ActionEntryRequested  = "event.entry_requested"
+	ActionEntryApproved   = "event.entry_approved"
+	ActionEntryDeclined   = "event.entry_declined"
+	ActionEntryRemoved    = "event.entry_removed"
+	ActionEntryWithdrawn  = "event.entry_withdrawn"
 )
+
+var entryActions = []string{
+	ActionEntryRegistered, ActionEntryRequested, ActionEntryApproved,
+	ActionEntryDeclined, ActionEntryRemoved, ActionEntryWithdrawn,
+}
+
+// writeEntryActivity records action on the tournament entry entryID. The log
+// holds the entry's ID; the entrant's current name is read with the log.
+func writeEntryActivity(ctx context.Context, execer activityExecer, eventID, actorUserID, action, entryID string) error {
+	return writeActivity(ctx, execer, eventID, actorUserID, action, nil, map[string]any{"entry_id": entryID}, nil)
+}
 
 // Activity log paging bounds.
 const (
@@ -293,15 +317,20 @@ func (r *PostgresRepository) Activity(ctx context.Context, eventID string, edito
 	rows, err := r.pool.Query(ctx, `
 		SELECT a.id::text, a.action, a.created_at, a.before_json, a.after_json,
 		       COALESCE(a.metadata->'edited_fields', '[]'::jsonb),
-		       u.name, u.public_id
+		       u.name, u.public_id,
+		       COALESCE(entrant_team.name, entrant_user.name)
 		FROM audit_logs a
 		LEFT JOIN users u ON u.id = a.actor_user_id AND u.deleted_at IS NULL AND u.account_status <> 'deleted'
+		LEFT JOIN tournament_entries te ON a.action = ANY($9::text[]) AND te.id::text = a.after_json->>'entry_id'
+		LEFT JOIN users entrant_user ON entrant_user.id = te.user_id
+		  AND entrant_user.deleted_at IS NULL AND entrant_user.account_status <> 'deleted'
+		LEFT JOIN teams entrant_team ON entrant_team.id = te.team_id AND entrant_team.deleted_at IS NULL
 		WHERE a.entity_type = 'event' AND a.entity_id = $1::uuid
 		  AND ($2 OR a.action = $3 OR (a.action = $4 AND a.metadata->'edited_fields' ?| $5::text[]))
 		  AND ($6::timestamptz IS NULL OR (a.created_at, a.id) < ($6::timestamptz, $7::uuid))
 		ORDER BY a.created_at DESC, a.id DESC
 		LIMIT $8
-	`, eventID, editor, ActionCancelled, ActionUpdated, publicActivityFields, cursorTime, cursorID, limit+1)
+	`, eventID, editor, ActionCancelled, ActionUpdated, publicActivityFields, cursorTime, cursorID, limit+1, entryActions)
 	if err != nil {
 		return ActivityPage{}, fmt.Errorf("list event activity: %w", err)
 	}
@@ -311,12 +340,12 @@ func (r *PostgresRepository) Activity(ctx context.Context, eventID string, edito
 	for rows.Next() {
 		var entry ActivityEntry
 		var beforeJSON, afterJSON, editedJSON []byte
-		var actorName, actorPublicID *string
+		var actorName, actorPublicID, entrantName *string
 		if err := rows.Scan(&entry.ID, &entry.Action, &entry.OccurredAt, &beforeJSON, &afterJSON, &editedJSON,
-			&actorName, &actorPublicID); err != nil {
+			&actorName, &actorPublicID, &entrantName); err != nil {
 			return ActivityPage{}, fmt.Errorf("scan event activity: %w", err)
 		}
-		if err := entry.fill(beforeJSON, afterJSON, editedJSON, editor); err != nil {
+		if err := entry.fill(beforeJSON, afterJSON, editedJSON, entrantName, editor); err != nil {
 			return ActivityPage{}, err
 		}
 		entry.OccurredAt = entry.OccurredAt.UTC()
@@ -337,7 +366,7 @@ func (r *PostgresRepository) Activity(ctx context.Context, eventID string, edito
 	return page, nil
 }
 
-func (e *ActivityEntry) fill(beforeJSON, afterJSON, editedJSON []byte, editor bool) error {
+func (e *ActivityEntry) fill(beforeJSON, afterJSON, editedJSON []byte, entrantName *string, editor bool) error {
 	var before, after map[string]json.RawMessage
 	var edited []string
 	for _, document := range []struct {
@@ -359,6 +388,21 @@ func (e *ActivityEntry) fill(beforeJSON, afterJSON, editedJSON []byte, editor bo
 			change.Before = normalizedJSON(beforeJSON)
 		}
 		e.Changes = append(e.Changes, change)
+		return nil
+	}
+	if e.Action == ActionTournamentStatus {
+		e.Changes = append(e.Changes, ActivityChange{
+			Field: "status", Before: normalizedJSON(before["status"]), After: normalizedJSON(after["status"]),
+		})
+		return nil
+	}
+	if slices.Contains(entryActions, e.Action) {
+		// A deleted account or team leaves a null name.
+		name, err := json.Marshal(map[string]*string{"name": entrantName})
+		if err != nil {
+			return fmt.Errorf("encode event activity entrant: %w", err)
+		}
+		e.Changes = append(e.Changes, ActivityChange{Field: "entrant", After: name})
 		return nil
 	}
 	for _, field := range activityFields {
