@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   FormErrorSummary,
   useEnhancedMutation,
@@ -91,6 +91,7 @@ function LoginForm({
   initialFailure?: LoginSearch["error"];
 }) {
   const runLogin = useServerFn(login);
+  const [attemptedEmail, setAttemptedEmail] = useState("");
   const mutation = useEnhancedMutation(
     "We could not log you in. Check your details and try again.",
   );
@@ -98,6 +99,7 @@ function LoginForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    setAttemptedEmail(formString(form, "email"));
 
     await mutation.execute(() =>
       runLogin({
@@ -156,7 +158,13 @@ function LoginForm({
       ) : problem === "unverified" ? (
         <p className="auth-help">
           We sent a link when you signed up.{" "}
-          <Link to="/auth/verify-email">Send a new verification email</Link>.
+          <Link
+            to="/auth/verify-email"
+            state={(state) => ({ ...state, verifyEmail: attemptedEmail })}
+          >
+            Send a new verification email
+          </Link>
+          .
         </p>
       ) : problem === "rate-limited" ? (
         <p className="auth-help">

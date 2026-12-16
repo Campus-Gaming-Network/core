@@ -136,8 +136,10 @@ Below 42rem:
 - Two-column pages stack: identity, the facts, the actions (RSVP, Join,
   Follow), then the supporting cards.
 - The events filters fold behind a Filters button beside the search field,
-  which shows how many are applied. They open in place, one filter to a row,
-  and stay open while filters are applied. Without JavaScript they always
+  which shows how many are applied. They open in place, two filters to a row
+  with no leading icons and an opened menu across the row, and stay open
+  while filters are applied. Under 26rem the scope tabs tighten so all four
+  fit a 360px screen. Without JavaScript they always
   show.
 - Confirm dialogs open as sheets from the bottom, with full-width stacked
   buttons and the confirm on top.
@@ -219,8 +221,9 @@ note under Approved direction.
   audience, tournament format and external bracket, going or registered
   counts with a bar for how full a capped event is, then the RSVP or
   registration controls and the event link) comes
-  first in the page, so a phone shows it under the hero, and sits sticky in
-  a 22rem side column on wide screens. The main column holds About, Who's
+  first in the page, so a phone shows it under the hero, and sits in a 22rem
+  side column on wide screens that scrolls with the page. After an RSVP the
+  page returns to `#rsvp`, the RSVP buttons. The main column holds About, Who's
   going or the entrants, requests, Organizers, Updates, Cancel this event
   (organizers), and Report. The team hero holds the school, location, and
   games, with the membership panel in the side column. The school hero holds
@@ -235,7 +238,7 @@ note under Approved direction.
   ellipsis; no section links, since the header is the one global
   navigation), then a
   welcome panel, three event shortcuts under it (My school or Find your
-  school, Online, Nationwide, as white tiles, each icon on a chip of its own color: blue, teal, brown), then "Your upcoming
+  school, Play online, Browse all events, as white tiles, each icon on a chip of its own color: blue, teal, brown), then "Your upcoming
   events" and "From schools you follow" (up to three rows each, left out when
   empty), then "Events this week" and "More events" (each a Rubik heading over one card per event row),
   then, in a row under them that stacks on a narrow screen, popular schools, "Popular
@@ -375,13 +378,21 @@ note under Approved direction.
   Apply filters button, and a live control's hidden field takes its name only
   after hydration, so exactly one control submits either way. Nothing
   appears and then disappears while a page loads.
+- **Repeating events**: the new-event form shows "Repeat until" only once a
+  repeat interval is chosen (CSS `:has()`, so it works without JavaScript);
+  a date left in it while the event does not repeat is not sent.
 - **Long forms**: event, team, club, and support forms show a character count
   on fields with a length limit; the profile page does not. The count
   (`CharacterCount` through `FormField characterCount`) counts bytes the
   way the API does, reads "You can enter up to N characters" without
   JavaScript, and announces politely after typing pauses. The section nav
   marks the section in view with `aria-current="location"` (JavaScript only).
-  The start and end labels name the chosen time zone.
+  The start and end labels name the chosen time zone. A new event's time
+  zone is the host school's (from its state, the zone most of the state
+  keeps), following the host school picker until the organizer picks a zone;
+  the profile's zone is the fallback. Choosing the Tournament type renames the
+  submit button "Create and set up tournament", and creating the event opens
+  its tournament settings.
 - **Event page actions**: on devices with the Web Share API, Share opens the
   native sheet; Copy link stays as the fallback with a visible, announced
   confirmation. "Add to calendar" is a text link under the
@@ -674,7 +685,8 @@ documents are updated and their contracts are implemented:
   (`apps/web/src/features/tournament-settings/settings-panel.tsx`) is for the
   event's organizers; anyone else sees why they can't change it. The event
   page's Manage event panel links to it ("Set up tournament", then
-  "Tournament settings") on a tournament-type event, and stays up after the
+  "Tournament settings") on a tournament-type event, which also lands there
+  when it is created, and stays up after the
   event ends while the tournament is in progress, so it can be completed.
 - `StatusPanel` shows the status and only the moves the API allows: open
   registration, delete, or cancel a draft; start (two or more entrants), back

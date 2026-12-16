@@ -133,6 +133,7 @@ test("a failed invite or acceptance names what went wrong without losing the lin
       await Promise.all([
         invite("organizer_limit_reached", 409),
         invite("invalid_email", 400),
+        invite("already_event_organizer", 409),
         invite("not_event_creator", 403),
         accept("organizer_invite_not_found", 404),
         accept("organizer_invite_wrong_account", 403),
@@ -143,6 +144,7 @@ test("a failed invite or acceptance names what went wrong without losing the lin
     [
       "/events/campus-chess/edit?organizers=invite-limit#organizers",
       "/events/campus-chess/edit?organizers=invalid-email#organizers",
+      "/events/campus-chess/edit?organizers=already-organizer#organizers",
       "/events/campus-chess/edit?organizers=failed#organizers",
       "/organizer-invite?token=a%2Bb&result=invalid",
       "/organizer-invite?token=a%2Bb&result=wrong-account",

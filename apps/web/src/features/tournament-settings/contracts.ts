@@ -13,6 +13,10 @@ import {
 const slugSchema = z.string().trim().min(1).max(200);
 
 export const settingsNotices = {
+  created: {
+    message: "Event created. Set up the tournament next.",
+    severity: "success",
+  },
   saved: { message: "Tournament settings saved.", severity: "success" },
   deleted: { message: "Tournament settings deleted.", severity: "success" },
   registration_open: {

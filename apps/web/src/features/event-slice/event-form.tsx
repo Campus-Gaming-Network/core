@@ -25,6 +25,7 @@ import { createEvent, updateEvent } from "./event.functions.js";
 import { EventCostFields } from "./event-cost-fields.js";
 import { EventScheduleFields } from "./event-schedule-fields.js";
 import { EventSchoolPicker } from "./event-school-picker.js";
+import { stateTimeZone } from "./event-time.js";
 import { EventVisibilityFields } from "./event-visibility-fields.js";
 import { eventAudienceLabels, eventTypeLabels } from "./presentation.js";
 
@@ -86,6 +87,8 @@ export function EventForm({
   // Most campus gaming events are played online, so a new event starts there.
   const hydrated = useHydrated();
   const [format, setFormat] = useState<EventFormat>(event?.format ?? "online");
+  const [eventType, setEventType] = useState(event?.event_type ?? "");
+  const [hostSchool, setHostSchool] = useState(selectedSchool);
   // Incomplete-but-not-wrong values, such as a repeat with no end date, are
   // flagged only after a submit attempt.
   const [attempted, setAttempted] = useState(false);
@@ -200,6 +203,7 @@ export function EventForm({
             <select
               defaultValue={event?.event_type ?? ""}
               name="event_type"
+              onChange={(change) => setEventType(change.currentTarget.value)}
               required
             >
               <option value="">Choose a type</option>
@@ -281,6 +285,7 @@ export function EventForm({
         <EventScheduleFields
           attempted={attempted}
           defaultTimeZone={defaultTimeZone}
+          hostTimeZone={stateTimeZone(hostSchool?.state)}
           errors={errors}
           event={event}
           mode={mode}
@@ -297,6 +302,7 @@ export function EventForm({
             initialSchools={schools}
             initialSearchFailed={initialSchoolSearchFailed}
             invalid={Boolean(errors("host_school_id"))}
+            onSchoolChange={setHostSchool}
           />
           <FieldError
             id="event-school-error"
@@ -437,9 +443,11 @@ export function EventForm({
               ? mode === "create"
                 ? "Creating…"
                 : "Saving…"
-              : mode === "create"
-                ? "Create event"
-                : "Save event"}
+              : mode === "edit"
+                ? "Save event"
+                : eventType === "tournament"
+                  ? "Create and set up tournament"
+                  : "Create event"}
           </button>
         </div>
       </form>

@@ -81,6 +81,43 @@ export function instantToLocalDateTime(
   return `${pad(parts.year, 4)}-${pad(parts.month)}-${pad(parts.day)}T${pad(parts.hour)}:${pad(parts.minute)}`;
 }
 
+const stateTimeZones: Record<string, (typeof eventTimeZones)[number]["id"]> = {
+  ...Object.fromEntries(
+    "CT DC DE GA MA MD ME NC NH NJ NY OH PA RI SC VA VT WV IN KY MI FL"
+      .split(" ")
+      .map((state) => [state, "America/New_York" as const]),
+  ),
+  ...Object.fromEntries(
+    "AL AR IA IL LA MN MO MS OK WI TX TN KS NE ND SD"
+      .split(" ")
+      .map((state) => [state, "America/Chicago" as const]),
+  ),
+  ...Object.fromEntries(
+    "CO MT NM UT WY ID"
+      .split(" ")
+      .map((state) => [state, "America/Denver" as const]),
+  ),
+  ...Object.fromEntries(
+    "CA NV OR WA"
+      .split(" ")
+      .map((state) => [state, "America/Los_Angeles" as const]),
+  ),
+  AZ: "America/Phoenix",
+  AK: "America/Anchorage",
+  HI: "Pacific/Honolulu",
+  PR: "America/Puerto_Rico",
+  VI: "America/Puerto_Rico",
+};
+
+/**
+ * The time zone most of a state keeps, as a default for events its schools
+ * host. A state split between two zones gets the one most of its people use
+ * (Eastern for Indiana, Central for Tennessee); the organizer can change it.
+ */
+export function stateTimeZone(state: string | undefined): string | undefined {
+  return state ? stateTimeZones[state.toUpperCase()] : undefined;
+}
+
 export function eventTimeZoneLabel(timeZone: string): string {
   return (
     eventTimeZones.find((option) => option.id === timeZone)?.label ?? timeZone

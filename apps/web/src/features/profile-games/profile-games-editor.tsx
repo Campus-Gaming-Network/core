@@ -80,6 +80,8 @@ function GameListEditor({
   );
   const [pickStatus, setPickStatus] = useState("");
   const label = profileGameListLabels[list];
+  // "Games I like" keeps its capital I inside a sentence.
+  const inSentence = label.charAt(0).toLowerCase() + label.slice(1);
   const headingID = `games-${list}-heading`;
   const errorID = `games-${list}-error`;
   const full = list === "favorite" && games.length >= maximumFavoriteGames;
@@ -106,7 +108,7 @@ function GameListEditor({
       saved = result.status === "success";
       return result;
     });
-    setPickStatus(saved ? `${name} added to ${label.toLowerCase()}.` : "");
+    setPickStatus(saved ? `${name} added to ${inSentence}.` : "");
   }
 
   return (
@@ -213,7 +215,7 @@ function GameListEditor({
             errors={mutation.fieldErrors.game_ids}
             fallback={
               <label>
-                Add a game to {label.toLowerCase()}
+                Add a game to {inSentence}
                 <select name="game_ids" defaultValue="">
                   <option value="">Choose a game</option>
                   {offered.map((game) => (
@@ -224,7 +226,7 @@ function GameListEditor({
                 </select>
               </label>
             }
-            label={`Add to ${label.toLowerCase()}`}
+            label={`Add to ${inSentence}`}
             onPick={savePick}
             otherGameContext={`Add it to ${label}`}
             otherGameErrorId={`games-${list}-other-error`}
@@ -235,7 +237,7 @@ function GameListEditor({
           </p>
           <div className="form-actions">
             <button disabled={mutation.pending} type="submit">
-              {mutation.pending ? "Adding…" : `Add to ${label.toLowerCase()}`}
+              {mutation.pending ? "Adding…" : `Add to ${inSentence}`}
             </button>
           </div>
         </form>

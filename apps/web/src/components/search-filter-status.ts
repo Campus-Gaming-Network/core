@@ -28,5 +28,5 @@ export function searchFilterMessage({
     return `We couldn’t search ${noun}. Check your connection and try again.`;
   if (count === 0)
     return `No ${noun} match “${trimmed}”. Try a different spelling or fewer words.`;
-  return `${count} found. Use the arrow keys, then Enter to choose.`;
+  return `${count} found.`;
 }

@@ -366,7 +366,9 @@ export function SettingsForm({
         </fieldset>
         <FormField errorId="tournament-cap-error" label="Entrant cap" optional>
           <input
-            defaultValue={tournament?.entrant_cap?.toString() ?? ""}
+            defaultValue={(
+              tournament?.entrant_cap ?? defaultEntrantCap(event.capacity)
+            )?.toString()}
             inputMode="numeric"
             max={512}
             min={2}
@@ -541,4 +543,11 @@ export function SeedsPanel({
       )}
     </Surface>
   );
+}
+
+/** A new tournament's cap starts from the capacity it replaces, if in range. */
+function defaultEntrantCap(capacity: number | undefined): number | undefined {
+  return capacity !== undefined && capacity >= 2 && capacity <= 512
+    ? capacity
+    : undefined;
 }

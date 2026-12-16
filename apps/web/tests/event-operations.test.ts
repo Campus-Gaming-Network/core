@@ -172,6 +172,10 @@ test("RSVP forwards session/unlock state, exact payload, and strips additive res
     "unlock-value",
   );
   assert.equal(result.status, "success");
+  assert.equal(
+    result.status === "success" && result.redirectTo,
+    `/events/${event.slug}?event=rsvp-updated#rsvp`,
+  );
   assert.equal(JSON.stringify(result).includes("leak"), false);
 });
 

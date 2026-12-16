@@ -90,5 +90,5 @@ export function gameSelectMessage({
   const total = catalogCount + igdbCount;
   if (total === 0)
     return `No games match “${query}”. Type the game's name below instead.`;
-  return `${total} game${total === 1 ? "" : "s"} found. Use the arrow keys, then Enter to add.`;
+  return `${total} game${total === 1 ? "" : "s"} found.`;
 }

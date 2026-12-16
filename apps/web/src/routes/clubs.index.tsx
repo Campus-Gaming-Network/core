@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ButtonLink } from "../components/button-link";
 import {
   activeFilterChips,
+  filterText,
   mostRestrictiveChip,
   resultsAnnouncement,
   type AppliedFilter,
@@ -291,10 +292,7 @@ function ClubsPage() {
           <Surface variant="empty">
             <h2>No clubs found</h2>
             {chips.length > 0 ? (
-              <p>
-                Nothing matches{" "}
-                {filters.map((f) => `${f.name}: ${f.label}`).join(", ")}.
-              </p>
+              <p>Nothing matches {filters.map(filterText).join(", ")}.</p>
             ) : (
               <p>
                 We are adding clubs school by school. If you run one, tell us

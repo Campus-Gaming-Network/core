@@ -19,6 +19,7 @@ import {
 } from "../components/filter-toolbar";
 import {
   activeFilterChips,
+  filterText,
   mostRestrictiveChip,
   resultCount,
   resultsAnnouncement,
@@ -321,10 +322,7 @@ function TeamsPage() {
           <Surface variant="empty">
             <h2>No teams found</h2>
             {chips.length > 0 ? (
-              <p>
-                Nothing matches{" "}
-                {filters.map((f) => `${f.name}: ${f.label}`).join(", ")}.
-              </p>
+              <p>Nothing matches {filters.map(filterText).join(", ")}.</p>
             ) : (
               <p>
                 No one has started a team yet. Start one and invite the people

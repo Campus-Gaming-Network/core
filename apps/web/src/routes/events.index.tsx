@@ -18,6 +18,7 @@ import {
 import { PageNoticeView } from "../components/page-notice-view";
 import {
   activeFilterChips,
+  filterText,
   mostRestrictiveChip,
   resultCount,
   resultsAnnouncement,
@@ -511,13 +512,7 @@ function EventsPage() {
           <Surface variant="empty">
             <h2>No public events found</h2>
             {chips.length > 0 ? (
-              <p>
-                Nothing matches{" "}
-                {filters
-                  .map((filter) => `${filter.name}: ${filter.label}`)
-                  .join(", ")}
-                .
-              </p>
+              <p>Nothing matches {filters.map(filterText).join(", ")}.</p>
             ) : scope === "my-school" && homeSchool ? (
               <p>Nothing is scheduled at {homeSchool.name} yet.</p>
             ) : null}

@@ -76,13 +76,12 @@ export function validateRecurrence({
   startsAt,
   endsAt,
 }: RecurrenceInput): RecurrenceMessages {
-  if (!rule && until) {
-    return { recurrence_rule: "Choose a repeat interval for this end date." };
-  }
-  if (rule && !until) {
+  // The end date is hidden while the event does not repeat, and a date left
+  // in it is ignored.
+  if (!rule) return {};
+  if (!until) {
     return { recurrence_until: "Choose when the recurrence ends." };
   }
-  if (!rule || !until) return {};
   const { min, max } = recurrenceUntilBounds(startsAt, endsAt);
   if (min && until < min) {
     return { recurrence_until: "Recurrence must end after the first event." };

@@ -92,7 +92,7 @@ function SchoolsPage() {
 
   const chips = activeFilterChips([
     ...(search.q
-      ? [{ key: "q", name: "Search", value: search.q, label: search.q }]
+      ? [{ key: "q", name: "Search", value: search.q, label: `“${search.q}”` }]
       : []),
     ...(search.state
       ? [

@@ -43,6 +43,7 @@ import {
   type UnlockEventResult,
 } from "./contracts.js";
 import { type EventsBrowseResult } from "./event-search.js";
+import { stateTimeZone } from "./event-time.js";
 
 const unlockResponseSchema = z.object({
   event: eventDtoSchema,
@@ -112,7 +113,11 @@ export async function newEventPageOperation(
     ...(viewer.profile.home_school && {
       defaultSchool: viewer.profile.home_school,
     }),
-    defaultTimeZone: viewer.profile.timezone,
+    // The profile's zone comes from the browser at signup, which is wrong for
+    // an organizer away from campus; the home school's state is not.
+    defaultTimeZone:
+      stateTimeZone(viewer.profile.home_school?.state) ??
+      viewer.profile.timezone,
     games: resources.games,
     hostTeams,
     hostClubs,
@@ -369,7 +374,8 @@ export async function rsvpEventOperation(
     return {
       status: "success",
       event: data,
-      redirectTo: `/events/${encodeURIComponent(data.slug)}?event=rsvp-updated`,
+      // Back at the RSVP buttons, which sit far down the page on a phone.
+      redirectTo: `/events/${encodeURIComponent(data.slug)}?event=rsvp-updated#rsvp`,
     };
   } catch (error) {
     reportError(error);
@@ -421,7 +427,10 @@ export async function createEventOperation(
     return {
       status: "success",
       event: data,
-      redirectTo: `/events/${encodeURIComponent(data.slug)}?event=created`,
+      redirectTo:
+        data.event_type === "tournament"
+          ? `/events/${encodeURIComponent(data.slug)}/tournament?settings=created`
+          : `/events/${encodeURIComponent(data.slug)}?event=created`,
     };
   } catch (error) {
     reportError(error);

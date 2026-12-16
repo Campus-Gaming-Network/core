@@ -11,12 +11,20 @@ type Props = {
   initialSearchFailed: boolean;
   describedBy?: string;
   invalid?: boolean;
+  onSchoolChange?: (school: EventFormSchoolDTO | undefined) => void;
 };
 
-export function EventSchoolPicker({ defaultSchoolID, ...props }: Props) {
+export function EventSchoolPicker({
+  defaultSchoolID,
+  onSchoolChange,
+  ...props
+}: Props) {
   return (
     <SchoolSearchSelect
       {...props}
+      onValueChange={(value, school) =>
+        onSchoolChange?.(value ? school : undefined)
+      }
       className="event-school-picker"
       defaultValue={defaultSchoolID}
       emptyLabel="Choose a host school"

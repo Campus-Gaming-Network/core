@@ -40,15 +40,11 @@
   .event-layout {
     grid-template-columns: minmax(0, 1fr) 22rem;
 
+    /* The summary scrolls with the page. Held in place, a column taller than
+       the screen scrolled inside itself and cut off Share and Copy link. */
     > .layout-detail__aside {
-      position: sticky;
-      top: var(--space-5);
       grid-column: 2;
       grid-row: 1;
-      /* A long registration form scrolls inside the column instead of
-         running off the bottom of the screen. */
-      max-height: calc(100dvh - 2 * var(--space-5));
-      overflow-y: auto;
     }
 
     > .layout-detail__main {
@@ -62,7 +58,6 @@
       grid-template-columns: minmax(0, 1fr);
 
       > .layout-detail__aside {
-        position: static;
         grid-column: 1;
         grid-row: auto;
         max-height: none;
@@ -428,6 +423,15 @@
     .event-form:has(input[name="visibility"][value="private"]:checked) & {
       display: grid;
     }
+  }
+
+  /* "Repeat until" stays in the DOM so native submissions can send it; it
+     shows only once a repeat interval is chosen. */
+  .recurrence-fields:has(
+      select[name="recurrence_rule"] option[value=""]:checked
+    )
+    > label:last-child {
+    display: none;
   }
 
   .event-school-picker {

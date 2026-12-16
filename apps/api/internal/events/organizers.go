@@ -23,6 +23,7 @@ var (
 	ErrOrganizerInviteNotFound   = apperror.New(apperror.KindNotFound, "organizer_invite_not_found", "organizer invite not found or no longer valid")
 	ErrOrganizerInviteWrongEmail = apperror.New(apperror.KindAuthorization, "organizer_invite_wrong_account", "the invite was sent to another email address")
 	ErrOrganizerNotFound         = apperror.New(apperror.KindNotFound, "organizer_not_found", "organizer not found")
+	ErrAlreadyOrganizer          = apperror.New(apperror.KindConflict, "already_event_organizer", "that email belongs to one of the event's organizers")
 	ErrCreatorCannotLeave        = apperror.New(apperror.KindConflict, "creator_cannot_leave", "the creator cannot be removed; hand the event to another organizer first")
 )
 
@@ -110,6 +111,21 @@ func (r *PostgresRepository) InviteOrganizer(ctx context.Context, params Organiz
 	eventID, err := lockOwnedEvent(ctx, tx, params.Slug, params.CreatorUserID)
 	if err != nil {
 		return OrganizerInvite{}, err
+	}
+	var organizer bool
+	if err := tx.QueryRow(ctx, `
+		SELECT EXISTS (
+		    SELECT 1 FROM users u
+		    WHERE u.email = $2::citext AND u.deleted_at IS NULL
+		      AND (u.id = (SELECT creator_user_id FROM events WHERE id = $1::uuid)
+		           OR u.id IN (SELECT user_id FROM event_organizers
+		                       WHERE event_id = $1::uuid AND deleted_at IS NULL))
+		)
+	`, eventID, params.Email).Scan(&organizer); err != nil {
+		return OrganizerInvite{}, fmt.Errorf("check organizer email: %w", err)
+	}
+	if organizer {
+		return OrganizerInvite{}, ErrAlreadyOrganizer
 	}
 	if _, err := tx.Exec(ctx, `
 		UPDATE event_organizer_invites

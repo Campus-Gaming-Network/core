@@ -85,7 +85,7 @@ function HomePage() {
           <div className="home-welcome__copy">
             {viewer ? (
               <>
-                <h1 id="page-title">Welcome back, {firstName}</h1>
+                <h1 id="page-title">Welcome, {firstName}</h1>
               </>
             ) : (
               <>
@@ -148,7 +148,7 @@ function HomePage() {
             >
               <Globe aria-hidden="true" size={20} strokeWidth={2} />
               <span>
-                <strong>Online</strong>
+                <strong>Play online</strong>
               </span>
             </Link>
           </li>
@@ -156,7 +156,7 @@ function HomePage() {
             <Link className="home-scope" to="/events">
               <MapPinned aria-hidden="true" size={20} strokeWidth={2} />
               <span>
-                <strong>Nationwide</strong>
+                <strong>Browse all events</strong>
               </span>
             </Link>
           </li>

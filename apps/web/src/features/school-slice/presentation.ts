@@ -89,7 +89,8 @@ export function schoolShortName(
 ): string | undefined {
   if (school.short_name) return school.short_name;
   const names = (school.alias ?? "")
-    .split(/[|,;]/)
+    // The catalog separates some aliases with a run of spaces.
+    .split(/[|,;]|\s{2,}/)
     .map((name) => name.trim())
     .filter(Boolean);
   const acronym = names.find((name) => /^[A-Z&-]{2,8}$/.test(name));
