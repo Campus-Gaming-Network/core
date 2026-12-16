@@ -1,14 +1,19 @@
 import { useServerFn } from "@tanstack/react-start";
-import type { FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 import {
   FormErrorSummary,
   useEnhancedMutation,
 } from "../../components/enhanced-mutation";
 import { GameSelect } from "../../components/game-select";
-import { catalogGamesFromSummaries } from "../game-picker/game-select-helpers";
+import {
+  catalogGamesFromSummaries,
+  chosenGameName,
+  type ChosenGame,
+} from "../game-picker/game-select-helpers";
 import { GameTile } from "../game-picker/game-tile";
 import {
   maximumFavoriteGames,
+  pickedGameInput,
   profileGameListLabels,
   profileGameLists,
   type ListedGameDTO,
@@ -73,6 +78,7 @@ function GameListEditor({
   const mutation = useEnhancedMutation(
     "We could not update your games. Please try again.",
   );
+  const [pickStatus, setPickStatus] = useState("");
   const label = profileGameListLabels[list];
   const headingID = `games-${list}-heading`;
   const errorID = `games-${list}-error`;
@@ -88,6 +94,19 @@ function GameListEditor({
       const form = new FormData(event.currentTarget);
       await mutation.execute(() => run(form));
     };
+  }
+
+  async function savePick(game: ChosenGame) {
+    if (mutation.pending) return;
+    const name = chosenGameName(game);
+    setPickStatus(`Adding ${name}…`);
+    let saved = false;
+    await mutation.execute(async () => {
+      const result = await runAdd({ data: pickedGameInput(list, game) });
+      saved = result.status === "success";
+      return result;
+    });
+    setPickStatus(saved ? `${name} added to ${label.toLowerCase()}.` : "");
   }
 
   return (
@@ -206,10 +225,14 @@ function GameListEditor({
               </label>
             }
             label={`Add to ${label.toLowerCase()}`}
+            onPick={savePick}
             otherGameContext={`Add it to ${label}`}
             otherGameErrorId={`games-${list}-other-error`}
             otherGameErrors={mutation.fieldErrors.other_game}
           />
+          <p aria-live="polite" className="form-help" role="status">
+            {pickStatus}
+          </p>
           <div className="form-actions">
             <button disabled={mutation.pending} type="submit">
               {mutation.pending ? "Adding…" : `Add to ${label.toLowerCase()}`}

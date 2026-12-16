@@ -50,6 +50,10 @@ export function catalogGameMatches(
  * result the catalog already holds, by its catalog id in `game_ids`; any other
  * IGDB result by its IGDB id in `igdb_game_ids`.
  */
+export function chosenGameName(game: ChosenGame): string {
+  return game.kind === "catalog" ? game.game.name : game.match.name;
+}
+
 export function chosenGameFields(game: ChosenGame): {
   name: "game_ids" | "igdb_game_ids";
   value: string;

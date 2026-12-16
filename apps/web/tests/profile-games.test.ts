@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import { createApiClient, type Fetcher } from "../src/server/api.server.js";
 import {
+  pickedGameInput,
   validateAddProfileGamesInput,
   validateMoveProfileGameInput,
   validateRemoveProfileGameInput,
@@ -212,4 +213,43 @@ test("profile game forms keep a known list and at least one game", () => {
       { valid: true, value: { game_id: gameID, position: 3 } },
     ],
   );
+});
+
+test("a game picked in the search field is saved to that list as the game picked", async () => {
+  const bodies: unknown[] = [];
+  const api = client(async (_input, init) => {
+    bodies.push(JSON.parse(bodyText(init)));
+    return Response.json(lists);
+  });
+  const picks = [
+    pickedGameInput("favorite", {
+      kind: "igdb",
+      match: { igdb_id: 1942, name: "Rocket League", game_id: gameID },
+    }),
+    pickedGameInput("want_to_play", {
+      kind: "igdb",
+      match: { igdb_id: 7346, name: "Campus Kart" },
+    }),
+  ];
+
+  await Promise.all(
+    picks.map((pick) => {
+      const validated = validateAddProfileGamesInput(pick);
+      assert.ok(validated.valid);
+      return addProfileGamesOperation(validated.value, {
+        api,
+        cookieHeader: "cgn_session=server-only",
+      });
+    }),
+  );
+
+  assert.deepEqual(bodies, [
+    { list: "favorite", game_ids: [gameID], igdb_game_ids: [], other_game: "" },
+    {
+      list: "want_to_play",
+      game_ids: [],
+      igdb_game_ids: [7346],
+      other_game: "",
+    },
+  ]);
 });
