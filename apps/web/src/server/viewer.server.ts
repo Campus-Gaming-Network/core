@@ -13,9 +13,14 @@ export const profileDtoSchema = z.object({
   home_school_id: z.string().min(1),
   // A home school the web cannot read is left out rather than failing the
   // whole viewer read. The events directory's My school tab and the account
-  // menu's Your school link use it.
+  // menu's Your school link use it, and an empty My school tab links to
+  // events in its state.
   home_school: z
-    .object({ name: z.string(), slug: z.string().trim().min(1).max(200) })
+    .object({
+      name: z.string(),
+      slug: z.string().trim().min(1).max(200),
+      state: z.string().optional(),
+    })
     .optional()
     .catch(undefined),
   role_indicators: z.array(z.string()).optional(),

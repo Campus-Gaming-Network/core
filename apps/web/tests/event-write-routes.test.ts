@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test, vi } from "vite-plus/test";
 import { getEditEventPage } from "../src/features/event-slice/event.functions.js";
 import { Route } from "../src/routes/events.$slug_.edit.js";
+import { respondForbidden } from "../src/server/response-status.server.js";
 import { routeEvent } from "./route-fixtures.js";
 import { loadRoute } from "./route-test.js";
 
@@ -15,6 +16,10 @@ vi.mock("../src/features/event-organizers/organizer.functions.js", () => ({
   inviteOrganizer: { url: "/test/invite-organizer" },
   removeOrganizer: { url: "/test/remove-organizer" },
   revokeOrganizerInvite: { url: "/test/revoke-organizer-invite" },
+}));
+
+vi.mock("../src/server/response-status.server.js", () => ({
+  respondForbidden: vi.fn(),
 }));
 
 beforeEach(() => vi.clearAllMocks());
@@ -81,6 +86,23 @@ test("edit-event denial renders without event details and stays private and noin
   assert.match(markup, /Only an event organizer can change it\./);
   assert.match(markup, /href="\/events\/private-night"/);
   assert.doesNotMatch(markup, /<form/);
+});
+
+test("only a refusal of the viewer answers 403", async () => {
+  const forbidden: Record<string, boolean> = {};
+  for (const reason of ["forbidden", "locked", "cancelled", "ended"] as const) {
+    vi.mocked(respondForbidden).mockClear();
+    vi.mocked(getEditEventPage).mockResolvedValue({ status: "denied", reason });
+    // oxlint-disable-next-line no-await-in-loop -- Each load reads the shared mocks in turn.
+    await loadRoute(Route, "/events/$slug/edit", "/events/night/edit");
+    forbidden[reason] = vi.mocked(respondForbidden).mock.calls.length === 1;
+  }
+  assert.deepEqual(forbidden, {
+    forbidden: true,
+    locked: true,
+    cancelled: false,
+    ended: false,
+  });
 });
 
 test("an editable event renders native search and a mutation form without leaking its title into metadata", async () => {

@@ -168,6 +168,55 @@ test("a match result reads by seed, winner's score first, and a correction shows
   );
 });
 
+function organizerEntry(
+  action: EventActivityEntry["action"],
+  changes: EventActivityEntry["changes"],
+): EventActivityEntry {
+  return {
+    id: action,
+    action,
+    occurred_at: "2037-02-20T03:00:00Z",
+    visibility: "editors",
+    changes,
+    actor: { name: "Organizer", public_id: "organizer" },
+  };
+}
+
+test("tournament entries name the entrant and the status move", () => {
+  assert.deepEqual(
+    [
+      organizerEntry("event.tournament_status", [
+        { field: "status", before: "draft", after: "registration_open" },
+      ]),
+      organizerEntry("event.entry_approved", [
+        { field: "entrant", after: { name: "Knights" } },
+      ]),
+      organizerEntry("event.entry_withdrawn", [
+        { field: "entrant", after: { name: null } },
+      ]),
+    ]
+      .map((line) => eventActivityLine(line, routeEvent.timezone))
+      .map(({ summary, details, author }) => ({ summary, details, author })),
+    [
+      {
+        summary: "Tournament status changed",
+        details: ["Status changed from Draft to Registration open"],
+        author: "Organizer",
+      },
+      {
+        summary: "Entry approved",
+        details: ["Entrant: Knights"],
+        author: "Organizer",
+      },
+      {
+        summary: "Entrant withdrew",
+        details: ["Entrant: Deleted account"],
+        author: "Organizer",
+      },
+    ],
+  );
+});
+
 test("the activity read forwards the session and unlock, and maps 404 and failures", async () => {
   const requests: Array<{
     url: string;

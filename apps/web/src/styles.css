@@ -1559,6 +1559,10 @@
     }
   }
 
+  .social-link__host {
+    color: var(--color-muted);
+  }
+
   .form-stack,
   .inline-form {
     --field-gap: var(--space-5);

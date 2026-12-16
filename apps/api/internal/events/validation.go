@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 	_ "time/tzdata"
@@ -12,12 +13,20 @@ import (
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/safety"
 )
 
+// stateCode is a school's two-letter state code; any other state filter is
+// ignored like an unknown format.
+var stateCode = regexp.MustCompile(`^[A-Z]{2}$`)
+
 // NormalizeListParams applies the event list's pagination and filter defaults.
 func NormalizeListParams(params ListParams) ListParams {
 	params.GameSlug = strings.TrimSpace(params.GameSlug)
 	params.SchoolSlug = strings.TrimSpace(params.SchoolSlug)
 	params.TeamSlug = strings.TrimSpace(params.TeamSlug)
 	params.ClubSlug = strings.TrimSpace(params.ClubSlug)
+	params.State = strings.ToUpper(strings.TrimSpace(params.State))
+	if !stateCode.MatchString(params.State) {
+		params.State = ""
+	}
 	params.Query = strings.Join(strings.Fields(params.Query), " ")
 	params.Format = strings.TrimSpace(params.Format)
 	if params.Format != "" && params.Format != FormatOnline && params.Format != FormatInPerson && params.Format != FormatHybrid {

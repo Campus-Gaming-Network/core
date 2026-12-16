@@ -276,7 +276,9 @@ export function GameSelect({
         />
         <p
           aria-live="polite"
-          className="picker__status"
+          className={
+            message ? "picker__status" : "picker__status visually-hidden"
+          }
           id={statusID}
           role="status"
         >

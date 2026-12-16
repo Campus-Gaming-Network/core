@@ -331,7 +331,9 @@ export function SchoolSearchSelect({
         <p
           aria-live="polite"
           className={
-            selectedValue ? "picker__status visually-hidden" : "picker__status"
+            selectedValue || !message
+              ? "picker__status visually-hidden"
+              : "picker__status"
           }
           data-tone={tone}
           id={statusID}

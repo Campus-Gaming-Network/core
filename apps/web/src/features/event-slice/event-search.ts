@@ -10,6 +10,7 @@ import {
   eventGameQuerySchema,
   eventKeywordSchema,
   eventSchoolQuerySchema,
+  eventStateSchema,
   eventTypeSchema,
   type EventBrowseItemDTO,
   type EventsBrowseInput,
@@ -64,6 +65,7 @@ export function validateEventsSearch(
 ): EventsSearch {
   const game = boundedSearchValue(search.game, eventFilterSchema);
   const school = boundedSearchValue(search.school, eventFilterSchema);
+  const state = eventStateSchema.safeParse(search.state);
   const formatCandidate = boundedSearchValue(search.format, eventFilterSchema);
   const format = eventFormatSchema.safeParse(formatCandidate);
   const audience = eventAudienceSchema.safeParse(
@@ -93,6 +95,7 @@ export function validateEventsSearch(
     ...(search.sort === "recent" ? { sort: "recent" as const } : {}),
     ...(game ? { game } : {}),
     ...(school ? { school } : {}),
+    ...(state.success ? { state: state.data } : {}),
     ...(schoolQuery ? { school_q: schoolQuery } : {}),
     ...(gameQuery ? { game_q: gameQuery } : {}),
     ...(format.success ? { format: format.data } : {}),
@@ -115,6 +118,7 @@ export function eventsBrowseInput(search: EventsSearch): EventsBrowseInput {
     ...(search.sort ? { sort: search.sort } : {}),
     ...(search.game ? { game: search.game } : {}),
     ...(search.school ? { school: search.school } : {}),
+    ...(search.state ? { state: search.state } : {}),
     ...(search.format ? { format: search.format } : {}),
     ...(search.audience ? { audience: search.audience } : {}),
     ...(search.type ? { type: search.type } : {}),

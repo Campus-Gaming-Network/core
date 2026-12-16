@@ -204,7 +204,11 @@ function TeamsPage() {
       >
         <FilterToolbar
           clear={
-            chips.length > 0 ? <ClearFiltersLink to="/teams" /> : undefined
+            // An empty list offers Clear all filters itself.
+            chips.length > 0 &&
+            (catalog.teams.length > 0 || catalog.teamsUnavailable) ? (
+              <ClearFiltersLink to="/teams" />
+            ) : undefined
           }
           label="Team filters"
           search={

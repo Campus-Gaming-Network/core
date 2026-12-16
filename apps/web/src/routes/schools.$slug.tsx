@@ -22,6 +22,7 @@ import { StatusLabel } from "../components/status-label";
 import { TabLink, Tabs } from "../components/tabs";
 import { EventCard } from "../features/event-slice/event-card";
 import { EventGameThumb } from "../features/event-slice/event-game-thumb";
+import { JoinableEventActions } from "../features/event-slice/joinable-events";
 import { getEventsBrowse } from "../features/event-slice/event.functions";
 import {
   peoplePreviewSize,
@@ -174,9 +175,9 @@ function SchoolPage() {
         }
         actions={
           viewer.authenticated ? (
-            viewer.isHomeSchool ? (
-              <StatusLabel tone="success">Your home school</StatusLabel>
-            ) : viewer.isFollowing ? (
+            // A home school is not followed or unfollowed, so it has no
+            // action here.
+            viewer.isHomeSchool ? undefined : viewer.isFollowing ? (
               <SchoolFollowForm following school={school} />
             ) : (
               <SchoolFollowForm following={false} school={school} />
@@ -269,24 +270,7 @@ function SchoolPage() {
           ) : !hasActivity ? (
             <Surface aria-labelledby="school-empty-heading" variant="action">
               <h2 id="school-empty-heading">No activity here yet</h2>
-              <p>
-                Be the first. Host a game night or start a team; it takes a few
-                minutes.
-              </p>
-              <div className="actions">
-                <ButtonLink variant="primary" to="/events/new">
-                  Create the first event
-                </ButtonLink>
-                <Link className="link" to="/teams/new">
-                  Start a team
-                </Link>
-              </div>
-              {!viewer.authenticated ? (
-                <p className="school-empty-note">
-                  Not ready to host? Log in and follow the school to see its new
-                  events on your account page.
-                </p>
-              ) : null}
+              <JoinableEventActions state={school.state} />
             </Surface>
           ) : (
             <>
@@ -319,14 +303,7 @@ function SchoolPage() {
                   ) : (
                     <div className="panel__body school-page__empty">
                       <p className="muted">No events here yet.</p>
-                      <Link className="with-arrow" to="/events/new">
-                        Create the first event
-                        <ArrowRight
-                          aria-hidden="true"
-                          size={14}
-                          strokeWidth={2.25}
-                        />
-                      </Link>
+                      <JoinableEventActions state={school.state} />
                     </div>
                   )}
                 </Surface>

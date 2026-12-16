@@ -233,8 +233,10 @@ note under Approved direction.
   sections and `.panel`s, and a 20rem side column of `.detail-card`s led by
   `KeyInformation`. Below 64rem it is one column.
 - **Home**: for a signed-in viewer, a left column (`DirectorySidebar`: "Your
-  school" and "Schools you follow", long names ending in an ellipsis; no
-  section links, since the header is the one global navigation), then a
+  school" and "Schools you follow" under plain sentence-case headings, the
+  second left out when the viewer follows none, long names ending in an
+  ellipsis; no section links, since the header is the one global
+  navigation), then a
   welcome panel, three event shortcuts under it (My school or Find your
   school, Online, Nationwide, as white tiles, each icon on a chip of its own color: blue, teal, brown), then "Your upcoming
   events" and "From schools you follow" (up to three rows each, left out when
@@ -254,8 +256,8 @@ note under Approved direction.
   card and ends with Cancel at the left and the primary action at the right
   under the last one; shorter sectioned forms stay one card whose sections
   are divided by rules and end in an action bar. There is no live preview (#256).
-- **Settings and account**: a left "Account settings" nav (Profile, Account,
-  Delete account) beside the page, a row of links above it on a phone. Only
+- **Settings and account**: a left settings nav with no label of its own
+  (Profile, Account, Delete account) beside the page, a row of links above it on a phone. Only
   existing sections are listed (#249-#251 track the rest). Deleting the
   account has its own page (`/settings/delete-account`) under a "Danger zone"
   heading: a panel with a full red border, a typed DELETE confirmation, and a final dialog;
@@ -291,6 +293,10 @@ note under Approved direction.
   A missing event, team, or school slug answers 404 with its own title,
   `noindex`, and next steps (a missing school links to `/schools?q=` with words
   taken from the slug); error views say so when the browser is offline.
+  A path no route matches, including one under a record's page such as
+  `/events/<slug>/manage`, answers 404 with the site's not-found view, not the
+  record's page. The event edit page answers 403 when it refuses a viewer who
+  cannot edit the event or has not unlocked it.
 - **Images fail soft**: game covers and school logos share
   `useImageFailure`, which also catches failures before hydration, and fall
   back to the controller tile or the initial in a box of the same size. The
@@ -375,8 +381,9 @@ note under Approved direction.
 - **Repeating events**: the new-event form shows "Repeat until" only once a
   repeat interval is chosen (CSS `:has()`, so it works without JavaScript);
   a date left in it while the event does not repeat is not sent.
-- **Long forms**: fields with a length limit show a character count
-  (`CharacterCount` through `FormField characterCount`) that counts bytes the
+- **Long forms**: event, team, club, and support forms show a character count
+  on fields with a length limit; the profile page does not. The count
+  (`CharacterCount` through `FormField characterCount`) counts bytes the
   way the API does, reads "You can enter up to N characters" without
   JavaScript, and announces politely after typing pauses. The section nav
   marks the section in view with `aria-current="location"` (JavaScript only).
@@ -394,7 +401,8 @@ note under Approved direction.
   PM CDT"), naming the end date only when the event ends on a later day. The
   event page keeps the full date and time. On event rows the tile is the only
   place the date appears, so screen readers read it. An event in progress
-  shows a green "Now" there instead of a "Happening now" tag. For an upcoming
+  shows a green "Now" there instead of a "Happening now" tag; the event page
+  says "Happening now" and when it ends in green text under its title. For an upcoming
   event starting today or tomorrow, the tile's weekday becomes a solid blue
   "Today" or "Tomorrow" label, computed in the event's zone from the moment the
   page was rendered (the root loader's `renderedAt`), which the browser

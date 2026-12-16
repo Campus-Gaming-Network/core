@@ -297,6 +297,14 @@ log; nothing is backfilled.
 | `event.creator_transferred`    | The creator hands the role to a co-organizer, or deleting the creator's account transfers it                                 | Editors          |
 | `event.match_result`           | An organizer enters a tournament match's result or walkover                                                                  | Editors          |
 | `event.match_result_corrected` | An organizer changes a match's result                                                                                        | Editors          |
+| `event.tournament_created`     | An organizer adds tournament settings                                                                                        | Editors          |
+| `event.tournament_status`      | An organizer moves the tournament to another status                                                                          | Editors          |
+| `event.entry_registered`       | A player or team registers in open registration                                                                              | Editors          |
+| `event.entry_requested`        | A player or team asks to join in approval mode                                                                               | Editors          |
+| `event.entry_approved`         | An organizer approves a request                                                                                              | Editors          |
+| `event.entry_declined`         | An organizer declines a request, or starting or cancelling the tournament declines the requests still pending                | Editors          |
+| `event.entry_removed`          | An organizer removes an entry                                                                                                | Editors          |
+| `event.entry_withdrawn`        | The entrant withdraws                                                                                                        | Editors          |
 
 "Editors" are the people who can edit the event: its organizers, and the owners
 and editors of a hosting club. "Everyone" is anyone who can see the event page.
@@ -309,6 +317,13 @@ it was a walkover; a correction also holds the result it replaced. Seeds
 rather than names keep entrants out of the log. Results stay with editors so
 a running bracket does not crowd the event's public updates; the bracket
 itself shows every result.
+
+A status entry has one change, `status`, holding the status before and after.
+An entry action has one change, `entrant`, holding the player's or team's
+current name, or null for one deleted since; the log stores the entry's ID, not
+the name. Cancelling the event and the final result completing the tournament
+already write `event.cancelled` and a result entry, so they add no status
+entry.
 
 An edit entry is public when at least one of its changed fields is public, and
 a viewer who cannot edit the event sees only those fields. Public fields are the

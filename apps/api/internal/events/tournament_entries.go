@@ -274,10 +274,15 @@ func (r *PostgresRepository) Register(ctx context.Context, input RegisterInput) 
 			return TournamentEntry{}, err
 		}
 	}
+	action := ActionEntryRegistered
 	if newStatus == EntryPending {
+		action = ActionEntryRequested
 		if err := notifyOrganizersOfRequest(ctx, tx, tournament.EventID, input.UserID); err != nil {
 			return TournamentEntry{}, err
 		}
+	}
+	if err := writeEntryActivity(ctx, tx, tournament.EventID, input.UserID, action, entryID); err != nil {
+		return TournamentEntry{}, err
 	}
 
 	entry, err := loadEntry(ctx, tx, tournament.ID, entryID)
@@ -373,6 +378,13 @@ func (r *PostgresRepository) DeleteEntry(ctx context.Context, slug string, userI
 	}
 	if err := notifyEntrants(ctx, tx, tournament.EventID, recipients, notifications.TypeTournamentEntryRemoved,
 		"Tournament entry removed", "An organizer removed your entry from %s."); err != nil {
+		return err
+	}
+	action := ActionEntryWithdrawn
+	if status == EntryRemoved {
+		action = ActionEntryRemoved
+	}
+	if err := writeEntryActivity(ctx, tx, tournament.EventID, userID, action, entryID); err != nil {
 		return err
 	}
 	if err := tx.Commit(ctx); err != nil {

@@ -198,16 +198,6 @@ export function VisibleEventView({
         tile={schoolMonogram(event.host_school.name)}
         tone={schoolTone(event.host_school.slug)}
       >
-        {/* A running event says so as loudly as the green "Now" band on its
-            directory tile. */}
-        {event.lifecycle === "happening_now" && !cancelled ? (
-          <p className="event-now">
-            <span className="event-now__label">Happening now</span>
-            <span className="event-now__until">
-              Until {eventEndTime({ ...event, timezone: displayZone })}
-            </span>
-          </p>
-        ) : null}
         {status || event.visibility !== "public" ? (
           <div className="tag-list">
             {status}
@@ -219,6 +209,16 @@ export function VisibleEventView({
           </div>
         ) : null}
         <h1>{event.title}</h1>
+        {/* A running event says so, in the green of the "Now" band on its
+            directory tile. */}
+        {event.lifecycle === "happening_now" && !cancelled ? (
+          <p className="event-now">
+            <span className="event-now__label">Happening now</span>
+            <span className="event-now__until">
+              Until {eventEndTime({ ...event, timezone: displayZone })}
+            </span>
+          </p>
+        ) : null}
         {/* A team or club hosts; a person only organizes. The school is where
             the event belongs, never its host, since a student's own event is
             not run by their school. */}

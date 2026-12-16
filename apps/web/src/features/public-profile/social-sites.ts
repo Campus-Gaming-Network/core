@@ -18,6 +18,18 @@ const socialSiteHosts = {
 
 export type SocialSite = keyof typeof socialSiteHosts;
 
+/**
+ * The host a profile link goes to, shown beside its label because the label
+ * is free text and could name any site.
+ */
+export function linkHost(url: string): string {
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
 export function socialSite(url: string): SocialSite | undefined {
   let host: string;
   try {

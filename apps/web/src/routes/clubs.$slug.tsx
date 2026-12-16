@@ -231,13 +231,13 @@ function ClubPage() {
           ) : null}
           <ClubViewerActions club={club} />
           {club.claimed ? null : (
-            <p className="club-claim">
-              Run this club?{" "}
-              <Link to="/clubs/$slug/claim" params={{ slug: club.slug }}>
-                Claim this club
-              </Link>{" "}
-              to manage its page.
-            </p>
+            <ButtonLink
+              variant="secondary"
+              to="/clubs/$slug/claim"
+              params={{ slug: club.slug }}
+            >
+              Claim this club
+            </ButtonLink>
           )}
         </aside>
       </div>
@@ -313,25 +313,11 @@ function ClubViewerActions({ club }: { club: ClubDTO }) {
 
 /**
  * Joining on CGN lists a person on the club's page here. It is not membership
- * in the club itself, and the card says so beside the button.
+ * in the club itself; the club's How to join section covers that.
  */
 function JoinOnCGN({ club, signedIn }: { club: ClubDTO; signedIn: boolean }) {
-  const note = (
-    <p className="club-join-note">
-      Joining lists you on Campus Gaming Network. It does not make you a member
-      of the club itself
-      {club.how_to_join?.trim() ? (
-        <>
-          ; for that, see <a href="#club-join-title">How to join</a>.
-        </>
-      ) : (
-        "; the club decides that."
-      )}
-    </p>
-  );
   return (
-    <Surface variant="card" aria-labelledby="club-join-cgn-title">
-      <h2 id="club-join-cgn-title">Join on CGN</h2>
+    <Surface variant="card" aria-label="Join on CGN">
       <div className="detail-card-body">
         {signedIn ? (
           <ClubCommandForm
@@ -350,7 +336,6 @@ function JoinOnCGN({ club, signedIn }: { club: ClubDTO; signedIn: boolean }) {
             Log in to join
           </ButtonLink>
         )}
-        {note}
       </div>
     </Surface>
   );
@@ -382,7 +367,9 @@ function ClubPeople({
   return (
     <Surface variant="card" aria-labelledby="club-people-title">
       <h2 id="club-people-title">People</h2>
-      <p className="detail-card-body muted">{count}</p>
+      {club.member_count > 0 ? (
+        <p className="detail-card-body muted">{count}</p>
+      ) : null}
       <PeoplePreview empty="No one has joined yet." result={members} />
       {members.status === "found" && members.list.people.length > 0 ? (
         <div className="detail-card-body">

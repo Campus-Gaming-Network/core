@@ -74,6 +74,7 @@ func (r *Router) handleEvents(w http.ResponseWriter, req *http.Request) {
 		SchoolSlug:   req.URL.Query().Get("school"),
 		TeamSlug:     req.URL.Query().Get("team"),
 		ClubSlug:     req.URL.Query().Get("club"),
+		State:        req.URL.Query().Get("state"),
 		Query:        query,
 		FromDate:     fromDate,
 		ToDate:       toDate,

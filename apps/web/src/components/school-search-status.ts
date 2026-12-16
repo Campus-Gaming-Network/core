@@ -10,7 +10,8 @@ export function schoolSearchMessage({
   count: number;
 }): string {
   const trimmed = query.trim();
-  if (trimmed.length < 2) return "Type at least two characters to search.";
+  // The field's own placeholder asks for a name; a hint here would repeat it.
+  if (trimmed.length < 2) return "";
   if (state === "loading") return "Searching schools…";
   if (state === "error")
     return "We couldn’t load schools. Check your connection and try again.";

@@ -331,6 +331,11 @@ func (r *PostgresRepository) PutTournament(ctx context.Context, input Tournament
 		input.Rules, input.Prizes, input.BracketURL, input.RegistrationMode); err != nil {
 		return Tournament{}, false, fmt.Errorf("put tournament: %w", err)
 	}
+	if created {
+		if err := writeActivity(ctx, tx, event.ID, input.EditorUserID, ActionTournamentCreated, nil, nil, nil); err != nil {
+			return Tournament{}, false, err
+		}
+	}
 	tournament, err := loadTournament(ctx, tx, event.ID)
 	if err != nil {
 		return Tournament{}, false, err
@@ -404,7 +409,7 @@ func (r *PostgresRepository) SetTournamentStatus(ctx context.Context, slug strin
 			return Tournament{}, ErrTournamentNeedsEntrants
 		}
 		if (status == TournamentInProgress || status == TournamentCancelled) && entries.Pending > 0 {
-			if err := declinePending(ctx, tx, event.ID, status); err != nil {
+			if err := declinePending(ctx, tx, event.ID, userID, status); err != nil {
 				return Tournament{}, err
 			}
 		}
@@ -412,6 +417,10 @@ func (r *PostgresRepository) SetTournamentStatus(ctx context.Context, slug strin
 			UPDATE tournaments SET status = $2 WHERE event_id = $1::uuid
 		`, event.ID, status); err != nil {
 			return Tournament{}, fmt.Errorf("set tournament status: %w", err)
+		}
+		if err := writeActivity(ctx, tx, event.ID, userID, ActionTournamentStatus,
+			map[string]any{"status": event.Status}, map[string]any{"status": status}, nil); err != nil {
+			return Tournament{}, err
 		}
 	}
 	tournament, err := loadTournament(ctx, tx, event.ID)
@@ -503,7 +512,7 @@ func (e *Event) HideDraftTournament() {
 
 // declinePending declines the pending requests of the event's tournament as
 // it starts or is cancelled, and tells each requester.
-func declinePending(ctx context.Context, tx pgx.Tx, eventID string, status string) error {
+func declinePending(ctx context.Context, tx pgx.Tx, eventID string, userID string, status string) error {
 	var tournamentID string
 	var pending []string
 	if err := tx.QueryRow(ctx, `
@@ -521,6 +530,11 @@ func declinePending(ctx context.Context, tx pgx.Tx, eventID string, status strin
 	}
 	if err := declineEntries(ctx, tx, tournamentID, ""); err != nil {
 		return err
+	}
+	for _, entryID := range pending {
+		if err := writeEntryActivity(ctx, tx, eventID, userID, ActionEntryDeclined, entryID); err != nil {
+			return err
+		}
 	}
 	body := "%s started before your request to join was approved."
 	if status == TournamentCancelled {

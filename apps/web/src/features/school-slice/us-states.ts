@@ -63,3 +63,8 @@ const stateNames: [code: string, name: string][] = [
 ];
 
 export const usStates = stateNames.map(([value, label]) => ({ value, label }));
+
+/** The name of a state code, or the code itself when it names none. */
+export function usStateName(code: string): string {
+  return stateNames.find(([known]) => known === code)?.[1] ?? code;
+}

@@ -58,6 +58,7 @@ import type { SchoolFilterChoices } from "../features/school-slice/contracts";
 import { getEventsViewer } from "../features/event-slice/auth.functions";
 import { EventCard } from "../features/event-slice/event-card";
 import { EventScopeTabs } from "../features/event-slice/event-scope-tabs";
+import { JoinableEventActions } from "../features/event-slice/joinable-events";
 import {
   currentEventScope,
   eventScopeSearch,
@@ -94,6 +95,7 @@ const validateSearch = ownedSearch(validateEventsSearch, {
   sort: true,
   game: true,
   school: true,
+  state: true,
   format: true,
   audience: true,
   type: true,
@@ -248,6 +250,7 @@ function EventsPage() {
           sort: search.sort,
           game: search.game,
           school: search.school,
+          state: search.state,
           format: search.format,
           type: search.type,
           audience: search.audience,
@@ -266,6 +269,10 @@ function EventsPage() {
         {scope === "all" ? null : (
           <input name="scope" type="hidden" value={scope} />
         )}
+        {/* State has no control of its own; it arrives from a link. */}
+        {search.state ? (
+          <input name="state" type="hidden" value={search.state} />
+        ) : null}
         <FilterToolbar
           appliedCount={
             filters.filter(
@@ -274,7 +281,9 @@ function EventsPage() {
             ).length
           }
           clear={
-            filters.length > 0 ? (
+            // An empty list offers Clear all filters itself.
+            filters.length > 0 &&
+            (browse.events.length > 0 || browse.eventsUnavailable) ? (
               <ClearFiltersLink
                 search={eventScopeSearch({}, scope, homeSchool?.slug)}
                 to="/events"
@@ -511,9 +520,9 @@ function EventsPage() {
                   .join(", ")}
                 .
               </p>
-            ) : (
-              <p>Create the first event for your campus.</p>
-            )}
+            ) : scope === "my-school" && homeSchool ? (
+              <p>Nothing is scheduled at {homeSchool.name} yet.</p>
+            ) : null}
             {chips.length > 0 ? (
               <div className="actions">
                 {loosest && chips.length > 1 ? (
@@ -529,7 +538,12 @@ function EventsPage() {
                   Clear all filters
                 </ButtonLink>
               </div>
-            ) : null}
+            ) : (
+              <JoinableEventActions
+                state={scope === "my-school" ? homeSchool?.state : undefined}
+                showOnline={scope !== "online"}
+              />
+            )}
           </Surface>
         )}
       </DirectoryResults>
