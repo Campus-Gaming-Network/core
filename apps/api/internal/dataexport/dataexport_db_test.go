@@ -36,7 +36,8 @@ func TestExportHoldsEveryPartOfOneAccountAndNoOneElses(t *testing.T) {
 	}
 
 	for _, statement := range []string{
-		`INSERT INTO user_social_links (user_id, kind, label, url, created_at) VALUES ($1::uuid, 'url', 'Site', 'https://me.example.test', $2)`,
+		`INSERT INTO user_social_links (user_id, kind, label, url, sort_order, created_at) VALUES ($1::uuid, 'url', 'Site', 'https://me.example.test', 0, $2)`,
+		`INSERT INTO user_social_links (user_id, kind, label, username, sort_order, created_at) VALUES ($1::uuid, 'discord', 'Discord', 'me_on_discord', 1, $2)`,
 		`INSERT INTO user_school_follows (user_id, school_id, created_at) SELECT $1::uuid, id, $2 FROM schools WHERE slug = 'away-u'`,
 		`INSERT INTO school_admins (school_id, user_id, created_at) SELECT id, $1::uuid, $2 FROM schools WHERE slug = 'home-u'`,
 		`INSERT INTO site_role_grants (user_id, role, grant_reason, granted_at) VALUES ($1::uuid, 'site_admin', 'Operator', $2)`,
@@ -120,7 +121,10 @@ func TestExportHoldsEveryPartOfOneAccountAndNoOneElses(t *testing.T) {
 			"created_at": at, "updated_at": at,
 			"home_school": map[string]any{"name": "Home U", "slug": "home-u"},
 		},
-		"social_links":       []any{map[string]any{"kind": "url", "label": "Site", "url": "https://me.example.test", "created_at": at}},
+		"social_links": []any{
+			map[string]any{"kind": "url", "label": "Site", "url": "https://me.example.test", "username": nil, "created_at": at},
+			map[string]any{"kind": "discord", "label": "Discord", "url": nil, "username": "me_on_discord", "created_at": at},
+		},
 		"followed_schools":   []any{map[string]any{"name": "Away U", "slug": "away-u", "followed_at": at}},
 		"school_admin_roles": []any{map[string]any{"school_name": "Home U", "school_slug": "home-u", "granted_at": at, "revoked_at": nil}},
 		"site_roles":         []any{map[string]any{"role": "site_admin", "granted_at": at, "revoked_at": nil}},

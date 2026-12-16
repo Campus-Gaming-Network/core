@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import type { FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 import {
   FormErrorSummary,
   useEnhancedMutation,
@@ -11,19 +11,32 @@ import {
   type SchoolOption,
 } from "../../components/school-search-select";
 import { formString } from "../../components/form-string";
+import type { PageNotice } from "../../components/page-notice";
+import { PageNoticeView } from "../../components/page-notice-view";
 import { changeHomeSchool } from "./account.functions";
 
+/**
+ * The School card: the current school, whose Change button opens the search,
+ * and a submit that appears once a different school is chosen. Without
+ * JavaScript the submit always shows (the no-JavaScript rule in the document
+ * head), because the fallback select cannot report a change. The outcome of a
+ * change is shown here, where the redirect scrolls to, not at the page top.
+ */
 export function HomeSchoolForm({
   current,
+  notice,
   query,
   schools,
   searchFailed,
 }: {
   current?: SchoolOption;
+  notice?: PageNotice;
   query: string;
   schools: SchoolOption[];
   searchFailed: boolean;
 }) {
+  const [chosenID, setChosenID] = useState(current?.id ?? "");
+  const changed = chosenID !== "" && chosenID !== current?.id;
   const runChange = useServerFn(changeHomeSchool);
   const mutation = useEnhancedMutation(
     "We could not change your school. Please try again.",
@@ -52,7 +65,8 @@ export function HomeSchoolForm({
           message={mutation.message}
           summaryRef={mutation.errorSummaryRef}
         />
-        <FormSection title="School">
+        <FormSection id="school" title="School">
+          <PageNoticeView notice={notice} />
           <SchoolSearchSelect
             defaultSchool={current}
             defaultValue={current?.id ?? ""}
@@ -66,10 +80,11 @@ export function HomeSchoolForm({
             invalid={Boolean(mutation.fieldErrors.school_id?.length)}
             label="Your school"
             name="school_id"
+            onValueChange={setChosenID}
             required
             valueField="id"
           />
-          <div>
+          <div className="school-change__submit" hidden={!changed}>
             <button disabled={mutation.pending} type="submit">
               {mutation.pending ? "Changing…" : "Change school"}
             </button>

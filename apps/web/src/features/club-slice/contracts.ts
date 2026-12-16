@@ -1,4 +1,8 @@
 import { slugSchema } from "../../slug-input.js";
+import {
+  reportContentNoticeKey,
+  type ReportContentNotice,
+} from "../content-report/contracts.js";
 import * as z from "zod";
 import type { GameFilterChoices } from "../game-picker/contracts.js";
 import type {
@@ -635,15 +639,22 @@ export function validateClubCommandInput(
   };
 }
 
-export type ClubManageSearch = { club?: ClubNotice };
+export type ClubManageSearch = {
+  club?: ClubNotice;
+  report?: ReportContentNotice;
+};
 
 export function validateClubManageSearch(
   search: Record<string, unknown>,
 ): ClubManageSearch {
   const value = Array.isArray(search.club) ? search.club[0] : search.club;
-  return typeof value === "string" && Object.hasOwn(clubNotices, value)
-    ? { club: value as ClubNotice }
-    : {};
+  const report = reportContentNoticeKey(search);
+  return {
+    ...(typeof value === "string" && Object.hasOwn(clubNotices, value)
+      ? { club: value as ClubNotice }
+      : {}),
+    ...(report ? { report } : {}),
+  };
 }
 
 export type EditorInviteSearch = {

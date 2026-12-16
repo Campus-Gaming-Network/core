@@ -37,6 +37,13 @@ export const Route = createFileRoute("/reports/$reportId")({
   component: ReportDetailPage,
 });
 
+const reportKindLabel: Record<string, string | undefined> = {
+  event: "Event report",
+  user: "User report",
+  team: "Team report",
+  club: "Club report",
+};
+
 function ReportDetailPage() {
   const { report, audit, operators, targetURL } = Route.useLoaderData();
   const search = Route.useSearch();
@@ -53,9 +60,7 @@ function ReportDetailPage() {
             ← Reports
           </Link>
           <h1>{report.target_name ?? `Unknown ${report.target_type}`}</h1>
-          <p>
-            {report.target_type === "event" ? "Event report" : "User report"}
-          </p>
+          <p>{reportKindLabel[report.target_type] ?? "Report"}</p>
           <CopyIdButton entity="report" id={report.id} />
         </div>
         <QueueStatusBadge status={report.status} />
@@ -86,7 +91,7 @@ function ReportDetailPage() {
                 rel="noreferrer"
                 target="_blank"
               >
-                {report.target_name ?? "View event"}
+                {report.target_name ?? `View ${report.target_type}`}
               </a>
             ) : (
               (report.target_name ?? `Unknown ${report.target_type}`)

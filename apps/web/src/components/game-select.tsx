@@ -56,6 +56,7 @@ export function GameSelect({
   label,
   optional = false,
   onPick,
+  otherGameContext,
   otherGameErrorId,
   otherGameErrors,
 }: {
@@ -74,6 +75,11 @@ export function GameSelect({
    * it was saved, so the field never announces a game that is not stored.
    */
   onPick?: (game: ChosenGame) => void;
+  /**
+   * Names which list the "Game not listed?" field adds to, for a screen
+   * reader, where a page has one game field per list.
+   */
+  otherGameContext?: string;
   otherGameErrorId: string;
   otherGameErrors?: string[];
 }) {
@@ -283,6 +289,10 @@ export function GameSelect({
           hidden={!showList}
           id={`${listID}-list`}
           role="listbox"
+          // Focus stays in the search box, which points at the active option.
+          // A scrolling list is otherwise a tab stop, and Tab would land on it
+          // just as leaving the box hides it.
+          tabIndex={-1}
         >
           {showList
             ? options.map((option, index) => {
@@ -384,7 +394,12 @@ export function GameSelect({
       </div>
       <noscript>{fallback}</noscript>
       <label>
-        Game not listed?
+        <span>
+          Game not listed?
+          {otherGameContext ? (
+            <span className="visually-hidden"> {otherGameContext}</span>
+          ) : null}
+        </span>
         <input
           aria-describedby={
             otherGameErrors?.length ? otherGameErrorId : undefined

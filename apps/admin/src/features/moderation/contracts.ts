@@ -108,7 +108,7 @@ export type Operator = { id: string; name: string };
 
 export const queueBrowseInputSchema = z.object({
   type: z
-    .union([z.enum(["event", "user"]), z.literal("")])
+    .union([z.enum(["event", "user", "team", "club"]), z.literal("")])
     .transform((value) => value || undefined)
     .optional(),
   status: z
@@ -302,4 +302,22 @@ function inputValue(input: FormData | object, name: string): string {
 function firstString(value: unknown): string {
   if (typeof value === "string") return value;
   return Array.isArray(value) && typeof value[0] === "string" ? value[0] : "";
+}
+
+// A reported user is opened in the console itself, so has no entry here.
+const publicSection: Record<string, string | undefined> = {
+  event: "events",
+  team: "teams",
+  club: "clubs",
+};
+
+/** The reported event, team, or club's page on the public site. */
+export function reportTargetURL(
+  publicSiteOrigin: string | undefined,
+  report: { target_type: string; target_slug?: string },
+): string | undefined {
+  const section = publicSection[report.target_type];
+  return publicSiteOrigin && section && report.target_slug
+    ? `${publicSiteOrigin}/${section}/${encodeURIComponent(report.target_slug)}`
+    : undefined;
 }

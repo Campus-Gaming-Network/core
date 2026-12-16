@@ -182,9 +182,10 @@ const groups: FAQGroup[] = [
         answer: (
           <>
             Use <Link to="/settings/delete-account">Delete account</Link> in
-            your account settings. Deleting is permanent. Your personal
-            information is removed, and anything that stays on the site, such as
-            a past event, shows “Deleted User” in place of your name.
+            your account settings and enter your password to confirm. Deleting
+            is permanent. Your personal information is removed, and anything
+            that stays on the site, such as a past event, shows “Deleted User”
+            in place of your name.
           </>
         ),
       },

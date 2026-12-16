@@ -231,6 +231,14 @@ func (r *Router) handleTeamPath(w http.ResponseWriter, req *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_team_slug")
 		return
 	}
+	if len(parts) == 2 && parts[1] == "report" {
+		if req.Method != http.MethodPost {
+			methodNotAllowed(w, http.MethodPost)
+			return
+		}
+		r.handleReportTeam(w, req, parts[0])
+		return
+	}
 	if len(parts) == 2 && parts[1] == "join" {
 		if req.Method != http.MethodPost {
 			methodNotAllowed(w, http.MethodPost)

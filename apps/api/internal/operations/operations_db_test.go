@@ -996,3 +996,51 @@ func TestValidateQueueFilterRejectsATargetUserThatIsNotAUUID(t *testing.T) {
 		t.Fatal("ValidateQueueFilter() error = nil, want a validation error")
 	}
 }
+
+func TestPostgresRepositoryNamesAndFiltersTeamAndClubReports(t *testing.T) {
+	fixture := newOperationsFixture(t)
+	ctx := context.Background()
+	var teamReportID, clubReportID string
+	if err := fixture.pool.QueryRow(ctx, `
+		WITH team AS (
+		       INSERT INTO teams (owner_user_id, name, slug, password_hash)
+		       VALUES ($2::uuid, 'Spam Team', 'spam-team', 'hash') RETURNING id),
+		     club AS (
+		       INSERT INTO clubs (school_id, name, slug, type)
+		       SELECT home_school_id, 'Spam Club', 'spam-club', 'student_club' FROM users WHERE id = $1::uuid
+		       RETURNING id),
+		     team_report AS (
+		       INSERT INTO reports (reporter_user_id, target_type, target_id, reason)
+		       SELECT $1::uuid, 'team', id, 'Spam' FROM team RETURNING id),
+		     club_report AS (
+		       INSERT INTO reports (reporter_user_id, target_type, target_id, reason)
+		       SELECT $1::uuid, 'club', id, 'Spam' FROM club RETURNING id)
+		SELECT team_report.id::text, club_report.id::text FROM team_report, club_report
+	`, fixture.reporterID, fixture.otherID).Scan(&teamReportID, &clubReportID); err != nil {
+		t.Fatalf("insert team and club reports: %v", err)
+	}
+
+	type target struct{ name, slug string }
+	got := map[string]target{}
+	for _, id := range []string{teamReportID, clubReportID} {
+		report, err := fixture.repository.GetReport(ctx, id)
+		if err != nil {
+			t.Fatalf("GetReport(%s) error = %v", id, err)
+		}
+		if report.TargetName == nil || report.TargetSlug == nil {
+			t.Fatalf("GetReport(%s) target name %v slug %v, want both", id, report.TargetName, report.TargetSlug)
+		}
+		got[report.TargetType] = target{*report.TargetName, *report.TargetSlug}
+	}
+	if want := map[string]target{"team": {"Spam Team", "spam-team"}, "club": {"Spam Club", "spam-club"}}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("report targets = %v, want %v", got, want)
+	}
+
+	clubReports, err := fixture.repository.ListReports(ctx, QueueFilter{TargetType: "club", Limit: 10})
+	if err != nil {
+		t.Fatalf("ListReports(club) error = %v", err)
+	}
+	if len(clubReports) != 1 || clubReports[0].ID != clubReportID || clubReports[0].TargetName == nil || *clubReports[0].TargetName != "Spam Club" {
+		t.Fatalf("club reports = %+v, want only %s named Spam Club", clubReports, clubReportID)
+	}
+}

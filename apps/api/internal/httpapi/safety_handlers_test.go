@@ -204,3 +204,39 @@ func TestHandleReportUserMapsSelfReport(t *testing.T) {
 		t.Fatalf("body = %s, want cannot_report_self", response.Body.String())
 	}
 }
+
+func TestTeamAndClubReportRoutesReachTheirRepositoryMethods(t *testing.T) {
+	repository := &fakeSafetyRepository{}
+	router := &Router{
+		cfg:    config.Config{SessionCookie: "session", SessionTTL: time.Hour},
+		safety: repository,
+		teams:  &fakeTeamRepository{},
+		mux:    http.NewServeMux(),
+	}
+	router.registerPublicRoutes()
+	handler := auth.WithSession(fakeSessionStore{session: auth.Session{
+		ID: "session-id", UserID: testUserID, ExpiresAt: time.Now().Add(time.Hour),
+	}}, auth.SessionCookieConfig{Name: "session", TTL: time.Hour})(router.mux)
+
+	for _, target := range []string{"/teams/spam-team/report", "/clubs/spam-club/report"} {
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, withIdempotencyKey(authenticatedEventRequest(http.MethodPost, target, `{"reason":"Spam"}`)))
+		if response.Code != http.StatusCreated {
+			t.Fatalf("%s: status = %d, want %d; body = %s", target, response.Code, http.StatusCreated, response.Body.String())
+		}
+	}
+	if repository.reportTeamSlug != "spam-team" || repository.reportClubSlug != "spam-club" {
+		t.Fatalf("reported team %q and club %q, want spam-team and spam-club", repository.reportTeamSlug, repository.reportClubSlug)
+	}
+}
+
+func TestReportAlreadyOpenIsAConflict(t *testing.T) {
+	handler := authenticatedUserReportHandler(&fakeSafetyRepository{err: safety.ErrReportAlreadyOpen})
+	response := httptest.NewRecorder()
+
+	handler.ServeHTTP(response, withIdempotencyKey(authenticatedEventRequest(http.MethodPost, "/users/Zx9yWv8uTs/report", `{"reason":"Again"}`)))
+
+	if response.Code != http.StatusConflict || response.Body.String() != "{\"error\":\"report_already_open\"}\n" {
+		t.Fatalf("response = %d %s, want 409 report_already_open", response.Code, response.Body.String())
+	}
+}

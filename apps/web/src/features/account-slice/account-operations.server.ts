@@ -5,6 +5,7 @@ import {
   type ApiClient,
 } from "../../server/api.server.js";
 import { apiErrorReporter } from "../../server/api-error-reporter.server.js";
+import { deleteAccountNotices } from "./presentation.js";
 import type { CookieMutation } from "../../server/cookies.server.js";
 import {
   withBundledSchoolLogo,
@@ -67,7 +68,15 @@ export async function accountProfileOperation({
       cache: "no-store",
       responseSchema: accountProfileDtoSchema,
     });
-    return { status: "found", profile };
+    return {
+      status: "found",
+      profile: profile.home_school
+        ? {
+            ...profile,
+            home_school: withBundledSchoolLogo(profile.home_school),
+          }
+        : profile,
+    };
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       return { status: "unauthenticated" };
@@ -311,7 +320,7 @@ export async function changeHomeSchoolOperation(
     return {
       status: "success",
       message: "Your school was changed.",
-      redirectTo: "/settings/profile?settings=school-changed",
+      redirectTo: "/settings/profile?settings=school-changed#school",
       notice: "school-changed",
     };
   } catch (error) {
@@ -328,7 +337,7 @@ export async function changeHomeSchoolOperation(
 }
 
 export async function deleteAccountOperation(
-  _input: DeleteAccountInput,
+  input: DeleteAccountInput,
   {
     api,
     cookieHeader,
@@ -336,17 +345,40 @@ export async function deleteAccountOperation(
     applyCookie,
     reportError = defaultErrorReporter,
   }: DeleteDependencies,
-): Promise<AccountMutationResult> {
+): Promise<
+  | Extract<AccountMutationResult, { status: "success" }>
+  | (Extract<AccountMutationResult, { status: "error" }> & {
+      notice: keyof typeof deleteAccountNotices;
+    })
+> {
   try {
     await api({
       path: "/me",
       method: "DELETE",
       cookieHeader,
+      body: { current_password: input.current_password },
       responseSchema: z.undefined(),
     });
   } catch (error) {
+    if (
+      error instanceof ApiError &&
+      error.code === "invalid_current_password"
+    ) {
+      return {
+        status: "error",
+        notice: "password-failed",
+        message: deleteAccountNotices["password-failed"].message,
+        fieldErrors: {
+          current_password: [deleteAccountNotices["password-failed"].message],
+        },
+      };
+    }
     reportError(error);
-    return { status: "error", message: safeApiErrorMessage(error) };
+    return {
+      status: "error",
+      notice: "delete-failed",
+      message: safeApiErrorMessage(error),
+    };
   }
 
   applyCookie({

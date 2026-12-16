@@ -82,8 +82,8 @@ type QueuePatch struct {
 	ResolutionNote    *string
 }
 
-// Report is a user's report of an event or another user, with the names the
-// Admin Console shows.
+// Report is a user's report of an event, another user, a team, or a club,
+// with the names the Admin Console shows.
 type Report struct {
 	ID                 string      `json:"id"`
 	ReporterUserID     string      `json:"reporter_user_id"`
@@ -99,7 +99,7 @@ type Report struct {
 	ReporterName       *string     `json:"reporter_name,omitempty"`
 	TargetName         *string     `json:"target_name,omitempty"`
 	AssignedToName     *string     `json:"assigned_to_name,omitempty"`
-	// TargetSlug locates a reported event on the public site.
+	// TargetSlug locates a reported event, team, or club on the public site.
 	TargetSlug *string `json:"target_slug,omitempty"`
 }
 
@@ -233,8 +233,10 @@ func ValidateQueueFilter(filter QueueFilter) error {
 	if filter.AssignedToUserID != nil && *filter.AssignedToUserID != "" && !validUUID(*filter.AssignedToUserID) {
 		return apperror.Validation("queue assignee must be a valid UUID or unassigned")
 	}
-	if filter.TargetType != "" && filter.TargetType != "event" && filter.TargetType != "user" {
-		return apperror.Validation("report target type must be event or user")
+	switch filter.TargetType {
+	case "", "event", "user", "team", "club":
+	default:
+		return apperror.Validation("report target type must be event, user, team, or club")
 	}
 	if filter.TargetUserID != "" && !validUUID(filter.TargetUserID) {
 		return apperror.Validation("report target user must be a valid UUID")

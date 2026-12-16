@@ -1,4 +1,8 @@
 import { slugSchema } from "../../slug-input.js";
+import {
+  reportContentNoticeKey,
+  type ReportContentNotice,
+} from "../content-report/contracts.js";
 import * as z from "zod";
 import {
   noGameChosenMessage,
@@ -221,7 +225,10 @@ export type TeamsSearch = {
   team?: TeamBrowseNotice;
 };
 
-type TeamDetailSearch = { team?: TeamDetailNotice };
+type TeamDetailSearch = {
+  team?: TeamDetailNotice;
+  report?: ReportContentNotice;
+};
 
 type NewTeamSearch = {
   school_q?: string;
@@ -321,7 +328,8 @@ export function validateTeamDetailSearch(
   search: Record<string, unknown>,
 ): TeamDetailSearch {
   const team = pageNoticeKey(teamDetailNotices, search.team);
-  return team ? { team } : {};
+  const report = reportContentNoticeKey(search);
+  return { ...(team ? { team } : {}), ...(report ? { report } : {}) };
 }
 
 export function validateNewTeamSearch(
