@@ -146,6 +146,8 @@ pnpm run test:e2e:admin
 pnpm run fmt:check:api
 pnpm run vet:api
 pnpm run test:api
+pnpm run typecheck:scripts
+pnpm run lint:scripts
 ```
 
 Every frontend and backend change should include or update regression tests.

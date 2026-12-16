@@ -17,9 +17,12 @@ export default defineConfig(({ mode }) => ({
         name: "vite-plus",
         specifier: "vite-plus/oxlint-plugin",
       },
+      { name: "cgn", specifier: "../../scripts/oxlint/cgn-plugin.ts" },
     ],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
+      "typescript/no-explicit-any": "error",
+      "cgn/typescript-only": "error",
     },
   },
   test: {

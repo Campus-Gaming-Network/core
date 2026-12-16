@@ -105,6 +105,8 @@ jobs:
         run: pnpm run build:docs
       - name: Typecheck repository scripts
         run: pnpm run typecheck:scripts
+      - name: Lint repository scripts
+        run: pnpm run lint:scripts
       - name: Audit production dependencies
         run: pnpm --filter @campus-gaming-network/web audit --prod --no-optional --audit-level high
       - name: Typecheck

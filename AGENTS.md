@@ -56,8 +56,10 @@
   parameter properties.
 - Avoid `any`. Give parsed JSON a declared type, or validate it with Zod where
   the surrounding code does.
-- After changing `scripts/`, run `pnpm run typecheck:scripts`. Fixtures under
-  `apps/<name>/tests` are typechecked by that application's test command.
+- Lint enforces the file types and `any` (`scripts/oxlint/cgn-plugin.ts`).
+- After changing `scripts/`, run `pnpm run typecheck:scripts` and
+  `pnpm run lint:scripts`. Fixtures under `apps/<name>/tests` are typechecked
+  by that application's test command.
 
 ## Web validation
 
