@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { CopyLink } from "../../components/copy-link";
+import { useDisplayTimeZone } from "../../components/display-time-zone";
 import {
   bracketHost,
   tournamentFormatSummary,
@@ -44,6 +45,8 @@ export function EventSummary({
   publicOrigin: string;
   renderedAt: Date;
 }) {
+  const displayZone = useDisplayTimeZone(event.timezone);
+  const shown = { ...event, timezone: displayZone };
   const cancelled = Boolean(event.cancelled_at);
   const tournament = event.tournament;
   const onlineURL = safeExternalEventUrl(event.online_url);
@@ -74,16 +77,20 @@ export function EventSummary({
           <div>
             <strong>
               <time dateTime={event.starts_at}>
-                <EventTimeText range={eventTimeRange(event, renderedAt)} />
+                <EventTimeText range={eventTimeRange(shown, renderedAt)} />
               </time>
             </strong>
             <small>
-              {zoneName(new Date(event.starts_at), event.timezone, "long") ||
-                event.timezone.replaceAll("_", " ")}
+              {zoneName(new Date(event.starts_at), displayZone, "long") ||
+                displayZone.replaceAll("_", " ")}
             </small>
+            {/* An in-person attendee arrives by the clock where it is held. */}
+            {displayZone !== event.timezone ? (
+              <small>{`Local time at the event: ${eventTimeRange(event, renderedAt)}`}</small>
+            ) : null}
             {event.recurrence_rule && event.recurrence_until ? (
               <small>
-                {`${recurrenceRuleLabel(event.recurrence_rule)} until ${formatEventDate(event.recurrence_until, event.timezone)}`}
+                {`${recurrenceRuleLabel(event.recurrence_rule)} until ${formatEventDate(event.recurrence_until, displayZone)}`}
               </small>
             ) : null}
             {cancelled ? null : (

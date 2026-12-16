@@ -115,7 +115,8 @@ const groups: FAQGroup[] = [
           <>
             Open <Link to="/settings/profile">Edit profile</Link> from your
             account menu. You can also add social links there. Event times are
-            shown in the time zone you choose.
+            shown in the time zone you choose. When you are signed out, each
+            event shows its own time zone.
           </>
         ),
       },

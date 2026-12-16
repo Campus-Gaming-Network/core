@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { StatusLabel } from "../../components/status-label";
 import { CalendarDate } from "../../components/calendar-date";
+import { useDisplayTimeZone } from "../../components/display-time-zone";
 import { schoolTone } from "../../components/school-identity";
 import {
   DirectoryRow,
@@ -31,6 +32,7 @@ export function EventCard({
   /** Off on the hosting team or club page, where the host goes without saying. */
   showTeam?: boolean;
 }) {
+  const timezone = useDisplayTimeZone(event.timezone);
   return (
     <Link
       className={directoryRowClassName}
@@ -39,7 +41,7 @@ export function EventCard({
     >
       <DirectoryRow
         counts={<EventCounts event={event} />}
-        detail={eventStartTime(event)}
+        detail={eventStartTime({ ...event, timezone })}
         identity={
           <CalendarDate
             inProgress={event.lifecycle === "happening_now"}

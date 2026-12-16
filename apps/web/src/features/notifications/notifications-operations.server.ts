@@ -42,9 +42,13 @@ export async function inboxOperation(
     ]);
     if (!profile) return { status: "unauthenticated" };
     const format = new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeStyle: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
       timeZone: profile.timezone,
+      timeZoneName: "short",
     });
     return {
       status: "ready",

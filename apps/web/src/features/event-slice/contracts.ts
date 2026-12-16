@@ -477,6 +477,8 @@ export type NavigationViewer = {
   name: string;
   /** Unread notifications for the header badge; absent when unknown. */
   unreadNotifications?: number;
+  /** The zone the viewer chose in settings; event times are shown in it. */
+  timeZone?: string;
 };
 
 export type NavigationSessionDTO =

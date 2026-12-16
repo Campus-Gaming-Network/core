@@ -54,8 +54,8 @@ export async function getNavigationSessionOperation({
       optionalViewerProfile({ api, cookieHeader, sessionCookieValue }),
       unreadCountOperation({ api, cookieHeader }),
     ]);
-    // Only what the header shows. The rest of the profile, such as the email
-    // and bio, stays out of this response.
+    // Only what the header shows, plus the zone every page shows event times
+    // in. The rest of the profile, such as the email and bio, stays out.
     if (!profile) return { authenticated: false };
     return {
       authenticated: true,
@@ -64,6 +64,7 @@ export async function getNavigationSessionOperation({
         publicId: profile.public_id,
         name: profile.name,
         ...(unreadNotifications === undefined ? {} : { unreadNotifications }),
+        ...(profile.timezone ? { timeZone: profile.timezone } : {}),
       },
     };
   } catch {

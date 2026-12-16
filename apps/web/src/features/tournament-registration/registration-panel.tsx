@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { useDisplayTimeZone } from "../../components/display-time-zone";
 import { useServerFn } from "@tanstack/react-start";
 import type { FormEvent, ReactNode } from "react";
 import { ButtonLink } from "../../components/button-link";
@@ -61,6 +62,7 @@ export function RegistrationPanel({
   teams?: TournamentListResult<RegistrationTeamDTO>;
   tournament: TournamentDTO;
 }) {
+  const displayZone = useDisplayTimeZone(event.timezone);
   const mutation = useEnhancedMutation(
     "We could not update your registration. Please try again.",
   );
@@ -190,7 +192,7 @@ export function RegistrationPanel({
         <p className="rsvp-help">
           {registrationClosesLabel(tournament, {
             startsAt: event.starts_at,
-            timeZone: event.timezone,
+            timeZone: displayZone,
           })}
         </p>
       ) : null}

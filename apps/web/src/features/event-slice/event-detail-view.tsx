@@ -14,6 +14,7 @@ import {
 import { FormField } from "../../components/form-field";
 import { PasswordInput } from "../../components/password-input";
 import { useIdempotencyKey } from "../../components/idempotency-key";
+import { useDisplayTimeZone } from "../../components/display-time-zone";
 import { PageNoticeView } from "../../components/page-notice-view";
 import { Person } from "../../components/person";
 import { StatusLabel } from "../../components/status-label";
@@ -135,6 +136,7 @@ export function VisibleEventView({
   tournamentNotice?: TournamentNotice;
   viewerMatch?: ViewerMatch;
 }) {
+  const displayZone = useDisplayTimeZone(event.timezone);
   const renderedAt = useRenderedAt();
   const organizer = event.organizers?.[0];
   const cancelled = Boolean(event.cancelled_at);
@@ -202,7 +204,7 @@ export function VisibleEventView({
           <p className="event-now">
             <span className="event-now__label">Happening now</span>
             <span className="event-now__until">
-              Until {eventEndTime(event)}
+              Until {eventEndTime({ ...event, timezone: displayZone })}
             </span>
           </p>
         ) : null}

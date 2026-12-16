@@ -323,7 +323,10 @@ club on CGN, which lists them as members here.
 - Organizer role badges are shown on event pages
 - Report inappropriate events
 - Reference any number of games, including none (an informational meeting or club social); browse/filter by game
-- Timezone: user preference (default system) for display
+- Timezone: user preference (default system) for display. Event cards, event
+  pages, and notifications show times in the signed-in viewer's zone, with the
+  zone named; an event page also gives the time where the event is held when
+  that differs. A signed-out visitor sees each event in its own zone, named.
 
 ### Tournaments
 
