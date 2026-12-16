@@ -28,6 +28,7 @@ test("signup errors about one field name that field for the error summary", asyn
     [
       await failWith("email_already_registered", 409),
       await failWith("home_school_not_found", 422),
+      await failWith("password_too_common", 400),
       await failWith("rate_limited", 429),
     ],
     [
@@ -46,6 +47,16 @@ test("signup errors about one field name that field for the error summary", asyn
         message: "Choose an active home school from the list.",
         fieldErrors: {
           home_school_id: ["Choose an active home school from the list."],
+        },
+      },
+      {
+        status: "error",
+        message:
+          "That password is on a list of common passwords. Choose one that is harder to guess.",
+        fieldErrors: {
+          password: [
+            "That password is on a list of common passwords. Choose one that is harder to guess.",
+          ],
         },
       },
       {

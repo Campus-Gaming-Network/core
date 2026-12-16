@@ -196,7 +196,7 @@ func (s *AccountService) RequestPasswordReset(ctx context.Context, email string)
 }
 
 func (s *AccountService) ResetPassword(ctx context.Context, rawToken string, password string) error {
-	if err := validatePassword(password); err != nil {
+	if err := users.ValidatePassword(password); err != nil {
 		return err
 	}
 	passwordHash, err := HashPassword(password)
@@ -251,13 +251,6 @@ func (s *AccountService) sendVerification(ctx context.Context, profile users.Pro
 	}
 	if err := s.Tokens.CreateEmailVerificationToken(ctx, profile.ID, profile.Email, token, tokenHash, s.now().Add(s.VerificationTTL)); err != nil {
 		return err
-	}
-	return nil
-}
-
-func validatePassword(password string) error {
-	if len(password) < users.MinPasswordLength {
-		return apperror.Validation("password must be at least 8 characters")
 	}
 	return nil
 }

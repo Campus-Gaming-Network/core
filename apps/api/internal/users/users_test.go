@@ -10,7 +10,7 @@ import (
 func TestValidateSignupAcceptsMinimumPasswordLength(t *testing.T) {
 	err := ValidateSignup(SignupInput{
 		Email:        "player@example.com",
-		Password:     "12345678",
+		Password:     "kq7-vx2m",
 		Name:         "Player",
 		HomeSchoolID: "school-id",
 		AgeConfirmed: true,
@@ -38,6 +38,22 @@ func TestValidateSignupRejectsPasswordBelowMinimumLength(t *testing.T) {
 	})
 	if err == nil || !strings.Contains(err.Error(), "8 characters") {
 		t.Fatalf("ValidateSignup() error = %v, want minimum length error", err)
+	}
+}
+
+func TestValidatePasswordRejectsACommonPasswordInAnyCase(t *testing.T) {
+	got := map[string]error{}
+	for _, password := range []string{"12345678", "PassWord", "football1", "kq7-vx2m"} {
+		got[password] = ValidatePassword(password)
+	}
+	want := map[string]error{
+		"12345678":  ErrPasswordTooCommon,
+		"PassWord":  ErrPasswordTooCommon,
+		"football1": ErrPasswordTooCommon,
+		"kq7-vx2m":  nil,
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("ValidatePassword() = %v, want %v", got, want)
 	}
 }
 

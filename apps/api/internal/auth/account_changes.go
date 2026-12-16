@@ -71,7 +71,7 @@ func (s *AccountService) ChangeHomeSchool(ctx context.Context, userID string, sc
 // current one. Every other session ends; the one making the change, named by
 // its raw token, stays signed in. Outstanding reset links stop working.
 func (s *AccountService) ChangePassword(ctx context.Context, userID string, sessionToken string, currentPassword string, newPassword string) error {
-	if err := validatePassword(newPassword); err != nil {
+	if err := users.ValidatePassword(newPassword); err != nil {
 		return err
 	}
 	if err := s.checkCurrentPassword(ctx, userID, currentPassword); err != nil {

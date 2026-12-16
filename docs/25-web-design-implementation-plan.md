@@ -437,8 +437,10 @@ note under Approved direction.
   field shows and the server is the only check. The private password shows
   only while Private is selected, by CSS, so that works without JavaScript.
 - **Sign up and log in**: email fields use the email keyboard and no
-  autocorrect; the password's minimum length is enforced by the field and its
-  error, not stated up front; signup has no time zone
+  autocorrect; a new password's label states its minimum length
+  ("Password (8+ characters)") on signup, reset, and change password, with no
+  line under the field, and a common password is refused by the API with an
+  inline error; signup has no time zone
   field and sends the device's zone in a hidden input (Pacific without
   JavaScript), and settings offers a pick list of time zones; login errors add a next step (reset the
   password, resend verification, wait); expired verification and reset links

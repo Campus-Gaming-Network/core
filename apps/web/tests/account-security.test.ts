@@ -155,6 +155,8 @@ test("API refusals become a notice and an error on the field", async () => {
     new_email: "new@example.com",
   };
 
+  const common =
+    "That password is on a list of common passwords. Choose one that is harder to guess.";
   const results = await Promise.all([
     changePasswordOperation(
       password,
@@ -162,6 +164,7 @@ test("API refusals become a notice and an error on the field", async () => {
     ),
     changeEmailOperation(email, dependencies(422, "invalid_current_password")),
     changeEmailOperation(email, dependencies(400, "email_unchanged")),
+    changePasswordOperation(password, dependencies(400, "password_too_common")),
     changePasswordOperation(password, dependencies(429, "rate_limited")),
     changePasswordOperation(
       password,
@@ -191,6 +194,12 @@ test("API refusals become a notice and an error on the field", async () => {
       message: "That is already your email address.",
       notice: "email-unchanged",
       fieldErrors: { new_email: ["That is already your email address."] },
+    },
+    {
+      status: "error",
+      message: common,
+      notice: "password-common",
+      fieldErrors: { new_password: [common] },
     },
     {
       status: "error",
