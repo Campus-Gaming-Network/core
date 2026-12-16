@@ -39,6 +39,7 @@
     "test:e2e:admin": "pnpm --filter @campus-gaming-network/admin run test:e2e",
     "dev:web": "pnpm --filter @campus-gaming-network/web run dev",
     "build:web": "pnpm --filter @campus-gaming-network/web run build",
+    "lint:scripts": "vp lint scripts",
     "lint:web": "pnpm --filter @campus-gaming-network/web run lint",
     "typecheck:web": "pnpm --filter @campus-gaming-network/web run typecheck",
     "test:web": "pnpm --filter @campus-gaming-network/web run test",

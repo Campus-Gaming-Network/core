@@ -157,7 +157,7 @@ async function performAuthMutation(
     return {
       status: "success",
       message: request.successMessage,
-      ...(request.redirectTo ? { redirectTo: request.redirectTo } : {}),
+      ...(request.redirectTo && { redirectTo: request.redirectTo }),
     };
   } catch (error) {
     reportError(error);
@@ -167,7 +167,7 @@ async function performAuthMutation(
     return {
       status: "error",
       message,
-      ...(field ? { fieldErrors: { [field]: [message] } } : {}),
+      ...(field && { fieldErrors: { [field]: [message] } }),
     };
   }
 }

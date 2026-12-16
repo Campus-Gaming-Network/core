@@ -43,7 +43,7 @@ export const Route = createFileRoute("/events/$slug_/activity")({
       data: {
         slug: params.slug,
         limit: eventActivityPageSize,
-        ...(deps.after ? { after: deps.after } : {}),
+        ...(deps.after && { after: deps.after }),
       },
     });
     if (activity.status === "not_found") throw notFound();

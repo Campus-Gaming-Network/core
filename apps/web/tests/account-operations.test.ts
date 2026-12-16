@@ -560,7 +560,7 @@ test("a home school change posts the school and turns the API's rules into setti
     ).then(({ status, notice, ...rest }) => ({
       status,
       notice,
-      ...("redirectTo" in rest ? { redirectTo: rest.redirectTo } : {}),
+      ...("redirectTo" in rest && { redirectTo: rest.redirectTo }),
     }));
 
   assert.deepEqual(

@@ -39,8 +39,8 @@ export function bundledSchoolLogo(
   if (!logo || school.slug !== logo.slug) return undefined;
   return {
     logo_url: `${bundledSchoolLogoBase() ?? ""}${logo.asset}`,
-    ...(logo.width / logo.height > 1.5 ? { logo_wide: true } : {}),
-    ...(unreadableSmall(logo) ? { logo_wordmark: true } : {}),
+    ...(logo.width / logo.height > 1.5 && { logo_wide: true }),
+    ...(unreadableSmall(logo) && { logo_wordmark: true }),
     logo_attribution: {
       author: logo.author,
       credit: logo.attribution,

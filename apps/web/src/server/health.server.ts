@@ -58,7 +58,7 @@ function publicAPIHealthDTO(value: unknown): {
   const record = value as Record<string, unknown>;
   const status = boundedString(record.status, 50) ?? "unknown";
   const service = boundedString(record.service, 100);
-  return { ...(service ? { service } : {}), status };
+  return { ...(service && { service }), status };
 }
 
 function boundedString(value: unknown, maximum: number): string | undefined {

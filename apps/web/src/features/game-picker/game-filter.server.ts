@@ -63,7 +63,7 @@ export async function loadGameFilterChoices(
   ]);
 
   return {
-    ...(selectedGame ? { selectedGame } : {}),
+    ...(selectedGame && { selectedGame }),
     games: search.games,
     gameSearchFailed: search.failed,
   };

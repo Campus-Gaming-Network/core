@@ -201,7 +201,7 @@ function paginationSearch(
   response: EventRSVPListResponse,
   cursor: Pick<EventPeopleSearch, "after" | "before">,
 ): EventPeopleSearch {
-  return { ...(response === "maybe" ? { response } : {}), ...cursor };
+  return { ...(response === "maybe" && { response }), ...cursor };
 }
 
 function EventPeoplePending() {

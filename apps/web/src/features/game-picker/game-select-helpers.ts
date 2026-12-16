@@ -24,9 +24,9 @@ export function catalogGamesFromSummaries(
   return games.map((game) => ({
     id: game.id,
     name: game.name,
-    ...(game.cover_url || game.has_cover
-      ? { coverURL: `/api/games/${encodeURIComponent(game.slug)}/cover` }
-      : {}),
+    ...((game.cover_url || game.has_cover) && {
+      coverURL: `/api/games/${encodeURIComponent(game.slug)}/cover`,
+    }),
   }));
 }
 

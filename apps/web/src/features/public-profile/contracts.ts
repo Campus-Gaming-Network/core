@@ -126,7 +126,7 @@ export function validateReportUserServerInput(
     valid: false,
     message: "Check the highlighted fields and try again.",
     fieldErrors,
-    ...(target.success ? { userID: target.data } : {}),
+    ...(target.success && { userID: target.data }),
   };
 }
 

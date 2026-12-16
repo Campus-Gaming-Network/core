@@ -54,8 +54,8 @@ export function validateInboxSearch(search: Record<string, unknown>): {
   const after = cursorSchema.safeParse(search.after);
   const notice = pageNoticeKey(inboxNotices, search.notice);
   return {
-    ...(after.success ? { after: after.data } : {}),
-    ...(notice ? { notice } : {}),
+    ...(after.success && { after: after.data }),
+    ...(notice && { notice }),
   };
 }
 
@@ -84,8 +84,8 @@ export function validateMarkReadInput(
   const teamSlug = value("team_slug");
   const parsed = markReadInputSchema.safeParse({
     notification_id: value("notification_id"),
-    ...(eventSlug ? { event_slug: eventSlug } : {}),
-    ...(teamSlug ? { team_slug: teamSlug } : {}),
+    ...(eventSlug && { event_slug: eventSlug }),
+    ...(teamSlug && { team_slug: teamSlug }),
   });
   return parsed.success ? parsed.data : undefined;
 }

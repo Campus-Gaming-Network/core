@@ -37,7 +37,7 @@ export function eventTimeRange(
   const date = new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
-    ...(showYear ? { year: "numeric" } : {}),
+    ...(showYear && { year: "numeric" }),
     timeZone,
   });
   const time = new Intl.DateTimeFormat("en-US", {
@@ -184,7 +184,7 @@ export function eventEndTime(
     start.month === endDay.month &&
     start.day === endDay.day;
   const time = new Intl.DateTimeFormat("en-US", {
-    ...(sameDay ? {} : { month: "short", day: "numeric" }),
+    ...(!sameDay && { month: "short", day: "numeric" }),
     hour: "numeric",
     minute: "2-digit",
     timeZone,

@@ -96,8 +96,8 @@ export function validateReportContentServerInput(
     valid: false,
     message: "Check the highlighted fields and try again.",
     fieldErrors,
-    ...(target.success ? { target: target.data } : {}),
-    ...(slug.success ? { slug: slug.data } : {}),
+    ...(target.success && { target: target.data }),
+    ...(slug.success && { slug: slug.data }),
   };
 }
 

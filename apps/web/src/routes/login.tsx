@@ -42,14 +42,11 @@ function validateLoginSearch(search: Record<string, unknown>): LoginSearch {
   const next = safeLocalPath(nextValue);
 
   return {
-    ...(errorValue === "login-failed" || errorValue === "account-suspended"
-      ? { error: errorValue }
-      : {}),
-    ...(next ? { next } : {}),
-    ...(resetValue === "complete" ? { reset: "complete" as const } : {}),
-    ...(signupValue === "check-email"
-      ? { signup: "check-email" as const }
-      : {}),
+    ...((errorValue === "login-failed" ||
+      errorValue === "account-suspended") && { error: errorValue }),
+    ...(next && { next }),
+    ...(resetValue === "complete" && { reset: "complete" as const }),
+    ...(signupValue === "check-email" && { signup: "check-email" as const }),
   };
 }
 
@@ -107,7 +104,7 @@ function LoginForm({
         data: {
           email: formString(form, "email"),
           password: formString(form, "password"),
-          ...(next ? { next } : {}),
+          ...(next && { next }),
         },
       }),
     );

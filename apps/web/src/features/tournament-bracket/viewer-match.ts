@@ -71,6 +71,6 @@ export function viewerMatch(
     kind: "next",
     match: next,
     name: matchName(next, rounds),
-    ...(feeder ? { waitingOn: matchName(feeder, rounds) } : {}),
+    ...(feeder && { waitingOn: matchName(feeder, rounds) }),
   };
 }

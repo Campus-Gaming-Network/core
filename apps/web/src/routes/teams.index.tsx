@@ -384,11 +384,11 @@ export function paginationSearch(
   cursor: Pick<TeamsSearch, "after" | "before">,
 ): TeamsSearch {
   return {
-    ...(search.sort ? { sort: search.sort } : {}),
-    ...(search.game ? { game: search.game } : {}),
-    ...(search.school ? { school: search.school } : {}),
-    ...(search.school_q ? { school_q: search.school_q } : {}),
-    ...(search.game_q ? { game_q: search.game_q } : {}),
+    ...(search.sort && { sort: search.sort }),
+    ...(search.game && { game: search.game }),
+    ...(search.school && { school: search.school }),
+    ...(search.school_q && { school_q: search.school_q }),
+    ...(search.game_q && { game_q: search.game_q }),
     ...cursor,
   };
 }

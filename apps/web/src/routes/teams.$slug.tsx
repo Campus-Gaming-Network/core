@@ -86,7 +86,7 @@ export const Route = createFileRoute("/teams/$slug")({
         session.status === "authenticated"
           ? (detail.viewerRole ?? "non_member")
           : "anonymous",
-      ...(detail.ownerRoster ? { ownerRoster: detail.ownerRoster } : {}),
+      ...(detail.ownerRoster && { ownerRoster: detail.ownerRoster }),
       members,
       hasSessionCookie: detail.hasSessionCookie,
       publicOrigin: context.publicOrigin,

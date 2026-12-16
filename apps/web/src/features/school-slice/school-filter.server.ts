@@ -51,7 +51,7 @@ export async function loadSchoolFilterChoices(
   ]);
 
   return {
-    ...(selectedSchool ? { selectedSchool } : {}),
+    ...(selectedSchool && { selectedSchool }),
     schools: search.schools,
     schoolSearchFailed: search.failed,
   };

@@ -140,8 +140,8 @@ export function validateAuditLogSearch(
   const after = typeof search.after === "string" ? search.after : "";
   const before = typeof search.before === "string" ? search.before : "";
   return {
-    ...(entityType ? { entity_type: entityType } : {}),
-    ...(after && !before && after.length <= 2048 ? { after } : {}),
-    ...(before && !after && before.length <= 2048 ? { before } : {}),
+    ...(entityType && { entity_type: entityType }),
+    ...(after && !before && after.length <= 2048 && { after }),
+    ...(before && !after && before.length <= 2048 && { before }),
   };
 }

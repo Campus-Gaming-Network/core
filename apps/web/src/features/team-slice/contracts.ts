@@ -340,20 +340,20 @@ export function validateTeamsSearch(
   const team = pageNoticeKey(teamBrowseNotices, search.team);
 
   return {
-    ...(search.sort === "name" ? { sort: "name" as const } : {}),
-    ...(game ? { game } : {}),
-    ...(school ? { school } : {}),
-    ...(schoolQuery ? { school_q: schoolQuery } : {}),
-    ...(gameQuery ? { game_q: gameQuery } : {}),
-    ...(after ? { after } : {}),
-    ...(before ? { before } : {}),
-    ...(team ? { team } : {}),
+    ...(search.sort === "name" && { sort: "name" as const }),
+    ...(game && { game }),
+    ...(school && { school }),
+    ...(schoolQuery && { school_q: schoolQuery }),
+    ...(gameQuery && { game_q: gameQuery }),
+    ...(after && { after }),
+    ...(before && { before }),
+    ...(team && { team }),
   };
 }
 
 export function teamsBrowseInput(search: TeamsSearch): TeamsBrowseInput {
   return {
-    ...(search.sort ? { sort: search.sort } : {}),
+    ...(search.sort && { sort: search.sort }),
     game: search.game ?? "",
     school: search.school ?? "",
     after: search.after ?? "",
@@ -376,7 +376,7 @@ export function validateTeamDetailSearch(
 ): TeamDetailSearch {
   const team = pageNoticeKey(teamDetailNotices, search.team);
   const report = reportContentNoticeKey(search);
-  return { ...(team ? { team } : {}), ...(report ? { report } : {}) };
+  return { ...(team && { team }), ...(report && { report }) };
 }
 
 export function validateNewTeamSearch(
@@ -385,8 +385,8 @@ export function validateNewTeamSearch(
   const schoolQuery = tolerantSearchValue(search.school_q, 200);
   const team = tolerantSearchValue(search.team, 64);
   return {
-    ...(schoolQuery ? { school_q: schoolQuery } : {}),
-    ...(team === "create-failed" ? { team } : {}),
+    ...(schoolQuery && { school_q: schoolQuery }),
+    ...(team === "create-failed" && { team }),
   };
 }
 
@@ -412,8 +412,8 @@ export function validateEditTeamSearch(
   const schoolQuery = tolerantSearchValue(search.school_q, 200);
   const team = pageNoticeKey(editTeamNotices, search.team);
   return {
-    ...(schoolQuery ? { school_q: schoolQuery } : {}),
-    ...(team ? { team } : {}),
+    ...(schoolQuery && { school_q: schoolQuery }),
+    ...(team && { team }),
   };
 }
 
@@ -537,7 +537,7 @@ function validationResult<T>(
     valid: false,
     message: "Check the highlighted fields and try again.",
     fieldErrors,
-    ...(slug ? { slug } : {}),
+    ...(slug && { slug }),
   };
 }
 

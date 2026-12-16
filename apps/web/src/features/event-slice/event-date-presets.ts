@@ -61,7 +61,7 @@ export function eventDateFilterLabel(
       day: "numeric",
       month: "short",
       timeZone: "UTC",
-      ...(date.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }),
+      ...(date.slice(0, 4) !== today.slice(0, 4) && { year: "numeric" }),
     }).format(new Date(`${date}T00:00:00Z`));
   if (from && to) return from === to ? day(from) : `${day(from)} – ${day(to)}`;
   if (from) return `From ${day(from)}`;

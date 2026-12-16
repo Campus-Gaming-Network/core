@@ -41,8 +41,8 @@ export const Route = createFileRoute("/settings/profile")({
         ? search.school_q.trim().slice(0, 100)
         : "";
     return {
-      ...(settings ? { settings } : {}),
-      ...(schoolQuery ? { school_q: schoolQuery } : {}),
+      ...(settings && { settings }),
+      ...(schoolQuery && { school_q: schoolQuery }),
     };
   },
   loaderDeps: ({ search }) => ({ schoolQuery: search.school_q ?? "" }),

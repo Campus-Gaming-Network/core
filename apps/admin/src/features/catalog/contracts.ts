@@ -403,14 +403,14 @@ export function validateCatalogSearch(kind: CatalogListKind) {
     );
     const school = firstString(search.school);
     const accepted: CatalogSearch = {
-      ...(q.length >= 2 && q.length <= 100 ? { q } : {}),
-      ...(states.includes(state) ? { state } : {}),
-      ...(kind === "schools" && /^[A-Z]{2}$/.test(region) ? { region } : {}),
-      ...(kind === "users" && role ? { role } : {}),
-      ...(kind === "users" && verification ? { verification } : {}),
-      ...(kind === "clubs" && uuidPattern.test(school) ? { school } : {}),
-      ...(after && !before && after.length <= 2048 ? { after } : {}),
-      ...(before && !after && before.length <= 2048 ? { before } : {}),
+      ...(q.length >= 2 && q.length <= 100 && { q }),
+      ...(states.includes(state) && { state }),
+      ...(kind === "schools" && /^[A-Z]{2}$/.test(region) && { region }),
+      ...(kind === "users" && role && { role }),
+      ...(kind === "users" && verification && { verification }),
+      ...(kind === "clubs" && uuidPattern.test(school) && { school }),
+      ...(after && !before && after.length <= 2048 && { after }),
+      ...(before && !after && before.length <= 2048 && { before }),
     };
     // The router keeps a raw value this leaves out, such as the empty `q` a
     // blank search box submits, and the list operation then rejects it. Clear
@@ -446,13 +446,11 @@ export function validateCatalogDetailSearch(
   const before = firstString(search.audit_before);
   const notice = firstString(search.notice);
   return {
-    ...(after && !before && after.length <= 2048 ? { audit_after: after } : {}),
-    ...(before && !after && before.length <= 2048
-      ? { audit_before: before }
-      : {}),
-    ...(Object.hasOwn(catalogNotices, notice)
-      ? { notice: notice as CatalogNotice }
-      : {}),
+    ...(after && !before && after.length <= 2048 && { audit_after: after }),
+    ...(before && !after && before.length <= 2048 && { audit_before: before }),
+    ...(Object.hasOwn(catalogNotices, notice) && {
+      notice: notice as CatalogNotice,
+    }),
   };
 }
 

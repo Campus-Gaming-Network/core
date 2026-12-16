@@ -277,9 +277,9 @@ function SchoolsPage() {
 
 function catalogSearch(search: SchoolsSearch, page?: number): SchoolsSearch {
   return {
-    ...(search.q ? { q: search.q } : {}),
-    ...(search.state ? { state: search.state } : {}),
-    ...(page && page > 1 ? { page } : {}),
+    ...(search.q && { q: search.q }),
+    ...(search.state && { state: search.state }),
+    ...(page && page > 1 && { page }),
   };
 }
 

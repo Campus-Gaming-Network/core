@@ -2,8 +2,16 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   lint: {
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
+    jsPlugins: [
+      { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+      { name: "cgn", specifier: "./scripts/oxlint/cgn-plugin.ts" },
+    ],
+    rules: {
+      "vite-plus/prefer-vite-plus-imports": "error",
+      "typescript/no-explicit-any": "error",
+      "cgn/typescript-only": "error",
+      "cgn/no-empty-conditional-spread": "error",
+    },
     options: { typeAware: true, typeCheck: true },
     overrides: [
       {

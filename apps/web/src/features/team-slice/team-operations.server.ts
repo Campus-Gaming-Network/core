@@ -99,10 +99,8 @@ export async function teamDetailOperation(
       team: team.school
         ? { ...team, school: withBundledSchoolLogo(team.school) }
         : team,
-      ...(data.viewer_role ? { viewerRole: data.viewer_role } : {}),
-      ...(data.viewer_role === "owner"
-        ? { ownerRoster: data.members ?? [] }
-        : {}),
+      ...(data.viewer_role && { viewerRole: data.viewer_role }),
+      ...(data.viewer_role === "owner" && { ownerRoster: data.members ?? [] }),
     };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {

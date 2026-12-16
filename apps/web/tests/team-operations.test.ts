@@ -870,7 +870,7 @@ function editPage(viewerRole: string | undefined, sessionCookieValue?: string) {
           : Response.json({ ...team, viewer_role: viewerRole }),
       ),
       cookieHeader: sessionCookieValue ? "cgn_session=s" : "",
-      ...(sessionCookieValue ? { sessionCookieValue } : {}),
+      ...(sessionCookieValue && { sessionCookieValue }),
       reportError: () => {},
     },
   );

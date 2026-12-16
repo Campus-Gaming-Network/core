@@ -536,9 +536,9 @@ function commandRequest(input: CatalogCommandInput): {
 } {
   const id = encodeURIComponent(input.id);
   const command = {
-    ...(input.expected_updated_at
-      ? { expected_updated_at: input.expected_updated_at }
-      : {}),
+    ...(input.expected_updated_at && {
+      expected_updated_at: input.expected_updated_at,
+    }),
     reason: input.reason,
   };
   const school = `/admin/v1/schools/${id}`;
@@ -786,7 +786,7 @@ async function mutate<TSchema extends z.ZodType>(
         message: current
           ? "This record changed after you opened it. Your entries are still in the form; review the current page, then submit again."
           : "This record changed after you opened it. Reload the page before trying again.",
-        ...(current ? { currentUpdatedAt: current.data.updated_at } : {}),
+        ...(current && { currentUpdatedAt: current.data.updated_at }),
       };
     }
     if (errorMessages[error.code]) {
@@ -800,7 +800,7 @@ async function mutate<TSchema extends z.ZodType>(
       return {
         status: "error",
         message: errorMessages[error.code],
-        ...(notice ? { notice } : {}),
+        ...(notice && { notice }),
       };
     }
     if (error.status === 400) {

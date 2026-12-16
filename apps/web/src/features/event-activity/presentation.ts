@@ -63,9 +63,9 @@ export function eventActivityLine(
   return {
     summary: actionSummaries[entry.action],
     details: entry.changes.flatMap((change) => changeLines(change, timeZone)),
-    ...(entry.actor === undefined
-      ? {}
-      : { author: entry.actor?.name ?? "Deleted account" }),
+    ...(entry.actor !== undefined && {
+      author: entry.actor?.name ?? "Deleted account",
+    }),
     when: formatInstant(entry.occurred_at, timeZone),
   };
 }

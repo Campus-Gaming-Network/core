@@ -106,12 +106,10 @@ export function teamHead(team: TeamDTO | undefined, publicOrigin?: string) {
     description,
     path,
     breadcrumbs: [{ name: "Teams", path: "/teams" }],
-    ...(cover
-      ? {
-          image: cover,
-          imageAlt: `${team.games.find((game) => game.has_cover)?.name} cover art`,
-        }
-      : {}),
+    ...(cover && {
+      image: cover,
+      imageAlt: `${team.games.find((game) => game.has_cover)?.name} cover art`,
+    }),
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "SportsTeam",
@@ -119,19 +117,17 @@ export function teamHead(team: TeamDTO | undefined, publicOrigin?: string) {
       url: absoluteUrl(publicOrigin, path),
       description,
       sport: "Esports",
-      ...(cover ? { image: cover } : {}),
-      ...(team.school
-        ? {
-            parentOrganization: {
-              "@type": "CollegeOrUniversity",
-              name: team.school.name,
-              url: absoluteUrl(
-                publicOrigin,
-                `/schools/${encodeURIComponent(team.school.slug)}`,
-              ),
-            },
-          }
-        : {}),
+      ...(cover && { image: cover }),
+      ...(team.school && {
+        parentOrganization: {
+          "@type": "CollegeOrUniversity",
+          name: team.school.name,
+          url: absoluteUrl(
+            publicOrigin,
+            `/schools/${encodeURIComponent(team.school.slug)}`,
+          ),
+        },
+      }),
     },
   });
 }

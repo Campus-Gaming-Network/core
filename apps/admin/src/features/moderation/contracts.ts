@@ -208,12 +208,12 @@ export function validateQueueSearch(
   });
   if (!parsed.success || (parsed.data.after && parsed.data.before)) return {};
   return {
-    ...(parsed.data.status ? { status: parsed.data.status } : {}),
-    ...(parsed.data.type ? { type: parsed.data.type } : {}),
-    ...(parsed.data.assignee ? { assignee: parsed.data.assignee } : {}),
-    ...(parsed.data.user ? { user: parsed.data.user } : {}),
-    ...(parsed.data.after ? { after: parsed.data.after } : {}),
-    ...(parsed.data.before ? { before: parsed.data.before } : {}),
+    ...(parsed.data.status && { status: parsed.data.status }),
+    ...(parsed.data.type && { type: parsed.data.type }),
+    ...(parsed.data.assignee && { assignee: parsed.data.assignee }),
+    ...(parsed.data.user && { user: parsed.data.user }),
+    ...(parsed.data.after && { after: parsed.data.after }),
+    ...(parsed.data.before && { before: parsed.data.before }),
   };
 }
 
@@ -241,21 +241,18 @@ export function validateModerationDetailSearch(
   });
   const notice = firstString(search.notice);
   return {
-    ...(parsed.success && !(parsed.data.audit_after && parsed.data.audit_before)
-      ? {
-          ...(parsed.data.audit_after
-            ? { audit_after: parsed.data.audit_after }
-            : {}),
-          ...(parsed.data.audit_before
-            ? { audit_before: parsed.data.audit_before }
-            : {}),
-        }
-      : {}),
-    ...(notice === "updated" ||
-    notice === "update-failed" ||
-    notice === "conflict"
-      ? { notice }
-      : {}),
+    ...(parsed.success &&
+      !(parsed.data.audit_after && parsed.data.audit_before) && {
+        ...(parsed.data.audit_after && {
+          audit_after: parsed.data.audit_after,
+        }),
+        ...(parsed.data.audit_before && {
+          audit_before: parsed.data.audit_before,
+        }),
+      }),
+    ...((notice === "updated" ||
+      notice === "update-failed" ||
+      notice === "conflict") && { notice }),
   };
 }
 

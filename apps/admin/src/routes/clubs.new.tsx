@@ -18,9 +18,8 @@ const uuidPattern =
 export const Route = createFileRoute("/clubs/new")({
   validateSearch: (search: Record<string, unknown>): NewClubSearch => ({
     ...validateCatalogDetailSearch(search),
-    ...(typeof search.school === "string" && uuidPattern.test(search.school)
-      ? { school: search.school }
-      : {}),
+    ...(typeof search.school === "string" &&
+      uuidPattern.test(search.school) && { school: search.school }),
   }),
   loaderDeps: ({ search }) => ({ school: search.school }),
   loader: ({ deps }) =>

@@ -97,8 +97,8 @@ export function validatePeopleSearch(
   const before = after ? undefined : boundedSearchValue(search.before);
 
   return {
-    ...(after ? { after } : {}),
-    ...(before ? { before } : {}),
+    ...(after && { after }),
+    ...(before && { before }),
   };
 }
 
@@ -110,7 +110,7 @@ export function validateEventPeopleSearch(
   );
 
   return {
-    ...(response.success ? { response: response.data } : {}),
+    ...(response.success && { response: response.data }),
     ...validatePeopleSearch(search),
   };
 }
@@ -121,8 +121,8 @@ export function eventPeopleInput(
 ): PeopleSearch & { response: EventRSVPListResponse } {
   return {
     response: search.response ?? "yes",
-    ...(search.after ? { after: search.after } : {}),
-    ...(search.before ? { before: search.before } : {}),
+    ...(search.after && { after: search.after }),
+    ...(search.before && { before: search.before }),
   };
 }
 

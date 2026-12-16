@@ -55,7 +55,7 @@ Run the checks for the area you changed.
 | Docs                   | `pnpm run check:docs-links`                                              |
 | Migrations             | `pnpm run check:migrations`                                              |
 | Apps or Compose        | `pnpm run check:apps-compose`                                            |
-| Scripts (`scripts/`)   | `pnpm run typecheck:scripts`                                             |
+| Scripts (`scripts/`)   | `pnpm run typecheck:scripts`, `pnpm run lint:scripts`                    |
 
 - The Playwright suites for web and admin (`test:e2e:*`) are paused while the
   UI changes quickly before release. Do not run them, add to them, or update
@@ -74,7 +74,9 @@ Run the checks for the area you changed.
 - The Admin API uses named operations with their own validation,
   authorization, and audit. Do not add generic CRUD endpoints.
 - The web and admin apps validate every API response with Zod at the server
-  boundary. Server-only code lives in `*.server.ts` files.
+  boundary. Server-only code lives in `*.server.ts` files; the production
+  build fails when one reaches browser code (TanStack Start import
+  protection).
 - Mutations use native forms with progressive enhancement and must work
   without JavaScript.
 - The Admin Console never displays a record ID. Show the name and link to the

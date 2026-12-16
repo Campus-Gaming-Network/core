@@ -325,10 +325,10 @@ function visibleEvent({
         verification_level: "verified_student",
       },
     ],
-    ...(viewerCanEdit ? { viewer_can_edit: true } : {}),
-    ...(viewerRSVP === "yes" || viewerRSVP === "maybe" || viewerRSVP === "no"
-      ? { viewer_rsvp: viewerRSVP }
-      : {}),
+    ...(viewerCanEdit && { viewer_can_edit: true }),
+    ...((viewerRSVP === "yes" ||
+      viewerRSVP === "maybe" ||
+      viewerRSVP === "no") && { viewer_rsvp: viewerRSVP }),
   };
 }
 
@@ -366,7 +366,7 @@ function fakeAccountEvent(title: string, viewerRSVP?: string) {
     games: [{ id: "game-smoke", name: "Smoke Arena", slug: "smoke-arena" }],
     rsvp_yes_count: 3,
     interest_count: 2,
-    ...(viewerRSVP ? { viewer_rsvp: viewerRSVP } : {}),
+    ...(viewerRSVP && { viewer_rsvp: viewerRSVP }),
     private_note: "account-event-private-note",
   };
 }

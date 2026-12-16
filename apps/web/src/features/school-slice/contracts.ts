@@ -184,10 +184,10 @@ export function validateSchoolsSearch(
   const follow = pageNoticeKey(schoolBrowseNotices, search.follow);
 
   return {
-    ...(q ? { q } : {}),
-    ...(state ? { state } : {}),
-    ...(page > 1 ? { page } : {}),
-    ...(follow ? { follow } : {}),
+    ...(q && { q }),
+    ...(state && { state }),
+    ...(page > 1 && { page }),
+    ...(follow && { follow }),
   };
 }
 
@@ -201,7 +201,7 @@ export function validateSchoolSearch(
   const follow = pageNoticeKey(schoolDetailNotices, search.follow);
   const tab =
     search.tab === "events" || search.tab === "teams" ? search.tab : undefined;
-  return { ...(follow ? { follow } : {}), ...(tab ? { tab } : {}) };
+  return { ...(follow && { follow }), ...(tab && { tab }) };
 }
 
 export function schoolsBrowseInput(search: SchoolsSearch): SchoolsBrowseInput {
@@ -225,9 +225,9 @@ export function validateSchoolFollowServerInput(
   if (parsed.success) return { valid: true, value: parsed.data };
   return {
     valid: false,
-    ...(identifierSchema.safeParse(candidate.slug).success
-      ? { slug: candidate.slug.trim() }
-      : {}),
+    ...(identifierSchema.safeParse(candidate.slug).success && {
+      slug: candidate.slug.trim(),
+    }),
   };
 }
 

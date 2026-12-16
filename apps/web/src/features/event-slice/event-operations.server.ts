@@ -109,9 +109,9 @@ export async function newEventPageOperation(
   return {
     status: "ready",
     defaultSchoolID: viewer.profile.home_school_id,
-    ...(viewer.profile.home_school
-      ? { defaultSchool: viewer.profile.home_school }
-      : {}),
+    ...(viewer.profile.home_school && {
+      defaultSchool: viewer.profile.home_school,
+    }),
     defaultTimeZone: viewer.profile.timezone,
     games: resources.games,
     hostTeams,

@@ -71,9 +71,10 @@ export const Route = createFileRoute("/schools/$slug_/people")({
         slug: catalog.school.slug,
         name: catalog.school.name,
         // A wordmark is unreadable at heading height.
-        ...(catalog.school.logo_url && !catalog.school.logo_wordmark
-          ? { logoURL: catalog.school.logo_url }
-          : {}),
+        ...(catalog.school.logo_url &&
+          !catalog.school.logo_wordmark && {
+            logoURL: catalog.school.logo_url,
+          }),
       },
       people,
       publicOrigin: context.publicOrigin,

@@ -157,24 +157,22 @@ export function schoolHead(
     description,
     path,
     breadcrumbs: [{ name: "Schools", path: "/schools" }],
-    ...(logo ? { image: logo, imageAlt: `${school.name} logo` } : {}),
+    ...(logo && { image: logo, imageAlt: `${school.name} logo` }),
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "CollegeOrUniversity",
       name: school.name,
       url: absoluteUrl(publicOrigin, path),
-      ...(website ? { sameAs: [website] } : {}),
-      ...(logo ? { logo } : {}),
-      ...(school.city || school.state
-        ? {
-            address: {
-              "@type": "PostalAddress",
-              ...(school.city ? { addressLocality: school.city } : {}),
-              ...(school.state ? { addressRegion: school.state } : {}),
-              addressCountry: "US",
-            },
-          }
-        : {}),
+      ...(website && { sameAs: [website] }),
+      ...(logo && { logo }),
+      ...((school.city || school.state) && {
+        address: {
+          "@type": "PostalAddress",
+          ...(school.city && { addressLocality: school.city }),
+          ...(school.state && { addressRegion: school.state }),
+          addressCountry: "US",
+        },
+      }),
     },
   });
 }
