@@ -310,3 +310,27 @@ func TestCacheSearchIgnoresAccentsAndCase(t *testing.T) {
 		}
 	}
 }
+
+func TestCacheCountsEveryMatchRegardlessOfPaging(t *testing.T) {
+	cache, _ := loadedCache(t, []School{
+		{ID: "1", Name: "Alpha State University", Slug: "alpha", State: "CA", City: "A"},
+		{ID: "2", Name: "Beta College", Alias: "STATE Tech", Slug: "beta", State: "NY", City: "B"},
+		{ID: "3", Name: "Gamma Institute", Slug: "gamma", State: "CA", City: "C"},
+	})
+	got := map[string]int{}
+	for name, params := range map[string]ListParams{
+		"all":             {Limit: 1, Offset: 2},
+		"name or alias":   {Query: "state", Limit: 1},
+		"state":           {State: "ca"},
+		"query and state": {Query: "state", State: "CA"},
+	} {
+		count, err := cache.Count(context.Background(), params)
+		if err != nil {
+			t.Fatalf("Count(%s) error = %v", name, err)
+		}
+		got[name] = count
+	}
+	if want := map[string]int{"all": 3, "name or alias": 2, "state": 2, "query and state": 1}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("counts = %v, want %v", got, want)
+	}
+}

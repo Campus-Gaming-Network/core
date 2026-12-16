@@ -299,6 +299,7 @@ async function authorizedTeamMutation(
 
 async function readTeams(api: ApiClient, input: TeamsBrowseInput) {
   const search = new URLSearchParams();
+  if (input.sort) search.set("sort", input.sort);
   if (input.game) search.set("game", input.game);
   if (input.school) search.set("school", input.school);
   search.set("limit", String(teamsPageSize));

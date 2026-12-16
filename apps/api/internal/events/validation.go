@@ -35,6 +35,9 @@ func NormalizeListParams(params ListParams) ListParams {
 	if !validCost(params.Cost) {
 		params.Cost = ""
 	}
+	if params.Sort != SortRecent {
+		params.Sort = SortSoonest
+	}
 	if params.Limit < 1 || params.Limit > 101 {
 		params.Limit = 25
 	}

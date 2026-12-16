@@ -208,6 +208,9 @@ const eventBrowseItemDtoSchema = z.object({
 
 export const eventsBrowseResponseDtoSchema = z.object({
   events: z.array(eventBrowseItemDtoSchema),
+  // Optional so the page still works against an API that does not count.
+  count: nonNegativeIntegerSchema.optional(),
+  count_capped: z.boolean().optional(),
   limit: nonNegativeIntegerSchema,
   has_more: z.boolean(),
   has_previous: z.boolean(),
@@ -220,6 +223,8 @@ export const gamesBrowseResponseDtoSchema = z.object({
 });
 
 export const eventsBrowseInputSchema = z.object({
+  // The default order, soonest first, is left out.
+  sort: z.literal("recent").optional(),
   game: eventFilterSchema.optional(),
   school: eventFilterSchema.optional(),
   format: eventFormatSchema.optional(),
@@ -578,6 +583,8 @@ export function validateNewEventSearch(
 
 export type EventsBrowseResult = {
   events: EventBrowseItemDTO[];
+  count?: number;
+  count_capped?: boolean;
   limit: number;
   has_more: boolean;
   has_previous: boolean;
@@ -629,6 +636,7 @@ export function validateEventsSearch(
   const gameQuery = boundedSearchValue(search.game_q, eventGameQuerySchema);
 
   return {
+    ...(search.sort === "recent" ? { sort: "recent" as const } : {}),
     ...(game ? { game } : {}),
     ...(school ? { school } : {}),
     ...(schoolQuery ? { school_q: schoolQuery } : {}),
@@ -650,6 +658,7 @@ export function validateEventsSearch(
 
 export function eventsBrowseInput(search: EventsSearch): EventsBrowseInput {
   return {
+    ...(search.sort ? { sort: search.sort } : {}),
     ...(search.game ? { game: search.game } : {}),
     ...(search.school ? { school: search.school } : {}),
     ...(search.format ? { format: search.format } : {}),

@@ -81,6 +81,7 @@ test("team browse preserves encoded filters/cursors, uses no-store, and strips p
   const calls: Array<{ init?: RequestInit; url: string }> = [];
   const result = await teamsBrowseOperation(
     {
+      sort: "name",
       game: "rocket league",
       school: "example/university",
       after: "next+cursor",
@@ -107,7 +108,7 @@ test("team browse preserves encoded filters/cursors, uses no-store, and strips p
   assert.deepEqual(
     calls.map(({ url }) => url),
     [
-      "http://api:8080/teams?game=rocket+league&school=example%2Funiversity&limit=25&after=next%2Bcursor&before=previous%2Fcursor",
+      "http://api:8080/teams?sort=name&game=rocket+league&school=example%2Funiversity&limit=25&after=next%2Bcursor&before=previous%2Fcursor",
     ],
   );
   assert.equal(calls[0]?.init?.cache, "no-store");
@@ -390,6 +391,7 @@ test("team search normalization is tolerant, bounded, and preserves opaque curso
   );
   assert.deepEqual(
     validateTeamsSearch({
+      sort: "popular",
       game: "x".repeat(201),
       school_q: "x".repeat(121),
       game_q: "x".repeat(101),
@@ -398,8 +400,9 @@ test("team search normalization is tolerant, bounded, and preserves opaque curso
     {},
   );
   assert.deepEqual(
-    teamsBrowseInput({ game: "rocket-league", after: "opaque" }),
+    teamsBrowseInput({ sort: "name", game: "rocket-league", after: "opaque" }),
     {
+      sort: "name",
       game: "rocket-league",
       school: "",
       after: "opaque",

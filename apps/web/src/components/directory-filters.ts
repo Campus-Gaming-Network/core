@@ -61,12 +61,22 @@ export function filterFormSearch(
   return search;
 }
 
+/** "1 team", "48 teams", or "100+ teams" when the API stopped counting. */
+export function resultCount(
+  count: number,
+  noun: string,
+  capped = false,
+): string {
+  return `${count}${capped ? "+" : ""} ${noun}${count === 1 && !capped ? "" : "s"}`;
+}
+
 export function resultsAnnouncement(
   count: number,
   noun: string,
   filterCount: number,
+  capped = false,
 ): string {
-  const found = `${count} ${noun}${count === 1 ? "" : "s"} found`;
+  const found = `${resultCount(count, noun, capped)} found`;
   if (filterCount === 0) return `${found}.`;
   return `${found} with ${filterCount} filter${filterCount === 1 ? "" : "s"} applied.`;
 }

@@ -80,6 +80,9 @@ export const teamDetailResponseDtoSchema = teamDtoSchema.extend({
 
 export const teamsResponseDtoSchema = z.object({
   teams: z.array(teamDtoSchema),
+  // Optional so the page still works against an API that does not count.
+  count: nonNegativeIntegerSchema.optional(),
+  count_capped: z.boolean().optional(),
   limit: nonNegativeIntegerSchema,
   has_more: z.boolean(),
   has_previous: z.boolean(),
@@ -103,6 +106,8 @@ export const schoolsResponseDtoSchema = z.object({
 });
 
 export const teamsBrowseInputSchema = z.object({
+  // The default order, newest first, is left out.
+  sort: z.literal("name").optional(),
   game: filterSchema,
   school: filterSchema,
   after: cursorSchema,
@@ -203,6 +208,8 @@ export type RemoveTeamMemberInput = z.output<
 export type NewTeamPageInput = z.output<typeof newTeamPageInputSchema>;
 
 export type TeamsSearch = {
+  /** The default order, newest first, is left out. */
+  sort?: "name";
   game?: string;
   school?: string;
   /** Searches schools for the no-JavaScript school selector. */
@@ -279,6 +286,7 @@ export function validateTeamsSearch(
   const team = pageNoticeKey(teamBrowseNotices, search.team);
 
   return {
+    ...(search.sort === "name" ? { sort: "name" as const } : {}),
     ...(game ? { game } : {}),
     ...(school ? { school } : {}),
     ...(schoolQuery ? { school_q: schoolQuery } : {}),
@@ -291,6 +299,7 @@ export function validateTeamsSearch(
 
 export function teamsBrowseInput(search: TeamsSearch): TeamsBrowseInput {
   return {
+    ...(search.sort ? { sort: search.sort } : {}),
     game: search.game ?? "",
     school: search.school ?? "",
     after: search.after ?? "",

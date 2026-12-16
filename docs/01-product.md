@@ -92,6 +92,12 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
   from and to, so the URL shows the real dates
 - Hide repeats leaves recurring series out of the directory so one-off events
   are easier to find. Scope tabs keep it
+- The event and team directories show how many results match the filters
+  ("48 events"), counting up to 100 and then saying "100+"; the school
+  directory shows its exact count. A Sort by control orders events soonest
+  first (the default) or most recently added, and teams newest first (the
+  default) or by name. The order stays in the URL and works without
+  JavaScript. With no results the page shows its empty state, not a count
 - Select a home school during signup; follow additional schools afterward (logged in)
 - See popular games by school
 - **Home**, when signed in, opens its event lists with the viewer's next three

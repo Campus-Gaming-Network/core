@@ -483,6 +483,34 @@ export function FilterSelect({
   );
 }
 
+/**
+ * The order of a directory's results, as a native select named `sort`. The
+ * first option is the default order and submits no value, so the default
+ * keeps the URL clean.
+ */
+export function SortSelect({
+  options,
+  value,
+}: {
+  options: [{ label: string }, ...{ value: string; label: string }[]];
+  value?: string;
+}) {
+  const [defaultOrder, ...others] = options;
+  return (
+    <label className="filter-button filter-button--select" data-sort="">
+      <span className="visually-hidden">Sort by</span>
+      <select defaultValue={value ?? ""} name="sort">
+        <option value="">{defaultOrder.label}</option>
+        {others.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function FilterDate({
   label,
   name,

@@ -56,14 +56,21 @@ func (r *Router) handleSchools(w http.ResponseWriter, req *http.Request) {
 	if hasMore {
 		result = result[:limit]
 	}
-
-	setPublicCatalogCache(w)
-	writeJSON(w, http.StatusOK, map[string]any{
+	payload := map[string]any{
 		"schools":  result,
 		"limit":    limit,
 		"offset":   params.Offset,
 		"has_more": hasMore,
-	})
+	}
+	// A list without a total still works; the page then shows no count.
+	if counter, ok := r.schools.(schools.CountRepository); ok {
+		if total, err := counter.Count(req.Context(), params); err == nil {
+			payload["total"] = total
+		}
+	}
+
+	setPublicCatalogCache(w)
+	writeJSON(w, http.StatusOK, payload)
 }
 
 func (r *Router) handlePopularSchools(w http.ResponseWriter, req *http.Request) {

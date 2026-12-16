@@ -54,6 +54,10 @@ func (r *fakeSchoolRepository) List(_ context.Context, params schools.ListParams
 	return r.listed, r.err
 }
 
+func (r *fakeEventRepository) CountPublic(_ context.Context, _ eventstore.ListParams) (int, bool, error) {
+	return len(r.listed), false, r.err
+}
+
 type fakePopularSchoolRepository struct {
 	fakeSchoolRepository
 	popular      []schools.School
@@ -243,6 +247,10 @@ func (r *fakeTeamRepository) ListPublic(_ context.Context, params teamstore.List
 	r.listPublicCalled = true
 	r.listParams = params
 	return r.listed, r.err
+}
+
+func (r *fakeTeamRepository) CountPublic(_ context.Context, _ teamstore.ListParams) (int, bool, error) {
+	return 0, false, nil
 }
 
 func (r *fakeTeamRepository) ListForUser(_ context.Context, userID string, limit int) ([]teamstore.Team, error) {

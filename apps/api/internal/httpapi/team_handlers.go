@@ -62,30 +62,50 @@ func (r *Router) handleTeams(w http.ResponseWriter, req *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_limit")
 		return
 	}
-	after, before, err := parseListCursors(req.URL.Query())
+	// An unknown order is the default. The name order's cursors are key
+	// cursors, which the default's timestamp cursors reject, and the reverse.
+	params := teamstore.ListParams{
+		Sort:       req.URL.Query().Get("sort"),
+		GameSlug:   req.URL.Query().Get("game"),
+		SchoolSlug: req.URL.Query().Get("school"),
+		Limit:      limit + 1,
+	}
+	params = teamstore.NormalizeListParams(params)
+	if params.Sort == teamstore.SortName {
+		params.AfterKey, params.BeforeKey, err = parseKeyListCursors(req.URL.Query())
+	} else {
+		params.After, params.Before, err = parseListCursors(req.URL.Query())
+	}
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_cursor")
 		return
 	}
-	params := teamstore.ListParams{
-		GameSlug:   req.URL.Query().Get("game"),
-		SchoolSlug: req.URL.Query().Get("school"),
-		Limit:      limit + 1,
-		After:      after,
-		Before:     before,
-	}
-	params = teamstore.NormalizeListParams(params)
 	result, err := r.teams.ListPublic(req.Context(), params)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "teams_unavailable")
 		return
 	}
-	page := makeCursorPage(result, limit, after, before, func(team teamstore.Team) (time.Time, string) {
-		return team.CreatedAt, team.ID
-	})
+	count, countCapped, err := r.teams.CountPublic(req.Context(), params)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "teams_unavailable")
+		return
+	}
+	var page cursorPage[teamstore.Team]
+	if params.Sort == teamstore.SortName {
+		page = makeKeyCursorPage(result, limit, params.AfterKey, params.BeforeKey, func(team teamstore.Team) (string, string) {
+			return team.Slug, team.ID
+		})
+	} else {
+		page = makeCursorPage(result, limit, params.After, params.Before, func(team teamstore.Team) (time.Time, string) {
+			return team.CreatedAt, team.ID
+		})
+	}
 
 	payload := map[string]any{
 		"teams":        page.Items,
+		"sort":         params.Sort,
+		"count":        count,
+		"count_capped": countCapped,
 		"limit":        limit,
 		"has_more":     page.HasMore,
 		"has_previous": page.HasPrevious,

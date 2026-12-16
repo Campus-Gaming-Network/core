@@ -127,6 +127,22 @@ func (r *PostgresRepository) List(ctx context.Context, params ListParams) ([]Sch
 	return result, nil
 }
 
+// Count returns how many active schools List matches for params' filters.
+func (r *PostgresRepository) Count(ctx context.Context, params ListParams) (int, error) {
+	params = NormalizeListParams(params)
+	var count int
+	if err := r.pool.QueryRow(ctx, `
+		SELECT COUNT(*)
+		FROM schools s
+		WHERE s.deleted_at IS NULL AND s.is_active = TRUE
+		  AND ($1 = '' OR s.name ILIKE '%' || $1 || '%' OR COALESCE(s.alias, '') ILIKE '%' || $1 || '%')
+		  AND ($2 = '' OR s.state = $2)
+	`, params.Query, params.State).Scan(&count); err != nil {
+		return 0, fmt.Errorf("count schools: %w", err)
+	}
+	return count, nil
+}
+
 // MaximumPopularLimit bounds how many popular schools one read returns.
 const MaximumPopularLimit = 50
 

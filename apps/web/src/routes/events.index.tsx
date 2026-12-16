@@ -19,6 +19,7 @@ import { PageNoticeView } from "../components/page-notice-view";
 import {
   activeFilterChips,
   mostRestrictiveChip,
+  resultCount,
   resultsAnnouncement,
 } from "../components/directory-filters";
 import {
@@ -34,6 +35,7 @@ import {
   LockedFilter,
   NoScriptFilterSearch,
   ResultsAnnouncement,
+  SortSelect,
 } from "../components/filter-toolbar";
 import {
   SearchFilter,
@@ -89,6 +91,7 @@ import {
 } from "../features/event-slice/event-browse-filters";
 
 const validateSearch = ownedSearch(validateEventsSearch, {
+  sort: true,
   game: true,
   school: true,
   format: true,
@@ -242,6 +245,7 @@ function EventsPage() {
           { label: "Search games", name: "game_q", query: search.game_q },
         ]}
         preserve={{
+          sort: search.sort,
           game: search.game,
           school: search.school,
           format: search.format,
@@ -446,6 +450,13 @@ function EventsPage() {
               value="hide"
             />
           </FilterMenu>
+          <SortSelect
+            options={[
+              { label: "Soonest first" },
+              { value: "recent", label: "Recently added" },
+            ]}
+            value={search.sort}
+          />
         </FilterToolbar>
       </FilterForm>
 
@@ -453,7 +464,12 @@ function EventsPage() {
         message={
           browse.eventsUnavailable
             ? "Events are unavailable right now."
-            : resultsAnnouncement(browse.events.length, "event", chips.length)
+            : resultsAnnouncement(
+                browse.count ?? browse.events.length,
+                "event",
+                chips.length,
+                browse.count_capped,
+              )
         }
       />
 
@@ -465,11 +481,23 @@ function EventsPage() {
         {browse.eventsUnavailable ? (
           <ListUnavailable heading="Events are unavailable right now" />
         ) : browse.events.length > 0 ? (
-          <div className="list">
-            {browse.events.map((event) => (
-              <EventCard event={event} key={event.id} />
-            ))}
-          </div>
+          <section aria-labelledby="event-results-heading">
+            <div className="results-heading">
+              <h2 id="event-results-heading">Results</h2>
+              <span>
+                {resultCount(
+                  browse.count ?? browse.events.length,
+                  "event",
+                  browse.count_capped,
+                )}
+              </span>
+            </div>
+            <div className="list">
+              {browse.events.map((event) => (
+                <EventCard event={event} key={event.id} />
+              ))}
+            </div>
+          </section>
         ) : (
           <Surface variant="empty">
             <h2>No public events found</h2>

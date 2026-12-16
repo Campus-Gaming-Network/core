@@ -136,3 +136,19 @@ func TestDecodeKeyRejectsEmptyAndNonUTF8Keys(t *testing.T) {
 		t.Errorf("DecodeKey(uppercase uuid) = %+v, %v", got, err)
 	}
 }
+
+func TestSortedCursorIsInvalidUnderAnotherOrder(t *testing.T) {
+	at := time.Date(2030, time.May, 1, 12, 0, 0, 0, time.UTC)
+	id := "11111111-1111-1111-1111-111111111111"
+	recent := EncodeSorted("recent", at, id)
+
+	if got, err := DecodeSorted(recent, "recent"); err != nil || got != (Cursor{Timestamp: at, ID: id}) {
+		t.Fatalf("DecodeSorted(recent) = %v, %v; want the position", got, err)
+	}
+	if _, err := Decode(recent); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("Decode(recent cursor) error = %v, want %v", err, ErrInvalid)
+	}
+	if _, err := DecodeSorted(Encode(at, id), "recent"); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("DecodeSorted(default cursor, recent) error = %v, want %v", err, ErrInvalid)
+	}
+}

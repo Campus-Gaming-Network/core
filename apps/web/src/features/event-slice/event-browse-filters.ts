@@ -12,6 +12,7 @@ export function paginationSearch(
   cursor: Pick<EventsSearch, "after" | "before">,
 ): EventsSearch {
   return {
+    ...(search.sort ? { sort: search.sort } : {}),
     ...(search.game ? { game: search.game } : {}),
     ...(search.school ? { school: search.school } : {}),
     ...(search.format ? { format: search.format } : {}),

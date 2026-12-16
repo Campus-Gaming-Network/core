@@ -2,6 +2,7 @@ package schools
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -47,6 +48,12 @@ type CachedRepository struct {
 // PopularRepository is a school source that can rank schools by activity.
 type PopularRepository interface {
 	ListPopular(ctx context.Context, limit int) ([]School, error)
+}
+
+// CountRepository counts the schools List matches, ignoring its limit and
+// offset.
+type CountRepository interface {
+	Count(ctx context.Context, params ListParams) (int, error)
 }
 
 // PopularTTL is how long a popularity ranking is reused.
@@ -182,10 +189,7 @@ func (c *CachedRepository) List(ctx context.Context, params ListParams) ([]Schoo
 	skipped := 0
 
 	for i, school := range current.ordered {
-		if params.State != "" && school.State != params.State {
-			continue
-		}
-		if query != "" && !current.folded[i].matches(query) {
+		if !current.matches(i, params.State, query) {
 			continue
 		}
 		if skipped < params.Offset {
@@ -199,6 +203,39 @@ func (c *CachedRepository) List(ctx context.Context, params ListParams) ([]Schoo
 	}
 
 	return matches, nil
+}
+
+// Count counts the cached schools List matches. Before the first load it
+// asks the source, or answers ErrCountUnavailable when the source cannot
+// count.
+func (c *CachedRepository) Count(ctx context.Context, params ListParams) (int, error) {
+	current := c.current()
+	if current == nil {
+		counter, ok := c.source.(CountRepository)
+		if !ok {
+			return 0, ErrCountUnavailable
+		}
+		return counter.Count(ctx, params)
+	}
+	params = NormalizeListParams(params)
+	query := foldSearch(params.Query)
+	count := 0
+	for i := range current.ordered {
+		if current.matches(i, params.State, query) {
+			count++
+		}
+	}
+	return count, nil
+}
+
+// ErrCountUnavailable reports a catalog that cannot be counted yet.
+var ErrCountUnavailable = errors.New("school count unavailable")
+
+func (s *snapshot) matches(index int, state string, foldedQuery string) bool {
+	if state != "" && s.ordered[index].State != state {
+		return false
+	}
+	return foldedQuery == "" || s.folded[index].matches(foldedQuery)
 }
 
 type foldedSchool struct{ name, alias string }

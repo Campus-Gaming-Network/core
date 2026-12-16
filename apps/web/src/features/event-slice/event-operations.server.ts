@@ -653,6 +653,7 @@ async function readEventFormSchools(api: ApiClient, query: string) {
 
 async function readEvents(api: ApiClient, input: EventsBrowseInput) {
   const search = new URLSearchParams();
+  if (input.sort) search.set("sort", input.sort);
   if (input.game) search.set("game", input.game);
   if (input.school) search.set("school", input.school);
   if (input.format) search.set("format", input.format);

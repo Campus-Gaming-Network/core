@@ -90,12 +90,29 @@ type GameSummary struct {
 
 // ListParams filters and pages the public team list. After and Before are
 // mutually exclusive keyset cursors.
+// Team list orders.
+const (
+	// SortNewest lists the teams created most recently first.
+	SortNewest = "newest"
+	// SortName lists teams by slug, which follows the name.
+	SortName = "name"
+)
+
+// MaximumListCount is the most matches CountPublic counts exactly; past it a
+// list says "100+".
+const MaximumListCount = 100
+
 type ListParams struct {
+	// Sort is SortNewest or SortName; anything else is SortNewest.
+	Sort       string
 	GameSlug   string
 	SchoolSlug string
 	Limit      int
-	After      *pagecursor.Cursor
-	Before     *pagecursor.Cursor
+	// After and Before page SortNewest; AfterKey and BeforeKey page SortName.
+	After     *pagecursor.Cursor
+	Before    *pagecursor.Cursor
+	AfterKey  *pagecursor.KeyCursor
+	BeforeKey *pagecursor.KeyCursor
 }
 
 // CreateInput is the validated request to create a team.
@@ -130,6 +147,7 @@ type Repository interface {
 	Leave(ctx context.Context, slug string, userID string) (Team, error)
 	RemoveMember(ctx context.Context, slug string, ownerUserID string, memberUserID string) (Team, error)
 	ListPublic(ctx context.Context, params ListParams) ([]Team, error)
+	CountPublic(ctx context.Context, params ListParams) (count int, capped bool, err error)
 	GetBySlug(ctx context.Context, slug string) (Team, error)
 }
 
@@ -151,6 +169,9 @@ func NewPostgresRepository(pool *pgxpool.Pool) *PostgresRepository {
 func NormalizeListParams(params ListParams) ListParams {
 	params.GameSlug = strings.TrimSpace(params.GameSlug)
 	params.SchoolSlug = strings.TrimSpace(params.SchoolSlug)
+	if params.Sort != SortName {
+		params.Sort = SortNewest
+	}
 	if params.Limit < 1 || params.Limit > 101 {
 		params.Limit = 25
 	}
@@ -266,36 +287,41 @@ func (r *PostgresRepository) Create(ctx context.Context, params CreateParams) (T
 	return Team{}, ErrSlugUnavailable
 }
 
-// ListPublic returns teams newest first, filtered by game or school, using
-// keyset pagination.
+// ListPublic returns teams, filtered by game or school, newest first or by
+// name, using keyset pagination.
 func (r *PostgresRepository) ListPublic(ctx context.Context, params ListParams) ([]Team, error) {
 	params = NormalizeListParams(params)
-	if params.After != nil && params.Before != nil {
+	if (params.After != nil || params.AfterKey != nil) && (params.Before != nil || params.BeforeKey != nil) {
 		return nil, pagecursor.ErrInvalid
 	}
 
-	whereClause := `
-		t.deleted_at IS NULL
-		AND ($1 = '' OR EXISTS (
-			SELECT 1
-			FROM team_games filter_tg
-			JOIN games filter_g ON filter_g.id = filter_tg.game_id
-			WHERE filter_tg.team_id = t.id
-			  AND filter_g.slug = $1
-			  AND filter_g.deleted_at IS NULL
-		))
-		AND ($2 = '' OR s.slug = $2)
-	`
-	arguments := []any{params.GameSlug, params.SchoolSlug}
+	whereClause, arguments := publicTeamFilter(params)
 	order := "ORDER BY t.created_at DESC, t.id"
-	if params.After != nil {
-		whereClause += fmt.Sprintf(" AND (t.created_at < $%d OR (t.created_at = $%d AND t.id > $%d::uuid))", len(arguments)+1, len(arguments)+1, len(arguments)+2)
-		arguments = append(arguments, params.After.Timestamp, params.After.ID)
-	}
-	if params.Before != nil {
-		whereClause += fmt.Sprintf(" AND (t.created_at > $%d OR (t.created_at = $%d AND t.id < $%d::uuid))", len(arguments)+1, len(arguments)+1, len(arguments)+2)
-		arguments = append(arguments, params.Before.Timestamp, params.Before.ID)
-		order = "ORDER BY t.created_at, t.id DESC"
+	backward := false
+	switch params.Sort {
+	case SortName:
+		order = "ORDER BY t.slug, t.id"
+		if params.AfterKey != nil {
+			whereClause += fmt.Sprintf(" AND (t.slug, t.id) > ($%d, $%d::uuid)", len(arguments)+1, len(arguments)+2)
+			arguments = append(arguments, params.AfterKey.Key, params.AfterKey.ID)
+		}
+		if params.BeforeKey != nil {
+			whereClause += fmt.Sprintf(" AND (t.slug, t.id) < ($%d, $%d::uuid)", len(arguments)+1, len(arguments)+2)
+			arguments = append(arguments, params.BeforeKey.Key, params.BeforeKey.ID)
+			order = "ORDER BY t.slug DESC, t.id DESC"
+			backward = true
+		}
+	default:
+		if params.After != nil {
+			whereClause += fmt.Sprintf(" AND (t.created_at < $%d OR (t.created_at = $%d AND t.id > $%d::uuid))", len(arguments)+1, len(arguments)+1, len(arguments)+2)
+			arguments = append(arguments, params.After.Timestamp, params.After.ID)
+		}
+		if params.Before != nil {
+			whereClause += fmt.Sprintf(" AND (t.created_at > $%d OR (t.created_at = $%d AND t.id < $%d::uuid))", len(arguments)+1, len(arguments)+1, len(arguments)+2)
+			arguments = append(arguments, params.Before.Timestamp, params.Before.ID)
+			order = "ORDER BY t.created_at, t.id DESC"
+			backward = true
+		}
 	}
 	arguments = append(arguments, params.Limit)
 	tailClause := fmt.Sprintf(" %s LIMIT $%d", order, len(arguments))
@@ -317,10 +343,49 @@ func (r *PostgresRepository) ListPublic(ctx context.Context, params ListParams) 
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("iterate teams: %w", err)
 	}
-	if params.Before != nil {
+	if backward {
 		reverseTeams(result)
 	}
 	return result, nil
+}
+
+// CountPublic counts the teams ListPublic would list for params' filters,
+// ignoring its cursors and limit, up to MaximumListCount. capped reports that
+// more match.
+func (r *PostgresRepository) CountPublic(ctx context.Context, params ListParams) (count int, capped bool, err error) {
+	whereClause, arguments := publicTeamFilter(NormalizeListParams(params))
+	arguments = append(arguments, MaximumListCount+1)
+	if err := r.pool.QueryRow(ctx, fmt.Sprintf(`
+		SELECT COUNT(*)
+		FROM (
+			SELECT 1
+			FROM teams t
+			LEFT JOIN schools s ON s.id = t.school_id
+			WHERE %s
+			LIMIT $%d
+		) matches
+	`, whereClause, len(arguments)), arguments...).Scan(&count); err != nil {
+		return 0, false, fmt.Errorf("count teams: %w", err)
+	}
+	if count > MaximumListCount {
+		return MaximumListCount, true, nil
+	}
+	return count, false, nil
+}
+
+func publicTeamFilter(params ListParams) (string, []any) {
+	return `
+		t.deleted_at IS NULL
+		AND ($1 = '' OR EXISTS (
+			SELECT 1
+			FROM team_games filter_tg
+			JOIN games filter_g ON filter_g.id = filter_tg.game_id
+			WHERE filter_tg.team_id = t.id
+			  AND filter_g.slug = $1
+			  AND filter_g.deleted_at IS NULL
+		))
+		AND ($2 = '' OR s.slug = $2)
+	`, []any{params.GameSlug, params.SchoolSlug}
 }
 
 func reverseTeams(teams []Team) {

@@ -62,6 +62,7 @@ const browseEvent = {
 
 test("event search accepts bounded filters, a school search, and opaque cursors without loading notices", () => {
   const search = validateEventsSearch({
+    sort: "recent",
     game: [" example-game ", "ignored"],
     school: " example-school ",
     school_q: " ohio state ",
@@ -77,6 +78,7 @@ test("event search accepts bounded filters, a school search, and opaque cursors 
   });
 
   assert.deepEqual(search, {
+    sort: "recent",
     game: "example-game",
     school: "example-school",
     school_q: "ohio state",
@@ -91,6 +93,7 @@ test("event search accepts bounded filters, a school search, and opaque cursors 
     event: "cancelled",
   });
   assert.deepEqual(eventsBrowseInput(search), {
+    sort: "recent",
     game: "example-game",
     school: "example-school",
     format: "hybrid",
@@ -104,6 +107,7 @@ test("event search accepts bounded filters, a school search, and opaque cursors 
 
   assert.deepEqual(
     validateEventsSearch({
+      sort: "soonest",
       format: "teleport",
       audience: "everyone",
       type: "bracket",
@@ -137,6 +141,7 @@ test("event browse reads public no-store DTOs and strips viewer/private fields",
   const requests: Array<{ url: string; init?: RequestInit }> = [];
   const result = await getEventsBrowseOperation(
     {
+      sort: "recent",
       game: "example-game",
       school: "example-school",
       format: "hybrid",
@@ -168,7 +173,7 @@ test("event browse reads public no-store DTOs and strips viewer/private fields",
   assert.deepEqual(
     requests.map(({ url }) => url),
     [
-      "http://api:8080/events?game=example-game&school=example-school&format=hybrid&audience=open&type=lan&cost=free&repeats=hide&q=smash+night&from=2031-05-01&to=2031-05-31&limit=25&after=opaque%2Bcursor%3D%3D",
+      "http://api:8080/events?sort=recent&game=example-game&school=example-school&format=hybrid&audience=open&type=lan&cost=free&repeats=hide&q=smash+night&from=2031-05-01&to=2031-05-31&limit=25&after=opaque%2Bcursor%3D%3D",
     ],
   );
   for (const request of requests) {

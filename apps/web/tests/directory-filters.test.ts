@@ -4,6 +4,7 @@ import {
   activeFilterChips,
   filterFormSearch,
   mostRestrictiveChip,
+  resultCount,
   resultsAnnouncement,
   type AppliedFilter,
 } from "../src/components/directory-filters.js";
@@ -63,5 +64,17 @@ test("the announcement counts results and filters", () => {
   assert.equal(
     resultsAnnouncement(3, "school", 1),
     "3 schools found with 1 filter applied.",
+  );
+  assert.equal(
+    resultsAnnouncement(100, "event", 0, true),
+    "100+ events found.",
+  );
+  assert.deepEqual(
+    [
+      resultCount(1, "team"),
+      resultCount(48, "team"),
+      resultCount(100, "team", true),
+    ],
+    ["1 team", "48 teams", "100+ teams"],
   );
 });

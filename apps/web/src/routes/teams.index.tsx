@@ -15,10 +15,12 @@ import {
   FilterToolbar,
   NoScriptFilterSearch,
   ResultsAnnouncement,
+  SortSelect,
 } from "../components/filter-toolbar";
 import {
   activeFilterChips,
   mostRestrictiveChip,
+  resultCount,
   resultsAnnouncement,
   type AppliedFilter,
 } from "../components/directory-filters";
@@ -54,6 +56,7 @@ import { Surface } from "../components/surface";
 import { ownedSearch } from "../search-params";
 
 const validateSearch = ownedSearch(validateTeamsSearch, {
+  sort: true,
   game: true,
   school: true,
   school_q: true,
@@ -189,7 +192,11 @@ function TeamsPage() {
           { label: "Search schools", name: "school_q", query: search.school_q },
           { label: "Search games", name: "game_q", query: search.game_q },
         ]}
-        preserve={{ game: search.game, school: search.school }}
+        preserve={{
+          game: search.game,
+          school: search.school,
+          sort: search.sort,
+        }}
       />
       <FilterForm
         action="/teams"
@@ -230,14 +237,24 @@ function TeamsPage() {
               />
             </>
           }
-        />
+        >
+          <SortSelect
+            options={[{ label: "Newest" }, { value: "name", label: "Name" }]}
+            value={search.sort}
+          />
+        </FilterToolbar>
       </FilterForm>
 
       <ResultsAnnouncement
         message={
           catalog.teamsUnavailable
             ? "Teams are unavailable right now."
-            : resultsAnnouncement(catalog.teams.length, "team", chips.length)
+            : resultsAnnouncement(
+                catalog.count ?? catalog.teams.length,
+                "team",
+                chips.length,
+                catalog.count_capped,
+              )
         }
       />
 
@@ -249,35 +266,51 @@ function TeamsPage() {
         {catalog.teamsUnavailable ? (
           <ListUnavailable heading="Teams are unavailable right now" />
         ) : catalog.teams.length > 0 ? (
-          <div className="list">
-            {catalog.teams.map((team) => (
-              <Link
-                className={directoryRowClassName}
-                key={team.id}
-                to="/teams/$slug"
-                params={{ slug: team.slug }}
-              >
-                <DirectoryRow
-                  counts={
-                    <small className="directory-row__count">
-                      <Users aria-hidden="true" size={14} strokeWidth={1.75} />
-                      {team.member_count} member
-                      {team.member_count === 1 ? "" : "s"}
-                    </small>
-                  }
-                  identity={
-                    <span aria-hidden="true" className="team-mark">
-                      {team.name.slice(0, 1).toUpperCase()}
-                    </span>
-                  }
-                  media={<EventGameThumb decorative games={team.games} />}
-                  meta={[team.school?.name ?? "Independent team"]}
-                  name={team.name}
-                  tags={team.games.map((game) => game.name)}
-                />
-              </Link>
-            ))}
-          </div>
+          <section aria-labelledby="team-results-heading">
+            <div className="results-heading">
+              <h2 id="team-results-heading">Results</h2>
+              <span>
+                {resultCount(
+                  catalog.count ?? catalog.teams.length,
+                  "team",
+                  catalog.count_capped,
+                )}
+              </span>
+            </div>
+            <div className="list">
+              {catalog.teams.map((team) => (
+                <Link
+                  className={directoryRowClassName}
+                  key={team.id}
+                  to="/teams/$slug"
+                  params={{ slug: team.slug }}
+                >
+                  <DirectoryRow
+                    counts={
+                      <small className="directory-row__count">
+                        <Users
+                          aria-hidden="true"
+                          size={14}
+                          strokeWidth={1.75}
+                        />
+                        {team.member_count} member
+                        {team.member_count === 1 ? "" : "s"}
+                      </small>
+                    }
+                    identity={
+                      <span aria-hidden="true" className="team-mark">
+                        {team.name.slice(0, 1).toUpperCase()}
+                      </span>
+                    }
+                    media={<EventGameThumb decorative games={team.games} />}
+                    meta={[team.school?.name ?? "Independent team"]}
+                    name={team.name}
+                    tags={team.games.map((game) => game.name)}
+                  />
+                </Link>
+              ))}
+            </div>
+          </section>
         ) : (
           <Surface variant="empty">
             <h2>No teams found</h2>
@@ -345,6 +378,7 @@ export function paginationSearch(
   cursor: Pick<TeamsSearch, "after" | "before">,
 ): TeamsSearch {
   return {
+    ...(search.sort ? { sort: search.sort } : {}),
     ...(search.game ? { game: search.game } : {}),
     ...(search.school ? { school: search.school } : {}),
     ...(search.school_q ? { school_q: search.school_q } : {}),
