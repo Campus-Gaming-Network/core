@@ -18,10 +18,7 @@ import { DirectorySidebar } from "../components/directory-sidebar";
 import homeCSS from "../features/home-slice/home.css?url";
 import { getHomeEvents } from "../features/event-slice/event.functions";
 import { getHomeCatalog } from "../features/school-slice/catalog.functions";
-import {
-  getHeroGames,
-  getPopularGames,
-} from "../features/popular-games/popular-games.functions";
+import { getPopularGames } from "../features/popular-games/popular-games.functions";
 import { PopularGamesPanel } from "../features/popular-games/popular-games-panel";
 import { catalogClientStaleTime } from "../features/school-slice/contracts";
 import {
@@ -36,14 +33,13 @@ export const Route = createFileRoute("/")({
     return account ? { account } : {};
   },
   loader: async ({ context }) => {
-    const [catalog, events, sidebar, activity, popularGames, heroGames] =
+    const [catalog, events, sidebar, activity, popularGames] =
       await Promise.all([
         getHomeCatalog(),
         getHomeEvents(),
         loadDirectorySidebar(),
         loadHomeActivity(),
         getPopularGames({ data: {} }),
-        getHeroGames(),
       ]);
     return {
       catalog,
@@ -51,7 +47,6 @@ export const Route = createFileRoute("/")({
       sidebar,
       activity,
       popularGames,
-      heroGames,
       publicOrigin: context.publicOrigin,
     };
   },
@@ -64,7 +59,7 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const { catalog, events, sidebar, activity, popularGames, heroGames } =
+  const { catalog, events, sidebar, activity, popularGames } =
     Route.useLoaderData();
   const viewer = useViewer();
   const search = Route.useSearch();
@@ -106,15 +101,20 @@ function HomePage() {
               </>
             )}
           </div>
-          {viewer || heroGames.length === 0 ? null : (
+          {viewer ? null : (
             <div className="home-welcome__covers">
-              {heroGames.map((game) => (
-                <GameCoverImage
-                  className="home-welcome__cover"
-                  key={game.slug}
-                  url={game.coverURL}
-                />
-              ))}
+              <GameCoverImage
+                className="home-welcome__cover"
+                url="/api/games/rocket-league/cover"
+              />
+              <GameCoverImage
+                className="home-welcome__cover"
+                url="/api/games/minecraft/cover"
+              />
+              <GameCoverImage
+                className="home-welcome__cover"
+                url="/api/games/fortnite/cover"
+              />
             </div>
           )}
         </section>

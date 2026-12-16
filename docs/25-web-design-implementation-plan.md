@@ -293,9 +293,7 @@ note under Approved direction.
   back to the controller tile or the initial in a box of the same size. Every
   small game picture (`GameArt`: event rows, the event summary, pickers, and
   game lists) uses the one controller tile, and a cover sits on the same tint
-  while it loads. The signed-out home page's hero shows only catalog games
-  with a stored cover, so it never shows a broken image. The banner cover
-  loads eagerly with a high fetch priority.
+  while it loads. The banner cover loads eagerly with a high fetch priority.
 - **Accessibility baseline**: axe reports no WCAG 2.1 AA violations on any
   route at 1440 and 390 wide. Standalone links, summaries, checkboxes, and
   radios are at least 24px tall. Forced-colors rules keep tags, the chosen
