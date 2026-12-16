@@ -1,7 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ButtonLink } from "../components/button-link";
-import { Callout } from "../components/callout";
 import {
   activeFilterChips,
   mostRestrictiveChip,
@@ -164,17 +163,6 @@ function ClubsPage() {
     <main className="directory-page">
       <PageIntro variant="directory" title="Clubs" />
 
-      <Callout
-        action={
-          <ButtonLink variant="secondary" to="/schools">
-            Find your school
-          </ButtonLink>
-        }
-      >
-        Run a gaming club or esports program? Claim it from its page here. If it
-        is missing, request it from your school&apos;s page.
-      </Callout>
-
       <NoScriptFilterSearch
         action="/clubs"
         fields={[
@@ -194,7 +182,11 @@ function ClubsPage() {
       >
         <FilterToolbar
           clear={
-            chips.length > 0 ? <ClearFiltersLink to="/clubs" /> : undefined
+            // An empty list offers Clear all filters itself.
+            chips.length > 0 &&
+            (catalog.clubs.length > 0 || catalog.clubsUnavailable) ? (
+              <ClearFiltersLink to="/clubs" />
+            ) : undefined
           }
           label="Club filters"
           search={

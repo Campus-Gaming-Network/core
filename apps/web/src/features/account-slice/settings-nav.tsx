@@ -10,7 +10,6 @@ import { Download, KeyRound, Trash2, UserRound } from "lucide-react";
 export function SettingsNav() {
   return (
     <nav aria-label="Settings" className="settings-nav">
-      <p className="settings-nav__heading">Account settings</p>
       <ul>
         <li>
           <Link to="/settings/profile">

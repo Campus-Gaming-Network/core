@@ -73,10 +73,7 @@ function YourEventsPage() {
 
   return (
     <main className="account-page your-page">
-      <PageHeading
-        supporting="Upcoming events you said you are going to, might go to, or are interested in, past events you went to, and every event you created."
-        title="Your events"
-      />
+      <PageHeading title="Your events" />
       {unavailable ? (
         <p role="alert">
           Your events are unavailable right now. Please try again in a moment.

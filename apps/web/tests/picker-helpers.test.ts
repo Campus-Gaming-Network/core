@@ -62,7 +62,7 @@ test("the school search line covers each state", () => {
       schoolSearchMessage(base),
     ],
     [
-      "Type at least two characters to search.",
+      "",
       "Searching schools…",
       "We couldn’t load schools. Check your connection and try again.",
       "No schools match “ohio”. Try a different spelling or fewer words.",

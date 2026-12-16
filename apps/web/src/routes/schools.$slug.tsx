@@ -175,9 +175,9 @@ function SchoolPage() {
         }
         actions={
           viewer.authenticated ? (
-            viewer.isHomeSchool ? (
-              <StatusLabel tone="success">Your home school</StatusLabel>
-            ) : viewer.isFollowing ? (
+            // A home school is not followed or unfollowed, so it has no
+            // action here.
+            viewer.isHomeSchool ? undefined : viewer.isFollowing ? (
               <SchoolFollowForm following school={school} />
             ) : (
               <SchoolFollowForm following={false} school={school} />

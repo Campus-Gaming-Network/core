@@ -88,7 +88,7 @@ test("the field's message follows the query, the IGDB search, and the IGDB limit
       }),
     ],
     [
-      "Type a game's name. Games on CGN show first, then more from IGDB.",
+      "",
       "2 on CGN. Searching IGDB…",
       "5 games found. Use the arrow keys, then Enter to add.",
       "No games match “zz”. Type the game's name below instead.",

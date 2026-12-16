@@ -64,12 +64,12 @@ function SchoolBlocks({
         </section>
       ) : null}
 
-      <section
-        aria-labelledby="directory-sidebar-followed"
-        className="directory-sidebar__block"
-      >
-        <h2 id="directory-sidebar-followed">Schools you follow</h2>
-        {sidebar.followedSchools.length > 0 ? (
+      {sidebar.followedSchools.length > 0 ? (
+        <section
+          aria-labelledby="directory-sidebar-followed"
+          className="directory-sidebar__block"
+        >
+          <h2 id="directory-sidebar-followed">Schools you follow</h2>
           <ul className="directory-sidebar__followed">
             {sidebar.followedSchools.map((school) => (
               <li key={school.id}>
@@ -90,22 +90,18 @@ function SchoolBlocks({
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="directory-sidebar__empty">
-            Follow a school from its page to see it here.
-          </p>
-        )}
-        {sidebar.moreFollowedSchools ? (
-          <Link
-            className="link with-arrow"
-            to="/account/schools"
-            hash="followed-schools"
-          >
-            See all followed schools
-            <ArrowRight aria-hidden="true" size={14} strokeWidth={2.25} />
-          </Link>
-        ) : null}
-      </section>
+          {sidebar.moreFollowedSchools ? (
+            <Link
+              className="link with-arrow"
+              to="/account/schools"
+              hash="followed-schools"
+            >
+              See all followed schools
+              <ArrowRight aria-hidden="true" size={14} strokeWidth={2.25} />
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
     </>
   );
 }
