@@ -175,6 +175,10 @@ const updateProfileInputSchema = z.object({
 });
 
 const deleteAccountInputSchema = z.object({
+  current_password: z
+    .string()
+    .min(1, "Enter your password.")
+    .max(256, "Password must be 256 characters or fewer."),
   confirm: z
     .string()
     .trim()
@@ -311,7 +315,10 @@ export function validateDeleteAccountInput(
 ): ValidatedAccountInput<z.output<typeof deleteAccountInputSchema>> {
   const candidate =
     input instanceof FormData
-      ? { confirm: formString(input, "confirm") }
+      ? {
+          current_password: formString(input, "current_password"),
+          confirm: formString(input, "confirm"),
+        }
       : input;
   const parsed = deleteAccountInputSchema.safeParse(candidate);
   return parsed.success

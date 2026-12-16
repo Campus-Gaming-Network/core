@@ -247,8 +247,22 @@ test("profile and deletion validation support typed and native inputs", () => {
 
   const confirm = new FormData();
   confirm.set("confirm", " delete ");
-  assert.equal(validateDeleteAccountInput(confirm).valid, true);
-  assert.equal(validateDeleteAccountInput({ confirm: "remove" }).valid, false);
+  confirm.set("current_password", " secret password ");
+  assert.deepEqual(validateDeleteAccountInput(confirm), {
+    valid: true,
+    value: { confirm: "DELETE", current_password: " secret password " },
+  });
+  assert.equal(
+    validateDeleteAccountInput({ confirm: "remove", current_password: "x" })
+      .valid,
+    false,
+  );
+  confirm.delete("current_password");
+  const noPassword = validateDeleteAccountInput(confirm);
+  assert.ok(!noPassword.valid);
+  assert.deepEqual(noPassword.fieldErrors.current_password, [
+    "Enter your password.",
+  ]);
 });
 
 test("native profile forms send show_in_lists as the last value and typed input passes it through", () => {
@@ -386,7 +400,7 @@ test("profile update sends only validated fields and deletion drops the local ro
 
   const cookies: unknown[] = [];
   const deletion = await deleteAccountOperation(
-    { confirm: "DELETE" },
+    { confirm: "DELETE", current_password: "secret password" },
     {
       api,
       cookieHeader: "cgn_session=secret",
@@ -403,8 +417,44 @@ test("profile update sends only validated fields and deletion drops the local ro
     { kind: "delete", name: "cgn_session", options: { path: "/" } },
   ]);
   assert.deepEqual(
-    requests.map((request) => (request as { method?: string }).method),
-    ["PATCH", "DELETE"],
+    requests.map((request) => {
+      const { method, body } = request as { method?: string; body?: unknown };
+      return { method, body };
+    })[1],
+    { method: "DELETE", body: { current_password: "secret password" } },
+  );
+});
+
+test("a wrong password deletes nothing and keeps the session", async () => {
+  const cookies: unknown[] = [];
+  const reported: unknown[] = [];
+  const deletion = await deleteAccountOperation(
+    { confirm: "DELETE", current_password: "wrong" },
+    {
+      api: (async () => {
+        throw new ApiError(422, "invalid_current_password");
+      }) as ApiClient,
+      cookieHeader: "cgn_session=secret",
+      sessionCookieName: "cgn_session",
+      applyCookie: (cookie) => cookies.push(cookie),
+      reportError: (error) => reported.push(error),
+    },
+  );
+
+  const message =
+    "That password is not correct, so your account was not deleted.";
+  assert.deepEqual(
+    { deletion, cookies, reported },
+    {
+      deletion: {
+        status: "error",
+        notice: "password-failed",
+        message,
+        fieldErrors: { current_password: [message] },
+      },
+      cookies: [],
+      reported: [],
+    },
   );
 });
 

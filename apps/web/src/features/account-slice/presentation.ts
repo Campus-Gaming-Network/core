@@ -6,6 +6,10 @@ export const deleteAccountNotices = {
     message: "We could not delete your account. Please try again.",
     severity: "danger",
   },
+  "password-failed": {
+    message: "That password is not correct, so your account was not deleted.",
+    severity: "danger",
+  },
 } as const satisfies Record<string, PageNotice>;
 
 export const dataExportNotices = {

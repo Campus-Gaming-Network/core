@@ -13,8 +13,9 @@ import { Button } from "../../components/button";
 
 /**
  * Deleting the account, set apart as the settings' danger zone: a red-edged
- * panel with the consequences spelled out, a typed confirmation, and a final
- * dialog. Without JavaScript the typed confirmation alone submits the form.
+ * panel with the consequences spelled out, the account's password, a typed
+ * confirmation, and a final dialog. Without JavaScript the password and the
+ * typed confirmation submit the form.
  */
 export function DeleteAccountForm() {
   const runDelete = useServerFn(deleteAccount);
@@ -31,10 +32,16 @@ export function DeleteAccountForm() {
       return;
     }
     await mutation.execute(() =>
-      runDelete({ data: { confirm: formString(form, "confirm") } }),
+      runDelete({
+        data: {
+          current_password: formString(form, "current_password"),
+          confirm: formString(form, "confirm"),
+        },
+      }),
     );
   }
   const errors = mutation.fieldErrors.confirm;
+  const passwordErrors = mutation.fieldErrors.current_password;
   return (
     <section
       aria-labelledby="danger-zone-title"
@@ -60,12 +67,28 @@ export function DeleteAccountForm() {
           {!confirming ? (
             <FormErrorSummary
               fieldErrors={mutation.fieldErrors}
-              fieldIds={{ confirm: "delete-account-error" }}
+              fieldIds={{
+                current_password: "delete-account-password-error",
+                confirm: "delete-account-error",
+              }}
               message={mutation.message}
               summaryRef={mutation.errorSummaryRef}
             />
           ) : null}
           <FormSection title="Confirm deletion">
+            <FormField
+              errorId="delete-account-password-error"
+              errors={passwordErrors}
+              label="Your password"
+            >
+              <input
+                autoComplete="current-password"
+                maxLength={256}
+                name="current_password"
+                required
+                type="password"
+              />
+            </FormField>
             <FormField
               errorId="delete-account-error"
               errors={errors}
