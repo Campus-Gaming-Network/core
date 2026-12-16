@@ -104,7 +104,7 @@ export function ChangePasswordForm({
         <FormField
           errorId="password-new_password-error"
           errors={fieldErrors.new_password}
-          label="New password"
+          label="New password (8+ characters)"
         >
           <PasswordInput
             autoComplete="new-password"

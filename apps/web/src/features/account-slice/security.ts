@@ -115,6 +115,13 @@ export const securityNotices = {
     form: "password",
     field: "new_password",
   },
+  "password-common": {
+    message:
+      "That password is on a list of common passwords. Choose one that is harder to guess.",
+    severity: "danger",
+    form: "password",
+    field: "new_password",
+  },
   "password-failed": {
     message: "We could not change your password. Please try again.",
     severity: "danger",
@@ -157,6 +164,9 @@ export function securityFailureNotice(
 ): SecurityNoticeKey {
   if (code === "rate_limited") return "rate-limited";
   if (code === "invalid_current_password") return `${form}-current`;
+  if (form === "password" && code === "password_too_common") {
+    return "password-common";
+  }
   if (form === "email" && code === "email_unchanged") return "email-unchanged";
   if (code === "invalid_request") {
     return form === "email" ? "email-invalid" : "password-new";

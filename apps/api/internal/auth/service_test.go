@@ -444,10 +444,10 @@ func TestAccountServiceResetPasswordStoresHash(t *testing.T) {
 	tokens := &fakeTokens{}
 	service := NewAccountService(userStore, fakeSchools{}, &fakeSessions{}, tokens, time.Hour, time.Hour, time.Hour)
 
-	if err := service.ResetPassword(context.Background(), "reset-token", "12345678"); err != nil {
+	if err := service.ResetPassword(context.Background(), "reset-token", "kq7-vx2m"); err != nil {
 		t.Fatalf("ResetPassword() error = %v", err)
 	}
-	if tokens.resetPasswordHash == "12345678" || !ComparePassword(tokens.resetPasswordHash, "12345678") {
+	if tokens.resetPasswordHash == "kq7-vx2m" || !ComparePassword(tokens.resetPasswordHash, "kq7-vx2m") {
 		t.Fatal("reset did not pass a password hash to the token store")
 	}
 }

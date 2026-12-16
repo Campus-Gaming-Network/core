@@ -119,7 +119,7 @@ export function SignupForm({
         <FormField
           errorId="password-error"
           errors={mutation.fieldErrors.password}
-          label="Password"
+          label="Password (8+ characters)"
         >
           <input
             name="password"
@@ -334,7 +334,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <FormField
         errorId="password-error"
         errors={mutation.fieldErrors.password}
-        label="New password"
+        label="New password (8+ characters)"
       >
         <input
           name="password"

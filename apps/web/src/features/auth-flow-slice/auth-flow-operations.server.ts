@@ -175,6 +175,7 @@ async function performAuthMutation(
 const errorFields: Record<string, string> = {
   email_already_registered: "email",
   home_school_not_found: "home_school_id",
+  password_too_common: "password",
 };
 
 function authErrorMessage(error: unknown): string {
@@ -189,6 +190,8 @@ function authErrorMessage(error: unknown): string {
     home_school_not_found: "Choose an active home school from the list.",
     invalid_or_expired_token: "That link is invalid or has expired.",
     invalid_request: "Check the form fields and try again.",
+    password_too_common:
+      "That password is on a list of common passwords. Choose one that is harder to guess.",
     policy_version_mismatch:
       "Our Terms or Privacy Policy changed. Reload this page, review them, and try again.",
     rate_limited: "Too many attempts. Please try again later.",

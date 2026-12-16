@@ -20,8 +20,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-const MinPasswordLength = 8
-
 var ErrDuplicateEmail = apperror.New(
 	apperror.KindConflict,
 	"email_already_registered",
@@ -193,8 +191,8 @@ func ValidateSignup(input SignupInput) error {
 	if _, err := mail.ParseAddress(email); err != nil {
 		return apperror.Validation("email must be valid")
 	}
-	if len(input.Password) < MinPasswordLength {
-		return apperror.Validation("password must be at least 8 characters")
+	if err := ValidatePassword(input.Password); err != nil {
+		return err
 	}
 	if name := strings.TrimSpace(input.Name); name == "" || len(name) > 120 {
 		return apperror.Validation("name is required and must be 120 characters or fewer")
