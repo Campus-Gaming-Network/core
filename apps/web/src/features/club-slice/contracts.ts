@@ -688,3 +688,49 @@ function inputValues(input: FormData | object, name: string): string[] {
     typeof value === "string" ? [value.trim()] : [],
   );
 }
+
+const yourClubSchoolSchema = z.object({
+  id: identifierSchema,
+  name: z.string(),
+  slug: identifierSchema,
+});
+
+export const yourClubsResponseDtoSchema = z.object({
+  clubs: z.array(
+    z.object({
+      id: identifierSchema,
+      name: z.string(),
+      slug: identifierSchema,
+      school: yourClubSchoolSchema,
+      viewer_role: clubRoleSchema,
+    }),
+  ),
+});
+
+export const yourClubClaimsResponseDtoSchema = z.object({
+  claims: z.array(
+    z.object({
+      id: identifierSchema,
+      kind: z.enum(["claim", "request"]),
+      status: z.enum(["pending", "approved", "rejected"]),
+      name: z.string(),
+      school: yourClubSchoolSchema,
+      club: z.object({ name: z.string(), slug: identifierSchema }).optional(),
+      review_note: z.string().optional(),
+      created_at: z.iso.datetime({ offset: true }),
+      reviewed_at: z.iso.datetime({ offset: true }).optional(),
+    }),
+  ),
+});
+
+export type YourClubDTO = z.output<
+  typeof yourClubsResponseDtoSchema
+>["clubs"][number];
+export type YourClubClaimDTO = z.output<
+  typeof yourClubClaimsResponseDtoSchema
+>["claims"][number];
+
+export type YourClubsResult =
+  | { status: "found"; clubs: YourClubDTO[]; claims: YourClubClaimDTO[] }
+  | { status: "unauthenticated" }
+  | { status: "error" };

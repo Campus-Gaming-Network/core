@@ -97,7 +97,7 @@ No blocking decisions left for media/slugs/email. Optional later: exact default 
 - [x] Boring Avatars Beam avatars drawn by the web app, with initials fallback
 - [x] Public profile at `/users/:public_id` (permanent public ID)
 - [x] Edit profile page at `/settings/profile`, linked from the owner's public profile and the account menu (Settings)
-- [x] Your events (`/account/events`: going, maybe, interested, and created), Your schools (`/account/schools`), and Your teams (`/account/teams`) pages, linked from the account menu
+- [x] Your events (`/account/events`: going, maybe, interested, and created), Your schools (`/account/schools`), Your teams (`/account/teams`), and Your clubs (`/account/clubs`, with the viewer's club requests and claims and their status) pages, linked from the account menu
 - [x] `show_in_lists` account setting (on by default) that opts a person out of every people list; returned by `GET /me` and changed with `PATCH /me`
 
 ### Schools

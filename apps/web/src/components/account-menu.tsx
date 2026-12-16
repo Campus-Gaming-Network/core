@@ -125,6 +125,13 @@ export function AccountMenu({
         <Link
           className="account-menu__item"
           onClick={closeAfterLink}
+          to="/account/clubs"
+        >
+          Your clubs
+        </Link>
+        <Link
+          className="account-menu__item"
+          onClick={closeAfterLink}
           to="/settings/profile"
         >
           Settings

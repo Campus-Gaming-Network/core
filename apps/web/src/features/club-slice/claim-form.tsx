@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { CircleCheck } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
@@ -138,7 +139,10 @@ export function ClaimSubmitted({ children }: { children: ReactNode }) {
       <CircleCheck aria-hidden="true" size={24} strokeWidth={1.75} />
       <div>
         <strong>Sent for review.</strong>
-        <p>{children} A site admin will review it and email you either way.</p>
+        <p>
+          {children} A site admin will review it and email you either way. You
+          can follow it on <Link to="/account/clubs">Your clubs</Link>.
+        </p>
       </div>
     </div>
   );

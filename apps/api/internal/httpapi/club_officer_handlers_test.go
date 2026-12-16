@@ -38,6 +38,10 @@ func (f fakeClubOfficers) ListForUser(_ context.Context, _ string) ([]clubs.User
 		f.record("mine", "", "")
 }
 
+func (f fakeClubOfficers) ListClaimsForUser(_ context.Context, _ string) ([]clubs.UserClaim, error) {
+	return []clubs.UserClaim{}, f.record("claims", "", "")
+}
+
 func (f fakeClubOfficers) Manage(_ context.Context, slug, _ string) (clubs.Management, error) {
 	return clubs.Management{Role: clubs.RoleEditor, Members: []clubs.Member{}, Invites: []clubs.EditorInvite{}}, f.record("manage", slug, "")
 }
