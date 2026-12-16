@@ -95,7 +95,7 @@ var sections = []section{
 		name:   "social links",
 		target: func(e *Export) *json.RawMessage { return &e.SocialLinks },
 		query: list(`to_jsonb(entry)`, `
-			SELECT kind, label, url, created_at FROM user_social_links
+			SELECT kind, label, url, username, created_at FROM user_social_links
 			WHERE user_id = $1::uuid AND deleted_at IS NULL ORDER BY sort_order, created_at`),
 	},
 	{
