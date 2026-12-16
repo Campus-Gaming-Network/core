@@ -182,6 +182,11 @@ export function safeApiErrorMessage(error: unknown): string {
     tournament_game_not_on_event:
       "The tournament's game must stay on the event while it has settings.",
     private_event_locked: "Unlock that private event before RSVPing.",
+    not_event_organizer: "Only an event organizer can change that event.",
+    not_event_creator: "Only the event's creator can do that.",
+    not_team_owner: "Only the team's owner can do that.",
+    not_club_owner: "Only a club owner can do that.",
+    not_club_officer: "Only a club's owners and editors can do that.",
     rate_limited: "Too many attempts. Please try again later.",
     report_already_open:
       "You already reported this, and moderators have not finished reviewing it.",
