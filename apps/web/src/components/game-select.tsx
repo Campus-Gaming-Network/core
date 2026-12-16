@@ -21,6 +21,7 @@ import {
 import {
   catalogGameMatches,
   chosenGameFields,
+  chosenGameName,
   gameSelectMessage,
   type CatalogGame,
   type ChosenGame,
@@ -54,6 +55,7 @@ export function GameSelect({
   initialGames = [],
   label,
   optional = false,
+  onPick,
   otherGameErrorId,
   otherGameErrors,
 }: {
@@ -66,6 +68,12 @@ export function GameSelect({
   label: string;
   /** Mark the field "(optional)": an event may have no game, a team may not. */
   optional?: boolean;
+  /**
+   * Hands each picked game to the caller instead of listing it in the form,
+   * for a form that saves every pick at once. The caller then says whether
+   * it was saved, so the field never announces a game that is not stored.
+   */
+  onPick?: (game: ChosenGame) => void;
   otherGameErrorId: string;
   otherGameErrors?: string[];
 }) {
@@ -167,24 +175,23 @@ export function GameSelect({
 
   function add(option: Option) {
     if (isChosen(option) || isBlocked(option)) return;
-    const name =
-      option.kind === "catalog" ? option.game.name : option.match.name;
-    setChosen((current) => [
-      ...current,
+    const game: ChosenGame =
       option.kind === "catalog"
         ? { kind: "catalog", game: option.game }
-        : { kind: "igdb", match: option.match },
-    ]);
-    setAnnouncement(`${name} added.`);
+        : { kind: "igdb", match: option.match };
     setQuery("");
     setOpen(false);
+    if (onPick) {
+      onPick(game);
+      return;
+    }
+    setChosen((current) => [...current, game]);
+    setAnnouncement(`${chosenGameName(game)} added.`);
   }
 
   function remove(item: ChosenGame) {
     setChosen((current) => current.filter((other) => other !== item));
-    setAnnouncement(
-      `${item.kind === "catalog" ? item.game.name : item.match.name} removed.`,
-    );
+    setAnnouncement(`${chosenGameName(item)} removed.`);
     inputRef.current?.focus();
   }
 
@@ -337,8 +344,7 @@ export function GameSelect({
           <ul aria-label="Chosen games" className="picker__chosen">
             {chosen.map((item) => {
               const field = chosenGameFields(item);
-              const name =
-                item.kind === "catalog" ? item.game.name : item.match.name;
+              const name = chosenGameName(item);
               return (
                 <li key={`${field.name}-${field.value}`}>
                   <GameTile
