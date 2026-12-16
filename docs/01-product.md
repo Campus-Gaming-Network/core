@@ -374,7 +374,7 @@ to an event instead of repeating the event's own facts.
   to that tab
 - **Settings:** one game (one of the event's games), **solo** or **team**
   entry, team size and the number of substitutes a roster may add, an
-  optional entrant cap, when registration closes (the event's start by
+  optional entrant cap (the event's capacity to start with), when registration closes (the event's start by
   default), the format, rules and prizes as plain text, and an optional link
   to a bracket hosted elsewhere. Entry type, team size, and format are fixed
   once anyone has registered

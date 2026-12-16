@@ -20,6 +20,8 @@ type Props = {
   mode: "create" | "edit";
   event?: EventDTO;
   defaultTimeZone?: string;
+  /** The chosen host school's zone, which a new event follows until the organizer picks one. */
+  hostTimeZone?: string;
   attempted: boolean;
   errors: EventFieldErrors;
 };
@@ -28,13 +30,18 @@ export function EventScheduleFields({
   mode,
   event,
   defaultTimeZone,
+  hostTimeZone,
   attempted,
   errors,
 }: Props) {
   const initialTimeZone =
     event?.timezone ?? defaultTimeZone ?? "America/Los_Angeles";
+  const [chosenTimeZone, setTimeZone] = useState<string>();
   // The date-time labels name the chosen zone so "Starts at" is unambiguous.
-  const [timeZone, setTimeZone] = useState(initialTimeZone);
+  const timeZone =
+    chosenTimeZone ??
+    (mode === "create" ? hostTimeZone : undefined) ??
+    initialTimeZone;
   const [startsAt, setStartsAt] = useState(
     event ? instantToLocalDateTime(event.starts_at, initialTimeZone) : "",
   );
