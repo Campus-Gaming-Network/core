@@ -2,6 +2,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
+import { quietAbortedRequests } from "./src/dev/quiet-aborted-requests";
 
 export default defineConfig(({ mode }) => ({
   lint: {
@@ -37,6 +38,11 @@ export default defineConfig(({ mode }) => ({
   plugins: lazyPlugins(() =>
     mode === "test"
       ? [viteReact()]
-      : [tanstackStart({ srcDirectory: "src" }), viteReact(), nitro()],
+      : [
+          tanstackStart({ srcDirectory: "src" }),
+          viteReact(),
+          nitro(),
+          quietAbortedRequests(),
+        ],
   ),
 }));
