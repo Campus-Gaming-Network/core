@@ -68,7 +68,10 @@ export async function inviteOrganizerOperation(
         ? "invite-limit"
         : error instanceof ApiError && error.code === "invalid_email"
           ? "invalid-email"
-          : "failed";
+          : error instanceof ApiError &&
+              error.code === "already_event_organizer"
+            ? "already-organizer"
+            : "failed";
     return { status: "success", redirectTo: editPage(slug, notice) };
   }
 }

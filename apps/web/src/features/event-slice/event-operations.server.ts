@@ -369,7 +369,8 @@ export async function rsvpEventOperation(
     return {
       status: "success",
       event: data,
-      redirectTo: `/events/${encodeURIComponent(data.slug)}?event=rsvp-updated`,
+      // Back at the RSVP buttons, which sit far down the page on a phone.
+      redirectTo: `/events/${encodeURIComponent(data.slug)}?event=rsvp-updated#rsvp`,
     };
   } catch (error) {
     reportError(error);

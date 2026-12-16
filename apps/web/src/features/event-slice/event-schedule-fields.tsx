@@ -127,7 +127,7 @@ export function EventScheduleFields({
       </div>
       {mode === "create" ? (
         <>
-          <div className="split-fields">
+          <div className="split-fields recurrence-fields">
             <FormField
               errorId="event-recurrence-rule-error"
               errors={errors("recurrence_rule", recurrence.recurrence_rule)}
@@ -135,7 +135,10 @@ export function EventScheduleFields({
             >
               <select
                 name="recurrence_rule"
-                onChange={(change) => setRule(change.currentTarget.value)}
+                onChange={(change) => {
+                  setRule(change.currentTarget.value);
+                  if (!change.currentTarget.value) setUntil("");
+                }}
                 ref={ruleRef}
                 value={rule}
               >

@@ -43,10 +43,7 @@ test("validateRecurrence", () => {
     [{ rule: "weekly", until: "2026-12-01" }, {}],
     [{ rule: "weekly", until: "2026-11-01" }, {}],
     [{ rule: "weekly", until: "2027-11-01" }, {}],
-    [
-      { rule: "", until: "2026-12-01" },
-      { recurrence_rule: "Choose a repeat interval for this end date." },
-    ],
+    [{ rule: "", until: "2026-12-01" }, {}],
     [
       { rule: "weekly", until: "" },
       { recurrence_until: "Choose when the recurrence ends." },

@@ -312,6 +312,7 @@ export function VisibleEventView({
               <section
                 className="event-summary__action"
                 aria-labelledby="event-rsvp-heading"
+                id="rsvp"
               >
                 <h2 id="event-rsvp-heading">Are you going?</h2>
                 {cancelled ? (
