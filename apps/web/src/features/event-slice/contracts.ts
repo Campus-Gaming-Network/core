@@ -366,6 +366,11 @@ const updateEventInputSchema = eventMutableInputSchema.extend({
 
 export const createEventMutationInputSchema = createEventInputSchema
   .superRefine((event, context) => validateEventForm(event, context, "create"))
+  // "Repeat until" is hidden while the event does not repeat; a date left in
+  // it from an earlier choice is not sent.
+  .transform((event) =>
+    event.recurrence_rule ? event : { ...event, recurrence_until: undefined },
+  )
   .transform(convertEventTimes);
 
 export const updateEventMutationInputSchema = updateEventInputSchema
@@ -625,13 +630,6 @@ function validateEventForm(
 
   if (mode === "update") return;
 
-  if (!event.recurrence_rule && event.recurrence_until) {
-    context.addIssue({
-      code: "custom",
-      message: "Choose a repeat interval for this end date.",
-      path: ["recurrence_rule"],
-    });
-  }
   if (event.recurrence_rule && !event.recurrence_until) {
     context.addIssue({
       code: "custom",

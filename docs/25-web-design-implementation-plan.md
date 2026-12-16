@@ -136,8 +136,10 @@ Below 42rem:
 - Two-column pages stack: identity, the facts, the actions (RSVP, Join,
   Follow), then the supporting cards.
 - The events filters fold behind a Filters button beside the search field,
-  which shows how many are applied. They open in place, one filter to a row,
-  and stay open while filters are applied. Without JavaScript they always
+  which shows how many are applied. They open in place, two filters to a row
+  with no leading icons and an opened menu across the row, and stay open
+  while filters are applied. Under 26rem the scope tabs tighten so all four
+  fit a 360px screen. Without JavaScript they always
   show.
 - Confirm dialogs open as sheets from the bottom, with full-width stacked
   buttons and the confirm on top.
@@ -219,8 +221,9 @@ note under Approved direction.
   audience, tournament format and external bracket, going or registered
   counts with a bar for how full a capped event is, then the RSVP or
   registration controls and the event link) comes
-  first in the page, so a phone shows it under the hero, and sits sticky in
-  a 22rem side column on wide screens. The main column holds About, Who's
+  first in the page, so a phone shows it under the hero, and sits in a 22rem
+  side column on wide screens that scrolls with the page. After an RSVP the
+  page returns to `#rsvp`, the RSVP buttons. The main column holds About, Who's
   going or the entrants, requests, Organizers, Updates, Cancel this event
   (organizers), and Report. The team hero holds the school, location, and
   games, with the membership panel in the side column. The school hero holds
@@ -375,6 +378,9 @@ note under Approved direction.
   Apply filters button, and a live control's hidden field takes its name only
   after hydration, so exactly one control submits either way. Nothing
   appears and then disappears while a page loads.
+- **Repeating events**: the new-event form shows "Repeat until" only once a
+  repeat interval is chosen (CSS `:has()`, so it works without JavaScript);
+  a date left in it while the event does not repeat is not sent.
 - **Long forms**: event, team, club, and support forms show a character count
   on fields with a length limit; the profile page does not. The count
   (`CharacterCount` through `FormField characterCount`) counts bytes the

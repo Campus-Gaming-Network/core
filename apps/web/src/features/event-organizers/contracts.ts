@@ -44,6 +44,10 @@ export const organizerNotices = {
     message: "Enter a valid email address to send an invitation.",
     severity: "danger",
   },
+  "already-organizer": {
+    message: "That email belongs to one of this event's organizers already.",
+    severity: "danger",
+  },
   "invite-limit": {
     message:
       "This event has as many organizers and invitations as it can. Withdraw an invitation or remove a co-organizer first.",

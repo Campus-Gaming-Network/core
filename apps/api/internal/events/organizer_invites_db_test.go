@@ -258,3 +258,34 @@ func TestOrganizerInvitesKeepAPrivateTitleOutOfTheEmailAndStopAtTheLimit(t *test
 		t.Fatalf("%d private event invites carry the title, want 0", titled)
 	}
 }
+
+func TestOrganizerInviteRefusesAnOrganizersOwnEmail(t *testing.T) {
+	t.Parallel()
+	f := newOrganizerFixture(t)
+	creator, coOrganizer := f.user(t, "Creator"), f.user(t, "Co Organizer")
+	f.user(t, "Guest")
+	event := f.event(t, creator, "Chess Night", VisibilityPublic)
+	if _, err := f.invite(t, event.Slug, creator, "co-organizer@example.test", "co-token"); err != nil {
+		t.Fatalf("invite co-organizer: %v", err)
+	}
+	if _, err := f.repository.AcceptOrganizerInvite(context.Background(), []byte("hash-co-token"), coOrganizer); err != nil {
+		t.Fatalf("accept invite: %v", err)
+	}
+
+	refused := map[string]bool{}
+	for index, email := range []string{"CREATOR@example.test", "co-organizer@example.test", "guest@example.test"} {
+		_, err := f.invite(t, event.Slug, creator, email, fmt.Sprintf("token-%d", index))
+		if err != nil && !errors.Is(err, ErrAlreadyOrganizer) {
+			t.Fatalf("invite %s: %v", email, err)
+		}
+		refused[email] = errors.Is(err, ErrAlreadyOrganizer)
+	}
+	want := map[string]bool{
+		"CREATOR@example.test":      true,
+		"co-organizer@example.test": true,
+		"guest@example.test":        false,
+	}
+	if !reflect.DeepEqual(refused, want) {
+		t.Fatalf("refused = %v, want %v", refused, want)
+	}
+}
