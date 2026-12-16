@@ -199,10 +199,18 @@ async function readPayload(response: Response): Promise<unknown> {
   }
 
   try {
-    return JSON.parse(text) as unknown;
+    return JSON.parse(text, withoutBidiControls) as unknown;
   } catch {
     return text;
   }
+}
+
+// The API strips these on input, but a row saved before it did would still
+// reverse the text displayed after it, outside its own field.
+const bidiControls = /[\u202A-\u202E\u2066-\u2069]/g;
+
+function withoutBidiControls(_key: string, value: unknown): unknown {
+  return typeof value === "string" ? value.replace(bidiControls, "") : value;
 }
 
 function errorCode(payload: unknown, status: number): string {
