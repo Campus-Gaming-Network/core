@@ -349,7 +349,8 @@ test("new-event page data enforces auth then loads default profile and catalogs"
   assert.equal(ready.status, "ready");
   if (ready.status !== "ready") assert.fail("new event page did not load");
   assert.equal(ready.defaultSchoolID, school.id);
-  assert.equal(ready.defaultTimeZone, "America/New_York");
+  // The profile says Eastern, but the home school is in California.
+  assert.equal(ready.defaultTimeZone, "America/Los_Angeles");
   assert.deepEqual(ready.defaultSchool, school);
   assert.deepEqual(ready.games, [game]);
   assert.deepEqual(ready.schools, [school]);
@@ -854,4 +855,20 @@ test("an edit the API refuses for permission says so", async () => {
     status: "error",
     message: "Only an event organizer can change that event.",
   });
+});
+
+test("creating a tournament-type event goes on to its tournament settings", async () => {
+  const created = await createEventOperation(
+    { ...validPayload(), idempotency_key: idempotencyKey },
+    {
+      api: client(async () =>
+        Response.json({ ...event, event_type: "tournament" }, { status: 201 }),
+      ),
+      cookieHeader: "cgn_session=value",
+    },
+  );
+  assert.deepEqual(
+    created.status === "success" ? created.redirectTo : created,
+    "/events/campus-tournament/tournament?settings=created",
+  );
 });

@@ -572,3 +572,24 @@ test("organizers seed with a native form while registration is open or the tourn
   assert.doesNotMatch(locked, /seeds-form/);
   assert.doesNotMatch(drafting, /Seeds</);
 });
+
+function entrantCap(markup: string): string | undefined {
+  return /<input[^>]*name="entrant_cap"[^>]*>/
+    .exec(markup)?.[0]
+    .match(/value="(\d+)"/)?.[1];
+}
+
+test("a new tournament's entrant cap starts from the event capacity", async () => {
+  const capped = await renderPage({ ...tournamentEvent, capacity: 24 });
+  const saved = await renderPage({
+    ...tournamentEvent,
+    capacity: 24,
+    tournament: { ...draft, entrant_cap: 16 },
+  });
+  const huge = await renderPage({ ...tournamentEvent, capacity: 1000 });
+  assert.deepEqual([capped, saved, huge].map(entrantCap), [
+    "24",
+    "16",
+    undefined,
+  ]);
+});

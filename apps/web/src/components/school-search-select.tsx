@@ -41,7 +41,7 @@ type Props = {
   required?: boolean;
   describedBy?: string;
   invalid?: boolean;
-  onValueChange?: (value: string) => void;
+  onValueChange?: (value: string, school?: SchoolOption) => void;
 };
 
 /**
@@ -202,7 +202,7 @@ export function SchoolSearchSelect({
 
   function choose(school: SchoolOption) {
     setSelectedValue(school[valueField]);
-    onValueChange?.(school[valueField]);
+    onValueChange?.(school[valueField], school);
     setRetainedSchool(school);
     setQuery("");
     setOpen(false);

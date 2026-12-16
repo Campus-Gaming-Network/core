@@ -381,7 +381,12 @@ note under Approved direction.
   way the API does, reads "You can enter up to N characters" without
   JavaScript, and announces politely after typing pauses. The section nav
   marks the section in view with `aria-current="location"` (JavaScript only).
-  The start and end labels name the chosen time zone.
+  The start and end labels name the chosen time zone. A new event's time
+  zone is the host school's (from its state, the zone most of the state
+  keeps), following the host school picker until the organizer picks a zone;
+  the profile's zone is the fallback. Choosing the Tournament type renames the
+  submit button "Create and set up tournament", and creating the event opens
+  its tournament settings.
 - **Event page actions**: on devices with the Web Share API, Share opens the
   native sheet; Copy link stays as the fallback with a visible, announced
   confirmation. "Add to calendar" is a text link under the
@@ -674,7 +679,8 @@ documents are updated and their contracts are implemented:
   (`apps/web/src/features/tournament-settings/settings-panel.tsx`) is for the
   event's organizers; anyone else sees why they can't change it. The event
   page's Manage event panel links to it ("Set up tournament", then
-  "Tournament settings") on a tournament-type event, and stays up after the
+  "Tournament settings") on a tournament-type event, which also lands there
+  when it is created, and stays up after the
   event ends while the tournament is in progress, so it can be completed.
 - `StatusPanel` shows the status and only the moves the API allows: open
   registration, delete, or cancel a draft; start (two or more entrants), back
