@@ -235,7 +235,7 @@ note under Approved direction.
   ellipsis; no section links, since the header is the one global
   navigation), then a
   welcome panel, three event shortcuts under it (My school or Find your
-  school, Online, Nationwide, as white tiles, each icon on a chip of its own color: blue, teal, brown), then "Your upcoming
+  school, Play online, Browse all events, as white tiles, each icon on a chip of its own color: blue, teal, brown), then "Your upcoming
   events" and "From schools you follow" (up to three rows each, left out when
   empty), then "Events this week" and "More events" (each a Rubik heading over one card per event row),
   then, in a row under them that stacks on a narrow screen, popular schools, "Popular
