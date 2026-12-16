@@ -304,6 +304,7 @@ func (r *Router) registerPublicRoutes() {
 	r.mux.HandleFunc("/me/policy-acceptances", requireMethod(http.MethodGet, r.handleMyPolicyAcceptances))
 	r.mux.HandleFunc("/me/events", r.handleMyEvents)
 	r.mux.HandleFunc("/me/created-events", requireMethod(http.MethodGet, r.handleCreatedEvents))
+	r.mux.HandleFunc("/me/past-events", requireMethod(http.MethodGet, r.handlePastEvents))
 	r.mux.HandleFunc("/me/schools", r.handleMySchools)
 	r.mux.HandleFunc("/me/teams", r.handleMyTeams)
 	r.mux.HandleFunc("/me/games", r.handleMyGames)

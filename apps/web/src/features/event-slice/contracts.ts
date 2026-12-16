@@ -34,7 +34,7 @@ const eventAudienceSchema = z.enum(
   ["open", "collegiate", "campus", "members"],
   "Choose who this event is for.",
 );
-const eventTypeSchema = z.enum(
+export const eventTypeSchema = z.enum(
   [
     "game_night",
     "lan",

@@ -12,7 +12,7 @@ import {
 } from "../school-slice/school-logos.server.js";
 import {
   accountProfileDtoSchema,
-  createdEventsDtoSchema,
+  eventPageDtoSchema,
   dashboardEventLimit,
   dashboardEventsDtoSchema,
   followedSchoolsDtoSchema,
@@ -23,7 +23,7 @@ import {
   type DirectorySidebarResult,
   type AccountMutationResult,
   type AccountProfileResult,
-  type CreatedEventsResult,
+  type EventPageResult,
   type DeleteAccountInput,
   type HomeActivity,
   type UpdateProfileInput,
@@ -180,16 +180,17 @@ export async function homeActivityOperation(
   }
 }
 
-export async function createdEventsOperation(
-  { after }: { after?: string },
+/** A page of the events the viewer created, or of the past ones they went to. */
+export async function eventPageOperation(
+  { list, after }: { list: "created" | "past"; after?: string },
   { api, cookieHeader, reportError = defaultErrorReporter }: ReadDependencies,
-): Promise<CreatedEventsResult> {
+): Promise<EventPageResult> {
   try {
     const { data } = await api({
-      path: `/me/created-events${after ? `?${new URLSearchParams({ after })}` : ""}`,
+      path: `/me/${list}-events${after ? `?${new URLSearchParams({ after })}` : ""}`,
       cookieHeader,
       cache: "no-store",
-      responseSchema: createdEventsDtoSchema,
+      responseSchema: eventPageDtoSchema,
     });
     return {
       status: "found",

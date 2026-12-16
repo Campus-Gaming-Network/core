@@ -4,23 +4,28 @@ import { PageHeading } from "../components/page-heading";
 import { RouteErrorView, RoutePending } from "../components/route-boundaries";
 import {
   getAccountDashboard,
-  getCreatedEvents,
+  getEventPage,
 } from "../features/account-slice/account.functions";
 import { validateYourEventsSearch } from "../features/account-slice/contracts";
 import { AccountEventSection } from "../features/account-slice/account-lists";
 import { yourPageHead } from "../features/account-slice/presentation";
 import accountCSS from "../features/account-slice/account.css?url";
 import { ownedSearch } from "../search-params";
+import type { EventPageResult } from "../features/account-slice/contracts";
 
-const validateSearch = ownedSearch(validateYourEventsSearch, { created: true });
+const validateSearch = ownedSearch(validateYourEventsSearch, {
+  created: true,
+  past: true,
+});
 
 export const Route = createFileRoute("/account_/events")({
   validateSearch,
-  loaderDeps: ({ search }) => ({ created: search.created }),
+  loaderDeps: ({ search }) => ({ created: search.created, past: search.past }),
   loader: async ({ context, deps }) => {
-    const [dashboard, created] = await Promise.all([
+    const [dashboard, past, created] = await Promise.all([
       getAccountDashboard(),
-      getCreatedEvents({ data: { created: deps.created } }),
+      getEventPage({ data: { list: "past", after: deps.past } }),
+      getEventPage({ data: { list: "created", after: deps.created } }),
     ]);
     if (dashboard.status === "unauthenticated") {
       throw redirect({ to: "/login", search: { next: "/account/events" } });
@@ -31,6 +36,7 @@ export const Route = createFileRoute("/account_/events")({
     return {
       events: dashboard.dashboardEvents,
       unavailable: dashboard.unavailable.dashboardEvents,
+      past,
       created,
       publicOrigin: context.publicOrigin,
     };
@@ -47,10 +53,11 @@ export const Route = createFileRoute("/account_/events")({
 });
 
 // The events the viewer is going to, might go to, and is interested in,
-// each soonest first, up to the API's list limit of each; then every event
-// they created, latest first, a page at a time.
+// each soonest first, up to the API's list limit of each; then the past
+// events they went to and every event they created, latest first, a page at
+// a time.
 function YourEventsPage() {
-  const { events, unavailable, created } = Route.useLoaderData();
+  const { events, unavailable, past, created } = Route.useLoaderData();
   const search = Route.useSearch();
   const going = events.upcoming_rsvps.filter(
     (event) => event.viewer_rsvp === "yes",
@@ -67,7 +74,7 @@ function YourEventsPage() {
   return (
     <main className="account-page your-page">
       <PageHeading
-        supporting="Upcoming events you said you are going to, might go to, or are interested in, and every event you created."
+        supporting="Upcoming events you said you are going to, might go to, or are interested in, past events you went to, and every event you created."
         title="Your events"
       />
       {unavailable ? (
@@ -112,6 +119,35 @@ function YourEventsPage() {
           />
         </>
       )}
+      {past.status === "found" ? (
+        <AccountEventSection
+          empty={
+            <p>
+              {search.past
+                ? "No earlier events you went to."
+                : "Events you went to show here after they end."}
+            </p>
+          }
+          events={past.events}
+          footer={
+            <EventPageLinks
+              cursor={search.past}
+              label="Past event pages"
+              page={past}
+              searchKey="past"
+            />
+          }
+          heading="Past events"
+          headingId="your-past-title"
+          sectionId="past"
+          variant="past"
+        />
+      ) : (
+        <p role="alert">
+          Your past events are unavailable right now. Please try again in a
+          moment.
+        </p>
+      )}
       {created.status === "found" ? (
         <AccountEventSection
           empty={
@@ -128,28 +164,12 @@ function YourEventsPage() {
           }
           events={created.events}
           footer={
-            search.created || created.nextCursor ? (
-              <nav aria-label="Created event pages" className="pagination">
-                {search.created ? (
-                  <Link hash="created" to="/account/events">
-                    Latest
-                  </Link>
-                ) : (
-                  <span />
-                )}
-                {created.nextCursor ? (
-                  <Link
-                    hash="created"
-                    search={{ created: created.nextCursor }}
-                    to="/account/events"
-                  >
-                    Earlier
-                  </Link>
-                ) : (
-                  <span />
-                )}
-              </nav>
-            ) : null
+            <EventPageLinks
+              cursor={search.created}
+              label="Created event pages"
+              page={created}
+              searchKey="created"
+            />
           }
           heading="Created"
           headingId="your-created-title"
@@ -163,6 +183,50 @@ function YourEventsPage() {
         </p>
       )}
     </main>
+  );
+}
+
+// Paging one list keeps the other list's place in the URL.
+function EventPageLinks({
+  cursor,
+  label,
+  page,
+  searchKey,
+}: {
+  cursor: string | undefined;
+  label: string;
+  page: Extract<EventPageResult, { status: "found" }>;
+  searchKey: "created" | "past";
+}) {
+  if (!cursor && !page.nextCursor) return null;
+  return (
+    <nav aria-label={label} className="pagination">
+      {cursor ? (
+        <Link
+          hash={searchKey}
+          search={(previous) => ({ ...previous, [searchKey]: undefined })}
+          to="/account/events"
+        >
+          Latest
+        </Link>
+      ) : (
+        <span />
+      )}
+      {page.nextCursor ? (
+        <Link
+          hash={searchKey}
+          search={(previous) => ({
+            ...previous,
+            [searchKey]: page.nextCursor,
+          })}
+          to="/account/events"
+        >
+          Earlier
+        </Link>
+      ) : (
+        <span />
+      )}
+    </nav>
   );
 }
 

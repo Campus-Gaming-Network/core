@@ -163,15 +163,16 @@ type TournamentEntries struct {
 // marked cancelled, before it is not found.
 const CancelledEventVisibility = 24 * time.Hour
 
-// Page sizes for the list of events a user created.
+// Page sizes for the lists of events a user created or went to.
 const (
 	DefaultCreatedLimit = 20
 	MaximumCreatedLimit = 50
 )
 
-// CreatedPage is a run of the events a user created, latest start first.
-// NextCursor reads the earlier ones and is empty on the last page.
-type CreatedPage struct {
+// EventPage is a run of a user's events, latest start first: the ones they
+// created, or the past ones they went to. NextCursor reads the earlier ones
+// and is empty on the last page.
+type EventPage struct {
 	Events     []Event `json:"events"`
 	NextCursor string  `json:"next_cursor"`
 }
@@ -369,7 +370,8 @@ type Repository interface {
 	ListPublic(ctx context.Context, params ListParams) ([]Event, error)
 	GetBySlug(ctx context.Context, slug string) (Event, error)
 	GetPageBySlug(ctx context.Context, slug string) (Event, error)
-	ListCreated(ctx context.Context, userID string, after *pagecursor.Cursor, limit int) (CreatedPage, error)
+	ListCreated(ctx context.Context, userID string, after *pagecursor.Cursor, limit int) (EventPage, error)
+	ListAttended(ctx context.Context, userID string, after *pagecursor.Cursor, limit int) (EventPage, error)
 	Activity(ctx context.Context, eventID string, editor bool, after *pagecursor.Cursor, limit int) (ActivityPage, error)
 }
 

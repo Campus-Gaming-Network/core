@@ -1,13 +1,18 @@
 import assert from "node:assert/strict";
 import { beforeEach, test, vi } from "vite-plus/test";
-import { getAccountDashboard } from "../src/features/account-slice/account.functions.js";
+import {
+  getAccountDashboard,
+  getEventPage,
+} from "../src/features/account-slice/account.functions.js";
 import { Route as AccountRoute } from "../src/routes/account.js";
+import { Route as EventsRoute } from "../src/routes/account_.events.js";
 import { Route as SchoolsRoute } from "../src/routes/account_.schools.js";
 import { loadRoute } from "./route-test.js";
 import { routeAccount, routeEvent } from "./route-fixtures.js";
 
 vi.mock("../src/features/account-slice/account.functions.js", () => ({
   getAccountDashboard: vi.fn(),
+  getEventPage: vi.fn(),
 }));
 beforeEach(() => vi.clearAllMocks());
 
@@ -79,4 +84,46 @@ test("an outage fails Your schools instead of treating the viewer as signed out"
   });
   const { response } = await loadRoute(SchoolsRoute, "/account/schools");
   assert.equal(response?.type === "render" && response.status, 500);
+});
+
+test("Your events lists past events, linking a tournament to its bracket, and says what shows there when empty", async () => {
+  vi.mocked(getAccountDashboard).mockResolvedValue(routeAccount);
+  const ended = { ...routeEvent, lifecycle: "ended" as const };
+  vi.mocked(getEventPage).mockImplementation(async ({ data }) =>
+    data.list === "past"
+      ? {
+          status: "found",
+          events: [
+            {
+              ...ended,
+              id: "event-2",
+              slug: "spring-cup",
+              event_type: "tournament",
+            },
+            {
+              ...ended,
+              id: "event-3",
+              slug: "game-night",
+              event_type: "game_night",
+            },
+          ],
+          nextCursor: "",
+        }
+      : { status: "found", events: [], nextCursor: "" },
+  );
+  const past = (await loadRoute(EventsRoute, "/account/events")).render();
+  const section = past.slice(
+    past.indexOf('id="past"'),
+    past.indexOf('id="created"'),
+  );
+  assert.match(section, /href="\/events\/spring-cup\/bracket"/);
+  assert.match(section, /href="\/events\/game-night"/);
+
+  vi.mocked(getEventPage).mockResolvedValue({
+    status: "found",
+    events: [],
+    nextCursor: "",
+  });
+  const empty = (await loadRoute(EventsRoute, "/account/events")).render();
+  assert.match(empty, /Events you went to show here after they end\./);
 });

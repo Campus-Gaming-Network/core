@@ -38,7 +38,7 @@ for (const [path, rejected] of [
   ["/events/lan/edit", { school_q: long }],
   ["/teams/owls/people", { before: long }],
   ["/notifications", { after: long }],
-  ["/account/events", { created: long }],
+  ["/account/events", { created: long, past: long }],
 ] as const) {
   test(`${path} loads as if the query values it rejects were absent`, () => {
     assert.deepEqual(
