@@ -3,7 +3,7 @@ import { test } from "vite-plus/test";
 import {
   eventsBrowseInput,
   validateEventsSearch,
-} from "../src/features/event-slice/contracts.js";
+} from "../src/features/event-slice/event-search.js";
 import {
   getEventsBrowseOperation,
   homeEventsOperation,

@@ -1,5 +1,6 @@
 import { TabLink, Tabs } from "../../components/tabs";
-import type { EventsSearch, EventsViewerHomeSchool } from "./contracts";
+import type { EventsViewerHomeSchool } from "./contracts";
+import type { EventsSearch } from "./event-search";
 import {
   currentEventScope,
   eventScopeSearch,

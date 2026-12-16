@@ -15,27 +15,31 @@ import {
 } from "react";
 import { FieldError } from "../moderation/moderation-components";
 import {
+  catalogCommands,
+  type CatalogCommandName,
+  type CatalogMutationResult,
+} from "./catalog-commands";
+import {
+  catalogNotices,
+  logoErrorMessages,
+  type CatalogNotice,
+} from "./catalog-notices";
+import {
   clubLinkTypeLabels,
   clubLinkTypes,
   clubTypeLabels,
   clubTypes,
   maximumClubLinks,
   type AdminClub,
-  catalogCommands,
-  catalogNotices,
-  logoErrorMessages,
-  maximumLogoBytes,
   type AdminGame,
   type AdminSchool,
   type CatalogAuditEntry,
   type CatalogAuditPage,
-  type CatalogCommandName,
   type CatalogDetailSearch,
   type CatalogFieldErrors,
-  type CatalogMutationResult,
-  type CatalogNotice,
   type CatalogSearch,
 } from "./contracts";
+import { maximumLogoBytes } from "./logo-uploads";
 import {
   runCatalogCommand,
   saveClub,

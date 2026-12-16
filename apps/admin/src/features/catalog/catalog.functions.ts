@@ -6,20 +6,26 @@ import {
   isNativeFormPost,
 } from "../../server/admin-request.server.js";
 import {
-  catalogBrowseInputSchema,
   catalogCommandPage,
-  catalogDetailInputSchema,
   validateCatalogCommandInput,
-  approvedBundledLogoURL,
-  approvedLogoURL,
+  type CatalogMutationResult,
+} from "./catalog-commands.js";
+import {
   validateGameFormInput,
-  validateLogoUploadInput,
   validateSchoolFormInput,
   validateClubFormInput,
   validateClubLinksInput,
-  type CatalogMutationResult,
   type Validated,
+} from "./catalog-forms.js";
+import {
+  catalogBrowseInputSchema,
+  catalogDetailInputSchema,
 } from "./contracts.js";
+import {
+  approvedBundledLogoURL,
+  approvedLogoURL,
+  validateLogoUploadInput,
+} from "./logo-uploads.js";
 import {
   getClubClaimDetailOperation,
   getClubDetailOperation,

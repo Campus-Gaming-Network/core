@@ -36,13 +36,13 @@ import {
   type ReportEventResult,
   type EventSlugInput,
   type EventsBrowseInput,
-  type EventsBrowseResult,
   type GetEventDetailResult,
   type RSVPEventInput,
   type RSVPEventResult,
   type UnlockEventInput,
   type UnlockEventResult,
 } from "./contracts.js";
+import { type EventsBrowseResult } from "./event-search.js";
 
 const unlockResponseSchema = z.object({
   event: eventDtoSchema,

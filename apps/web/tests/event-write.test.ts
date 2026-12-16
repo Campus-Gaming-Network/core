@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import {
-  validateCreateEventServerInput,
-  validateEventInterestServerInput,
-  validateNewEventSearch,
-  validateReportEventServerInput,
-  validateUpdateEventServerInput,
   type CreateEventPayload,
   type EventMutationPayload,
 } from "../src/features/event-slice/contracts.js";
+import {
+  validateCreateEventServerInput,
+  validateEventInterestServerInput,
+  validateReportEventServerInput,
+  validateUpdateEventServerInput,
+} from "../src/features/event-slice/event-input.js";
+import { validateNewEventSearch } from "../src/features/event-slice/event-search.js";
 import {
   cancelEventOperation,
   createEventOperation,

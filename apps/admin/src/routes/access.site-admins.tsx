@@ -10,10 +10,10 @@ import {
 import { getSiteGrants } from "../features/catalog/catalog.functions";
 import {
   catalogListKinds,
-  hasRecentStepUp,
   validateCatalogDetailSearch,
   validateCatalogSearch,
 } from "../features/catalog/contracts";
+import { hasRecentStepUp } from "../features/catalog/step-up";
 
 export const Route = createFileRoute("/access/site-admins")({
   validateSearch: (search: Record<string, unknown>) => ({

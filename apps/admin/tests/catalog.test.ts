@@ -1,20 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import {
-  approvedBundledLogoURL,
-  catalogDetailInputSchema,
-  approvedLogoURL,
-  catalogAuditPageSchema,
-  hasRecentStepUp,
-  maximumLogoBytes,
-  safeReturnPath,
   validateCatalogCommandInput,
-  validateCatalogSearch,
-  validateGameFormInput,
-  validateLogoUploadInput,
-  validateSchoolFormInput,
   type CatalogCommandInput,
+} from "../src/features/catalog/catalog-commands.js";
+import {
+  validateGameFormInput,
+  validateSchoolFormInput,
+} from "../src/features/catalog/catalog-forms.js";
+import {
+  catalogDetailInputSchema,
+  catalogAuditPageSchema,
+  validateCatalogSearch,
 } from "../src/features/catalog/contracts.js";
+import {
+  approvedBundledLogoURL,
+  approvedLogoURL,
+  maximumLogoBytes,
+  validateLogoUploadInput,
+} from "../src/features/catalog/logo-uploads.js";
+import {
+  hasRecentStepUp,
+  safeReturnPath,
+} from "../src/features/catalog/step-up.js";
 import {
   getGameDetailOperation,
   getUserDetailOperation,

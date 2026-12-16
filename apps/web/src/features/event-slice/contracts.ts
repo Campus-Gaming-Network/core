@@ -5,32 +5,30 @@ import {
   otherGameSchema,
   pickedIGDBGameIDsSchema,
 } from "../game-picker/contracts.js";
-import { pageNoticeKey } from "../../components/page-notice.js";
 import type { WithSchoolLogo } from "../school-slice/contracts.js";
 import { localDateTimeToInstant } from "./event-time.js";
-import { eventBrowseNotices, type EventBrowseNotice } from "./presentation.js";
 
-const identifierSchema = z.string().trim().min(1).max(200);
+export const identifierSchema = z.string().trim().min(1).max(200);
 const timestampSchema = z.iso.datetime({ offset: true });
 const nonNegativeIntegerSchema = z.number().int().nonnegative();
-const eventFilterSchema = z.string().trim().min(1).max(200);
-const eventCursorSchema = z.string().trim().min(1).max(1024);
-const eventSchoolQuerySchema = z.string().trim().min(1).max(120);
-const eventGameQuerySchema = z.string().trim().min(1).max(100);
+export const eventFilterSchema = z.string().trim().min(1).max(200);
+export const eventCursorSchema = z.string().trim().min(1).max(1024);
+export const eventSchoolQuerySchema = z.string().trim().min(1).max(120);
+export const eventGameQuerySchema = z.string().trim().min(1).max(100);
 // The title keyword: spaces collapse, and the API's 100-character bound.
-const eventKeywordSchema = z
+export const eventKeywordSchema = z
   .string()
   .transform((value) => value.trim().split(/\s+/).join(" "))
   .pipe(z.string().min(1).max(100));
 // PostgreSQL has no year 0000, though the ISO format allows it.
-const eventDateSchema = z.iso
+export const eventDateSchema = z.iso
   .date()
   .refine((date) => !date.startsWith("0000-"));
 const idempotencyKeySchema = z.uuid("Reload the page and try again.");
 
 const eventRSVPSchema = z.enum(["yes", "maybe", "no"]);
-const eventFormatSchema = z.enum(["online", "in_person", "hybrid"]);
-const eventAudienceSchema = z.enum(
+export const eventFormatSchema = z.enum(["online", "in_person", "hybrid"]);
+export const eventAudienceSchema = z.enum(
   ["open", "collegiate", "campus", "members"],
   "Choose who this event is for.",
 );
@@ -244,7 +242,7 @@ export const eventSlugInputSchema = z.object({
   slug: slugSchema,
 });
 
-const loginInputSchema = z.object({
+export const loginInputSchema = z.object({
   email: z
     .string()
     .trim()
@@ -258,7 +256,7 @@ const loginInputSchema = z.object({
   next: z.string().trim().max(2048).optional(),
 });
 
-const unlockEventInputSchema = eventSlugInputSchema.extend({
+export const unlockEventInputSchema = eventSlugInputSchema.extend({
   password: z
     .string()
     .trim()
@@ -266,7 +264,7 @@ const unlockEventInputSchema = eventSlugInputSchema.extend({
     .max(256, "Password must be 256 characters or fewer."),
 });
 
-const rsvpEventInputSchema = eventSlugInputSchema.extend({
+export const rsvpEventInputSchema = eventSlugInputSchema.extend({
   response: z.string().trim().pipe(eventRSVPSchema),
 });
 
@@ -362,22 +360,22 @@ const updateEventInputSchema = eventMutableInputSchema.extend({
     .optional(),
 });
 
-const createEventMutationInputSchema = createEventInputSchema
+export const createEventMutationInputSchema = createEventInputSchema
   .superRefine((event, context) => validateEventForm(event, context, "create"))
   .transform(convertEventTimes);
 
-const updateEventMutationInputSchema = updateEventInputSchema
+export const updateEventMutationInputSchema = updateEventInputSchema
   .superRefine((event, context) => validateEventForm(event, context, "update"))
   .transform((event) =>
     convertEventTimes(eventMutableInputSchema.parse(event)),
   );
 
-const reportEventInputSchema = eventSlugInputSchema.extend({
+export const reportEventInputSchema = eventSlugInputSchema.extend({
   reason: requiredText("Reason", 2000),
   idempotency_key: idempotencyKeySchema,
 });
 
-const eventInterestInputSchema = eventSlugInputSchema.extend({
+export const eventInterestInputSchema = eventSlugInputSchema.extend({
   interested: z.boolean(),
 });
 
@@ -562,304 +560,6 @@ export type EditEventPageResult =
   | { status: "denied"; reason: "locked" | "forbidden" | "cancelled" | "ended" }
   | { status: "error"; message: "Event editing is unavailable." };
 
-type NewEventSearch = {
-  school_q?: string;
-  event?: "failed";
-};
-
-export function validateNewEventSearch(
-  search: Record<string, unknown>,
-): NewEventSearch {
-  const schoolQuery = boundedSearchValue(
-    search.school_q,
-    eventSchoolQuerySchema,
-  );
-  const event = boundedSearchValue(search.event, eventFilterSchema);
-  return {
-    ...(schoolQuery ? { school_q: schoolQuery } : {}),
-    ...(event === "failed" ? { event } : {}),
-  };
-}
-
-export type EventsBrowseResult = {
-  events: EventBrowseItemDTO[];
-  count?: number;
-  count_capped?: boolean;
-  limit: number;
-  has_more: boolean;
-  has_previous: boolean;
-  next_cursor?: string;
-  previous_cursor?: string;
-  eventsUnavailable: boolean;
-};
-
-const eventScopeSchema = z.enum(["my-school", "online", "tournaments"]);
-
-export type EventsSearch = EventsBrowseInput & {
-  event?: EventBrowseNotice;
-  /** The scope tab the viewer chose; absent for All events. */
-  scope?: z.output<typeof eventScopeSchema>;
-  /** Searches schools for the no-JavaScript school filter. */
-  school_q?: string;
-  /** Searches games for the no-JavaScript game filter. */
-  game_q?: string;
-};
-
-export function validateEventsSearch(
-  search: Record<string, unknown>,
-): EventsSearch {
-  const game = boundedSearchValue(search.game, eventFilterSchema);
-  const school = boundedSearchValue(search.school, eventFilterSchema);
-  const formatCandidate = boundedSearchValue(search.format, eventFilterSchema);
-  const format = eventFormatSchema.safeParse(formatCandidate);
-  const audience = eventAudienceSchema.safeParse(
-    boundedSearchValue(search.audience, eventFilterSchema),
-  );
-  const type = eventTypeSchema.safeParse(
-    boundedSearchValue(search.type, eventFilterSchema),
-  );
-  const scope = eventScopeSchema.safeParse(search.scope);
-  const keyword = boundedSearchValue(search.q, eventKeywordSchema);
-  // A reversed range is read the way it was meant: earlier date first.
-  const fromDate = boundedSearchValue(search.from, eventDateSchema);
-  const toDate = boundedSearchValue(search.to, eventDateSchema);
-  const reversed = Boolean(fromDate && toDate && fromDate > toDate);
-  const from = reversed ? toDate : fromDate;
-  const to = reversed ? fromDate : toDate;
-  const after = boundedSearchValue(search.after, eventCursorSchema);
-  const before = boundedSearchValue(search.before, eventCursorSchema);
-  const event = pageNoticeKey(eventBrowseNotices, search.event);
-  const schoolQuery = boundedSearchValue(
-    search.school_q,
-    eventSchoolQuerySchema,
-  );
-  const gameQuery = boundedSearchValue(search.game_q, eventGameQuerySchema);
-
-  return {
-    ...(search.sort === "recent" ? { sort: "recent" as const } : {}),
-    ...(game ? { game } : {}),
-    ...(school ? { school } : {}),
-    ...(schoolQuery ? { school_q: schoolQuery } : {}),
-    ...(gameQuery ? { game_q: gameQuery } : {}),
-    ...(format.success ? { format: format.data } : {}),
-    ...(audience.success ? { audience: audience.data } : {}),
-    ...(type.success ? { type: type.data } : {}),
-    ...(search.cost === "free" ? { cost: "free" as const } : {}),
-    ...(search.repeats === "hide" ? { repeats: "hide" as const } : {}),
-    ...(keyword ? { q: keyword } : {}),
-    ...(from ? { from } : {}),
-    ...(to ? { to } : {}),
-    ...(scope.success ? { scope: scope.data } : {}),
-    ...(after ? { after } : {}),
-    ...(before ? { before } : {}),
-    ...(event ? { event } : {}),
-  };
-}
-
-export function eventsBrowseInput(search: EventsSearch): EventsBrowseInput {
-  return {
-    ...(search.sort ? { sort: search.sort } : {}),
-    ...(search.game ? { game: search.game } : {}),
-    ...(search.school ? { school: search.school } : {}),
-    ...(search.format ? { format: search.format } : {}),
-    ...(search.audience ? { audience: search.audience } : {}),
-    ...(search.type ? { type: search.type } : {}),
-    ...(search.cost ? { cost: search.cost } : {}),
-    ...(search.repeats ? { repeats: search.repeats } : {}),
-    ...(search.q ? { q: search.q } : {}),
-    ...(search.from ? { from: search.from } : {}),
-    ...(search.to ? { to: search.to } : {}),
-    ...(search.after ? { after: search.after } : {}),
-    ...(search.before ? { before: search.before } : {}),
-  };
-}
-
-export type ValidatedServerInput<T> =
-  | { valid: true; value: T }
-  | {
-      valid: false;
-      message: "Check the highlighted fields and try again.";
-      fieldErrors: FormFieldErrors;
-      slug?: string;
-    };
-
-export function validateLoginServerInput(
-  input: LoginInput | FormData,
-): ValidatedServerInput<LoginInput> {
-  const next = normalizedInputValue(input, "next");
-  const candidate = {
-    email: normalizedInputValue(input, "email"),
-    password: normalizedInputValue(input, "password"),
-    ...(next ? { next } : {}),
-  };
-  const parsed = loginInputSchema.safeParse(candidate);
-  return parsed.success
-    ? { valid: true, value: parsed.data }
-    : validationFailure(parsed.error);
-}
-
-export function validateUnlockServerInput(
-  input: UnlockEventInput | FormData,
-): ValidatedServerInput<UnlockEventInput> {
-  const candidate = {
-    slug: normalizedInputValue(input, "slug"),
-    password: normalizedInputValue(input, "password"),
-  };
-  const parsed = unlockEventInputSchema.safeParse(candidate);
-  return parsed.success
-    ? { valid: true, value: parsed.data }
-    : validationFailure(parsed.error, validFailureSlug(candidate));
-}
-
-export function validateRSVPServerInput(
-  input: RSVPEventInput | FormData,
-): ValidatedServerInput<RSVPEventInput> {
-  const candidate = {
-    slug: normalizedInputValue(input, "slug"),
-    response: normalizedInputValue(input, "response"),
-  };
-  const parsed = rsvpEventInputSchema.safeParse(candidate);
-  return parsed.success
-    ? { valid: true, value: parsed.data }
-    : validationFailure(parsed.error, validFailureSlug(candidate));
-}
-
-export function validateCreateEventServerInput(
-  input: CreateEventInput | FormData,
-): ValidatedServerInput<CreateEventPayload> {
-  const parsed = createEventMutationInputSchema.safeParse({
-    ...eventWriteCandidate(input),
-    idempotency_key: normalizedInputValue(input, "idempotency_key"),
-  });
-  return parsed.success
-    ? { valid: true, value: parsed.data }
-    : validationFailure(parsed.error);
-}
-
-export function validateUpdateEventServerInput(
-  input: UpdateEventInput | FormData,
-): ValidatedServerInput<EventMutationPayload & { slug: string }> {
-  const candidate = eventWriteCandidate(input);
-  const slug = normalizedInputValue(input, "slug");
-  const parsedSlug = eventSlugInputSchema.safeParse({ slug });
-  const parsedEvent = updateEventMutationInputSchema.safeParse(candidate);
-
-  if (!parsedSlug.success || !parsedEvent.success) {
-    const issues = [
-      ...(parsedSlug.success ? [] : parsedSlug.error.issues),
-      ...(parsedEvent.success ? [] : parsedEvent.error.issues),
-    ];
-    return validationFailure(
-      new z.ZodError(issues),
-      parsedSlug.success ? parsedSlug.data.slug : undefined,
-    );
-  }
-
-  return {
-    valid: true,
-    value: { slug: parsedSlug.data.slug, ...parsedEvent.data },
-  };
-}
-
-export function validateReportEventServerInput(
-  input: ReportEventInput | FormData,
-): ValidatedServerInput<ReportEventInput> {
-  const candidate = {
-    slug: normalizedInputValue(input, "slug"),
-    reason: normalizedInputValue(input, "reason"),
-    idempotency_key: normalizedInputValue(input, "idempotency_key"),
-  };
-  const parsed = reportEventInputSchema.safeParse(candidate);
-  return parsed.success
-    ? { valid: true, value: parsed.data }
-    : validationFailure(parsed.error, validFailureSlug(candidate));
-}
-
-export function validateEventInterestServerInput(
-  input: EventInterestInput | FormData,
-): ValidatedServerInput<EventInterestInput> {
-  const rawInterested = normalizedInputValue(input, "interested");
-  const interested =
-    !(input instanceof FormData) && typeof input.interested === "boolean"
-      ? input.interested
-      : rawInterested === "true"
-        ? true
-        : rawInterested === "false"
-          ? false
-          : rawInterested;
-  const candidate = {
-    slug: normalizedInputValue(input, "slug"),
-    interested,
-  };
-  const parsed = eventInterestInputSchema.safeParse(candidate);
-  return parsed.success
-    ? { valid: true, value: parsed.data }
-    : validationFailure(parsed.error, validFailureSlug(candidate));
-}
-
-export function validateCancelEventServerInput(
-  input: EventSlugInput | FormData,
-): ValidatedServerInput<EventSlugInput> {
-  const candidate = { slug: normalizedInputValue(input, "slug") };
-  const parsed = eventSlugInputSchema.safeParse(candidate);
-  return parsed.success
-    ? { valid: true, value: parsed.data }
-    : validationFailure(parsed.error);
-}
-
-function eventWriteCandidate(
-  input: CreateEventInput | UpdateEventInput | FormData,
-) {
-  return {
-    title: normalizedInputValue(input, "title"),
-    description: normalizedInputValue(input, "description"),
-    host_school_id: normalizedInputValue(input, "host_school_id"),
-    ...eventHost(input),
-    game_ids: normalizedInputValues(input, "game_ids"),
-    igdb_game_ids: normalizedInputValues(input, "igdb_game_ids"),
-    other_game: normalizedInputValue(input, "other_game"),
-    visibility: normalizedInputValue(input, "visibility"),
-    format: normalizedInputValue(input, "format"),
-    audience: normalizedInputValue(input, "audience"),
-    event_type: normalizedInputValue(input, "event_type"),
-    starts_at: normalizedInputValue(input, "starts_at"),
-    ends_at: normalizedInputValue(input, "ends_at"),
-    timezone: normalizedInputValue(input, "timezone") || "America/Los_Angeles",
-    location_name: normalizedInputValue(input, "location_name"),
-    address: normalizedInputValue(input, "address"),
-    online_url: normalizedInputValue(input, "online_url"),
-    private_password: normalizedInputValue(input, "private_password"),
-    capacity: normalizedCapacity(input),
-    cost: normalizedInputValue(input, "cost") || "unspecified",
-    payment_note: normalizedInputValue(input, "payment_note"),
-    payment_url: normalizedInputValue(input, "payment_url"),
-    ...(hasInputField(input, "recurrence_rule")
-      ? { recurrence_rule: normalizedInputValue(input, "recurrence_rule") }
-      : {}),
-    ...(hasInputField(input, "recurrence_until")
-      ? { recurrence_until: normalizedInputValue(input, "recurrence_until") }
-      : {}),
-  };
-}
-
-/**
- * The form's single "Hosted by" choice is `team:<id>` or `club:<id>`; API
- * shaped input names the two IDs directly.
- */
-function eventHost(input: CreateEventInput | UpdateEventInput | FormData) {
-  if (!hasInputField(input, "host")) {
-    return {
-      host_team_id: normalizedInputValue(input, "host_team_id"),
-      host_club_id: normalizedInputValue(input, "host_club_id"),
-    };
-  }
-  const host = normalizedInputValue(input, "host");
-  return {
-    host_team_id: host.startsWith("team:") ? host.slice("team:".length) : "",
-    host_club_id: host.startsWith("club:") ? host.slice("club:".length) : "",
-  };
-}
-
 function validateEventForm(
   event: z.infer<typeof eventMutableInputSchema> & {
     recurrence_rule?: z.infer<typeof recurrenceRuleSchema> | "";
@@ -994,90 +694,4 @@ function validIANATimeZone(value: string): boolean {
   } catch {
     return false;
   }
-}
-
-function normalizedInputValue(input: FormData | object, name: string): string {
-  const value =
-    input instanceof FormData
-      ? input.get(name)
-      : name in input
-        ? Reflect.get(input, name)
-        : undefined;
-  return typeof value === "string" ? value.trim() : "";
-}
-
-function normalizedInputValues(
-  input: FormData | object,
-  name: string,
-): string[] {
-  const values =
-    input instanceof FormData
-      ? input.getAll(name)
-      : name in input
-        ? Reflect.get(input, name)
-        : [];
-  return (Array.isArray(values) ? values : [])
-    .filter((value): value is string => typeof value === "string")
-    .map((value) => value.trim());
-}
-
-function normalizedCapacity(input: FormData | object): number | undefined {
-  const value =
-    input instanceof FormData
-      ? input.get("capacity")
-      : "capacity" in input
-        ? Reflect.get(input, "capacity")
-        : undefined;
-  if (value === undefined || value === null || value === "") return undefined;
-  return typeof value === "number" ? value : Number(value);
-}
-
-function hasInputField(input: FormData | object, name: string): boolean {
-  return input instanceof FormData
-    ? input.has(name)
-    : Object.prototype.hasOwnProperty.call(input, name);
-}
-
-function boundedSearchValue(
-  value: unknown,
-  schema: z.ZodType<string>,
-): string | undefined {
-  const candidate = Array.isArray(value) ? value[0] : value;
-  const parsed = schema.safeParse(candidate);
-  return parsed.success ? parsed.data : undefined;
-}
-
-function validationFailure(
-  error: z.ZodError,
-  slug?: string,
-): Extract<ValidatedServerInput<never>, { valid: false }> {
-  const fieldErrors: FormFieldErrors = {};
-
-  for (const issue of error.issues) {
-    const field = typeof issue.path[0] === "string" ? issue.path[0] : "_form";
-    const messages = fieldErrors[field] ?? [];
-    if (!messages.includes(issue.message)) {
-      messages.push(issue.message);
-    }
-    fieldErrors[field] = messages;
-  }
-
-  return {
-    valid: false,
-    message: "Check the highlighted fields and try again.",
-    fieldErrors,
-    ...(slug ? { slug } : {}),
-  };
-}
-
-function validFailureSlug(candidate: unknown): string | undefined {
-  if (
-    typeof candidate !== "object" ||
-    candidate === null ||
-    !("slug" in candidate)
-  ) {
-    return undefined;
-  }
-  const parsed = identifierSchema.safeParse(candidate.slug);
-  return parsed.success ? parsed.data : undefined;
 }

@@ -1,4 +1,4 @@
-import type { EventsSearch } from "./contracts.js";
+import type { EventsSearch } from "./event-search.js";
 
 /**
  * The scope tabs above the events directory. Each scope stands for one value

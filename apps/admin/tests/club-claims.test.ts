@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
-import {
-  validateCatalogCommandInput,
-  validateCatalogSearch,
-} from "../src/features/catalog/contracts.js";
+import { validateCatalogCommandInput } from "../src/features/catalog/catalog-commands.js";
+import { validateCatalogSearch } from "../src/features/catalog/contracts.js";
 import {
   listClubClaimsOperation,
   runCatalogCommandOperation,
