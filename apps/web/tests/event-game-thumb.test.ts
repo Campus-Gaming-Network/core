@@ -19,9 +19,9 @@ test("a row's game picture names the games unless the row already lists them", (
       render({ games: [{ name: "Chess", slug: "chess" }], decorative: true }),
     ].map((markup) => markup.replace(/<svg[\s\S]*<\/svg>/, "<svg/>")),
     [
-      '<img alt="Rocket League, Chess" class="event-game-thumb" decoding="async" height="64" loading="lazy" src="/api/games/rocket-league/cover" width="48"/>',
-      '<img alt="" class="event-game-thumb" decoding="async" height="64" loading="lazy" src="/api/games/rocket-league/cover" width="48"/>',
-      '<span aria-hidden="true" class="event-game-thumb event-game-thumb--fallback"><svg/></span>',
+      '<img alt="Rocket League, Chess" class="event-game-thumb game-art" decoding="async" height="64" loading="lazy" src="/api/games/rocket-league/cover" width="48"/>',
+      '<img alt="" class="event-game-thumb game-art" decoding="async" height="64" loading="lazy" src="/api/games/rocket-league/cover" width="48"/>',
+      '<span aria-hidden="true" class="event-game-thumb game-art game-art--fallback"><svg/></span>',
     ],
   );
 });

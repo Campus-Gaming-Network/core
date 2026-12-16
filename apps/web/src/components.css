@@ -160,14 +160,16 @@
     place-items: center;
     border: 0;
     border-radius: var(--radius-small);
-    background: var(--color-subtle);
     object-fit: cover;
   }
 
-  .event-game-thumb--fallback {
-    border-color: transparent;
+  .game-art {
     color: var(--color-tag-text);
     background: var(--color-tag);
+  }
+
+  .game-art--fallback {
+    border-color: transparent;
   }
 
   /* The tile clips its contents, so the today/now label across the bottom
@@ -2532,14 +2534,7 @@
     place-items: center;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-small);
-    background: var(--color-subtle);
     object-fit: cover;
-  }
-
-  .game-tile--fallback {
-    border-color: transparent;
-    color: var(--color-tag-text);
-    background: var(--color-tag);
   }
 
   .school-select__chosen {

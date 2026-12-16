@@ -1,5 +1,4 @@
-import { Gamepad2 } from "lucide-react";
-import { useImageFailure } from "../../components/use-image-failure";
+import { GameArt } from "../../components/game-art";
 
 export function EventGameCover({
   hasCover,
@@ -8,30 +7,15 @@ export function EventGameCover({
   hasCover: boolean;
   slug: string;
 }) {
-  const coverURL = hasCover
-    ? `/api/games/${encodeURIComponent(slug)}/cover`
-    : undefined;
-  const { failed, onError, ref } = useImageFailure(coverURL);
-
-  if (coverURL && !failed) {
-    return (
-      <img
-        alt=""
-        className="event-game-cover"
-        decoding="async"
-        height={64}
-        loading="lazy"
-        onError={onError}
-        ref={ref}
-        src={coverURL}
-        width={48}
-      />
-    );
-  }
-
   return (
-    <span className="event-game-cover" aria-hidden="true">
-      <Gamepad2 size={18} strokeWidth={2} />
-    </span>
+    <GameArt
+      className="event-game-cover"
+      coverURL={
+        hasCover ? `/api/games/${encodeURIComponent(slug)}/cover` : undefined
+      }
+      height={64}
+      iconSize={18}
+      width={48}
+    />
   );
 }

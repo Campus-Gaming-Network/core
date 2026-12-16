@@ -385,8 +385,6 @@
     height: 3rem;
     place-items: center;
     border-radius: var(--radius-small);
-    color: var(--color-tag-text);
-    background: var(--color-tag);
     object-fit: cover;
   }
 
