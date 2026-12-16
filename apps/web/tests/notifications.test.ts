@@ -98,7 +98,9 @@ test("the inbox shows each notice in the viewer's own time zone", async () => {
     [
       {
         status: "ready",
-        entries: [{ ...notification, createdLabel: "Oct 17, 2026, 12:30 PM" }],
+        entries: [
+          { ...notification, createdLabel: "Oct 17, 2026, 12:30 PM CDT" },
+        ],
         nextCursor: "cursor-2",
       },
       { status: "unavailable" },
@@ -191,12 +193,18 @@ test("the header carries the unread count, and leaves it out when it cannot be r
           id: "user-1",
           publicId: "Ab3dEf5hJk",
           name: "Player One",
+          timeZone: "America/Chicago",
           unreadNotifications: 4,
         },
       },
       {
         authenticated: true,
-        user: { id: "user-1", publicId: "Ab3dEf5hJk", name: "Player One" },
+        user: {
+          id: "user-1",
+          publicId: "Ab3dEf5hJk",
+          name: "Player One",
+          timeZone: "America/Chicago",
+        },
       },
     ],
   );

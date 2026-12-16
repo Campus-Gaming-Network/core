@@ -1,9 +1,11 @@
 import { useEventRelativeDay } from "../features/event-slice/event-relative-day";
 import { eventWeekday } from "../features/event-slice/presentation";
+import { useDisplayTimeZone } from "./display-time-zone";
 
 /**
  * A calendar-page tile for an event's start date: the month on a colored band
- * above a large day number and the weekday, in the event's own time zone. Pass
+ * above a large day number and the weekday, in the zone event times are
+ * shown in (`useDisplayTimeZone`). Pass
  * `decorative` where the full date is already written out beside it (the
  * event page header), so assistive technology does not read it twice. With
  * `relativeDay`, an event starting today or tomorrow shows "Today" or
@@ -19,7 +21,7 @@ export function CalendarDate({
   relativeDay = false,
   size = "default",
   startsAt,
-  timezone,
+  timezone: eventTimeZone,
   tone,
 }: {
   decorative?: boolean;
@@ -30,7 +32,11 @@ export function CalendarDate({
   timezone: string;
   tone?: number;
 }) {
-  const soon = useEventRelativeDay({ starts_at: startsAt, timezone });
+  const timezone = useDisplayTimeZone(eventTimeZone);
+  const soon = useEventRelativeDay({
+    starts_at: startsAt,
+    timezone: eventTimeZone,
+  });
   const relative = inProgress ? "Now" : relativeDay ? soon : undefined;
   const start = new Date(startsAt);
   const month = new Intl.DateTimeFormat("en-US", {

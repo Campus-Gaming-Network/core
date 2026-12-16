@@ -3,6 +3,10 @@ import { Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { ButtonLink } from "../../components/button-link";
 import { CalendarDate } from "../../components/calendar-date";
+import {
+  displayTimeZone,
+  useViewerTimeZone,
+} from "../../components/display-time-zone";
 import { schoolTone } from "../../components/school-identity";
 import {
   DirectoryRow,
@@ -69,6 +73,7 @@ export function AccountEventList({
   events: DashboardEventDTO[];
   variant: AccountEventVariant;
 }) {
+  const viewerTimeZone = useViewerTimeZone();
   return (
     <div className="list list--panel">
       {events.map((event) => (
@@ -84,7 +89,10 @@ export function AccountEventList({
         >
           <DirectoryRow
             counts={<EventCounts event={event} />}
-            detail={eventStartTime(event)}
+            detail={eventStartTime({
+              ...event,
+              timezone: displayTimeZone(viewerTimeZone, event.timezone),
+            })}
             identity={
               <CalendarDate
                 inProgress={event.lifecycle === "happening_now"}

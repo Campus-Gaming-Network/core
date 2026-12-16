@@ -55,11 +55,17 @@ test("navigation session is a no-store viewer read and degrades safely", async (
     sessionCookieValue: "expired",
   });
 
-  // The viewer gets their own id and name for the account menu. Nothing else
-  // from the profile (no email, bio, or school) reaches the header.
+  // The viewer gets their own id and name for the account menu, and their
+  // time zone for event times. Nothing else from the profile (no email, bio,
+  // or school) reaches the header.
   assert.deepEqual(authenticated, {
     authenticated: true,
-    user: { id: "user-1", publicId: "Ab3dEf5hJk", name: "Player One" },
+    user: {
+      id: "user-1",
+      publicId: "Ab3dEf5hJk",
+      name: "Player One",
+      timeZone: "America/Los_Angeles",
+    },
   });
   assert.equal(init?.cache, "no-store");
   assert.equal(

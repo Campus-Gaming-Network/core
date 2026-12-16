@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { StatusLabel } from "../../components/status-label";
 import { CalendarDate } from "../../components/calendar-date";
+import { useDisplayTimeZone } from "../../components/display-time-zone";
 import { schoolTone } from "../../components/school-identity";
 import { useId } from "react";
 import {
@@ -33,8 +34,9 @@ export function EventCard({
   /** Off on the hosting team or club page, where the host goes without saying. */
   showTeam?: boolean;
 }) {
+  const timezone = useDisplayTimeZone(event.timezone);
   const labelID = useId();
-  const detail = eventStartTime(event);
+  const detail = eventStartTime({ ...event, timezone });
   // A hosting team leads, even on its school's own page.
   const meta = [
     showTeam ? (event.host_team ?? event.host_club)?.name : undefined,
