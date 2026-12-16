@@ -1,4 +1,5 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { getStyleguideAvailable } from "../features/styleguide/styleguide.functions";
 import { ArrowRight, CalendarDays, Lock, MapPin, Users } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { AccountMenu } from "../components/account-menu";
@@ -113,7 +114,10 @@ const visibilityOptions = [
 ] as const;
 
 export const Route = createFileRoute("/styleguide")({
-  loader: ({ context }) => context.publicOrigin,
+  loader: async ({ context }) => {
+    if (!(await getStyleguideAvailable())) throw notFound();
+    return context.publicOrigin;
+  },
   head: ({ loaderData }) => {
     const head = publicPageHead(loaderData, {
       title: "Style guide",

@@ -547,7 +547,9 @@ flattens it for older browsers.
 
 `/styleguide` shows the tokens, type, buttons, forms, and every shared
 component and state on one page, each labelled with its component and file, rendered by the real components against made-up fixtures in
-`apps/web/src/features/styleguide/fixtures.ts`. It makes no API calls. The
+`apps/web/src/features/styleguide/fixtures.ts`. It makes no API calls. It
+serves locally and on staging; production (`DEPLOYMENT_ENV=production`)
+answers not found. The
 token lists are read from the first `:root` block of `styles.css`, so a new
 token appears there without an edit.
 
