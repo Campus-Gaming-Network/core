@@ -11,6 +11,7 @@ import {
   accountDashboardOperation,
   accountProfileOperation,
   changeEmailOperation,
+  changeHomeSchoolOperation,
   changePasswordOperation,
   confirmEmailChangeOperation,
   eventPageOperation,
@@ -20,9 +21,11 @@ import {
   updateProfileOperation,
 } from "./account-operations.server.js";
 import {
+  validateChangeHomeSchoolInput,
   validateDeleteAccountInput,
   validateUpdateProfileInput,
   validateYourEventsSearch,
+  type ChangeHomeSchoolInput,
   type DeleteAccountInput,
   type DirectorySidebarResult,
   type HomeActivity,
@@ -152,6 +155,43 @@ export const updateAccountProfile = createServerFn({
           result.status === "success"
             ? result.redirectTo
             : "/settings/profile?settings=profile-failed",
+        statusCode: 303,
+      });
+    }
+    return result;
+  });
+
+export const changeHomeSchool = createServerFn({
+  method: "POST",
+  strict: { input: false },
+})
+  .validator((input: ChangeHomeSchoolInput | FormData) =>
+    validateChangeHomeSchoolInput(input),
+  )
+  .handler(async ({ data }) => {
+    setPrivateNoStoreResponse();
+    const nativeForm = isNativeFormPost();
+    if (!data.valid) {
+      if (nativeForm) {
+        throw redirect({
+          href: "/settings/profile?settings=school-change-failed",
+          statusCode: 303,
+        });
+      }
+      return {
+        status: "error" as const,
+        message: data.message,
+        fieldErrors: data.fieldErrors,
+      };
+    }
+    const request = currentSessionRequest();
+    const { notice, ...result } = await changeHomeSchoolOperation(data.value, {
+      api: request.api,
+      cookieHeader: request.cookieHeader,
+    });
+    if (nativeForm) {
+      throw redirect({
+        href: `/settings/profile?settings=${notice}`,
         statusCode: 303,
       });
     }

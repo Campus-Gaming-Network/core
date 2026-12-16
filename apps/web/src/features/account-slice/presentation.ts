@@ -31,6 +31,22 @@ export const settingsNotices = {
     severity: "danger",
   },
   "profile-updated": { message: "Profile updated.", severity: "success" },
+  "school-changed": {
+    message: "Your school was changed.",
+    severity: "success",
+  },
+  "school-change-failed": {
+    message: "We could not change your school. Please try again.",
+    severity: "danger",
+  },
+  "school-too-soon-failed": {
+    message: "You can change your school once every 30 days.",
+    severity: "danger",
+  },
+  "school-unchanged-failed": {
+    message: "That is already your school.",
+    severity: "danger",
+  },
   "games-updated": { message: "Your games were updated.", severity: "success" },
   "games-failed": {
     message: "We could not update your games. Please try again.",

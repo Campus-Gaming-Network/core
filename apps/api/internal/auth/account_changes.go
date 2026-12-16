@@ -20,7 +20,17 @@ var (
 	ErrInvalidCurrentPassword = apperror.New(apperror.KindUnprocessable, "invalid_current_password", "current password is incorrect")
 	// ErrEmailUnchanged reports a new email that is the account's current one.
 	ErrEmailUnchanged = apperror.New(apperror.KindValidation, "email_unchanged", "new email matches the current email")
+	// ErrHomeSchoolUnchanged reports a new home school that is the current one.
+	ErrHomeSchoolUnchanged = apperror.New(apperror.KindValidation, "home_school_unchanged", "new home school matches the current one")
+	// ErrHomeSchoolChangeTooSoon reports a change within HomeSchoolChangeInterval
+	// of the last one.
+	ErrHomeSchoolChangeTooSoon = apperror.New(apperror.KindConflict, "home_school_change_too_soon", "home school changed too recently")
 )
+
+// HomeSchoolChangeInterval is how long a person waits between home school
+// changes, so switching schools cannot be used to reach one school's members
+// after another. The first change after signup has no wait.
+const HomeSchoolChangeInterval = 30 * 24 * time.Hour
 
 // Audit actions for changes a person makes to their own account. They name no
 // values: the audit row says what changed and who changed it, never the
@@ -28,6 +38,9 @@ var (
 const (
 	auditActionPasswordChanged = "user.password_changed"
 	auditActionEmailChanged    = "user.email_changed"
+	// The home school change records both school IDs: they are catalog
+	// records, not personal data.
+	auditActionHomeSchoolChanged = "user.home_school_changed"
 )
 
 // AccountChangeStore persists a signed-in person's password and email changes.
@@ -35,6 +48,23 @@ type AccountChangeStore interface {
 	ChangePassword(ctx context.Context, userID string, passwordHash string, keepSessionHash []byte, now time.Time) error
 	CreateEmailChangeToken(ctx context.Context, userID string, newEmail string, rawToken string, tokenHash []byte, expiresAt time.Time) error
 	UseEmailChangeToken(ctx context.Context, tokenHash []byte, now time.Time) error
+	ChangeHomeSchool(ctx context.Context, userID string, schoolID string, now time.Time) error
+}
+
+// ChangeHomeSchool moves a signed-in person to another active school. Their
+// teams, club roles, follows, and event access stay as they are.
+func (s *AccountService) ChangeHomeSchool(ctx context.Context, userID string, schoolID string) (users.Profile, error) {
+	exists, err := s.Schools.ExistsActive(ctx, schoolID)
+	if err != nil {
+		return users.Profile{}, err
+	}
+	if !exists {
+		return users.Profile{}, ErrHomeSchoolNotFound
+	}
+	if err := s.Changes.ChangeHomeSchool(ctx, userID, schoolID, s.now()); err != nil {
+		return users.Profile{}, err
+	}
+	return s.Users.FindByID(ctx, userID)
 }
 
 // ChangePassword replaces the password of a signed-in person who proves the
@@ -273,6 +303,58 @@ func (r *TokenRepository) UseEmailChangeToken(ctx context.Context, tokenHash []b
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("commit email change: %w", err)
+	}
+	return nil
+}
+
+// ChangeHomeSchool sets the person's home school and records the change,
+// unless schoolID is already their school or they changed it less than
+// HomeSchoolChangeInterval before now.
+func (r *TokenRepository) ChangeHomeSchool(ctx context.Context, userID string, schoolID string, now time.Time) error {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin home school change: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
+	var current string
+	var changedAt *time.Time
+	err = tx.QueryRow(ctx, `
+		SELECT home_school_id::text, home_school_changed_at
+		FROM users
+		WHERE id = $1::uuid AND deleted_at IS NULL AND account_status = 'active'
+		FOR UPDATE
+	`, userID).Scan(&current, &changedAt)
+	if err != nil {
+		return fmt.Errorf("read home school: %w", err)
+	}
+	if current == schoolID {
+		return ErrHomeSchoolUnchanged
+	}
+	if changedAt != nil && now.Before(changedAt.Add(HomeSchoolChangeInterval)) {
+		return ErrHomeSchoolChangeTooSoon
+	}
+	if _, err := tx.Exec(ctx, `
+		UPDATE users
+		SET home_school_id = $2::uuid, home_school_changed_at = $3
+		WHERE id = $1::uuid
+	`, userID, schoolID, now); err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23503" {
+			return ErrHomeSchoolNotFound
+		}
+		return fmt.Errorf("update home school: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `
+		INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, before_json, after_json)
+		VALUES ($1::uuid, $2, 'user', $1::uuid,
+		        jsonb_build_object('home_school_id', $3::text),
+		        jsonb_build_object('home_school_id', $4::text))
+	`, userID, auditActionHomeSchoolChanged, current, schoolID); err != nil {
+		return fmt.Errorf("record %s: %w", auditActionHomeSchoolChanged, err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit home school change: %w", err)
 	}
 	return nil
 }

@@ -222,8 +222,9 @@ const groups: FAQGroup[] = [
         answer: (
           <>
             Yes. You choose one home school when you sign up, and you can follow
-            any other school from its page. Events at the schools you follow
-            appear on your account page.
+            any other school from its page. You can change your home school in
+            profile settings once every 30 days. Events at the schools you
+            follow appear on your account page.
           </>
         ),
       },

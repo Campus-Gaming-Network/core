@@ -64,6 +64,10 @@ type changeEmailRequest struct {
 	NewEmail        string `json:"new_email"`
 }
 
+type changeHomeSchoolRequest struct {
+	SchoolID string `json:"school_id"`
+}
+
 type profileUpdateRequest struct {
 	Name        *string             `json:"name"`
 	Bio         *string             `json:"bio"`
@@ -316,6 +320,38 @@ func (r *Router) handleChangePassword(w http.ResponseWriter, req *http.Request) 
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// handleChangeHomeSchool moves the caller to another school and answers with
+// their updated profile.
+func (r *Router) handleChangeHomeSchool(w http.ResponseWriter, req *http.Request) {
+	if r.account == nil {
+		writeError(w, http.StatusServiceUnavailable, "database_unavailable")
+		return
+	}
+	userID, err := auth.RequireUser(req.Context())
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "authentication_required")
+		return
+	}
+	if !r.allowAccount("change-home-school", userID) {
+		rateLimitExceeded(w, r)
+		return
+	}
+	var input changeHomeSchoolRequest
+	if !decodeJSON(w, req, &input) {
+		return
+	}
+	if !looksLikeUUID(input.SchoolID) {
+		writeApplicationError(w, auth.ErrHomeSchoolNotFound, "home_school_change_failed")
+		return
+	}
+	profile, err := r.account.ChangeHomeSchool(req.Context(), userID, input.SchoolID)
+	if err != nil {
+		writeApplicationError(w, err, "home_school_change_failed")
+		return
+	}
+	writeJSON(w, http.StatusOK, profile)
 }
 
 // handleChangeEmail sends a confirmation link to the new address. It answers

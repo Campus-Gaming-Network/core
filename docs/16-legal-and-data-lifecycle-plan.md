@@ -293,9 +293,10 @@ to every signed-in account, so they are part of the privacy inventory.
       is no file to expire), and each download writes a `user.data_exported`
       audit row.
 - [x] Correction paths: the Your data page points to profile settings (name,
-      bio, links, game lists, list visibility) and email and password settings,
-      and to a support form prefilled as a "Privacy request" for records that
-      cannot be self-edited, such as the home school or a submitted report.
+      bio, links, home school, game lists, list visibility) and email and
+      password settings, and to a support form prefilled as a "Privacy
+      request" for records that cannot be self-edited, such as a submitted
+      report.
 - [ ] Document identity verification, request status, response deadlines,
       denial/appeal handling, and authorized agents once launch geography is
       known (depends on the operator facts above).

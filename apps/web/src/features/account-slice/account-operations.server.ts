@@ -291,6 +291,42 @@ export async function updateProfileOperation(
   }
 }
 
+const homeSchoolNotices: Record<string, string> = {
+  home_school_change_too_soon: "school-too-soon-failed",
+  home_school_unchanged: "school-unchanged-failed",
+};
+
+export async function changeHomeSchoolOperation(
+  input: { school_id: string },
+  { api, cookieHeader, reportError = defaultErrorReporter }: ReadDependencies,
+): Promise<AccountMutationResult & { notice: string }> {
+  try {
+    await api({
+      path: "/me/home-school",
+      method: "POST",
+      cookieHeader,
+      body: input,
+      responseSchema: accountProfileDtoSchema,
+    });
+    return {
+      status: "success",
+      message: "Your school was changed.",
+      redirectTo: "/settings/profile?settings=school-changed",
+      notice: "school-changed",
+    };
+  } catch (error) {
+    const notice =
+      error instanceof ApiError ? homeSchoolNotices[error.code] : undefined;
+    // A rule the person ran into is not a failure worth reporting.
+    if (!notice) reportError(error);
+    return {
+      status: "error",
+      message: safeApiErrorMessage(error),
+      notice: notice ?? "school-change-failed",
+    };
+  }
+}
+
 export async function deleteAccountOperation(
   _input: DeleteAccountInput,
   {

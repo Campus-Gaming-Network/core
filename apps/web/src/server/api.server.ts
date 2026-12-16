@@ -154,6 +154,10 @@ export function safeApiErrorMessage(error: unknown): string {
     database_unavailable: "The service is starting up. Try again in a moment.",
     email_not_verified: "Please verify your email before logging in.",
     event_ended: "That event has ended, so it can no longer be changed.",
+    home_school_change_too_soon:
+      "You can change your school once every 30 days.",
+    home_school_not_found: "Choose a school from the list.",
+    home_school_unchanged: "That is already your school.",
     event_full: "That event is full.",
     event_not_found: "That event could not be found.",
     ...gamePickerErrorMessages,
