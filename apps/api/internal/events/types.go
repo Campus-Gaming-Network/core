@@ -148,6 +148,8 @@ type Event struct {
 	// cancelling included; calendar files carry it as SEQUENCE.
 	Revision  int       `json:"revision"`
 	UpdatedAt time.Time `json:"updated_at"`
+	// CreatedAt orders the "recently added" event list; it is not served.
+	CreatedAt time.Time `json:"-"`
 }
 
 // TournamentEntries counts the registered entries in an event's tournament
@@ -228,7 +230,21 @@ type GameSummary struct {
 }
 
 // ListParams filters and pages the public event list.
+// Event list orders.
+const (
+	// SortSoonest lists events under way, then upcoming ones by start time.
+	SortSoonest = "soonest"
+	// SortRecent lists the events added most recently first.
+	SortRecent = "recent"
+)
+
+// MaximumListCount is the most matches CountPublic counts exactly; past it a
+// list says "100+".
+const MaximumListCount = 100
+
 type ListParams struct {
+	// Sort is SortSoonest or SortRecent; anything else is SortSoonest.
+	Sort       string
 	GameSlug   string
 	SchoolSlug string
 	TeamSlug   string
@@ -367,6 +383,7 @@ type Repository interface {
 	ListInterestedEvents(ctx context.Context, userID string, limit int) ([]Event, error)
 	ListFollowedSchoolEvents(ctx context.Context, userID string, limit int) ([]Event, error)
 	ListPublic(ctx context.Context, params ListParams) ([]Event, error)
+	CountPublic(ctx context.Context, params ListParams) (count int, capped bool, err error)
 	GetBySlug(ctx context.Context, slug string) (Event, error)
 	GetPageBySlug(ctx context.Context, slug string) (Event, error)
 	ListCreated(ctx context.Context, userID string, after *pagecursor.Cursor, limit int) (CreatedPage, error)

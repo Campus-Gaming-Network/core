@@ -98,7 +98,12 @@ export const Route = createFileRoute("/schools/$slug")({
         getSchoolViewerState({ data: { schoolId: school.id } }),
         getEventsBrowse({ data: { school: school.slug } }),
         getTeamsBrowse({
-          data: { game: "", school: school.slug, after: "", before: "" },
+          data: {
+            game: "",
+            school: school.slug,
+            after: "",
+            before: "",
+          },
         }),
         getSchoolClubs({ data: { slug: school.slug } }),
         // A request with no session never reaches the API.

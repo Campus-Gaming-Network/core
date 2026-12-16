@@ -25,6 +25,7 @@ import {
 } from "../components/filter-toolbar";
 import {
   activeFilterChips,
+  resultCount,
   resultsAnnouncement,
 } from "../components/directory-filters";
 import { PageNoticeView } from "../components/page-notice-view";
@@ -146,7 +147,7 @@ function SchoolsPage() {
           catalog.unavailable
             ? "Schools are unavailable right now."
             : resultsAnnouncement(
-                catalog.schools.length,
+                catalog.total ?? catalog.schools.length,
                 "school",
                 chips.length,
               )
@@ -165,7 +166,10 @@ function SchoolsPage() {
             <div className="results-heading">
               <h2 id="school-results-heading">Results</h2>
               <span>
-                Showing {catalog.schools.length} · Page {page}
+                {catalog.total === undefined
+                  ? `Showing ${catalog.schools.length}`
+                  : resultCount(catalog.total, "school")}{" "}
+                · Page {page}
               </span>
             </div>
             <div className="list">

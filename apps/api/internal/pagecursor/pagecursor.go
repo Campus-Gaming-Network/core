@@ -37,8 +37,12 @@ type KeyCursor struct {
 	ID  string
 }
 
+// payload names the order of a list that can be sorted more than one way,
+// so a cursor from one order is invalid under another. The default order
+// leaves it out, which keeps cursors issued before sorting valid.
 type payload struct {
 	Version   int    `json:"v"`
+	Sort      string `json:"s,omitempty"`
 	Timestamp string `json:"t"`
 	ID        string `json:"id"`
 }
@@ -53,8 +57,15 @@ type keyPayload struct {
 }
 
 func Encode(timestamp time.Time, id string) string {
+	return EncodeSorted("", timestamp, id)
+}
+
+// EncodeSorted encodes a position in a list in the named order. An empty
+// order is the list's default.
+func EncodeSorted(order string, timestamp time.Time, id string) string {
 	encoded, _ := json.Marshal(payload{
 		Version:   version,
+		Sort:      order,
 		Timestamp: timestamp.UTC().Format(time.RFC3339Nano),
 		ID:        id,
 	})
@@ -69,11 +80,16 @@ func EncodeKey(key string, id string) string {
 }
 
 func Decode(encoded string) (Cursor, error) {
+	return DecodeSorted(encoded, "")
+}
+
+// DecodeSorted decodes a cursor made by EncodeSorted for the same order.
+func DecodeSorted(encoded string, order string) (Cursor, error) {
 	var value payload
 	if err := decodePayload(encoded, &value); err != nil {
 		return Cursor{}, err
 	}
-	if value.Version != version || !isUUID(value.ID) {
+	if value.Version != version || value.Sort != order || !isUUID(value.ID) {
 		return Cursor{}, ErrInvalid
 	}
 

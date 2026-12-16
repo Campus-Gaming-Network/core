@@ -12,6 +12,7 @@ import (
 
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/auth"
 	eventstore "github.com/Campus-Gaming-Network/core/apps/api/internal/events"
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/pagecursor"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -38,7 +39,16 @@ func (r *Router) handleEvents(w http.ResponseWriter, req *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_limit")
 		return
 	}
-	after, before, err := parseListCursors(req.URL.Query())
+	// An unknown order is the default. The default's cursors carry no order,
+	// so links made before sorting keep working.
+	sort := eventstore.SortSoonest
+	cursorOrder := ""
+	if req.URL.Query().Get("sort") == eventstore.SortRecent {
+		sort, cursorOrder = eventstore.SortRecent, eventstore.SortRecent
+	}
+	after, before, err := parseCursorPair(req.URL.Query(), func(value string) (pagecursor.Cursor, error) {
+		return pagecursor.DecodeSorted(value, cursorOrder)
+	})
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_cursor")
 		return
@@ -59,6 +69,7 @@ func (r *Router) handleEvents(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	params := eventstore.ListParams{
+		Sort:         sort,
 		GameSlug:     req.URL.Query().Get("game"),
 		SchoolSlug:   req.URL.Query().Get("school"),
 		TeamSlug:     req.URL.Query().Get("team"),
@@ -83,8 +94,16 @@ func (r *Router) handleEvents(w http.ResponseWriter, req *http.Request) {
 		writeError(w, http.StatusInternalServerError, "events_unavailable")
 		return
 	}
-	page := makeCursorPage(result, limit, after, before, func(event eventstore.Event) (time.Time, string) {
-		return event.StartsAt, event.ID
+	count, countCapped, err := r.events.CountPublic(req.Context(), params)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "events_unavailable")
+		return
+	}
+	page := makePage(result, limit, after != nil, before != nil, func(event eventstore.Event) string {
+		if sort == eventstore.SortRecent {
+			return pagecursor.EncodeSorted(cursorOrder, event.CreatedAt, event.ID)
+		}
+		return pagecursor.Encode(event.StartsAt, event.ID)
 	})
 	// A public list has no viewer, so it never carries a meeting link.
 	for index := range page.Items {
@@ -93,6 +112,9 @@ func (r *Router) handleEvents(w http.ResponseWriter, req *http.Request) {
 
 	payload := map[string]any{
 		"events":       page.Items,
+		"sort":         sort,
+		"count":        count,
+		"count_capped": countCapped,
 		"limit":        limit,
 		"has_more":     page.HasMore,
 		"has_previous": page.HasPrevious,

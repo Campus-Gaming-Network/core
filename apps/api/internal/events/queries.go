@@ -189,69 +189,34 @@ func (r *PostgresRepository) listSoonestForUser(ctx context.Context, userID stri
 	return events, nil
 }
 
-// ListPublic returns public events that have not ended, soonest first,
-// optionally filtered by game, school, host team, title keyword, format,
-// audience, event type, cost, local start date, start window (StartsAfter and
-// StartsBefore), and whether the event repeats. After and Before page forward
-// and backward from a cursor; setting both is an invalid cursor. A previous
-// page is returned in the same soonest-first order.
+// ListPublic returns public events that have not ended, optionally filtered
+// by game, school, host team, title keyword, format, audience, event type,
+// cost, local start date, start window (StartsAfter and StartsBefore), and
+// whether the event repeats. SortSoonest lists events under way, then upcoming
+// ones by start time; SortRecent lists the most recently added first. After
+// and Before page forward and backward from a cursor; setting both is an
+// invalid cursor. A previous page is returned in the list's own order.
 func (r *PostgresRepository) ListPublic(ctx context.Context, params ListParams) ([]Event, error) {
 	params = NormalizeListParams(params)
 	if params.After != nil && params.Before != nil {
 		return nil, pagecursor.ErrInvalid
 	}
-
-	whereClause := `
-		e.deleted_at IS NULL
-		AND e.visibility = 'public'
-		AND ($1 = '' OR EXISTS (
-			SELECT 1
-			FROM event_games filter_eg
-			JOIN games filter_g ON filter_g.id = filter_eg.game_id
-			WHERE filter_eg.event_id = e.id
-			  AND filter_g.slug = $1
-			  AND filter_g.deleted_at IS NULL
-		))
-		AND ($2 = '' OR s.slug = $2)
-		AND ($3 = '' OR e.format = $3)
-		AND ($4 = '' OR e.audience = $4)
-		AND ($5 = '' OR e.event_type = $5)
-		AND ($6 = '' OR e.cost = $6)
-		AND ($8 = '' OR ht.slug = $8)
-		AND ($12 = '' OR hc.slug = $12)
-		AND ($9 = '' OR e.title ILIKE '%' || $9 || '%')
-		AND ($10 = '' OR (e.starts_at AT TIME ZONE e.timezone)::date >= $10::date)
-		AND ($11 = '' OR (e.starts_at AT TIME ZONE e.timezone)::date <= $11::date)
-	`
-	arguments := []any{
-		params.GameSlug, params.SchoolSlug, params.Format, params.Audience, params.EventType,
-		params.Cost, r.now(), params.TeamSlug, likePattern(params.Query), params.FromDate, params.ToDate,
-		params.ClubSlug,
+	whereClause, arguments := r.publicListFilter(params)
+	column, forward, backward, ahead, behind := "e.starts_at", "ASC", "DESC", ">", "<"
+	if params.Sort == SortRecent {
+		column, forward, backward, ahead, behind = "e.created_at", "DESC", "ASC", "<", ">"
 	}
-	// Soonest first: events under way, then upcoming ones by start time.
-	// Ended events leave the list. A previous page reads backward from its
-	// cursor and is reversed afterward.
-	whereClause += " AND e.ends_at > $7"
-	if params.HideRepeats {
-		whereClause += " AND e.recurrence_rule IS NULL AND e.recurrence_parent_id IS NULL"
-	}
-	if params.StartsAfter != nil {
-		whereClause += fmt.Sprintf(" AND e.starts_at >= $%d", len(arguments)+1)
-		arguments = append(arguments, *params.StartsAfter)
-	}
-	if params.StartsBefore != nil {
-		whereClause += fmt.Sprintf(" AND e.starts_at < $%d", len(arguments)+1)
-		arguments = append(arguments, *params.StartsBefore)
-	}
-	order := "ORDER BY e.starts_at, e.id"
+	order := fmt.Sprintf("ORDER BY %s %s, e.id %s", column, forward, forward)
 	if params.After != nil {
-		whereClause += fmt.Sprintf(" AND (e.starts_at, e.id) > ($%d, $%d::uuid)", len(arguments)+1, len(arguments)+2)
+		whereClause += fmt.Sprintf(" AND (%s, e.id) %s ($%d, $%d::uuid)", column, ahead, len(arguments)+1, len(arguments)+2)
 		arguments = append(arguments, params.After.Timestamp, params.After.ID)
 	}
+	// A previous page reads backward from its cursor and is reversed
+	// afterward.
 	if params.Before != nil {
-		whereClause += fmt.Sprintf(" AND (e.starts_at, e.id) < ($%d, $%d::uuid)", len(arguments)+1, len(arguments)+2)
+		whereClause += fmt.Sprintf(" AND (%s, e.id) %s ($%d, $%d::uuid)", column, behind, len(arguments)+1, len(arguments)+2)
 		arguments = append(arguments, params.Before.Timestamp, params.Before.ID)
-		order = "ORDER BY e.starts_at DESC, e.id DESC"
+		order = fmt.Sprintf("ORDER BY %s %s, e.id %s", column, backward, backward)
 	}
 	arguments = append(arguments, params.Limit)
 	tailClause := fmt.Sprintf(" %s LIMIT $%d", order, len(arguments))
@@ -277,6 +242,77 @@ func (r *PostgresRepository) ListPublic(ctx context.Context, params ListParams) 
 		reverseEvents(result)
 	}
 	return result, nil
+}
+
+// CountPublic counts the events ListPublic would list for params' filters,
+// ignoring its cursors and limit, up to MaximumListCount. capped reports that
+// more match.
+func (r *PostgresRepository) CountPublic(ctx context.Context, params ListParams) (count int, capped bool, err error) {
+	whereClause, arguments := r.publicListFilter(NormalizeListParams(params))
+	arguments = append(arguments, MaximumListCount+1)
+	if err := r.pool.QueryRow(ctx, fmt.Sprintf(`
+		SELECT COUNT(*)
+		FROM (
+			SELECT 1
+			FROM events e
+			JOIN schools s ON s.id = e.host_school_id
+			LEFT JOIN teams ht ON ht.id = e.host_team_id AND ht.deleted_at IS NULL
+			LEFT JOIN clubs hc ON hc.id = e.host_club_id AND hc.deleted_at IS NULL AND hc.status = 'published'
+			WHERE %s
+			LIMIT $%d
+		) matches
+	`, whereClause, len(arguments)), arguments...).Scan(&count); err != nil {
+		return 0, false, fmt.Errorf("count events: %w", err)
+	}
+	if count > MaximumListCount {
+		return MaximumListCount, true, nil
+	}
+	return count, false, nil
+}
+
+// publicListFilter is the WHERE clause and its arguments for a public event
+// list's filters. Ended events leave the list.
+func (r *PostgresRepository) publicListFilter(params ListParams) (string, []any) {
+	whereClause := `
+		e.deleted_at IS NULL
+		AND e.visibility = 'public'
+		AND ($1 = '' OR EXISTS (
+			SELECT 1
+			FROM event_games filter_eg
+			JOIN games filter_g ON filter_g.id = filter_eg.game_id
+			WHERE filter_eg.event_id = e.id
+			  AND filter_g.slug = $1
+			  AND filter_g.deleted_at IS NULL
+		))
+		AND ($2 = '' OR s.slug = $2)
+		AND ($3 = '' OR e.format = $3)
+		AND ($4 = '' OR e.audience = $4)
+		AND ($5 = '' OR e.event_type = $5)
+		AND ($6 = '' OR e.cost = $6)
+		AND ($8 = '' OR ht.slug = $8)
+		AND ($12 = '' OR hc.slug = $12)
+		AND ($9 = '' OR e.title ILIKE '%' || $9 || '%')
+		AND ($10 = '' OR (e.starts_at AT TIME ZONE e.timezone)::date >= $10::date)
+		AND ($11 = '' OR (e.starts_at AT TIME ZONE e.timezone)::date <= $11::date)
+		AND e.ends_at > $7
+	`
+	arguments := []any{
+		params.GameSlug, params.SchoolSlug, params.Format, params.Audience, params.EventType,
+		params.Cost, r.now(), params.TeamSlug, likePattern(params.Query), params.FromDate, params.ToDate,
+		params.ClubSlug,
+	}
+	if params.HideRepeats {
+		whereClause += " AND e.recurrence_rule IS NULL AND e.recurrence_parent_id IS NULL"
+	}
+	if params.StartsAfter != nil {
+		whereClause += fmt.Sprintf(" AND e.starts_at >= $%d", len(arguments)+1)
+		arguments = append(arguments, *params.StartsAfter)
+	}
+	if params.StartsBefore != nil {
+		whereClause += fmt.Sprintf(" AND e.starts_at < $%d", len(arguments)+1)
+		arguments = append(arguments, *params.StartsBefore)
+	}
+	return whereClause, arguments
 }
 
 // likePattern escapes a keyword so ILIKE matches it literally; the trigram

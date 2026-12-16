@@ -37,6 +37,8 @@ export const schoolsResponseDtoSchema = z.object({
   limit: nonNegativeIntegerSchema,
   offset: nonNegativeIntegerSchema,
   has_more: z.boolean(),
+  // Absent when the API could not count the catalog.
+  total: nonNegativeIntegerSchema.optional(),
 });
 
 export const schoolFilterOptionSchema = z.object({
