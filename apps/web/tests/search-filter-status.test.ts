@@ -29,7 +29,7 @@ test("search filter messages hint, show progress, and report the outcome", () =>
       "Searching schools…",
       "We couldn’t search schools. Check your connection and try again.",
       "No schools match “zzz”. Try a different spelling or fewer words.",
-      "3 found. Use the arrow keys, then Enter to choose.",
+      "3 found.",
     ],
   );
 });

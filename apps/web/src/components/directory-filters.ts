@@ -15,10 +15,18 @@ export type FilterChip = {
  * One chip per applied filter. Each chip's search keeps every other filter
  * and carries no page cursor, so removing a filter starts from page one.
  */
+/**
+ * A filter as a chip or an empty list names it. A keyword shows as its quoted
+ * text, which already says what it is.
+ */
+export function filterText(filter: AppliedFilter): string {
+  return filter.key === "q" ? filter.label : `${filter.name}: ${filter.label}`;
+}
+
 export function activeFilterChips(filters: AppliedFilter[]): FilterChip[] {
   return filters.map((filter) => ({
     key: filter.key,
-    text: `${filter.name}: ${filter.label}`,
+    text: filterText(filter),
     search: Object.fromEntries(
       filters
         .filter((other) => other.key !== filter.key)

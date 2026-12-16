@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useLocation } from "@tanstack/react-router";
 import {
   ResendVerificationForm,
   VerifyEmailForm,
@@ -36,6 +36,9 @@ export const Route = createFileRoute("/auth/verify-email")({
 function VerifyEmailPage() {
   const search = Route.useSearch();
   const copy = verifyEmailCopy(search);
+  const email = useLocation({
+    select: (location) => location.state.verifyEmail,
+  });
 
   return (
     <main className="auth-page">
@@ -61,7 +64,10 @@ function VerifyEmailPage() {
           ) : (
             <p className="lede">{copy.message.text}</p>
           )}
-          <ResendVerificationForm initialStatus={search.resend} />
+          <ResendVerificationForm
+            defaultEmail={email}
+            initialStatus={search.resend}
+          />
         </>
       )}
     </main>

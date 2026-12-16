@@ -41,4 +41,8 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof getRouter>;
   }
+  interface HistoryState {
+    /** The email a failed login used, for the resend form; kept out of URLs. */
+    verifyEmail?: string;
+  }
 }

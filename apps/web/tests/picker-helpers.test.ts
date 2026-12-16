@@ -66,7 +66,7 @@ test("the school search line covers each state", () => {
       "Searching schools…",
       "We couldn’t load schools. Check your connection and try again.",
       "No schools match “ohio”. Try a different spelling or fewer words.",
-      "3 schools found. Use the arrow keys, then Enter to choose.",
+      "3 schools found.",
     ],
   );
 });
