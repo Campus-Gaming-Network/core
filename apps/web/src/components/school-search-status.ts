@@ -17,5 +17,5 @@ export function schoolSearchMessage({
     return "We couldn’t load schools. Check your connection and try again.";
   if (count === 0)
     return `No schools match “${trimmed}”. Try a different spelling or fewer words.`;
-  return `${count} school${count === 1 ? "" : "s"} found. Use the arrow keys, then Enter to choose.`;
+  return `${count} school${count === 1 ? "" : "s"} found.`;
 }

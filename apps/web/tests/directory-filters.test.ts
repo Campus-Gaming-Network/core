@@ -78,3 +78,13 @@ test("the announcement counts results and filters", () => {
     ["1 team", "48 teams", "100+ teams"],
   );
 });
+
+test("a keyword chip shows the quoted text alone", () => {
+  assert.deepEqual(
+    activeFilterChips([
+      { key: "q", name: "Keyword", value: "smash", label: "“smash”" },
+      { key: "game", name: "Game", value: "valorant", label: "Valorant" },
+    ]).map((chip) => chip.text),
+    ["“smash”", "Game: Valorant"],
+  );
+});

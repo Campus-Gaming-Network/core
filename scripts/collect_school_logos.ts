@@ -1159,21 +1159,26 @@ function validateImage(bytes: Buffer, mime: string): void {
 }
 
 function plainText(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&#(x[\da-f]+|\d+);/gi, (_, code: string) =>
-      String.fromCodePoint(
-        code.startsWith("x") ? parseInt(code.slice(1), 16) : Number(code),
-      ),
-    )
-    .replaceAll("&amp;", "&")
-    .replaceAll("&quot;", '"')
-    .replaceAll("&#39;", "'")
-    .replaceAll("&nbsp;", " ")
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">")
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    html
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&#(x[\da-f]+|\d+);/gi, (_, code: string) =>
+        String.fromCodePoint(
+          code.startsWith("x") ? parseInt(code.slice(1), 16) : Number(code),
+        ),
+      )
+      .replaceAll("&amp;", "&")
+      .replaceAll("&quot;", '"')
+      .replaceAll("&#39;", "'")
+      .replaceAll("&nbsp;", " ")
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">")
+      .replace(/\s+/g, " ")
+      // Tags become spaces, which strands punctuation that followed a link.
+      .replace(/ ([.,;:])/g, "$1")
+      .replace(/\.\.(?!\.)/g, ".")
+      .trim()
+  );
 }
 
 function parseCSV(csv: string): string[][] {

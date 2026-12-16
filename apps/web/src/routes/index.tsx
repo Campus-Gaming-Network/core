@@ -85,7 +85,7 @@ function HomePage() {
           <div className="home-welcome__copy">
             {viewer ? (
               <>
-                <h1 id="page-title">Welcome back, {firstName}</h1>
+                <h1 id="page-title">Welcome, {firstName}</h1>
               </>
             ) : (
               <>

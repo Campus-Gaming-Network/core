@@ -34,12 +34,9 @@ test("signup errors about one field name that field for the error summary", asyn
     [
       {
         status: "error",
-        message:
-          "That email already has an account. Log in, or reset your password if you forgot it.",
+        message: "That email already has an account.",
         fieldErrors: {
-          email: [
-            "That email already has an account. Log in, or reset your password if you forgot it.",
-          ],
+          email: ["That email already has an account."],
         },
       },
       {
