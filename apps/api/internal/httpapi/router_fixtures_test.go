@@ -382,7 +382,9 @@ type fakeEventRepository struct {
 	followedSchoolEvents           []eventstore.Event
 	interestedEvents               []eventstore.Event
 	detail                         eventstore.Event
-	createdPage                    eventstore.CreatedPage
+	createdPage                    eventstore.EventPage
+	attendedPage                   eventstore.EventPage
+	attendedListUserID             string
 	createdListUserID              string
 	createdListAfter               *pagecursor.Cursor
 	createdListLimit               int
@@ -582,11 +584,16 @@ func (r *fakeEventRepository) Activity(_ context.Context, eventID string, editor
 	return eventstore.ActivityPage{Entries: []eventstore.ActivityEntry{}}, r.err
 }
 
-func (r *fakeEventRepository) ListCreated(_ context.Context, userID string, after *pagecursor.Cursor, limit int) (eventstore.CreatedPage, error) {
+func (r *fakeEventRepository) ListCreated(_ context.Context, userID string, after *pagecursor.Cursor, limit int) (eventstore.EventPage, error) {
 	r.createdListUserID = userID
 	r.createdListAfter = after
 	r.createdListLimit = limit
 	return r.createdPage, nil
+}
+
+func (r *fakeEventRepository) ListAttended(_ context.Context, userID string, _ *pagecursor.Cursor, _ int) (eventstore.EventPage, error) {
+	r.attendedListUserID = userID
+	return r.attendedPage, nil
 }
 
 func (r *fakeFollowRepository) Follow(_ context.Context, _ string, _ string) error {

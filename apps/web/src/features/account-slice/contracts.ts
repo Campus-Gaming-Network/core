@@ -1,5 +1,8 @@
 import * as z from "zod";
-import { eventFillDtoSchema } from "../event-slice/contracts.js";
+import {
+  eventFillDtoSchema,
+  eventTypeSchema,
+} from "../event-slice/contracts.js";
 import type { WithSchoolLogo } from "../school-slice/contracts.js";
 import { formString } from "../../components/form-string.js";
 
@@ -68,6 +71,7 @@ const dashboardEventDtoSchema = z.object({
   ends_at: timestampSchema,
   timezone: identifierSchema,
   lifecycle: z.enum(["upcoming", "happening_now", "ended", "full"]),
+  event_type: eventTypeSchema.optional(),
   host_school: schoolSummarySchema.pick({ name: true, slug: true }),
   host_team: z.object({ name: z.string(), slug: identifierSchema }).optional(),
   host_club: z.object({ name: z.string(), slug: identifierSchema }).optional(),
@@ -84,23 +88,28 @@ export const dashboardEventsDtoSchema = z.object({
   interested_events: z.array(dashboardEventDtoSchema).default([]),
 });
 
-export const createdEventsDtoSchema = z.object({
+export const eventPageDtoSchema = z.object({
   events: z.array(dashboardEventDtoSchema),
   next_cursor: z.string().max(512),
 });
 
-export type CreatedEventsResult =
+export type EventPageResult =
   | { status: "found"; events: DashboardEventDTO[]; nextCursor: string }
   | { status: "unauthenticated" }
   | { status: "unavailable" };
 
-const createdCursorSchema = z.string().trim().min(1).max(512);
+const eventPageCursorSchema = z.string().trim().min(1).max(512);
 
 export function validateYourEventsSearch(search: Record<string, unknown>): {
   created?: string;
+  past?: string;
 } {
-  const created = createdCursorSchema.safeParse(search.created);
-  return created.success ? { created: created.data } : {};
+  const created = eventPageCursorSchema.safeParse(search.created);
+  const past = eventPageCursorSchema.safeParse(search.past);
+  return {
+    ...(created.success ? { created: created.data } : {}),
+    ...(past.success ? { past: past.data } : {}),
+  };
 }
 
 export const followedSchoolsDtoSchema = z.object({

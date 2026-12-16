@@ -13,7 +13,7 @@ import {
   changeEmailOperation,
   changePasswordOperation,
   confirmEmailChangeOperation,
-  createdEventsOperation,
+  eventPageOperation,
   deleteAccountOperation,
   directorySidebarOperation,
   homeActivityOperation,
@@ -52,15 +52,18 @@ export const getAccountDashboard = createServerFn({ method: "GET" }).handler(
   },
 );
 
-export const getCreatedEvents = createServerFn({ method: "GET" })
-  .validator((input: { created?: string }) => validateYourEventsSearch(input))
+export const getEventPage = createServerFn({ method: "GET" })
+  .validator((input: { list: "created" | "past"; after?: string }) => ({
+    list: input.list === "past" ? ("past" as const) : ("created" as const),
+    after: validateYourEventsSearch({ created: input.after }).created,
+  }))
   .handler(async ({ data }) => {
     const request = currentSessionRequest();
     setPrivateNoStoreResponse();
     if (!request.sessionCookieValue) {
       return { status: "unauthenticated" as const };
     }
-    return createdEventsOperation({ after: data.created }, request);
+    return eventPageOperation(data, request);
   });
 
 // A visitor's request makes no upstream call and leaves the page's caching

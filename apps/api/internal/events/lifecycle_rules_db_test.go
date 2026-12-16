@@ -154,7 +154,7 @@ func TestPostgresRepositoryListsEveryEventACreatorMade(t *testing.T) {
 	// The first event has ended by now and still lists.
 	repository.now = func() time.Time { return first.Add(2 * time.Hour) }
 
-	titles := func(page CreatedPage) []string {
+	titles := func(page EventPage) []string {
 		names := make([]string, 0, len(page.Events))
 		for _, event := range page.Events {
 			names = append(names, event.Title)

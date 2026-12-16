@@ -344,8 +344,51 @@ func (r *PostgresRepository) GetPageBySlug(ctx context.Context, slug string) (Ev
 }
 
 // ListCreated returns the live events userID created, past and upcoming,
-// latest start first, starting after the cursor when one is given.
-func (r *PostgresRepository) ListCreated(ctx context.Context, userID string, after *pagecursor.Cursor, limit int) (CreatedPage, error) {
+// latest start first, limit to a page.
+func (r *PostgresRepository) ListCreated(ctx context.Context, userID string, after *pagecursor.Cursor, limit int) (EventPage, error) {
+	return r.listUserEventPage(ctx, userID, after, limit, nil, "created events", `e.creator_user_id = $1::uuid`)
+}
+
+// ListAttended returns the live events that have ended which userID answered
+// Going to or entered as a tournament entrant, alone or on a team roster,
+// latest start first. Maybe, Interested, and entries that were withdrawn,
+// declined, removed, or never approved do not count.
+func (r *PostgresRepository) ListAttended(ctx context.Context, userID string, after *pagecursor.Cursor, limit int) (EventPage, error) {
+	now := r.now()
+	return r.listUserEventPage(ctx, userID, after, limit, &now, "attended events", `
+		(
+			EXISTS (
+				SELECT 1
+				FROM event_rsvps rsvp
+				WHERE rsvp.event_id = e.id
+				  AND rsvp.user_id = $1::uuid
+				  AND rsvp.response = 'yes'
+				  AND rsvp.deleted_at IS NULL
+			)
+			OR EXISTS (
+				SELECT 1
+				FROM tournaments t
+				JOIN tournament_entries entry ON entry.tournament_id = t.id
+				WHERE t.event_id = e.id
+				  AND entry.status = 'registered'
+				  AND (
+					entry.user_id = $1::uuid
+					OR EXISTS (
+						SELECT 1
+						FROM tournament_entry_players player
+						WHERE player.entry_id = entry.id
+						  AND player.user_id = $1::uuid
+					)
+				  )
+			)
+		)
+	`)
+}
+
+// listUserEventPage pages through live events matching condition, which may
+// use $1 (user ID), latest start first. A non-nil endedBy keeps only the
+// events that ended by then.
+func (r *PostgresRepository) listUserEventPage(ctx context.Context, userID string, after *pagecursor.Cursor, limit int, endedBy *time.Time, label string, condition string) (EventPage, error) {
 	if limit < 1 || limit > MaximumCreatedLimit {
 		limit = DefaultCreatedLimit
 	}
@@ -355,14 +398,15 @@ func (r *PostgresRepository) ListCreated(ctx context.Context, userID string, aft
 	}
 	rows, err := r.pool.Query(ctx, eventSelectSQL(`
 		e.deleted_at IS NULL
-		AND e.creator_user_id = $1::uuid
+		AND `+condition+`
 		AND ($2::timestamptz IS NULL OR (e.starts_at, e.id) < ($2::timestamptz, $3::uuid))
+		AND ($5::timestamptz IS NULL OR e.ends_at <= $5::timestamptz)
 	`, `
 		ORDER BY e.starts_at DESC, e.id DESC
 		LIMIT $4
-	`), strings.TrimSpace(userID), cursorTime, cursorID, limit+1)
+	`), strings.TrimSpace(userID), cursorTime, cursorID, limit+1, endedBy)
 	if err != nil {
-		return CreatedPage{}, fmt.Errorf("list created events: %w", err)
+		return EventPage{}, fmt.Errorf("list %s: %w", label, err)
 	}
 	defer rows.Close()
 
@@ -370,14 +414,14 @@ func (r *PostgresRepository) ListCreated(ctx context.Context, userID string, aft
 	for rows.Next() {
 		event, err := scanEvent(rows, r.now())
 		if err != nil {
-			return CreatedPage{}, err
+			return EventPage{}, err
 		}
 		events = append(events, event)
 	}
 	if err := rows.Err(); err != nil {
-		return CreatedPage{}, fmt.Errorf("iterate created events: %w", err)
+		return EventPage{}, fmt.Errorf("iterate %s: %w", label, err)
 	}
-	page := CreatedPage{Events: events}
+	page := EventPage{Events: events}
 	if len(events) > limit {
 		page.Events = events[:limit]
 		last := page.Events[limit-1]

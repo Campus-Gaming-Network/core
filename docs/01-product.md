@@ -282,8 +282,11 @@ club on CGN, which lists them as members here.
   event page shows the latest three entries the viewer may see under
   **Updates** and links to the full log at `/events/:slug/activity`. What is
   recorded: [02 — Domain model](./02-domain-model.md#event-activity-log)
-- **Your events** (`/account/events`) lists every event the viewer created,
-  past and upcoming, latest first, a page at a time
+- **Your events** (`/account/events`) lists the upcoming events the viewer
+  answered Going or Maybe to or marked interested; then **Past events**, the
+  ended events they answered Going to or entered as a tournament entrant (a
+  tournament row opens its bracket); then every event they created, past and
+  upcoming. Past and created events are latest first, a page at a time
 - Recurring events support weekly, biweekly, and monthly schedules for up to
   one year; each occurrence is independent and can be RSVP'd to or cancelled
   separately

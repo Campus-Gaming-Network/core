@@ -3,7 +3,7 @@ import { test } from "vite-plus/test";
 import { ApiError, type ApiClient } from "../src/server/api.server.js";
 import {
   accountDashboardOperation,
-  createdEventsOperation,
+  eventPageOperation,
   deleteAccountOperation,
   directorySidebarOperation,
   homeActivityOperation,
@@ -451,9 +451,18 @@ test("created events read a page by cursor and degrade to unavailable", async ()
 
   assert.deepEqual(
     [
-      await createdEventsOperation({ after: "a b" }, { ...dependencies, api }),
-      await createdEventsOperation({}, { ...dependencies, api: signedOut }),
-      await createdEventsOperation({}, { ...dependencies, api: failing }),
+      await eventPageOperation(
+        { list: "created", after: "a b" },
+        { ...dependencies, api },
+      ),
+      await eventPageOperation(
+        { list: "past" },
+        { ...dependencies, api: signedOut },
+      ),
+      await eventPageOperation(
+        { list: "past" },
+        { ...dependencies, api: failing },
+      ),
     ],
     [
       {
@@ -469,11 +478,11 @@ test("created events read a page by cursor and degrade to unavailable", async ()
   assert.equal(reported.length, 1);
   assert.deepEqual(
     [
-      validateYourEventsSearch({ created: " cursor " }),
-      validateYourEventsSearch({ created: "" }),
+      validateYourEventsSearch({ created: " cursor ", past: "older" }),
+      validateYourEventsSearch({ created: "", past: "" }),
       validateYourEventsSearch({}),
     ],
-    [{ created: "cursor" }, {}, {}],
+    [{ created: "cursor", past: "older" }, {}, {}],
   );
 });
 

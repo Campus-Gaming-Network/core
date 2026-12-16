@@ -21,7 +21,12 @@ import { teamRoleLabel } from "../team-slice/presentation";
 import type { AccountTeamDTO, DashboardEventDTO } from "./contracts";
 import { Surface } from "../../components/surface";
 
-type AccountEventVariant = "created" | "followed" | "interested" | "rsvp";
+type AccountEventVariant =
+  | "created"
+  | "followed"
+  | "interested"
+  | "past"
+  | "rsvp";
 
 export function AccountEventSection({
   heading,
@@ -70,7 +75,11 @@ export function AccountEventList({
         <Link
           className={directoryRowClassName}
           key={event.id}
-          to="/events/$slug"
+          to={
+            variant === "past" && event.event_type === "tournament"
+              ? "/events/$slug/bracket"
+              : "/events/$slug"
+          }
           params={{ slug: event.slug }}
         >
           <DirectoryRow

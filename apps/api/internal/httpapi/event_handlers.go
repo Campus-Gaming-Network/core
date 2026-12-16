@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -133,9 +134,21 @@ func (r *Router) handleMyEvents(w http.ResponseWriter, req *http.Request) {
 }
 
 // handleCreatedEvents answers GET /me/created-events: a page of the events
-// the caller created, past and upcoming, latest start first. `limit` is 1–50
-// (default 20) and `after` is the previous page's next_cursor.
+// the caller created, past and upcoming, latest start first.
 func (r *Router) handleCreatedEvents(w http.ResponseWriter, req *http.Request) {
+	r.writeUserEventPage(w, req, eventstore.Repository.ListCreated)
+}
+
+// handlePastEvents answers GET /me/past-events: a page of the ended events
+// the caller went to, latest start first.
+func (r *Router) handlePastEvents(w http.ResponseWriter, req *http.Request) {
+	r.writeUserEventPage(w, req, eventstore.Repository.ListAttended)
+}
+
+// writeUserEventPage serves one page of the caller's events from list.
+// `limit` is 1–50 (default 20) and `after` is the previous page's
+// next_cursor.
+func (r *Router) writeUserEventPage(w http.ResponseWriter, req *http.Request, list func(eventstore.Repository, context.Context, string, *pagecursor.Cursor, int) (eventstore.EventPage, error)) {
 	if r.events == nil {
 		writeError(w, http.StatusServiceUnavailable, "database_unavailable")
 		return
@@ -164,7 +177,7 @@ func (r *Router) handleCreatedEvents(w http.ResponseWriter, req *http.Request) {
 		}
 		after = &cursor
 	}
-	page, err := r.events.ListCreated(req.Context(), userID, after, limit)
+	page, err := list(r.events, req.Context(), userID, after, limit)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "events_unavailable")
 		return
