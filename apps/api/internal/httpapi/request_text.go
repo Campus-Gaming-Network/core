@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -55,4 +56,47 @@ func hasEscapedNUL(document []byte) bool {
 		index++
 	}
 	return false
+}
+
+// stripBidiControls removes the Unicode embedding, override, and isolate
+// controls (U+202A to U+202E, U+2066 to U+2069) from a JSON document, raw or
+// escaped. One of them in a stored name reverses the text displayed after it,
+// even outside that field, so a user can spoof filenames, flip the site's own
+// sentences, or show profanity that a filter of the stored text misses.
+func stripBidiControls(document []byte) []byte {
+	cleaned := make([]byte, 0, len(document))
+	for index := 0; index < len(document); {
+		if document[index] == '\\' {
+			if escape, ok := unicodeEscape(document[index:]); ok && isBidiControl(escape) {
+				index += len(`\u202e`)
+				continue
+			}
+			// Copy the escaped character whole: in "\\u202e" the second
+			// backslash is text, not the start of an escape.
+			end := min(index+2, len(document))
+			cleaned = append(cleaned, document[index:end]...)
+			index = end
+			continue
+		}
+		character, size := utf8.DecodeRune(document[index:])
+		if !isBidiControl(character) {
+			cleaned = append(cleaned, document[index:index+size]...)
+		}
+		index += size
+	}
+	return cleaned
+}
+
+// unicodeEscape reads the character a JSON \uXXXX escape at the start of
+// document names.
+func unicodeEscape(document []byte) (rune, bool) {
+	if len(document) < len(`\u202e`) || document[1] != 'u' {
+		return 0, false
+	}
+	code, err := strconv.ParseUint(string(document[2:6]), 16, 16)
+	return rune(code), err == nil
+}
+
+func isBidiControl(character rune) bool {
+	return (character >= '\u202a' && character <= '\u202e') || (character >= '\u2066' && character <= '\u2069')
 }

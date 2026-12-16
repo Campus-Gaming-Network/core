@@ -619,7 +619,7 @@ func decodeJSON(w http.ResponseWriter, req *http.Request, destination any) bool 
 		writeError(w, http.StatusBadRequest, "invalid_json")
 		return false
 	}
-	decoder := json.NewDecoder(bytes.NewReader(body))
+	decoder := json.NewDecoder(bytes.NewReader(stripBidiControls(body)))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(destination); err != nil {
 		writeDecodeError(w, err)
