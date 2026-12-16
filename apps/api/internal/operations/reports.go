@@ -19,10 +19,14 @@ const reportColumns = `
 	CASE target_type
 		WHEN 'event' THEN (SELECT title FROM events WHERE events.id = reports.target_id)
 		WHEN 'user' THEN (SELECT name FROM users WHERE users.id = reports.target_id)
+		WHEN 'team' THEN (SELECT name FROM teams WHERE teams.id = reports.target_id)
+		WHEN 'club' THEN (SELECT name FROM clubs WHERE clubs.id = reports.target_id)
 	END,
 	(SELECT name FROM users WHERE users.id = reports.assigned_to_user_id),
 	CASE target_type
 		WHEN 'event' THEN (SELECT slug FROM events WHERE events.id = reports.target_id)
+		WHEN 'team' THEN (SELECT slug FROM teams WHERE teams.id = reports.target_id)
+		WHEN 'club' THEN (SELECT slug FROM clubs WHERE clubs.id = reports.target_id)
 	END
 `
 
@@ -33,6 +37,8 @@ const reportSummaryColumns = `
 	CASE target_type
 		WHEN 'event' THEN (SELECT title FROM events WHERE events.id = reports.target_id)
 		WHEN 'user' THEN (SELECT name FROM users WHERE users.id = reports.target_id)
+		WHEN 'team' THEN (SELECT name FROM teams WHERE teams.id = reports.target_id)
+		WHEN 'club' THEN (SELECT name FROM clubs WHERE clubs.id = reports.target_id)
 	END,
 	(SELECT name FROM users WHERE users.id = reports.assigned_to_user_id)
 `

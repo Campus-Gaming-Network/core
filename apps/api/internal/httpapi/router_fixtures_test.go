@@ -133,6 +133,8 @@ type fakeSafetyRepository struct {
 	reportUserTarget   string
 	reportUserReason   string
 	reportUserKey      string
+	reportTeamSlug     string
+	reportClubSlug     string
 	report             safety.Report
 	err                error
 }
@@ -163,6 +165,22 @@ func (r *fakeSafetyRepository) ReportEvent(_ context.Context, reporterUserID str
 		return safety.Report{}, r.err
 	}
 	return r.reportOrDefault(safety.ReportTargetEvent)
+}
+
+func (r *fakeSafetyRepository) ReportTeam(_ context.Context, _ string, teamSlug string, _ string, _ string) (safety.Report, error) {
+	r.reportTeamSlug = teamSlug
+	if r.err != nil {
+		return safety.Report{}, r.err
+	}
+	return r.reportOrDefault(safety.ReportTargetTeam)
+}
+
+func (r *fakeSafetyRepository) ReportClub(_ context.Context, _ string, clubSlug string, _ string, _ string) (safety.Report, error) {
+	r.reportClubSlug = clubSlug
+	if r.err != nil {
+		return safety.Report{}, r.err
+	}
+	return r.reportOrDefault(safety.ReportTargetClub)
 }
 
 func (r *fakeSafetyRepository) ReportUser(_ context.Context, reporterUserID string, targetPublicID string, reason string, idempotencyKey string) (safety.Report, error) {

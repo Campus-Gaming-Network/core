@@ -518,7 +518,7 @@ events they reference. The console shows those names and offers a copy button
 for a record's own ID; it never displays an ID.
 
 List filters beyond search, state, and cursor are per list: reports accept
-`target_type` (`event` or `user`) and `target_user` (a user ID, which returns
+`target_type` (`event`, `user`, `team`, or `club`) and `target_user` (a user ID, which returns
 only the reports filed against that user); schools accept `region` (a state or
 territory code); users accept `role` (`site_admin` or `school_admin`) and
 `verification`. The console picks an assignee from the active site admins and
