@@ -98,6 +98,10 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
   first (the default) or most recently added, and teams newest first (the
   default) or by name. The order stays in the URL and works without
   JavaScript. With no results the page shows its empty state, not a count
+- A school with no activity, and an empty My school tab, lead with joining:
+  online events open to everyone, then events at schools in the same state
+  (`/events?state=`, shown as a removable State filter), then creating an
+  event. The State filter has no control of its own; a link sets it
 - Select a home school during signup; follow additional schools afterward (logged in)
 - See popular games by school
 - **Home**, when signed in, opens its event lists with the viewer's next three

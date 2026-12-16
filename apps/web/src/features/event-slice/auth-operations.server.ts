@@ -122,6 +122,9 @@ export async function getEventsViewerOperation({
             homeSchool: {
               name: profile.home_school.name,
               slug: profile.home_school.slug,
+              ...(profile.home_school.state
+                ? { state: profile.home_school.state }
+                : {}),
             },
           }
         : {}),

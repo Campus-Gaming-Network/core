@@ -1,4 +1,5 @@
 import { type AppliedFilter } from "../../components/directory-filters";
+import { usStateName } from "../school-slice/us-states";
 import { type EventScope } from "./event-scope";
 import { type EventsSearch } from "./event-search";
 import {
@@ -15,6 +16,7 @@ export function paginationSearch(
     ...(search.sort ? { sort: search.sort } : {}),
     ...(search.game ? { game: search.game } : {}),
     ...(search.school ? { school: search.school } : {}),
+    ...(search.state ? { state: search.state } : {}),
     ...(search.format ? { format: search.format } : {}),
     ...(search.audience ? { audience: search.audience } : {}),
     ...(search.type ? { type: search.type } : {}),
@@ -34,6 +36,7 @@ export function paginationSearch(
 export const restrictiveOrder = [
   "q",
   "school",
+  "state",
   "type",
   "game",
   "from",
@@ -82,6 +85,13 @@ export function appliedEventFilters(
         browse.events.find((event) => event.host_school.slug === search.school)
           ?.host_school.name ??
         "Selected school",
+    });
+  if (search.state)
+    filters.push({
+      key: "state",
+      name: "State",
+      value: search.state,
+      label: usStateName(search.state),
     });
   if (search.format)
     filters.push({

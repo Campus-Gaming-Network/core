@@ -65,6 +65,7 @@ test("event search accepts bounded filters, a school search, and opaque cursors 
     sort: "recent",
     game: [" example-game ", "ignored"],
     school: " example-school ",
+    state: "OH",
     school_q: " ohio state ",
     game_q: " rocket ",
     format: "hybrid",
@@ -81,6 +82,7 @@ test("event search accepts bounded filters, a school search, and opaque cursors 
     sort: "recent",
     game: "example-game",
     school: "example-school",
+    state: "OH",
     school_q: "ohio state",
     game_q: "rocket",
     format: "hybrid",
@@ -96,6 +98,7 @@ test("event search accepts bounded filters, a school search, and opaque cursors 
     sort: "recent",
     game: "example-game",
     school: "example-school",
+    state: "OH",
     format: "hybrid",
     audience: "open",
     type: "lan",
@@ -108,6 +111,7 @@ test("event search accepts bounded filters, a school search, and opaque cursors 
   assert.deepEqual(
     validateEventsSearch({
       sort: "soonest",
+      state: "Ohio",
       format: "teleport",
       audience: "everyone",
       type: "bracket",
@@ -144,6 +148,7 @@ test("event browse reads public no-store DTOs and strips viewer/private fields",
       sort: "recent",
       game: "example-game",
       school: "example-school",
+      state: "OH",
       format: "hybrid",
       audience: "open",
       type: "lan",
@@ -173,7 +178,7 @@ test("event browse reads public no-store DTOs and strips viewer/private fields",
   assert.deepEqual(
     requests.map(({ url }) => url),
     [
-      "http://api:8080/events?sort=recent&game=example-game&school=example-school&format=hybrid&audience=open&type=lan&cost=free&repeats=hide&q=smash+night&from=2031-05-01&to=2031-05-31&limit=25&after=opaque%2Bcursor%3D%3D",
+      "http://api:8080/events?sort=recent&game=example-game&school=example-school&state=OH&format=hybrid&audience=open&type=lan&cost=free&repeats=hide&q=smash+night&from=2031-05-01&to=2031-05-31&limit=25&after=opaque%2Bcursor%3D%3D",
     ],
   );
   for (const request of requests) {

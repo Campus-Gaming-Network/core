@@ -69,3 +69,40 @@ test("the school's own website opens in a new tab", async () => {
     /<a class="with-arrow" href="https:\/\/www\.state\.example\/" rel="noopener noreferrer" target="_blank">www\.state\.example<svg[^]*?\(opens in a new tab\)<\/span><\/a>/,
   );
 });
+
+test("a school with no activity offers events to join before hosting", async () => {
+  vi.mocked(getSchoolCatalog).mockResolvedValue({
+    status: "found",
+    school: {
+      id: "school-1",
+      name: "State University",
+      slug: "state-university",
+      city: "Columbus",
+      state: "OH",
+      is_main_campus: true,
+      num_branches: 0,
+    },
+  });
+  const { render } = await loadRoute(
+    Route,
+    "/schools/$slug",
+    "/schools/state-university",
+  );
+  const empty = render()
+    .replaceAll("<!-- -->", "")
+    .split('id="school-empty-heading"')[1]
+    ?.split("</section>")[0];
+  assert.deepEqual(
+    [...(empty ?? "").matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g)].map(
+      ([, href, text]) => [href?.replaceAll("&amp;", "&"), text],
+    ),
+    [
+      [
+        "/events?scope=online&format=online&audience=open",
+        "Online events open to everyone",
+      ],
+      ["/events?state=OH", "Events in Ohio"],
+      ["/events/new", "Create an event"],
+    ],
+  );
+});
