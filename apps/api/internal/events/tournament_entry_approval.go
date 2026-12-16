@@ -55,6 +55,9 @@ func (r *PostgresRepository) DecideEntry(ctx context.Context, slug string, userI
 		if err := declineEntries(ctx, tx, tournament.ID, entryID); err != nil {
 			return TournamentEntry{}, err
 		}
+		if err := writeEntryActivity(ctx, tx, tournament.EventID, userID, ActionEntryDeclined, entryID); err != nil {
+			return TournamentEntry{}, err
+		}
 		if err := notifyEntrants(ctx, tx, tournament.EventID, recipients, notifications.TypeTournamentEntryDeclined,
 			"Tournament request declined", "An organizer declined your request to join %s."); err != nil {
 			return TournamentEntry{}, err
@@ -72,6 +75,9 @@ func (r *PostgresRepository) DecideEntry(ctx context.Context, slug string, userI
 		WHERE id = $1::uuid
 	`, entryID); err != nil {
 		return TournamentEntry{}, fmt.Errorf("approve tournament entry: %w", err)
+	}
+	if err := writeEntryActivity(ctx, tx, tournament.EventID, userID, ActionEntryApproved, entryID); err != nil {
+		return TournamentEntry{}, err
 	}
 	if err := notifyEntrants(ctx, tx, tournament.EventID, recipients, notifications.TypeTournamentEntryApproved,
 		"Tournament request approved", "You're in %s. An organizer approved your request."); err != nil {
