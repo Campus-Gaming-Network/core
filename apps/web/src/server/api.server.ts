@@ -183,6 +183,8 @@ export function safeApiErrorMessage(error: unknown): string {
       "The tournament's game must stay on the event while it has settings.",
     private_event_locked: "Unlock that private event before RSVPing.",
     rate_limited: "Too many attempts. Please try again later.",
+    report_already_open:
+      "You already reported this, and moderators have not finished reviewing it.",
   };
 
   return messages[error.code] ?? "Something went wrong. Please try again.";

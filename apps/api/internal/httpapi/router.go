@@ -285,6 +285,7 @@ func (r *Router) registerPublicRoutes() {
 	r.mux.HandleFunc("/clubs", requireMethod(http.MethodGet, r.handleClubs))
 	r.mux.HandleFunc("/clubs/{slug}", requireMethod(http.MethodGet, r.handleClub))
 	r.mux.HandleFunc("/clubs/{slug}/claims", requireMethod(http.MethodPost, r.handleClubClaim))
+	r.mux.HandleFunc("/clubs/{slug}/report", requireMethod(http.MethodPost, r.handleReportClub))
 	r.registerClubOfficerRoutes()
 	r.mux.HandleFunc("/teams", r.handleTeams)
 	r.mux.HandleFunc("/teams/", r.handleTeamPath)

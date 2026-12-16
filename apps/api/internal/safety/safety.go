@@ -20,11 +20,16 @@ var (
 	// ErrIdempotencyKeyReused reports a key whose original record belongs to a
 	// different submitter or target, or has since been deleted.
 	ErrIdempotencyKeyReused = apperror.New(apperror.KindConflict, "idempotency_key_reused", "idempotency key was used by another request")
+	// ErrReportAlreadyOpen reports that the reporter already has a report on
+	// the same target that moderators have not finished.
+	ErrReportAlreadyOpen = apperror.New(apperror.KindConflict, "report_already_open", "an earlier report on this target is still open")
 )
 
 const (
 	ReportTargetEvent = "event"
 	ReportTargetUser  = "user"
+	ReportTargetTeam  = "team"
+	ReportTargetClub  = "club"
 )
 
 var blockedTerms = map[string]struct{}{
@@ -72,6 +77,9 @@ type Repository interface {
 	ReportEvent(ctx context.Context, reporterUserID string, eventSlug string, reason string, idempotencyKey string) (Report, error)
 	// ReportUser reports the active user whose public ID is targetPublicID.
 	ReportUser(ctx context.Context, reporterUserID string, targetPublicID string, reason string, idempotencyKey string) (Report, error)
+	ReportTeam(ctx context.Context, reporterUserID string, teamSlug string, reason string, idempotencyKey string) (Report, error)
+	// ReportClub reports a published club.
+	ReportClub(ctx context.Context, reporterUserID string, clubSlug string, reason string, idempotencyKey string) (Report, error)
 }
 
 type PostgresRepository struct {
@@ -114,8 +122,10 @@ func ValidateReport(input ReportInput) error {
 	if strings.TrimSpace(input.ReporterUserID) == "" {
 		return apperror.Validation("reporter is required")
 	}
-	if input.TargetType != ReportTargetEvent && input.TargetType != ReportTargetUser {
-		return apperror.Validation("report target type must be event or user")
+	switch input.TargetType {
+	case ReportTargetEvent, ReportTargetUser, ReportTargetTeam, ReportTargetClub:
+	default:
+		return apperror.Validation("report target type must be event, user, team, or club")
 	}
 	if strings.TrimSpace(input.TargetID) == "" {
 		return apperror.Validation("report target is required")
@@ -242,14 +252,101 @@ func (r *PostgresRepository) ReportUser(ctx context.Context, reporterUserID stri
 	})
 }
 
+// ReportTeam reports the team whose slug is teamSlug.
+func (r *PostgresRepository) ReportTeam(ctx context.Context, reporterUserID string, teamSlug string, reason string, idempotencyKey string) (Report, error) {
+	teamID, err := r.targetIDBySlug(ctx, `
+		SELECT id::text FROM teams WHERE slug = $1 AND deleted_at IS NULL
+	`, teamSlug)
+	if err != nil {
+		return Report{}, err
+	}
+	return r.createReport(ctx, ReportInput{
+		ReporterUserID: reporterUserID,
+		TargetType:     ReportTargetTeam,
+		TargetID:       teamID,
+		Reason:         reason,
+		IdempotencyKey: idempotencyKey,
+	})
+}
+
+// ReportClub reports the published club whose slug is clubSlug.
+func (r *PostgresRepository) ReportClub(ctx context.Context, reporterUserID string, clubSlug string, reason string, idempotencyKey string) (Report, error) {
+	clubID, err := r.targetIDBySlug(ctx, `
+		SELECT id::text FROM clubs WHERE slug = $1 AND status = 'published' AND deleted_at IS NULL
+	`, clubSlug)
+	if err != nil {
+		return Report{}, err
+	}
+	return r.createReport(ctx, ReportInput{
+		ReporterUserID: reporterUserID,
+		TargetType:     ReportTargetClub,
+		TargetID:       clubID,
+		Reason:         reason,
+		IdempotencyKey: idempotencyKey,
+	})
+}
+
+func (r *PostgresRepository) targetIDBySlug(ctx context.Context, query string, slug string) (string, error) {
+	var id string
+	err := r.pool.QueryRow(ctx, query, strings.TrimSpace(slug)).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", ErrReportTargetNotFound
+	}
+	if err != nil {
+		return "", fmt.Errorf("get report target: %w", err)
+	}
+	return id, nil
+}
+
 func (r *PostgresRepository) createReport(ctx context.Context, input ReportInput) (Report, error) {
 	input = normalizeReport(input)
 	if err := ValidateReport(input); err != nil {
 		return Report{}, err
 	}
 
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return Report{}, fmt.Errorf("begin report: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
+	// Serializes reports from one reporter on one target, so two submissions
+	// at once cannot both find no open report and both insert.
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`,
+		"report:"+input.ReporterUserID+":"+input.TargetType+":"+input.TargetID); err != nil {
+		return Report{}, fmt.Errorf("lock report target: %w", err)
+	}
+
 	var report Report
-	err := r.pool.QueryRow(ctx, `
+	var sameRequest bool
+	err = tx.QueryRow(ctx, `
+		SELECT id::text, target_type, target_id::text, status,
+		       idempotency_key IS NOT DISTINCT FROM NULLIF($4, '')::uuid
+		FROM reports
+		WHERE reporter_user_id = $1::uuid
+		  AND target_type = $2
+		  AND target_id = $3::uuid
+		  AND status IN ('open', 'in_review')
+		  AND deleted_at IS NULL
+		ORDER BY created_at
+		LIMIT 1
+	`, input.ReporterUserID, input.TargetType, input.TargetID, input.IdempotencyKey).Scan(
+		&report.ID,
+		&report.TargetType,
+		&report.TargetID,
+		&report.Status,
+		&sameRequest,
+	)
+	switch {
+	case err == nil && sameRequest:
+		return report, nil
+	case err == nil:
+		return Report{}, ErrReportAlreadyOpen
+	case !errors.Is(err, pgx.ErrNoRows):
+		return Report{}, fmt.Errorf("find open report: %w", err)
+	}
+
+	err = tx.QueryRow(ctx, `
 		INSERT INTO reports (reporter_user_id, target_type, target_id, reason, idempotency_key)
 		VALUES ($1::uuid, $2, $3::uuid, $4, NULLIF($5, '')::uuid)
 		ON CONFLICT (idempotency_key) DO NOTHING
@@ -261,20 +358,23 @@ func (r *PostgresRepository) createReport(ctx context.Context, input ReportInput
 		&report.Status,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return r.reportForIdempotencyKey(ctx, input)
+		return reportForIdempotencyKey(ctx, tx, input)
 	}
 	if err != nil {
 		return Report{}, fmt.Errorf("create report: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return Report{}, fmt.Errorf("commit report: %w", err)
 	}
 	return report, nil
 }
 
 // reportForIdempotencyKey returns the report an earlier request created with
 // the input's key. The reporter and target must match.
-func (r *PostgresRepository) reportForIdempotencyKey(ctx context.Context, input ReportInput) (Report, error) {
+func reportForIdempotencyKey(ctx context.Context, tx pgx.Tx, input ReportInput) (Report, error) {
 	var report Report
 	var replayable bool
-	err := r.pool.QueryRow(ctx, `
+	err := tx.QueryRow(ctx, `
 		SELECT id::text, target_type, target_id::text, status,
 		       reporter_user_id = $2::uuid
 		       AND target_type = $3

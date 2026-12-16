@@ -305,10 +305,17 @@ function ReportUserForm({ userID }: { userID: string }) {
   const reasonErrors =
     result?.status === "error" ? result.fieldErrors?.reason : undefined;
 
+  if (result?.status === "success") {
+    return (
+      <p aria-live="polite" role="status">
+        {result.message}
+      </p>
+    );
+  }
+
   async function submit(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault();
-    const formElement = formEvent.currentTarget;
-    const formData = new FormData(formElement);
+    const formData = new FormData(formEvent.currentTarget);
     setPending(true);
     setResult(undefined);
     try {
@@ -320,10 +327,6 @@ function ReportUserForm({ userID }: { userID: string }) {
         },
       });
       setResult(next);
-      if (next.status === "success") {
-        formElement.reset();
-        idempotency.rotate();
-      }
     } catch {
       setResult({
         status: "error",
@@ -344,10 +347,7 @@ function ReportUserForm({ userID }: { userID: string }) {
       <input name="user_id" type="hidden" value={userID} />
       <input name="idempotency_key" type="hidden" value={idempotency.key} />
       {result ? (
-        <p
-          aria-live="polite"
-          role={result.status === "error" ? "alert" : "status"}
-        >
+        <p aria-live="polite" role="alert">
           {result.message}
         </p>
       ) : null}

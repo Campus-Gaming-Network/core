@@ -74,6 +74,8 @@ export function QueueFilters({
             <option value="">All types</option>
             <option value="event">Event</option>
             <option value="user">User</option>
+            <option value="team">Team</option>
+            <option value="club">Club</option>
           </select>
         </label>
       ) : null}

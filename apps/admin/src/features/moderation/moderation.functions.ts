@@ -9,6 +9,7 @@ import {
   queueBrowseInputSchema,
   validateQueueMutationServerInput,
   type QueueMutationInput,
+  reportTargetURL,
 } from "./contracts.js";
 import { orNotFound } from "../../server/api.server.js";
 import { adminEnvironment } from "../../server/environment.server.js";
@@ -68,15 +69,10 @@ export const getReportDetail = createServerFn({ method: "GET" })
       getOperatorsOperation(request),
     ]);
     const { publicSiteOrigin } = adminEnvironment();
-    const slug = detail.report.target_slug;
     return {
       ...detail,
       operators,
-      // Only events have a public page the console can point at.
-      targetURL:
-        publicSiteOrigin && slug
-          ? `${publicSiteOrigin}/events/${encodeURIComponent(slug)}`
-          : undefined,
+      targetURL: reportTargetURL(publicSiteOrigin, detail.report),
     };
   });
 

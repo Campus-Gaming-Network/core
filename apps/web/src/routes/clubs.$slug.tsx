@@ -24,6 +24,9 @@ import {
 } from "../components/route-boundaries";
 import { ButtonLink } from "../components/button-link";
 import { PageNoticeView } from "../components/page-notice-view";
+import { newIdempotencyKey } from "../components/idempotency-key";
+import { reportContentNotices } from "../features/content-report/contracts";
+import { ReportSection } from "../features/content-report/report-section";
 import { StatusLabel } from "../components/status-label";
 import { ClubCommandForm } from "../features/club-slice/club-command-form";
 import { EventCard } from "../features/event-slice/event-card";
@@ -72,6 +75,7 @@ export const Route = createFileRoute("/clubs/$slug")({
       members,
       events,
       publicOrigin: context.publicOrigin,
+      idempotencyKey: newIdempotencyKey(),
     };
   },
   staleTime: 0,
@@ -89,7 +93,7 @@ export const Route = createFileRoute("/clubs/$slug")({
 });
 
 function ClubPage() {
-  const { club, members, events } = Route.useLoaderData();
+  const { club, members, events, idempotencyKey } = Route.useLoaderData();
   const search = Route.useSearch();
   const location = schoolLocation(club.school, "");
   const confirmed = clubConfirmedLine(club);
@@ -127,7 +131,13 @@ function ClubPage() {
         ) : null}
       </DetailHero>
       <PageNoticeView
-        notice={search.club ? clubNotices[search.club] : undefined}
+        notice={
+          search.report
+            ? reportContentNotices[search.report]
+            : search.club
+              ? clubNotices[search.club]
+              : undefined
+        }
       />
 
       <div className="layout-detail">
@@ -231,6 +241,14 @@ function ClubPage() {
           )}
         </aside>
       </div>
+      {club.viewer?.role === "owner" ? null : (
+        <ReportSection
+          idempotencyKey={idempotencyKey}
+          signedIn={members.status !== "signed_out"}
+          slug={club.slug}
+          target="club"
+        />
+      )}
     </main>
   );
 }
