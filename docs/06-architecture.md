@@ -104,7 +104,8 @@ See [14 — Architecture diagrams](./14-architecture-diagrams.md) for Mermaid vi
   is in the first HTML and never appears late. It carries only the viewer's own
   id and name, nothing else from the profile. The menu links to View profile,
   Your events (`/account/events`), Your schools (`/account/schools`), Your
-  teams (`/account/teams`), Settings, and Log out. `/account` redirects to Your
+  teams (`/account/teams`), Your clubs (`/account/clubs`), Settings, and Log
+  out. `/account` redirects to Your
   events. A request with a session cookie
   makes one upstream `/me` call and its document is `private, no-store`; a
   request without one makes no upstream call and gets the same public document

@@ -19,6 +19,7 @@ import {
   schoolClubsOperation,
   submitClubClaimOperation,
   submitClubRequestOperation,
+  yourClubsOperation,
 } from "./club-operations.server.js";
 import {
   clubClaimPage,
@@ -60,6 +61,13 @@ export const getClubManagement = createServerFn({ method: "GET" })
     setPrivateNoStoreResponse();
     return clubManagementOperation(data, currentSessionRequest());
   });
+
+export const getYourClubs = createServerFn({ method: "GET" }).handler(
+  async () => {
+    setPrivateNoStoreResponse();
+    return yourClubsOperation(currentSessionRequest());
+  },
+);
 
 export const runClubCommand = createServerFn({
   method: "POST",

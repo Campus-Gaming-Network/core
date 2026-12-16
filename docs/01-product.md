@@ -107,6 +107,11 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
 - **Your schools** (`/account/schools`) lists the viewer's home school, every
   school they follow, and upcoming public events at the followed schools
 - **Your teams** (`/account/teams`) lists the teams the viewer belongs to
+- **Your clubs** (`/account/clubs`) lists the clubs the viewer is in with
+  their role, then each club request and claim they sent, newest first, with
+  its status (In review, Approved, or Not approved, with the site admin's
+  reason) and a link to the club once it is listed. The "Sent for review"
+  message after a request or claim links here
 - School admin and staff/faculty roles show visible indicators on profiles and
   relevant event UI
 

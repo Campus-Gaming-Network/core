@@ -31,6 +31,7 @@ import { Route as StyleguideRouteImport } from './routes/styleguide'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TeamsRouteImport } from './routes/teams'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AccountClubsRouteImport } from './routes/account_.clubs'
 import { Route as AccountEventsRouteImport } from './routes/account_.events'
 import { Route as AccountSchoolsRouteImport } from './routes/account_.schools'
 import { Route as AccountTeamsRouteImport } from './routes/account_.teams'
@@ -189,6 +190,11 @@ const TeamsRoute = TeamsRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountClubsRoute = AccountClubsRouteImport.update({
+  id: '/account_/clubs',
+  path: '/account/clubs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountEventsRoute = AccountEventsRouteImport.update({
@@ -462,6 +468,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/teams': typeof TeamsRouteWithChildren
   '/terms': typeof TermsRoute
+  '/account/clubs': typeof AccountClubsRoute
   '/account/events': typeof AccountEventsRoute
   '/account/schools': typeof AccountSchoolsRoute
   '/account/teams': typeof AccountTeamsRoute
@@ -531,6 +538,7 @@ export interface FileRoutesByTo {
   '/styleguide': typeof StyleguideRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/account/clubs': typeof AccountClubsRoute
   '/account/events': typeof AccountEventsRoute
   '/account/schools': typeof AccountSchoolsRoute
   '/account/teams': typeof AccountTeamsRoute
@@ -605,6 +613,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/teams': typeof TeamsRouteWithChildren
   '/terms': typeof TermsRoute
+  '/account_/clubs': typeof AccountClubsRoute
   '/account_/events': typeof AccountEventsRoute
   '/account_/schools': typeof AccountSchoolsRoute
   '/account_/teams': typeof AccountTeamsRoute
@@ -680,6 +689,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/teams'
     | '/terms'
+    | '/account/clubs'
     | '/account/events'
     | '/account/schools'
     | '/account/teams'
@@ -749,6 +759,7 @@ export interface FileRouteTypes {
     | '/styleguide'
     | '/support'
     | '/terms'
+    | '/account/clubs'
     | '/account/events'
     | '/account/schools'
     | '/account/teams'
@@ -822,6 +833,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/teams'
     | '/terms'
+    | '/account_/clubs'
     | '/account_/events'
     | '/account_/schools'
     | '/account_/teams'
@@ -896,6 +908,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   TeamsRoute: typeof TeamsRouteWithChildren
   TermsRoute: typeof TermsRoute
+  AccountClubsRoute: typeof AccountClubsRoute
   AccountEventsRoute: typeof AccountEventsRoute
   AccountSchoolsRoute: typeof AccountSchoolsRoute
   AccountTeamsRoute: typeof AccountTeamsRoute
@@ -1075,6 +1088,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account_/clubs': {
+      id: '/account_/clubs'
+      path: '/account/clubs'
+      fullPath: '/account/clubs'
+      preLoaderRoute: typeof AccountClubsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account_/events': {
@@ -1534,6 +1554,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   TeamsRoute: TeamsRouteWithChildren,
   TermsRoute: TermsRoute,
+  AccountClubsRoute: AccountClubsRoute,
   AccountEventsRoute: AccountEventsRoute,
   AccountSchoolsRoute: AccountSchoolsRoute,
   AccountTeamsRoute: AccountTeamsRoute,

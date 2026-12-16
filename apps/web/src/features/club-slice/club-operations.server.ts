@@ -32,6 +32,9 @@ import {
   type ClubsBrowsePageInput,
   type ClubsBrowsePageResult,
   type SchoolClubsResult,
+  yourClubClaimsResponseDtoSchema,
+  yourClubsResponseDtoSchema,
+  type YourClubsResult,
 } from "./contracts.js";
 
 type PublicDependencies = {
@@ -226,6 +229,45 @@ function claimFailure(error: unknown): ClaimSubmitResult {
  * The Manage club page: the club, its people, and the catalog games a club
  * can list. A visitor who is not an owner or editor gets "forbidden".
  */
+/** The viewer's clubs and their club claims and requests, for Your clubs. */
+export async function yourClubsOperation({
+  api,
+  cookieHeader,
+  sessionCookieValue,
+  reportError = defaultErrorReporter,
+}: SessionDependencies & {
+  sessionCookieValue?: string;
+}): Promise<YourClubsResult> {
+  if (!sessionCookieValue) return { status: "unauthenticated" };
+  try {
+    const [clubs, claims] = await Promise.all([
+      api({
+        path: "/me/clubs",
+        cache: "no-store",
+        cookieHeader,
+        responseSchema: yourClubsResponseDtoSchema,
+      }),
+      api({
+        path: "/me/club-claims",
+        cache: "no-store",
+        cookieHeader,
+        responseSchema: yourClubClaimsResponseDtoSchema,
+      }),
+    ]);
+    return {
+      status: "found",
+      clubs: clubs.data.clubs,
+      claims: claims.data.claims,
+    };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      return { status: "unauthenticated" };
+    }
+    reportError(error);
+    return { status: "error" };
+  }
+}
+
 export async function clubManagementOperation(
   { slug }: { slug: string },
   {

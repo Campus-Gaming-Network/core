@@ -19,6 +19,7 @@ type clubOfficers interface {
 	Viewer(ctx context.Context, clubID, userID string) (clubs.Viewer, error)
 	Join(ctx context.Context, slug, userID string) error
 	ListForUser(ctx context.Context, userID string) ([]clubs.UserClub, error)
+	ListClaimsForUser(ctx context.Context, userID string) ([]clubs.UserClaim, error)
 	Manage(ctx context.Context, slug, userID string) (clubs.Management, error)
 	EditProfile(ctx context.Context, slug, userID string, edit clubs.ProfileEdit) error
 	EditLinks(ctx context.Context, slug, userID string, links []clubs.Link) error
@@ -39,6 +40,7 @@ type clubUserRequest struct {
 
 func (r *Router) registerClubOfficerRoutes() {
 	r.mux.HandleFunc("/me/clubs", requireMethod(http.MethodGet, r.handleMyClubs))
+	r.mux.HandleFunc("/me/club-claims", requireMethod(http.MethodGet, r.handleMyClubClaims))
 	r.mux.HandleFunc("/clubs/{slug}/manage", requireMethod(http.MethodGet, r.handleManageClub))
 	r.mux.HandleFunc("/clubs/{slug}/profile", requireMethod(http.MethodPost, r.handleEditClubProfile))
 	r.mux.HandleFunc("/clubs/{slug}/links", requireMethod(http.MethodPost, r.handleEditClubLinks))
@@ -79,6 +81,20 @@ func (r *Router) handleMyClubs(w http.ResponseWriter, req *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "private, no-store")
 	writeJSON(w, http.StatusOK, map[string]any{"clubs": result})
+}
+
+func (r *Router) handleMyClubClaims(w http.ResponseWriter, req *http.Request) {
+	userID, ok := r.clubOfficer(w, req)
+	if !ok {
+		return
+	}
+	result, err := r.clubOfficers.ListClaimsForUser(req.Context(), userID)
+	if err != nil {
+		writeApplicationError(w, err, "club_claims_unavailable")
+		return
+	}
+	w.Header().Set("Cache-Control", "private, no-store")
+	writeJSON(w, http.StatusOK, map[string]any{"claims": result})
 }
 
 func (r *Router) handleManageClub(w http.ResponseWriter, req *http.Request) {

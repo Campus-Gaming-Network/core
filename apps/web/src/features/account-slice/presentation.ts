@@ -98,7 +98,7 @@ export function dataSettingsHead(publicOrigin?: string) {
 /** Head for the signed-in viewer's own pages, kept out of search. */
 export function yourPageHead(
   publicOrigin: string | undefined,
-  page: "events" | "schools" | "teams",
+  page: "clubs" | "events" | "schools" | "teams",
 ) {
   const pages = {
     events: {
@@ -110,6 +110,11 @@ export function yourPageHead(
       title: "Your schools",
       description:
         "Your home school, the schools you follow, and events coming up there.",
+    },
+    clubs: {
+      title: "Your clubs",
+      description:
+        "Your clubs, and the clubs you asked to add or manage, with each review's status.",
     },
     teams: {
       title: "Your teams",

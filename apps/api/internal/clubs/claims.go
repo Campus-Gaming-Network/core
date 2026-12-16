@@ -530,3 +530,65 @@ func (r *PostgresRepository) review(
 	}
 	return r.GetClaim(ctx, id)
 }
+
+// UserClaim is one of a person's claims or club requests as they see it. Club
+// is set once the claim names a published club: the claimed club, or the
+// club an approved request created. ReviewNote is the reason a site admin
+// gave for a rejection.
+type UserClaim struct {
+	ID         string        `json:"id"`
+	Kind       string        `json:"kind"`
+	Status     string        `json:"status"`
+	Name       string        `json:"name"`
+	School     SchoolSummary `json:"school"`
+	Club       *ClubLink     `json:"club,omitempty"`
+	ReviewNote string        `json:"review_note,omitempty"`
+	CreatedAt  time.Time     `json:"created_at"`
+	ReviewedAt *time.Time    `json:"reviewed_at,omitempty"`
+}
+
+// ClubLink names a published club and where it lives.
+type ClubLink struct {
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+const maximumUserClaims = 50
+
+// ListClaimsForUser returns userID's claims and club requests, newest first.
+func (r *PostgresRepository) ListClaimsForUser(ctx context.Context, userID string) ([]UserClaim, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT cc.id::text,
+		       CASE WHEN cc.requested_name IS NULL THEN 'claim' ELSE 'request' END,
+		       cc.status, COALESCE(cc.requested_name, c.name),
+		       s.id::text, s.name, s.slug,
+		       CASE WHEN `+publishedClub+` THEN c.name END,
+		       CASE WHEN `+publishedClub+` THEN c.slug END,
+		       CASE WHEN cc.status = 'rejected' THEN cc.review_note ELSE '' END,
+		       cc.created_at, cc.reviewed_at
+		FROM club_claims cc
+		JOIN schools s ON s.id = cc.school_id
+		LEFT JOIN clubs c ON c.id = cc.club_id
+		WHERE cc.applicant_user_id = $1::uuid
+		ORDER BY cc.created_at DESC, cc.id DESC
+		LIMIT $2
+	`, userID, maximumUserClaims)
+	if err != nil {
+		return nil, fmt.Errorf("list user club claims: %w", err)
+	}
+	claims, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (UserClaim, error) {
+		var claim UserClaim
+		var clubName, clubSlug *string
+		err := row.Scan(&claim.ID, &claim.Kind, &claim.Status, &claim.Name,
+			&claim.School.ID, &claim.School.Name, &claim.School.Slug,
+			&clubName, &clubSlug, &claim.ReviewNote, &claim.CreatedAt, &claim.ReviewedAt)
+		if clubName != nil && clubSlug != nil {
+			claim.Club = &ClubLink{Name: *clubName, Slug: *clubSlug}
+		}
+		return claim, err
+	})
+	if err != nil {
+		return nil, fmt.Errorf("scan user club claims: %w", err)
+	}
+	return claims, nil
+}

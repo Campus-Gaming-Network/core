@@ -243,3 +243,38 @@ func TestASiteAdminRemovesAMemberButNotAnOwner(t *testing.T) {
 		t.Fatalf("Join(after removal) error = %v", err)
 	}
 }
+
+func TestApplicantSeesTheirOwnClaimsAndRequestsWithTheirStatus(t *testing.T) {
+	t.Parallel()
+	f := newCatalogFixture(t)
+	f.insertApplicant(t, secondApplicantID, "second@example.edu", true)
+	if _, err := f.club.SubmitRequest(t.Context(), clubs.RequestInput{UserID: catalogTargetID, SchoolSlug: "fixture-school", Name: "Chess Club", Type: clubs.TypeStudentClub, ClaimEvidence: officerEvidence}); err != nil {
+		t.Fatal(err)
+	}
+	claimID, version := f.newClaim(t, "smash-club", catalogTargetID)
+	f.request(t, "POST", "/admin/v1/club-claims/"+claimID+"/reject", f.versioned(version), http.StatusOK)
+	if _, err := f.club.SubmitClaim(t.Context(), clubs.ClaimInput{UserID: secondApplicantID, ClubSlug: "smash-club", ClaimEvidence: officerEvidence}); err != nil {
+		t.Fatal(err)
+	}
+
+	claims, err := f.club.ListClaimsForUser(t.Context(), catalogTargetID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type seen struct {
+		Kind, Status, Name, School, ReviewNote string
+		Club                                   *clubs.ClubLink
+		Reviewed                               bool
+	}
+	got := []seen{}
+	for _, claim := range claims {
+		got = append(got, seen{claim.Kind, claim.Status, claim.Name, claim.School.Slug, claim.ReviewNote, claim.Club, claim.ReviewedAt != nil})
+	}
+	want := []seen{
+		{clubs.ClaimKindClaim, clubs.ClaimRejected, "Club smash-club", "fixture-school", f.command.Reason, &clubs.ClubLink{Name: "Club smash-club", Slug: "smash-club"}, true},
+		{clubs.ClaimKindRequest, clubs.ClaimPending, "Chess Club", "fixture-school", "", nil, false},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("ListClaimsForUser() = %+v, want %+v", got, want)
+	}
+}
