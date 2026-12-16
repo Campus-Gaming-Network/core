@@ -262,6 +262,10 @@ club on CGN, which lists them as members here.
 - Team pages are **public**; password only required to **join / interact**
 - Share team URL freely; no invite-link tokens at launch (maybe later)
 - Owner can transfer ownership; users can assign captains
+- The owner edits the team's name, description, school, and games, and sets a
+  new join password, at `/teams/:slug/edit` (linked from Manage team). The
+  slug stays, and current members stay when the password changes. The old
+  password cannot be shown, because only its hash is stored
 - Members can leave a team, and the owner can remove members; the owner
   transfers ownership before leaving
 - Schools can have sponsored teams

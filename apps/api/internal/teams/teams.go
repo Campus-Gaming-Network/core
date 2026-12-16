@@ -146,6 +146,8 @@ type Repository interface {
 	TransferOwnership(ctx context.Context, slug string, ownerUserID string, newOwnerUserID string) (Team, error)
 	Leave(ctx context.Context, slug string, userID string) (Team, error)
 	RemoveMember(ctx context.Context, slug string, ownerUserID string, memberUserID string) (Team, error)
+	UpdateProfile(ctx context.Context, slug string, ownerUserID string, input ProfileInput) (Team, error)
+	SetPassword(ctx context.Context, slug string, ownerUserID string, passwordHash string) error
 	ListPublic(ctx context.Context, params ListParams) ([]Team, error)
 	CountPublic(ctx context.Context, params ListParams) (count int, capped bool, err error)
 	GetBySlug(ctx context.Context, slug string) (Team, error)
@@ -180,6 +182,26 @@ func NormalizeListParams(params ListParams) ListParams {
 
 // ValidateCreateInput checks a create request without touching the database.
 func ValidateCreateInput(input CreateInput) error {
+	if err := ValidateProfileInput(ProfileInput{Name: input.Name, Description: input.Description, GameIDs: input.GameIDs}); err != nil {
+		return err
+	}
+	if strings.TrimSpace(input.OwnerUserID) == "" {
+		return apperror.Validation("owner user is required")
+	}
+	return ValidateJoinPassword(input.Password)
+}
+
+// ProfileInput is an owner's edit of a team's details. The slug, owner, and
+// join password stay; an empty SchoolID makes the team independent.
+type ProfileInput struct {
+	Name        string
+	Description string
+	SchoolID    string
+	GameIDs     []string
+}
+
+// ValidateProfileInput checks a team's details without touching the database.
+func ValidateProfileInput(input ProfileInput) error {
 	if name := strings.TrimSpace(input.Name); name == "" || len(name) > 120 {
 		return apperror.Validation("team name is required and must be 120 characters or fewer")
 	}
@@ -192,9 +214,6 @@ func ValidateCreateInput(input CreateInput) error {
 	if err := safety.ValidateCleanText("description", input.Description); err != nil {
 		return err
 	}
-	if strings.TrimSpace(input.OwnerUserID) == "" {
-		return apperror.Validation("owner user is required")
-	}
 	if len(input.GameIDs) == 0 {
 		return apperror.Validation("at least one game is required")
 	}
@@ -203,7 +222,12 @@ func ValidateCreateInput(input CreateInput) error {
 			return apperror.Validation("game IDs must be valid")
 		}
 	}
-	if len(strings.TrimSpace(input.Password)) < 8 {
+	return nil
+}
+
+// ValidateJoinPassword checks a team's join password at create and reset.
+func ValidateJoinPassword(password string) error {
+	if len(strings.TrimSpace(password)) < 8 {
 		return apperror.Validation("team join password must be at least 8 characters")
 	}
 	return nil

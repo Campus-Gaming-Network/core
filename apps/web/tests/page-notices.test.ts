@@ -32,6 +32,7 @@ import {
   validateTeamsSearch,
 } from "../src/features/team-slice/contracts.js";
 import {
+  editTeamNotices,
   teamBrowseNotices,
   teamDetailNotices,
 } from "../src/features/team-slice/presentation.js";
@@ -41,6 +42,7 @@ const pages: Array<{ page: string; notices: Record<string, PageNotice> }> = [
   { page: "/events/$slug", notices: eventDetailNotices },
   { page: "/teams", notices: teamBrowseNotices },
   { page: "/teams/$slug", notices: teamDetailNotices },
+  { page: "/teams/$slug/edit", notices: editTeamNotices },
   { page: "/schools", notices: schoolBrowseNotices },
   { page: "/schools/$slug", notices: schoolDetailNotices },
   { page: "/settings/delete-account", notices: deleteAccountNotices },

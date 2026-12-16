@@ -9,17 +9,22 @@ import {
   setViewerResponseCache,
 } from "../../server/request-boundary.server.js";
 import {
+  editTeamPageInputSchema,
   newTeamPageInputSchema,
   teamSlugInputSchema,
   teamsBrowseInputSchema,
   teamsBrowsePageInputSchema,
   validateCreateTeamServerInput,
+  validateEditTeamServerInput,
+  validateResetTeamPasswordServerInput,
   validateJoinTeamServerInput,
   validateLeaveTeamServerInput,
   validateRemoveTeamMemberServerInput,
   validateSetTeamCaptainServerInput,
   validateTransferTeamOwnershipServerInput,
   type CreateTeamFormInput,
+  type EditTeamFormInput,
+  type ResetTeamPasswordInput,
   type JoinTeamInput,
   type LeaveTeamInput,
   type RemoveTeamMemberInput,
@@ -28,6 +33,9 @@ import {
 } from "./contracts.js";
 import {
   createTeamOperation,
+  editTeamOperation,
+  editTeamPageOperation,
+  resetTeamPasswordOperation,
   joinTeamOperation,
   leaveTeamOperation,
   removeTeamMemberOperation,
@@ -96,6 +104,69 @@ export const createTeam = createServerFn({
         result.status === "success"
           ? result.redirectTo
           : "/teams/new?team=create-failed",
+      );
+    }
+    return result;
+  });
+
+export const getEditTeamPage = createServerFn({ method: "GET" })
+  .validator(slugReadInput(editTeamPageInputSchema))
+  .handler(async ({ data }) => {
+    setPrivateNoStoreResponse();
+    return editTeamPageOperation(data, currentSessionRequest());
+  });
+
+export const editTeam = createServerFn({
+  method: "POST",
+  strict: { input: false },
+})
+  .validator((input: EditTeamFormInput | FormData) =>
+    validateEditTeamServerInput(input),
+  )
+  .handler(async ({ data }) => {
+    setPrivateNoStoreResponse();
+    const nativeForm = isNativeFormPost();
+    if (!data.valid) {
+      if (nativeForm)
+        throwTeamRedirect(editFailureDestination(data.slug, "edit-failed"));
+      return validationFailure(data);
+    }
+    const result = await editTeamOperation(data.value, currentSessionRequest());
+    if (nativeForm) {
+      throwTeamRedirect(
+        result.status === "success"
+          ? result.redirectTo
+          : editFailureDestination(data.value.slug, "edit-failed"),
+      );
+    }
+    return result;
+  });
+
+export const resetTeamPassword = createServerFn({
+  method: "POST",
+  strict: { input: false },
+})
+  .validator((input: ResetTeamPasswordInput | FormData) =>
+    validateResetTeamPasswordServerInput(input),
+  )
+  .handler(async ({ data }) => {
+    setPrivateNoStoreResponse();
+    const nativeForm = isNativeFormPost();
+    if (!data.valid) {
+      if (nativeForm) {
+        throwTeamRedirect(editFailureDestination(data.slug, "password-failed"));
+      }
+      return validationFailure(data);
+    }
+    const result = await resetTeamPasswordOperation(
+      data.value,
+      currentSessionRequest(),
+    );
+    if (nativeForm) {
+      throwTeamRedirect(
+        result.status === "success"
+          ? result.redirectTo
+          : editFailureDestination(data.value.slug, "password-failed"),
       );
     }
     return result;
@@ -271,6 +342,15 @@ function teamFailureDestination(
   return slug
     ? `/teams/${encodeURIComponent(slug)}?team=${notice}`
     : `/teams?team=${notice}`;
+}
+
+function editFailureDestination(
+  slug: string | undefined,
+  notice: "edit-failed" | "password-failed",
+): string {
+  return slug
+    ? `/teams/${encodeURIComponent(slug)}/edit?team=${notice}`
+    : `/teams?team=manage-failed`;
 }
 
 function throwTeamRedirect(href: string): never {

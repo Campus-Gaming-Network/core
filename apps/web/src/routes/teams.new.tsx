@@ -261,7 +261,7 @@ function CreateTeamForm({
           <FormField
             errorId="team-password-error"
             errors={passwordErrors}
-            label="Join password"
+            label="Join password (8+ characters)"
           >
             <PasswordInput
               autoComplete="off"

@@ -1,6 +1,7 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { BreadcrumbLink, Breadcrumbs } from "../components/breadcrumbs";
+import { ButtonLink } from "../components/button-link";
 import { DetailHero } from "../components/detail-hero";
 import { StatusLabel } from "../components/status-label";
 import { TabLink, Tabs } from "../components/tabs";
@@ -246,7 +247,16 @@ function TeamPage() {
               className="team-manage"
               aria-labelledby="team-actions"
             >
-              <h2 id="team-actions">Manage team</h2>
+              <div className="section-heading">
+                <h2 id="team-actions">Manage team</h2>
+                <ButtonLink
+                  params={{ slug: team.slug }}
+                  to="/teams/$slug/edit"
+                  variant="secondary"
+                >
+                  Edit team
+                </ButtonLink>
+              </div>
               <TeamManagementPanel
                 members={ownerRoster ?? []}
                 slug={team.slug}
