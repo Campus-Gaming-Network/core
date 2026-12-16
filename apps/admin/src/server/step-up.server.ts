@@ -1,4 +1,4 @@
-import { safeReturnPath } from "../features/catalog/contracts.js";
+import { safeReturnPath } from "../features/catalog/step-up.js";
 import { setCookieHeader, type CookieMutation } from "./cookies.server.js";
 import { adminEnvironment } from "./environment.server.js";
 import {

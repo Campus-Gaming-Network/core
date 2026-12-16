@@ -4,7 +4,7 @@ import { newIdempotencyKey } from "../src/components/idempotency-key.js";
 import {
   validateCreateEventServerInput,
   validateReportEventServerInput,
-} from "../src/features/event-slice/contracts.js";
+} from "../src/features/event-slice/event-input.js";
 import {
   createEventOperation,
   reportEventOperation,

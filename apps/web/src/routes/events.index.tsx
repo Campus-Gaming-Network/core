@@ -66,7 +66,7 @@ import { getEventsBrowse } from "../features/event-slice/event.functions";
 import {
   eventsBrowseInput,
   validateEventsSearch,
-} from "../features/event-slice/contracts";
+} from "../features/event-slice/event-search";
 import {
   eventAudienceLabels,
   eventBrowseNotices,

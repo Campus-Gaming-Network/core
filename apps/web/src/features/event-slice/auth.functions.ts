@@ -14,7 +14,8 @@ import {
   logoutOperation,
 } from "./auth-operations.server.js";
 import { loginProblem } from "../auth-flow-slice/login-help.js";
-import { validateLoginServerInput, type LoginInput } from "./contracts.js";
+import { type LoginInput } from "./contracts.js";
+import { validateLoginServerInput } from "./event-input.js";
 
 export const getEventViewerSession = createServerFn({ method: "GET" }).handler(
   async () => {

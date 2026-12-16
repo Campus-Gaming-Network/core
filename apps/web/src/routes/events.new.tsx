@@ -3,10 +3,8 @@ import { Breadcrumbs, BreadcrumbLink } from "../components/breadcrumbs";
 import { FormSectionNav } from "../components/form-section-nav";
 import { newIdempotencyKey } from "../components/idempotency-key";
 import { RouteErrorView, RoutePending } from "../components/route-boundaries";
-import {
-  validateNewEventSearch,
-  type NewEventPageResult,
-} from "../features/event-slice/contracts";
+import { type NewEventPageResult } from "../features/event-slice/contracts";
+import { validateNewEventSearch } from "../features/event-slice/event-search";
 import {
   EventForm,
   eventFormSections,

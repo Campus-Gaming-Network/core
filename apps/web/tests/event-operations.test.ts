@@ -13,7 +13,7 @@ import {
 import {
   validateRSVPServerInput,
   validateUnlockServerInput,
-} from "../src/features/event-slice/contracts.js";
+} from "../src/features/event-slice/event-input.js";
 
 const event = {
   id: "event-1",

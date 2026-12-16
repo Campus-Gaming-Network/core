@@ -29,13 +29,6 @@ import {
   eventFormPageInputSchema,
   eventsBrowseInputSchema,
   eventSlugInputSchema,
-  validateCancelEventServerInput,
-  validateCreateEventServerInput,
-  validateEventInterestServerInput,
-  validateReportEventServerInput,
-  validateRSVPServerInput,
-  validateUpdateEventServerInput,
-  validateUnlockServerInput,
   type CreateEventInput,
   type EventInterestInput,
   type EventSlugInput,
@@ -44,6 +37,15 @@ import {
   type UpdateEventInput,
   type UnlockEventInput,
 } from "./contracts.js";
+import {
+  validateCancelEventServerInput,
+  validateCreateEventServerInput,
+  validateEventInterestServerInput,
+  validateReportEventServerInput,
+  validateRSVPServerInput,
+  validateUpdateEventServerInput,
+  validateUnlockServerInput,
+} from "./event-input.js";
 
 export const getEventsBrowse = createServerFn({ method: "GET" })
   .validator(eventsBrowseInputSchema)

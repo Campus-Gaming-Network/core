@@ -1,6 +1,6 @@
 import { adminTitle } from "../components/page-title";
 import { createFileRoute } from "@tanstack/react-router";
-import { safeReturnPath } from "../features/catalog/contracts";
+import { safeReturnPath } from "../features/catalog/step-up";
 import { completeStepUp } from "../server/step-up.server";
 
 export const Route = createFileRoute("/step-up")({

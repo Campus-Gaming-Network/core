@@ -10,7 +10,7 @@ import {
   logoutOperation,
   safeLocalNext,
 } from "../src/features/event-slice/auth-operations.server.js";
-import { validateLoginServerInput } from "../src/features/event-slice/contracts.js";
+import { validateLoginServerInput } from "../src/features/event-slice/event-input.js";
 
 const profile = {
   id: "user-1",

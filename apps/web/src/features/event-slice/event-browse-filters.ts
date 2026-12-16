@@ -1,6 +1,6 @@
 import { type AppliedFilter } from "../../components/directory-filters";
 import { type EventScope } from "./event-scope";
-import { type EventsSearch } from "./contracts";
+import { type EventsSearch } from "./event-search";
 import {
   eventAudienceLabels,
   eventFormatLabel,

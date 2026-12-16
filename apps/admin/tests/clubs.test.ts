@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import {
-  catalogAuditPageSchema,
-  validateCatalogSearch,
   validateClubFormInput,
   validateClubLinksInput,
+} from "../src/features/catalog/catalog-forms.js";
+import {
+  catalogAuditPageSchema,
+  validateCatalogSearch,
 } from "../src/features/catalog/contracts.js";
 import {
   runCatalogCommandOperation,

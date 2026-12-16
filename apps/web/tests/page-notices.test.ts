@@ -12,7 +12,7 @@ import {
   homeAccountNotices,
   settingsNotices,
 } from "../src/features/account-slice/presentation.js";
-import { validateEventsSearch } from "../src/features/event-slice/contracts.js";
+import { validateEventsSearch } from "../src/features/event-slice/event-search.js";
 import {
   eventBrowseNotices,
   eventDetailNotices,

@@ -9,10 +9,8 @@ import {
   StateBadge,
 } from "../features/catalog/catalog-components";
 import { getUserDetail } from "../features/catalog/catalog.functions";
-import {
-  hasRecentStepUp,
-  validateCatalogDetailSearch,
-} from "../features/catalog/contracts";
+import { validateCatalogDetailSearch } from "../features/catalog/contracts";
+import { hasRecentStepUp } from "../features/catalog/step-up";
 import { DataTable, dataColumn } from "../components/data-table";
 import { UserLink } from "../components/user-link";
 import type { ReportSummary } from "../features/moderation/contracts";

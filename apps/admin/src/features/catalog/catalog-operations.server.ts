@@ -5,40 +5,46 @@ import {
   type ApiClient,
 } from "../../server/api.server.js";
 import {
-  adminClubClaimSchema,
-  adminClubSchema,
-  catalogNotices,
-  clubClaimsPageSchema,
-  clubsPageSchema,
-  type CatalogNotice,
+  catalogCommandPage,
+  catalogCommands,
+  type CatalogCommandInput,
+  type CatalogMutationResult,
+} from "./catalog-commands.js";
+import {
   type ClubFormInput,
   type ClubLinksInput,
+  type GameFormInput,
+  type SchoolFormInput,
+} from "./catalog-forms.js";
+import {
+  catalogNotices,
+  type CatalogNotice,
+  igdbErrorMessages,
+  igdbErrorNotices,
+  logoErrorMessages,
+  logoErrorNotices,
+} from "./catalog-notices.js";
+import {
+  adminClubClaimSchema,
+  adminClubSchema,
+  clubClaimsPageSchema,
+  clubsPageSchema,
   adminGameSchema,
   adminSchoolDetailSchema,
   adminSchoolSchema,
   adminUserSchema,
   catalogAuditPageSchema,
-  catalogCommandPage,
-  catalogCommands,
   gameCoverSchema,
   gamesPageSchema,
-  igdbErrorMessages,
-  igdbErrorNotices,
-  logoErrorMessages,
-  logoErrorNotices,
   schoolGrantSchema,
   schoolGrantsPageSchema,
   schoolsPageSchema,
   siteGrantSchema,
   siteGrantsPageSchema,
   usersPageSchema,
-  type CatalogCommandInput,
-  type CatalogMutationResult,
   type CatalogSearch,
-  type GameFormInput,
-  type LogoUploadInput,
-  type SchoolFormInput,
 } from "./contracts.js";
+import { type LogoUploadInput } from "./logo-uploads.js";
 import {
   reportsPageSchema,
   type ReportSummary,
