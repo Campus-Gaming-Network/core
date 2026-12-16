@@ -50,6 +50,11 @@ func (f *fakeAccountChanges) UseEmailChangeToken(_ context.Context, tokenHash []
 	return nil
 }
 
+func (f *fakeAccountChanges) ChangeHomeSchool(_ context.Context, userID string, schoolID string, _ time.Time) error {
+	f.calls = append(f.calls, "home-school:"+userID+":"+schoolID)
+	return nil
+}
+
 func serveAccountChange(t *testing.T, handler func(*Router) http.HandlerFunc, request *http.Request) (*httptest.ResponseRecorder, []string) {
 	t.Helper()
 	passwordHash, err := auth.HashPassword("OldPassword1")
@@ -72,6 +77,9 @@ func serveAccountChange(t *testing.T, handler func(*Router) http.HandlerFunc, re
 func changePassword(r *Router) http.HandlerFunc { return r.handleChangePassword }
 func changeEmail(r *Router) http.HandlerFunc    { return r.handleChangeEmail }
 func confirmEmail(r *Router) http.HandlerFunc   { return r.handleConfirmEmailChange }
+func changeHomeSchool(r *Router) http.HandlerFunc {
+	return r.handleChangeHomeSchool
+}
 
 func TestAccountChangeHandlers(t *testing.T) {
 	anonymous := func(target string, body string) *http.Request {
@@ -105,6 +113,16 @@ func TestAccountChangeHandlers(t *testing.T) {
 			name: "password change needs a session", handler: changePassword,
 			request: anonymous("/me/password", `{"current_password":"OldPassword1","new_password":"NewPassword1"}`),
 			status:  http.StatusUnauthorized, bodyHas: "authentication_required",
+		},
+		{
+			name: "home school change moves the caller", handler: changeHomeSchool,
+			request: authenticatedEventRequest(http.MethodPost, "/me/home-school", `{"school_id":"33333333-3333-3333-3333-333333333333"}`),
+			status:  http.StatusOK, wantCalls: []string{"home-school:" + testUserID + ":33333333-3333-3333-3333-333333333333"},
+		},
+		{
+			name: "home school that is not an ID", handler: changeHomeSchool,
+			request: authenticatedEventRequest(http.MethodPost, "/me/home-school", `{"school_id":"transfer-college"}`),
+			status:  http.StatusUnprocessableEntity, bodyHas: "home_school_not_found",
 		},
 		{
 			name: "email change queues the normalized address", handler: changeEmail,

@@ -3,6 +3,7 @@ import { test } from "vite-plus/test";
 import { ApiError, type ApiClient } from "../src/server/api.server.js";
 import {
   accountDashboardOperation,
+  changeHomeSchoolOperation,
   eventPageOperation,
   deleteAccountOperation,
   directorySidebarOperation,
@@ -484,6 +485,46 @@ test("created events read a page by cursor and degrade to unavailable", async ()
     ],
     [{ created: "cursor", past: "older" }, {}, {}],
   );
+});
+
+test("a home school change posts the school and turns the API's rules into settings notices", async () => {
+  const requests: unknown[] = [];
+  const answering = (code?: string): ApiClient =>
+    (async (request) => {
+      requests.push({ path: request.path, body: request.body });
+      if (code) throw new ApiError(code === "unknown" ? 500 : 409, code);
+      return result(profile);
+    }) as ApiClient;
+  const reported: unknown[] = [];
+  const dependencies = {
+    cookieHeader: "cgn_session=value",
+    reportError: (error: unknown) => reported.push(error),
+  };
+  const change = (code?: string) =>
+    changeHomeSchoolOperation(
+      { school_id: "school-2" },
+      { ...dependencies, api: answering(code) },
+    ).then(({ status, notice }) => ({ status, notice }));
+
+  assert.deepEqual(
+    [
+      await change(),
+      await change("home_school_change_too_soon"),
+      await change("home_school_unchanged"),
+      await change("unknown"),
+    ],
+    [
+      { status: "success", notice: "school-changed" },
+      { status: "error", notice: "school-too-soon-failed" },
+      { status: "error", notice: "school-unchanged-failed" },
+      { status: "error", notice: "school-change-failed" },
+    ],
+  );
+  assert.deepEqual(requests[0], {
+    path: "/me/home-school",
+    body: { school_id: "school-2" },
+  });
+  assert.equal(reported.length, 1);
 });
 
 function result<T>(data: T) {

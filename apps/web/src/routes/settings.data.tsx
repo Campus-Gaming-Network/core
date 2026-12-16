@@ -79,16 +79,16 @@ function DataSettingsPage() {
         <h2 id="correct-heading">Correct your data</h2>
         <ul className="data-corrections">
           <li>
-            Your name, bio, links, game lists, and whether you appear in member
-            lists: <Link to="/settings/profile">Profile settings</Link>
+            Your name, bio, links, school, game lists, and whether you appear in
+            member lists: <Link to="/settings/profile">Profile settings</Link>
           </li>
           <li>
             Your email address and password:{" "}
             <Link to="/settings/security">Email and password</Link>
           </li>
           <li>
-            Your home school, or anything you cannot change yourself, such as a
-            support request or report:{" "}
+            Anything you cannot change yourself, such as a support request or
+            report:{" "}
             <Link search={{ topic: "privacy" }} to="/support">
               Send a privacy request
             </Link>

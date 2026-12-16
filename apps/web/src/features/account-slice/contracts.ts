@@ -287,6 +287,25 @@ export function validateUpdateProfileInput(
     : validationFailure(parsed.error);
 }
 
+const changeHomeSchoolInputSchema = z.object({
+  school_id: z.string().trim().min(1, "Choose a school."),
+});
+
+export type ChangeHomeSchoolInput = z.input<typeof changeHomeSchoolInputSchema>;
+
+export function validateChangeHomeSchoolInput(
+  input: ChangeHomeSchoolInput | FormData,
+): ValidatedAccountInput<z.output<typeof changeHomeSchoolInputSchema>> {
+  const candidate =
+    input instanceof FormData
+      ? { school_id: formString(input, "school_id") }
+      : input;
+  const parsed = changeHomeSchoolInputSchema.safeParse(candidate);
+  return parsed.success
+    ? { valid: true, value: parsed.data }
+    : validationFailure(parsed.error);
+}
+
 export function validateDeleteAccountInput(
   input: DeleteAccountInput | FormData,
 ): ValidatedAccountInput<z.output<typeof deleteAccountInputSchema>> {

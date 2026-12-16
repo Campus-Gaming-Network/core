@@ -263,3 +263,66 @@ func loginWorks(ctx context.Context, service *AccountService, email string, pass
 	_, err := service.Login(ctx, email, password)
 	return err == nil
 }
+
+func TestAccountServiceChangeHomeSchool(t *testing.T) {
+	ctx := context.Background()
+	fixture := newAccountChangeFixture(t)
+	transfer := dbtest.InsertSchool(t, fixture.pool, "Transfer College", "transfer-college")
+	later := dbtest.InsertSchool(t, fixture.pool, "Later University", "later-university")
+	hidden := dbtest.InsertSchool(t, fixture.pool, "Hidden College", "hidden-college")
+	if _, err := fixture.pool.Exec(ctx, `UPDATE schools SET deleted_at = NOW() WHERE id = $1::uuid`, hidden); err != nil {
+		t.Fatalf("hide school: %v", err)
+	}
+	var original string
+	if err := fixture.pool.QueryRow(ctx, `SELECT home_school_id::text FROM users WHERE id = $1::uuid`, fixture.userID).Scan(&original); err != nil {
+		t.Fatalf("read home school: %v", err)
+	}
+	signedUp := time.Date(2031, time.January, 10, 12, 0, 0, 0, time.UTC)
+	fixture.service.now = func() time.Time { return signedUp }
+	change := func(schoolID string) error {
+		_, err := fixture.service.ChangeHomeSchool(ctx, fixture.userID, schoolID)
+		return err
+	}
+
+	if err := change(original); !errors.Is(err, ErrHomeSchoolUnchanged) {
+		t.Fatalf("change to the current school error = %v, want %v", err, ErrHomeSchoolUnchanged)
+	}
+	if err := change(hidden); !errors.Is(err, ErrHomeSchoolNotFound) {
+		t.Fatalf("change to a hidden school error = %v, want %v", err, ErrHomeSchoolNotFound)
+	}
+	// The first change after signup has no wait.
+	profile, err := fixture.service.ChangeHomeSchool(ctx, fixture.userID, transfer)
+	if err != nil || profile.HomeSchoolID != transfer {
+		t.Fatalf("first change = %q, %v; want %q", profile.HomeSchoolID, err, transfer)
+	}
+	fixture.service.now = func() time.Time { return signedUp.Add(HomeSchoolChangeInterval - time.Second) }
+	if err := change(later); !errors.Is(err, ErrHomeSchoolChangeTooSoon) {
+		t.Fatalf("change inside the interval error = %v, want %v", err, ErrHomeSchoolChangeTooSoon)
+	}
+	fixture.service.now = func() time.Time { return signedUp.Add(HomeSchoolChangeInterval) }
+	if err := change(later); err != nil {
+		t.Fatalf("change after the interval error = %v", err)
+	}
+
+	rows, err := fixture.pool.Query(ctx, `
+		SELECT before_json->>'home_school_id', after_json->>'home_school_id'
+		FROM audit_logs
+		WHERE actor_user_id = $1::uuid AND entity_id = $1::uuid AND action = 'user.home_school_changed'
+	`, fixture.userID)
+	if err != nil {
+		t.Fatalf("read audit rows: %v", err)
+	}
+	defer rows.Close()
+	// Before school to after school; the rows have no reliable order.
+	got := map[string]string{}
+	for rows.Next() {
+		var before, after string
+		if err := rows.Scan(&before, &after); err != nil {
+			t.Fatalf("scan audit row: %v", err)
+		}
+		got[before] = after
+	}
+	if want := map[string]string{original: transfer, transfer: later}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("audit rows = %v, want %v", got, want)
+	}
+}

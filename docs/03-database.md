@@ -37,6 +37,7 @@ users
   name,                       -- single public name field
   bio, timezone,
   home_school_id,             -- selected during signup; user may follow additional schools
+  home_school_changed_at,     -- last self-service change; NULL until the first (one change per 30 days)
   account_status,             -- active | suspended | deleted
   age_confirmed_at,           -- signup checkbox: 18+
   show_in_lists,              -- boolean, default true; false hides the user from people lists, except for the event's organizers and the school's admins

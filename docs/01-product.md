@@ -171,6 +171,13 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
 - School admin (and faculty) role shown with a visible indicator
 - Sponsored teams/groups
 - Users select one home school at signup and can follow multiple additional schools
+- A user changes their home school in profile settings, at most once every 30
+  days; the first change after signup has no wait, so a wrong pick can be fixed
+  at once. The wait keeps a school switch from being used to reach one
+  school's members after another. Teams, club roles, follows, and event access
+  stay as they are; the school's member list, the directory sidebar, and the
+  home page follow the new school. Each change writes a
+  `user.home_school_changed` audit row with both school IDs
 - Popular games by school
 - Signed-in people see the school's members, the people whose home school it is;
   see [People lists](#people-lists)

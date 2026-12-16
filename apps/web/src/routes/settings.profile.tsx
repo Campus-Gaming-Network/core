@@ -25,19 +25,32 @@ import {
 } from "../features/account-slice/presentation";
 import { formString } from "../components/form-string";
 import { PageIntro } from "../components/page-heading";
+import { HomeSchoolForm } from "../features/account-slice/home-school-form";
+import { getSignupSchools } from "../features/auth-flow-slice/auth-flow.functions";
 
 // The API accepts at most three social links; rows are numbered from zero.
 const socialLinkSlots = [0, 1, 2];
 
 export const Route = createFileRoute("/settings/profile")({
-  validateSearch: (search: Record<string, unknown>) => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { settings?: keyof typeof settingsNotices; school_q?: string } => {
     const settings = pageNoticeKey(settingsNotices, search.settings);
-    return settings ? { settings } : {};
+    const schoolQuery =
+      typeof search.school_q === "string"
+        ? search.school_q.trim().slice(0, 100)
+        : "";
+    return {
+      ...(settings ? { settings } : {}),
+      ...(schoolQuery ? { school_q: schoolQuery } : {}),
+    };
   },
-  loader: async ({ context }) => {
-    const [result, games] = await Promise.all([
+  loaderDeps: ({ search }) => ({ schoolQuery: search.school_q ?? "" }),
+  loader: async ({ context, deps }) => {
+    const [result, games, schoolSearch] = await Promise.all([
       getAccountProfile(),
       getProfileGames(),
+      getSignupSchools({ data: deps.schoolQuery }),
     ]);
     if (result.status === "unauthenticated") {
       throw redirect({
@@ -55,6 +68,7 @@ export const Route = createFileRoute("/settings/profile")({
           ? { status: "unavailable" as const }
           : games,
       profile: result.profile,
+      schoolSearch,
       publicOrigin: context.publicOrigin,
       timeZones: allTimeZones(),
     };
@@ -68,7 +82,7 @@ export const Route = createFileRoute("/settings/profile")({
 });
 
 function SettingsProfilePage() {
-  const { games, profile, timeZones } = Route.useLoaderData();
+  const { games, profile, schoolSearch, timeZones } = Route.useLoaderData();
   const search = Route.useSearch();
 
   return (
@@ -89,6 +103,12 @@ function SettingsProfilePage() {
         notice={search.settings ? settingsNotices[search.settings] : undefined}
       />
       <ProfileForm profile={profile} timeZones={timeZones} />
+      <HomeSchoolForm
+        current={profile.home_school}
+        query={search.school_q ?? ""}
+        schools={schoolSearch.schools}
+        searchFailed={schoolSearch.failed}
+      />
       <ProfileGamesEditor page={games} />
     </>
   );

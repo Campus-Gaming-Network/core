@@ -299,6 +299,7 @@ func (r *Router) registerPublicRoutes() {
 	r.mux.HandleFunc("/auth/confirm-email-change", r.handleConfirmEmailChange)
 	r.mux.HandleFunc("/me/password", requireMethod(http.MethodPost, r.handleChangePassword))
 	r.mux.HandleFunc("/me/email", requireMethod(http.MethodPost, r.handleChangeEmail))
+	r.mux.HandleFunc("/me/home-school", requireMethod(http.MethodPost, r.handleChangeHomeSchool))
 	r.mux.HandleFunc("/me/export", requireMethod(http.MethodPost, r.handleDataExport))
 	r.mux.HandleFunc("/policies/current", requireMethod(http.MethodGet, r.handleCurrentPolicies))
 	r.mux.HandleFunc("/me/policy-acceptances", requireMethod(http.MethodGet, r.handleMyPolicyAcceptances))
