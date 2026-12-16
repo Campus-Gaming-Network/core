@@ -122,7 +122,11 @@ function SchoolsPage() {
       >
         <FilterToolbar
           clear={
-            chips.length > 0 ? <ClearFiltersLink to="/schools" /> : undefined
+            // An empty list offers Clear all filters itself.
+            chips.length > 0 &&
+            (catalog.schools.length > 0 || catalog.unavailable) ? (
+              <ClearFiltersLink to="/schools" />
+            ) : undefined
           }
           label="School filters"
           search={

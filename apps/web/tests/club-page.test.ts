@@ -47,7 +47,7 @@ test("a club member sees their place in the club in Mint; anyone else sees the J
       banner: markup
         .match(/class="connection-banner">([\s\S]*?)<\/p>/)?.[1]
         ?.replaceAll(/<[^>]+>/g, ""),
-      joinCard: markup.includes("Join on CGN</h2>"),
+      joinCard: markup.includes(`aria-label="Join on CGN"`),
     };
   };
 

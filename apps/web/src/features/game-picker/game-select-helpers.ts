@@ -79,8 +79,9 @@ export function gameSelectMessage({
 }): string {
   if (igdbChosen >= maximumPickedGames)
     return `You have added ${maximumPickedGames} games from IGDB, the most for one save. Games already on CGN can still be added.`;
-  if (query.length < 2)
-    return "Type a game's name. Games on CGN show first, then more from IGDB.";
+  // The placeholder asks for a game; the field says nothing more until a
+  // search runs.
+  if (query.length < 2) return "";
   if (igdbState === "loading") return `${catalogCount} on CGN. Searching IGDB…`;
   if (igdbState === "error")
     return `${catalogCount} on CGN. IGDB search is unavailable; type the game's name below instead.`;

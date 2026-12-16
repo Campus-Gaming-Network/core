@@ -274,7 +274,9 @@ function EventsPage() {
             ).length
           }
           clear={
-            filters.length > 0 ? (
+            // An empty list offers Clear all filters itself.
+            filters.length > 0 &&
+            (browse.events.length > 0 || browse.eventsUnavailable) ? (
               <ClearFiltersLink
                 search={eventScopeSearch({}, scope, homeSchool?.slug)}
                 to="/events"

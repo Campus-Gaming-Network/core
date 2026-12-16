@@ -235,7 +235,6 @@ function ProfileForm({
             errorId="profile-name-error"
             errors={mutation.fieldErrors.name}
             label="Name"
-            characterCount
           >
             <input
               name="name"
@@ -250,7 +249,6 @@ function ProfileForm({
             errors={mutation.fieldErrors.bio}
             label="Bio"
             optional
-            characterCount
           >
             <textarea
               name="bio"
