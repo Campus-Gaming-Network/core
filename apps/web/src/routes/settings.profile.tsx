@@ -84,6 +84,9 @@ export const Route = createFileRoute("/settings/profile")({
 function SettingsProfilePage() {
   const { games, profile, schoolSearch, timeZones } = Route.useLoaderData();
   const search = Route.useSearch();
+  const schoolNotice = search.settings?.startsWith("school-")
+    ? search.settings
+    : undefined;
 
   return (
     <>
@@ -100,11 +103,16 @@ function SettingsProfilePage() {
         }
       />
       <PageNoticeView
-        notice={search.settings ? settingsNotices[search.settings] : undefined}
+        notice={
+          search.settings && !schoolNotice
+            ? settingsNotices[search.settings]
+            : undefined
+        }
       />
       <ProfileForm profile={profile} timeZones={timeZones} />
       <HomeSchoolForm
         current={profile.home_school}
+        notice={schoolNotice ? settingsNotices[schoolNotice] : undefined}
         query={search.school_q ?? ""}
         schools={schoolSearch.schools}
         searchFailed={schoolSearch.failed}

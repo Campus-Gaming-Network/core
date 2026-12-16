@@ -243,7 +243,14 @@ export type DirectorySidebarResult =
     };
 
 export type AccountProfileResult =
-  | { status: "found"; profile: AccountProfileDTO }
+  | {
+      status: "found";
+      profile: AccountProfileDTO & {
+        home_school?: WithSchoolLogo<
+          NonNullable<AccountProfileDTO["home_school"]>
+        >;
+      };
+    }
   | { status: "unauthenticated" }
   | { status: "error"; message: "Account details are unavailable." };
 

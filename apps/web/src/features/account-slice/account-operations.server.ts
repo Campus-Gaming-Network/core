@@ -67,7 +67,15 @@ export async function accountProfileOperation({
       cache: "no-store",
       responseSchema: accountProfileDtoSchema,
     });
-    return { status: "found", profile };
+    return {
+      status: "found",
+      profile: profile.home_school
+        ? {
+            ...profile,
+            home_school: withBundledSchoolLogo(profile.home_school),
+          }
+        : profile,
+    };
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       return { status: "unauthenticated" };
@@ -311,7 +319,7 @@ export async function changeHomeSchoolOperation(
     return {
       status: "success",
       message: "Your school was changed.",
-      redirectTo: "/settings/profile?settings=school-changed",
+      redirectTo: "/settings/profile?settings=school-changed#school",
       notice: "school-changed",
     };
   } catch (error) {

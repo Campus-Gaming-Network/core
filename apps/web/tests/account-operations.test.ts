@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import { ApiError, type ApiClient } from "../src/server/api.server.js";
+import logoManifest from "../public/school-logos/manifest.json" with { type: "json" };
+import { withBundledSchoolLogo } from "../src/features/school-slice/school-logos.server.js";
 import {
   accountDashboardOperation,
+  accountProfileOperation,
   changeHomeSchoolOperation,
   eventPageOperation,
   deleteAccountOperation,
@@ -504,7 +507,11 @@ test("a home school change posts the school and turns the API's rules into setti
     changeHomeSchoolOperation(
       { school_id: "school-2" },
       { ...dependencies, api: answering(code) },
-    ).then(({ status, notice }) => ({ status, notice }));
+    ).then(({ status, notice, ...rest }) => ({
+      status,
+      notice,
+      ...("redirectTo" in rest ? { redirectTo: rest.redirectTo } : {}),
+    }));
 
   assert.deepEqual(
     [
@@ -514,7 +521,11 @@ test("a home school change posts the school and turns the API's rules into setti
       await change("unknown"),
     ],
     [
-      { status: "success", notice: "school-changed" },
+      {
+        status: "success",
+        notice: "school-changed",
+        redirectTo: "/settings/profile?settings=school-changed#school",
+      },
       { status: "error", notice: "school-too-soon-failed" },
       { status: "error", notice: "school-unchanged-failed" },
       { status: "error", notice: "school-change-failed" },
@@ -525,6 +536,27 @@ test("a home school change posts the school and turns the API's rules into setti
     body: { school_id: "school-2" },
   });
   assert.equal(reported.length, 1);
+});
+
+test("the settings profile's home school carries the logo other pages show", async () => {
+  const logo = logoManifest.logos.find(
+    (candidate) => candidate.width / candidate.height <= 1.5,
+  );
+  assert.ok(logo);
+  const homeSchool = { id: "school-1", name: "Seeded School", slug: logo.slug };
+
+  const loaded = await accountProfileOperation({
+    api: (async () =>
+      result({ ...profile, home_school: homeSchool })) as ApiClient,
+    cookieHeader: "cgn_session=value",
+  });
+
+  assert.ok(loaded.status === "found");
+  assert.ok(loaded.profile.home_school?.logo_url);
+  assert.deepEqual(
+    loaded.profile.home_school,
+    withBundledSchoolLogo(homeSchool),
+  );
 });
 
 function result<T>(data: T) {
