@@ -206,6 +206,7 @@ function GameListEditor({
               </label>
             }
             label={`Add to ${label.toLowerCase()}`}
+            otherGameContext={`Add it to ${label}`}
             otherGameErrorId={`games-${list}-other-error`}
             otherGameErrors={mutation.fieldErrors.other_game}
           />

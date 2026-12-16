@@ -484,30 +484,45 @@ export function FilterSelect({
 }
 
 /**
- * The order of a directory's results, as a native select named `sort`. The
- * first option is the default order and submits no value, so the default
- * keeps the URL clean.
+ * The order of a directory's results: a menu of links, one per order. Links
+ * rather than a select, because a select that reloads the results on change
+ * reorders the page while a keyboard user arrows through its options (WCAG
+ * 3.2.2). The first option is the default order and has no `sort` value, so
+ * the default keeps the URL clean; a hidden field carries the current order
+ * through the form's other filters.
  */
 export function SortSelect({
   options,
+  search,
+  to,
   value,
 }: {
   options: [{ label: string }, ...{ value: string; label: string }[]];
+  /** The current query, without its cursors. */
+  search: Record<string, unknown>;
+  to: DirectoryPath;
   value?: string;
 }) {
   const [defaultOrder, ...others] = options;
+  const orders = [{ value: undefined, label: defaultOrder.label }, ...others];
+  const current =
+    orders.find((order) => order.value === (value || undefined)) ?? orders[0];
   return (
-    <label className="filter-button filter-button--select" data-sort="">
-      <span className="visually-hidden">Sort by</span>
-      <select defaultValue={value ?? ""} name="sort">
-        <option value="">{defaultOrder.label}</option>
-        {others.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <>
+      {value ? <input name="sort" type="hidden" value={value} /> : null}
+      <FilterMenu label="Sort by" refocus="sort" value={current.label}>
+        <FilterMenuLinks
+          label="Sort by"
+          options={orders.map((order) => ({
+            current: order === current,
+            label: order.label,
+            search: { ...search, sort: order.value },
+          }))}
+          refocus="sort"
+          to={to}
+        />
+      </FilterMenu>
+    </>
   );
 }
 

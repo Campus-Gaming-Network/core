@@ -240,6 +240,8 @@ function TeamsPage() {
         >
           <SortSelect
             options={[{ label: "Newest" }, { value: "name", label: "Name" }]}
+            search={paginationSearch(search, {})}
+            to="/teams"
             value={search.sort}
           />
         </FilterToolbar>

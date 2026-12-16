@@ -148,7 +148,11 @@ const profileSocialLinkInputSchema = z.object({
     .trim()
     .min(1, "Social link URL is required.")
     .max(500, "Social link URL must be 500 characters or fewer.")
-    .refine(isHTTPURL, "Social link URL must use HTTP or HTTPS."),
+    // Zod runs every check, so an empty URL is left to the required message.
+    .refine(
+      (value) => value === "" || isHTTPURL(value),
+      "Social link URL must use HTTP or HTTPS.",
+    ),
 });
 
 const updateProfileInputSchema = z.object({
