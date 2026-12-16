@@ -54,7 +54,7 @@ type DemoOptions struct {
 
 // DemoResult reports how many rows of each kind the run attempted to insert.
 type DemoResult struct {
-	Users, Events, RSVPs, Teams, Reports, SupportTickets, Notifications int
+	Users, Events, RSVPs, Teams, Reports, SupportTickets, Notifications, Tournaments, Matches int
 }
 
 type demoSchool struct {
@@ -74,9 +74,10 @@ type demoEvent struct {
 	Organizers               []int
 	GameIDs                  []string
 	Capacity                 int
-	StartsAt                 time.Time
+	StartsAt, EndsAt         time.Time
 	Cancelled                bool
 	Private                  bool
+	Tournament               bool
 }
 
 type demoWriter struct {
@@ -125,6 +126,7 @@ func ResetDemoData(ctx context.Context, pool *pgxpool.Pool) error {
 	statements := []string{
 		`DELETE FROM reports WHERE reporter_user_id IN ` + demoUsers,
 		`DELETE FROM support_tickets WHERE contact_email LIKE '%@' || $1`,
+		`DELETE FROM tournaments WHERE event_id IN (SELECT id FROM events WHERE creator_user_id IN ` + demoUsers + `)`,
 		`DELETE FROM events WHERE recurrence_parent_id IS NOT NULL AND creator_user_id IN ` + demoUsers,
 		`DELETE FROM events WHERE creator_user_id IN ` + demoUsers,
 		`DELETE FROM teams WHERE owner_user_id IN ` + demoUsers,
@@ -187,6 +189,7 @@ func EnsureDemoData(ctx context.Context, pool *pgxpool.Pool, options DemoOptions
 	demoEvents := seedDemoEvents(w, generator, options, now, schools, users, activeUsers, gameIDs, passwordHash)
 	result.Events = len(demoEvents)
 	result.RSVPs = seedDemoEventActivity(w, generator, demoEvents, users, activeUsers)
+	result.Tournaments, result.Matches = seedDemoTournaments(w, options.Seed, now, demoEvents, users, activeUsers)
 	result.Teams = seedDemoTeams(w, generator, options, now, schools, users, activeUsers, gameIDs, passwordHash)
 	result.Reports, result.SupportTickets = seedDemoModeration(w, generator, now, users, activeUsers, demoEvents)
 	result.Notifications = seedDemoNotifications(w, generator, now, users, activeUsers, demoEvents)
@@ -450,7 +453,8 @@ func seedDemoEvents(
 			}
 		}
 
-		title := fmt.Sprintf("%s %s", demoPick(generator, demoEventKinds), demoPick(generator, demoEventModifiers))
+		kind := demoPick(generator, demoEventKinds)
+		title := fmt.Sprintf("%s %s", kind, demoPick(generator, demoEventModifiers))
 		if generator.IntN(2) == 0 {
 			title = fmt.Sprintf("%s %s", shortSchoolName(school.Name), title)
 		}
@@ -541,12 +545,22 @@ func seedDemoEvents(
 			until = lastStart
 		}
 
+		// Every tournament-type event has a tournament, and settings attach to
+		// one event, so a series takes another type (docs/01-product.md).
+		eventType := demoEventTypes[index%len(demoEventTypes)]
+		if eventType == "tournament" && rule != "" {
+			eventType = "game_night"
+		}
+		if eventType == "tournament" {
+			title = strings.Replace(title, kind, demoTournamentKinds[index%len(demoTournamentKinds)], 1)
+		}
+
 		rootID := demoID("event", index)
 		row := map[string]any{
 			"school": school.ID, "description": description, "visibility": visibility, "format": format,
 			"timezone": demoPick(generator, demoTimezones), "venue": venue, "address": address, "online": online,
 			"password": password, "audience": demoEventAudiences[index%len(demoEventAudiences)],
-			"type": demoEventTypes[index%len(demoEventTypes)], "cost": cost, "payNote": payNote, "payURL": payURL, "created": createdAt,
+			"type": eventType, "cost": cost, "payNote": payNote, "payURL": payURL, "created": createdAt,
 		}
 		for occurrence := 0; occurrence < occurrences; occurrence++ {
 			start := demoOccurrenceStart(startsAt, rule, step, occurrence)
@@ -557,7 +571,9 @@ func seedDemoEvents(
 				GameIDs:      gameIDsForEvent,
 				Capacity:     capacity,
 				StartsAt:     start,
+				EndsAt:       start.Add(duration),
 				Rule:         rule,
+				Tournament:   eventType == "tournament",
 				Private:      visibility == "private",
 				Cancelled:    generator.IntN(100) < 5,
 			}
@@ -577,7 +593,7 @@ func seedDemoEvents(
 			if event.Cancelled {
 				row["deleted"] = minTime(now, start).Add(-time.Hour)
 			}
-			insert(event, title, start.Add(duration), row, until)
+			insert(event, title, event.EndsAt, row, until)
 			created = append(created, event)
 
 			w.queue(`
@@ -627,6 +643,11 @@ func seedDemoEventActivity(w *demoWriter, generator *gofakeit.Faker, demoEvents 
 			}
 			if response == "yes" {
 				yes++
+			}
+			// An event takes tournament registrations only while no one but
+			// its organizers has RSVP'd.
+			if event.Tournament {
+				continue
 			}
 			w.queue(`
 				INSERT INTO event_rsvps (event_id, user_id, response) VALUES ($1::uuid, $2::uuid, $3)

@@ -357,8 +357,11 @@ to an event instead of repeating the event's own facts.
   visibility, host, organizers, private password, cancellation, calendar file,
   activity log, and reports; the tournament adds its own settings, entrants,
   and matches. There is no separate tournament URL, and the event page shows
-  the tournament. A tournament-type event without tournament settings stays a
-  plain event, as today
+  the tournament. An event can be typed Tournament before it has tournament
+  settings, because the type is chosen when the event is created and the
+  settings are set up next; until then it stays a plain event with RSVPs. The
+  demo seed creates no such event: each of its tournament-type events has a
+  tournament
 - **Organizers** are the people who can edit the event: its creator, its
   co-organizers, and on a club-hosted event the club's owners and editors (a
   hosting team's other owners and captains cannot edit it). They manage the

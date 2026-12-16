@@ -350,7 +350,7 @@ redirects native posts, notices in `presentation.ts`, and a form wired to
 ```bash
 pnpm install --frozen-lockfile
 pnpm run compose:up        # web on :3000, API on :8080, Postgres on :5432
-pnpm run seed:demo         # optional: thousands of demo users, events, and teams
+pnpm run seed:demo         # optional: thousands of demo users, events, teams, and tournaments
 ```
 
 The seed step creates a verified local account, `dev@campusgamingnetwork.test`
@@ -358,6 +358,11 @@ with password `Password12345!` (overridable through the `API_DEV_SEED_USER_*`
 variables in `docker-compose.yml`). Demo users share the
 `API_DEMO_SEED_PASSWORD` password. Lists and empty states look very different
 with and without demo data, so check both.
+
+Demo tournaments are solo single-elimination brackets: open or draft before
+the event, in progress with the first round played, or complete. A database
+seeded before they existed keeps its old rows, because the seed skips rows it
+already wrote; `pnpm run seed:demo:reset` replaces the demo data.
 
 ### Look at the raw API response
 

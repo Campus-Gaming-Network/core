@@ -145,6 +145,8 @@ func main() {
 		"reports", result.Reports,
 		"support_tickets", result.SupportTickets,
 		"notifications", result.Notifications,
+		"tournaments", result.Tournaments,
+		"matches", result.Matches,
 		"email_domain", seed.DemoEmailDomain,
 	)
 }

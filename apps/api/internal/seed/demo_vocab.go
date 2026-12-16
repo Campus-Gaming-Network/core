@@ -18,6 +18,8 @@ var demoEventKinds = []string{
 	"Meet and Greet", "Showmatch", "Bracket Night", "Coaching Session", "Charity Stream",
 }
 
+var demoTournamentKinds = []string{"Open Tournament", "Ladder Finals", "Community Cup", "Bracket Night"}
+
 var demoEventModifiers = []string{
 	"Spring Edition", "Fall Kickoff", "Finals Week", "Midnight Run", "Rookie Series", "Grand Slam",
 	"Weekend Special", "Friendly", "Pro-Am", "Open Invite", "Season Opener", "Alumni Night",
