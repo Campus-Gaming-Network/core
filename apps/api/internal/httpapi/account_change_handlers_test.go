@@ -166,3 +166,50 @@ func TestAccountChangeHandlers(t *testing.T) {
 		})
 	}
 }
+
+// deletingFakeUsers records which accounts were deleted.
+type deletingFakeUsers struct {
+	*credentialFakeUsers
+	deleted []string
+}
+
+func (r *deletingFakeUsers) DeleteAccount(_ context.Context, userID string) error {
+	r.deleted = append(r.deleted, userID)
+	return nil
+}
+
+func TestDeleteAccountRequiresTheCurrentPassword(t *testing.T) {
+	passwordHash, err := auth.HashPassword("OldPassword1")
+	if err != nil {
+		t.Fatalf("hash password: %v", err)
+	}
+	for _, test := range []struct {
+		name        string
+		body        string
+		status      int
+		bodyHas     string
+		wantDeleted []string
+	}{
+		{name: "no password", body: `{}`, status: http.StatusUnprocessableEntity, bodyHas: "invalid_current_password"},
+		{name: "wrong password", body: `{"current_password":"Wrong"}`, status: http.StatusUnprocessableEntity, bodyHas: "invalid_current_password"},
+		{name: "current password", body: `{"current_password":"OldPassword1"}`, status: http.StatusNoContent, wantDeleted: []string{testUserID}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			store := &deletingFakeUsers{credentialFakeUsers: &credentialFakeUsers{profileFakeUsers: newProfileFakeUsers(true), passwordHash: passwordHash}}
+			account := auth.NewAccountService(store, passV0ContractSchools{}, passV0ContractSessions{}, passV0ContractTokens{}, time.Hour, time.Hour, time.Hour)
+			router := &Router{cfg: config.Config{SessionCookie: "session", SessionTTL: time.Hour}, account: account}
+			response := httptest.NewRecorder()
+			auth.WithSession(
+				fakeSessionStore{session: auth.Session{ID: "session-id", UserID: testUserID, ExpiresAt: time.Now().Add(time.Hour)}},
+				auth.SessionCookieConfig{Name: "session", TTL: time.Hour},
+			)(http.HandlerFunc(router.handleMe)).ServeHTTP(response, authenticatedEventRequest(http.MethodDelete, "/me", test.body))
+
+			if response.Code != test.status || !strings.Contains(response.Body.String(), test.bodyHas) {
+				t.Fatalf("response = %d %s, want %d containing %q", response.Code, response.Body.String(), test.status, test.bodyHas)
+			}
+			if !reflect.DeepEqual(store.deleted, test.wantDeleted) {
+				t.Fatalf("deleted = %v, want %v", store.deleted, test.wantDeleted)
+			}
+		})
+	}
+}

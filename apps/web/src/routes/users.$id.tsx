@@ -227,7 +227,7 @@ function PublicProfilePage() {
                 ),
               },
               ...(homeSchool.location
-                ? [{ term: "Location", value: homeSchool.location }]
+                ? [{ term: "School location", value: homeSchool.location }]
                 : []),
               {
                 term: "Member type",

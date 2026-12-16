@@ -234,7 +234,7 @@ export const deleteAccount = createServerFn({
         href:
           result.status === "success"
             ? result.redirectTo
-            : "/settings/delete-account?account=delete-failed",
+            : `/settings/delete-account?account=${result.notice}`,
         statusCode: 303,
       });
     }

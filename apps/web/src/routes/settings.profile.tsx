@@ -293,6 +293,12 @@ function ProfileForm({
           </FormField>
         </FormSection>
         <FormSection title="Privacy">
+          <p className="form-help">
+            Your public profile can be seen by anyone, including people who are
+            not signed in: your name, bio, school and its city, member type,
+            roles, social links, Discord username, and game lists. Your email,
+            time zone, and RSVPs are never on it.
+          </p>
           <input name="show_in_lists" type="hidden" value="false" />
           <label className="checkbox-field">
             <input
