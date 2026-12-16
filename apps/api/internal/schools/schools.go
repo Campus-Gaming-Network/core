@@ -96,7 +96,12 @@ func NewPostgresRepository(pool *pgxpool.Pool) *PostgresRepository {
 	return &PostgresRepository{pool: pool}
 }
 
-// List returns active schools ordered by name, city, and ID.
+// List returns active schools in name, city, and ID order. With a query,
+// schools whose name starts with it come first, then those whose alias does,
+// then those with a word that starts with it, then the rest; within each,
+// main campuses lead.
+// Alphabetical order alone put "Empire Beauty School-Lehigh Valley" above
+// "Lehigh University" and led people to pick the wrong school at signup.
 func (r *PostgresRepository) List(ctx context.Context, params ListParams) ([]School, error) {
 	params = NormalizeListParams(params)
 	rows, err := r.pool.Query(ctx, `
@@ -105,7 +110,16 @@ func (r *PostgresRepository) List(ctx context.Context, params ListParams) ([]Sch
 		WHERE s.deleted_at IS NULL AND s.is_active = TRUE
 		  AND ($1 = '' OR s.name ILIKE '%' || $1 || '%' OR COALESCE(s.alias, '') ILIKE '%' || $1 || '%')
 		  AND ($2 = '' OR s.state = $2)
-		ORDER BY s.name, s.city, s.id
+		ORDER BY
+		  CASE
+		    WHEN $1 = '' THEN 0
+		    WHEN s.name ILIKE $1 || '%' THEN 0
+		    WHEN COALESCE(s.alias, '') ILIKE $1 || '%' THEN 1
+		    WHEN translate(' ' || s.name || ' ' || COALESCE(s.alias, ''), '-,/()', '     ') ILIKE '% ' || $1 || '%' THEN 2
+		    ELSE 3
+		  END,
+		  ($1 <> '' AND NOT s.is_main_campus),
+		  s.name, s.city, s.id
 		LIMIT $3 OFFSET $4
 	`, params.Query, params.State, params.Limit, params.Offset)
 	if err != nil {

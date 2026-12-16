@@ -1,10 +1,12 @@
 package schools
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -175,8 +177,9 @@ func (c *CachedRepository) current() *snapshot {
 }
 
 // List filters, sorts, and pages the cached catalog. The result matches what the
-// SQL query returns: a case- and accent-insensitive substring match on name or alias, an
-// exact state match, ordered by name, city, id.
+// SQL query returns: a case- and accent-insensitive substring match on name or
+// alias, an exact state match, and List's ranking for a query, each rank in
+// name, city, id order.
 func (c *CachedRepository) List(ctx context.Context, params ListParams) ([]School, error) {
 	current := c.current()
 	if current == nil {
@@ -185,11 +188,40 @@ func (c *CachedRepository) List(ctx context.Context, params ListParams) ([]Schoo
 	params = NormalizeListParams(params)
 
 	query := foldSearch(params.Query)
+	if query == "" {
+		return current.page(params, query), nil
+	}
+
+	type ranked struct {
+		school School
+		rank   int
+	}
+	var matches []ranked
+	for i, school := range current.ordered {
+		if current.matches(i, params.State, query) {
+			rank := current.folded[i].rank(query) * 2
+			if !school.IsMainCampus {
+				rank++
+			}
+			matches = append(matches, ranked{school: school, rank: rank})
+		}
+	}
+	slices.SortStableFunc(matches, func(a, b ranked) int { return cmp.Compare(a.rank, b.rank) })
+
+	start := min(params.Offset, len(matches))
+	end := min(start+params.Limit, len(matches))
+	result := make([]School, 0, end-start)
+	for _, match := range matches[start:end] {
+		result = append(result, match.school)
+	}
+	return result, nil
+}
+
+func (s *snapshot) page(params ListParams, query string) []School {
 	matches := make([]School, 0, params.Limit)
 	skipped := 0
-
-	for i, school := range current.ordered {
-		if !current.matches(i, params.State, query) {
+	for i, school := range s.ordered {
+		if !s.matches(i, params.State, query) {
 			continue
 		}
 		if skipped < params.Offset {
@@ -201,8 +233,7 @@ func (c *CachedRepository) List(ctx context.Context, params ListParams) ([]Schoo
 			break
 		}
 	}
-
-	return matches, nil
+	return matches
 }
 
 // Count counts the cached schools List matches. Before the first load it
@@ -243,6 +274,23 @@ type foldedSchool struct{ name, alias string }
 func (f foldedSchool) matches(foldedQuery string) bool {
 	return strings.Contains(f.name, foldedQuery) || strings.Contains(f.alias, foldedQuery)
 }
+
+// rank orders a match the way List's SQL does: 0 when the name starts with
+// the query, 1 when the alias does, 2 when a word in either does, else 3.
+func (f foldedSchool) rank(foldedQuery string) int {
+	switch {
+	case strings.HasPrefix(f.name, foldedQuery):
+		return 0
+	case strings.HasPrefix(f.alias, foldedQuery):
+		return 1
+	case strings.Contains(wordSpaced.Replace(" "+f.name+" "+f.alias), " "+foldedQuery):
+		return 2
+	default:
+		return 3
+	}
+}
+
+var wordSpaced = strings.NewReplacer("-", " ", ",", " ", "/", " ", "(", " ", ")", " ")
 
 // foldSearch lower-cases text and strips combining marks so "Universite de
 // Montreal" matches "Université de Montréal". Only the cached catalog folds;

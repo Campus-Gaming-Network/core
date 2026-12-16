@@ -334,3 +334,30 @@ func TestCacheCountsEveryMatchRegardlessOfPaging(t *testing.T) {
 		t.Fatalf("counts = %v, want %v", got, want)
 	}
 }
+
+// The cache serves search once loaded, so it must rank like List's SQL
+// (search_db_test.go), and page after ranking, not before.
+func TestCacheRanksNamePrefixThenWordThenMainCampus(t *testing.T) {
+	cache, _ := loadedCache(t, []School{
+		{ID: "1", Name: "Bethlehigh Academy", IsMainCampus: true},
+		{ID: "2", Name: "Empire Beauty School-Lehigh Valley"},
+		{ID: "3", Name: "Lehigh Carbon Community College"},
+		{ID: "4", Name: "Léhigh University", IsMainCampus: true},
+		{ID: "5", Name: "Northampton Community College", Alias: "Lehigh area campus", IsMainCampus: true},
+		{ID: "6", Name: "Penn State Lehigh Valley"},
+	})
+
+	var ids []string
+	for offset := 0; offset < 6; offset += 4 {
+		page, err := cache.List(context.Background(), ListParams{Query: "Lehigh", Limit: 4, Offset: offset})
+		if err != nil {
+			t.Fatalf("List() error = %v", err)
+		}
+		for _, school := range page {
+			ids = append(ids, school.ID)
+		}
+	}
+	if want := []string{"4", "3", "5", "2", "6", "1"}; !reflect.DeepEqual(ids, want) {
+		t.Fatalf("List(Lehigh) IDs = %v, want %v", ids, want)
+	}
+}
