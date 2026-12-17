@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test, vi } from "vite-plus/test";
 import { getEventsViewer } from "../src/features/event-slice/auth.functions.js";
+import { getEventsBrowse } from "../src/features/event-slice/event.functions.js";
 import { Route } from "../src/routes/events.index.js";
 import { loadRoute } from "./route-test.js";
 
@@ -80,4 +81,55 @@ test("an empty Online tab does not link to itself", async () => {
   assert.deepEqual(emptyStateLinks(render()), [
     ["/events/new", "Create an event"],
   ]);
+});
+
+async function followedPage(authenticated: boolean, followsNoSchools: boolean) {
+  vi.mocked(getEventsViewer).mockResolvedValue(
+    authenticated
+      ? {
+          status: "authenticated",
+          authenticated: true,
+          timeZone: "America/New_York",
+          hasSessionCookie: true,
+        }
+      : {
+          status: "unauthenticated",
+          authenticated: false,
+          hasSessionCookie: false,
+        },
+  );
+  vi.mocked(getEventsBrowse).mockResolvedValueOnce({
+    events: [],
+    limit: 25,
+    count: 0,
+    has_more: false,
+    has_previous: false,
+    eventsUnavailable: false,
+    ...(followsNoSchools ? { followsNoSchools: true } : {}),
+  });
+  const markup = (await loadRoute(Route, "/events/", "/events?followed=only"))
+    .render()
+    .replaceAll("<!-- -->", "");
+  return {
+    toggle: markup.includes("Schools I follow"),
+    named: markup.includes("Nothing matches Schools: Followed."),
+    followPrompt: /<a [^>]*href="\/schools"[^>]*>Find schools to follow/.test(
+      markup,
+    ),
+  };
+}
+
+test("only a signed-in viewer gets the followed-schools filter, and following none says how to follow", async () => {
+  assert.deepEqual(
+    [
+      await followedPage(true, false),
+      await followedPage(true, true),
+      await followedPage(false, true),
+    ],
+    [
+      { toggle: true, named: true, followPrompt: false },
+      { toggle: true, named: false, followPrompt: true },
+      { toggle: false, named: false, followPrompt: false },
+    ],
+  );
 });

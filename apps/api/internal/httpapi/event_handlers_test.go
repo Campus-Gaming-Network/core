@@ -1124,3 +1124,36 @@ func TestHandleEventActivityFollowsTheEventPageRules(t *testing.T) {
 		})
 	}
 }
+
+func TestHandleEventsFollowedNeedsASessionAndIsPrivate(t *testing.T) {
+	type result struct {
+		status       int
+		cacheControl string
+		followerID   string
+	}
+	send := func(handler http.Handler, request *http.Request, repository *fakeEventRepository) result {
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, request)
+		return result{response.Code, response.Header().Get("Cache-Control"), repository.listParams.FollowerID}
+	}
+
+	signedOut := &fakeEventRepository{}
+	anonymous := send(http.HandlerFunc((&Router{events: signedOut}).handleEvents),
+		httptest.NewRequest(http.MethodGet, "/events?followed=1", nil), signedOut)
+	member := &fakeEventRepository{}
+	followed := send(authenticatedEventsHandler(member),
+		authenticatedEventRequest(http.MethodGet, "/events?followed=1", ""), member)
+	everyone := &fakeEventRepository{}
+	unfiltered := send(authenticatedEventsHandler(everyone),
+		authenticatedEventRequest(http.MethodGet, "/events", ""), everyone)
+
+	got := []result{anonymous, followed, unfiltered}
+	want := []result{
+		{http.StatusUnauthorized, "", ""},
+		{http.StatusOK, "private, no-store", testUserID},
+		{http.StatusOK, "", ""},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("results = %+v, want %+v", got, want)
+	}
+}

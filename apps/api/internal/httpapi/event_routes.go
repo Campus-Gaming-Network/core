@@ -68,8 +68,21 @@ func (r *Router) handleEvents(w http.ResponseWriter, req *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_query")
 		return
 	}
+	// Followed schools depend on the viewer, so that list needs a session and
+	// must not be cached for anyone else.
+	followerID := ""
+	if req.URL.Query().Get("followed") == "1" {
+		userID, signedIn := auth.UserID(req.Context())
+		if !signedIn {
+			writeError(w, http.StatusUnauthorized, "authentication_required")
+			return
+		}
+		followerID = userID
+		w.Header().Set("Cache-Control", "private, no-store")
+	}
 	params := eventstore.ListParams{
 		Sort:         sort,
+		FollowerID:   followerID,
 		GameSlug:     req.URL.Query().Get("game"),
 		SchoolSlug:   req.URL.Query().Get("school"),
 		TeamSlug:     req.URL.Query().Get("team"),

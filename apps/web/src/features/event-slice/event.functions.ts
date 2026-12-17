@@ -49,9 +49,18 @@ import {
 
 export const getEventsBrowse = createServerFn({ method: "GET" })
   .validator(eventsBrowseInputSchema)
-  .handler(async ({ data }) =>
-    getEventsBrowseOperation(data, { api: goBFFForCurrentRequest() }),
-  );
+  .handler(async ({ data }) => {
+    if (!data.followed) {
+      return getEventsBrowseOperation(data, { api: goBFFForCurrentRequest() });
+    }
+    // The followed list is the viewer's own, so it is never shared.
+    const request = currentSessionRequest();
+    setPrivateNoStoreResponse();
+    return getEventsBrowseOperation(data, {
+      api: request.api,
+      cookieHeader: request.cookieHeader,
+    });
+  });
 
 export const getHomeEvents = createServerFn({ method: "GET" }).handler(
   async () => homeEventsOperation({ api: goBFFForCurrentRequest() }),

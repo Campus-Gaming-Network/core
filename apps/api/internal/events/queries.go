@@ -305,6 +305,15 @@ func (r *PostgresRepository) publicListFilter(params ListParams) (string, []any)
 	if params.HideRepeats {
 		whereClause += " AND e.recurrence_rule IS NULL AND e.recurrence_parent_id IS NULL"
 	}
+	if params.FollowerID != "" {
+		whereClause += fmt.Sprintf(` AND (
+			e.host_school_id = (SELECT home_school_id FROM users WHERE id = $%[1]d::uuid)
+			OR e.host_school_id IN (
+				SELECT school_id FROM user_school_follows WHERE user_id = $%[1]d::uuid AND deleted_at IS NULL
+			)
+		)`, len(arguments)+1)
+		arguments = append(arguments, params.FollowerID)
+	}
 	if params.StartsAfter != nil {
 		whereClause += fmt.Sprintf(" AND e.starts_at >= $%d", len(arguments)+1)
 		arguments = append(arguments, *params.StartsAfter)
