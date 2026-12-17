@@ -150,6 +150,17 @@ pnpm run typecheck:scripts
 pnpm run lint:scripts
 ```
 
+`pnpm install` also installs a pre-commit hook (Vite+ `vp staged`, configured
+under `staged` in `vite.config.ts`). It checks the formatting of every staged
+file, then runs lint and typecheck for each area with staged files: web, admin,
+`scripts/`, and the Go API (`fmt:check:api` and `vet:api`). A commit that only
+touches `docs/` gets the format check alone. Tests are left to CI, which stays
+the real gate. When a check fails, the commit stops with that command's output;
+fix it (for formatting, `pnpm run fmt` or `pnpm run fmt:api`) and stage again.
+In an emergency, skip the hook once with `git commit --no-verify`, or turn it
+off for this clone with `pnpm exec vp hooks disable` (`enable` turns it back
+on).
+
 Every frontend and backend change should include or update regression tests.
 Run the relevant test suite, typecheck, and lint checks before considering the
 change complete; see the testing expectation in docs/11-implementation-decisions.md.

@@ -23,6 +23,16 @@ export default defineConfig({
   test: {
     projects: ["apps/web", "apps/admin"],
   },
+  // The pre-commit hook (.vite-hooks/pre-commit). Every staged file gets a
+  // format check; an app's lint and typecheck run only when that app has
+  // staged files, so a docs-only commit runs no app checks. CI stays the gate.
+  staged: {
+    "*": "vp fmt --check --no-error-on-unmatched-pattern",
+    "apps/web/**": () => ["pnpm run lint:web", "pnpm run typecheck:web"],
+    "apps/admin/**": () => ["pnpm run lint:admin", "pnpm run typecheck:admin"],
+    "scripts/**": () => ["pnpm run lint:scripts", "pnpm run typecheck:scripts"],
+    "apps/api/**/*.go": () => ["pnpm run fmt:check:api", "pnpm run vet:api"],
+  },
   fmt: {
     ignorePatterns: [
       "**/node_modules/**",

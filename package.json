@@ -14,6 +14,7 @@
     "vite-plus": "catalog:"
   },
   "scripts": {
+    "prepare": "vp config --no-agent",
     "check:apps-compose": "node scripts/check_apps_compose.ts",
     "check:docs-links": "node scripts/check_doc_links.ts",
     "check:migrations": "node scripts/check_migrations.ts",
@@ -50,7 +51,7 @@
     "test:e2e:real": "node scripts/run_real_stack_e2e.ts",
     "test:e2e:admin:real": "node scripts/run_admin_real_stack_e2e.ts",
     "fmt:api": "cd apps/api && api_goroot=$(go env GOROOT) && \"$api_goroot/bin/gofmt\" -w cmd internal",
-    "fmt:check:api": "cd apps/api && api_goroot=$(go env GOROOT) && api_unformatted=$(\"$api_goroot/bin/gofmt\" -l cmd internal) && test -z \"$api_unformatted\"",
+    "fmt:check:api": "cd apps/api && api_goroot=$(go env GOROOT) && api_unformatted=$(\"$api_goroot/bin/gofmt\" -l cmd internal) && { test -z \"$api_unformatted\" || { printf 'Not gofmt-formatted (run pnpm run fmt:api):\\n%s\\n' \"$api_unformatted\"; exit 1; }; }",
     "vet:api": "cd apps/api && go vet ./...",
     "test:api": "cd apps/api && go test ./..."
   }
