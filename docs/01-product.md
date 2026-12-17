@@ -106,7 +106,7 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
 - A school with no activity, and an empty My school tab, lead with joining:
   online events open to everyone, then events at schools in the same state
   (`/events?state=`, shown as a removable State filter), then creating an
-  event. The State filter has no control of its own; a link sets it
+  event. The State filter is also a choice under More filters
 - Select a home school during signup; follow additional schools afterward (logged in)
 - See popular games by school
 - **Home**, when signed in, opens its event lists with the viewer's next three

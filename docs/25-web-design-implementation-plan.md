@@ -341,7 +341,7 @@ note under Approved direction.
   any is applied, so the toolbar is its own summary of what is applied. The
   events page has the most filters, so its row sits under the title search:
   a date menu (shortcuts, then a custom range), Game, School, Format, and
-  More filters (type, audience, Free only, Hide repeats) with a count. A
+  More filters (type, audience, state, Free only, Hide repeats) with a count. A
   menu closes on Escape or a press outside it, and once a choice is applied;
   More filters stays open so several can be set. Schools and
   games are lists that grow into the thousands, so they are never a select:

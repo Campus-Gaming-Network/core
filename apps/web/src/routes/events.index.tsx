@@ -85,6 +85,7 @@ import {
   fallbackPresetTimeZone,
   localToday,
 } from "../features/event-slice/event-date-presets";
+import { usStates } from "../features/school-slice/us-states";
 import { PageIntro } from "../components/page-heading";
 import { Surface } from "../components/surface";
 import { ownedSearch } from "../search-params";
@@ -280,10 +281,6 @@ function EventsPage() {
         {scope === "all" ? null : (
           <input name="scope" type="hidden" value={scope} />
         )}
-        {/* State has no control of its own; it arrives from a link. */}
-        {search.state ? (
-          <input name="state" type="hidden" value={search.state} />
-        ) : null}
         <FilterToolbar
           appliedCount={
             filters.filter(
@@ -457,6 +454,13 @@ function EventsPage() {
               )}
               value={search.audience}
             />
+            <FilterSelect
+              label="State"
+              layout="field"
+              name="state"
+              options={usStates}
+              value={search.state}
+            />
             <FilterToggle
               checked={search.cost === "free"}
               label="Free only"
@@ -609,7 +613,14 @@ function EventsPage() {
   );
 }
 
-const moreFilterKeys = ["type", "audience", "cost", "repeats", "followed"];
+const moreFilterKeys = [
+  "type",
+  "audience",
+  "state",
+  "cost",
+  "repeats",
+  "followed",
+];
 
 const eventFormats = ["online", "in_person", "hybrid"] as const;
 
