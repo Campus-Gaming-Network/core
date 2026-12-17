@@ -84,6 +84,11 @@ func (r *Router) handleClubs(w http.ResponseWriter, req *http.Request) {
 		writeError(w, http.StatusInternalServerError, "clubs_unavailable")
 		return
 	}
+	count, countCapped, err := r.clubs.Count(req.Context(), params)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "clubs_unavailable")
+		return
+	}
 	page := makeKeyCursorPage(result, limit, after, before, func(club clubs.ListItem) (string, string) {
 		return club.SortKey, club.ID
 	})
@@ -96,6 +101,8 @@ func (r *Router) handleClubs(w http.ResponseWriter, req *http.Request) {
 		"limit":        limit,
 		"has_more":     page.HasMore,
 		"has_previous": page.HasPrevious,
+		"count":        count,
+		"count_capped": countCapped,
 	}
 	if page.NextCursor != "" {
 		payload["next_cursor"] = page.NextCursor

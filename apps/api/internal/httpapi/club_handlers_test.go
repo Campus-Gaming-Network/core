@@ -44,6 +44,10 @@ func (fakeClubs) List(_ context.Context, params clubs.ListParams) ([]clubs.ListI
 
 var listed []clubs.ListParams
 
+func (fakeClubs) Count(_ context.Context, _ clubs.ListParams) (int, bool, error) {
+	return 2, false, nil
+}
+
 // SubmitClaim and SubmitRequest record what they were sent and accept it.
 func (fakeClubs) SubmitClaim(_ context.Context, input clubs.ClaimInput) (clubs.ClaimReceipt, error) {
 	submitted = append(submitted, input)
@@ -70,7 +74,7 @@ func TestClubRoutes(t *testing.T) {
 		{http.MethodPost, "/clubs/esports-program", http.StatusMethodNotAllowed, ""},
 		{http.MethodGet, "/schools/club-university/clubs", http.StatusOK, `{"clubs":[{"id":"club-1","name":"Esports Program","slug":"esports-program","type":"university_program","summary":"","games":[],"claimed":false,"needs_confirmation":false}]}` + "\n"},
 		{http.MethodGet, "/schools/no-such-school/clubs", http.StatusNotFound, `{"error":"school_not_found"}` + "\n"},
-		{http.MethodGet, "/clubs", http.StatusOK, `{"clubs":[{"id":"11111111-1111-1111-1111-111111111111","name":"Esports Program","slug":"esports-program","type":"university_program","summary":"","games":[],"claimed":false,"needs_confirmation":false,"school":{"id":"school-1","name":"Club University","slug":"club-university"}},{"id":"22222222-2222-2222-2222-222222222222","name":"Smash Club","slug":"smash-club","type":"student_club","summary":"","games":[],"claimed":false,"needs_confirmation":false,"school":{"id":"school-2","name":"Quiet College","slug":"quiet-college"}}],"has_more":false,"has_previous":false,"limit":25}` + "\n"},
+		{http.MethodGet, "/clubs", http.StatusOK, `{"clubs":[{"id":"11111111-1111-1111-1111-111111111111","name":"Esports Program","slug":"esports-program","type":"university_program","summary":"","games":[],"claimed":false,"needs_confirmation":false,"school":{"id":"school-1","name":"Club University","slug":"club-university"}},{"id":"22222222-2222-2222-2222-222222222222","name":"Smash Club","slug":"smash-club","type":"student_club","summary":"","games":[],"claimed":false,"needs_confirmation":false,"school":{"id":"school-2","name":"Quiet College","slug":"quiet-college"}}],"count":2,"count_capped":false,"has_more":false,"has_previous":false,"limit":25}` + "\n"},
 		{http.MethodGet, "/clubs?type=guild", http.StatusBadRequest, `{"error":"invalid_type"}` + "\n"},
 		{http.MethodGet, "/clubs?after=not-a-cursor", http.StatusBadRequest, `{"error":"invalid_cursor"}` + "\n"},
 		{http.MethodGet, "/clubs?limit=0", http.StatusBadRequest, `{"error":"invalid_limit"}` + "\n"},

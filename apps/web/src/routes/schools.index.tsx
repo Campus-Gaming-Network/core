@@ -172,8 +172,7 @@ function SchoolsPage() {
               <span>
                 {catalog.total === undefined
                   ? `Showing ${catalog.schools.length}`
-                  : resultCount(catalog.total, "school")}{" "}
-                · Page {page}
+                  : resultCount(catalog.total, "school")}
               </span>
             </div>
             <div className="list">
@@ -260,7 +259,6 @@ function SchoolsPage() {
           ) : (
             <span />
           )}
-          <span>Page {page}</span>
           {nextSearch ? (
             <Link to="/schools" search={nextSearch}>
               Next

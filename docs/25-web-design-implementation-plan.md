@@ -178,7 +178,7 @@ note under Approved direction.
   reduced motion). After Previous or Next the region scrolls into view and takes
   focus, and "/" outside a text field focuses the first search field.
 - **Directory row** (`DirectoryRow`): an identity tile (a calendar
-  date, on event rows tinted with the host school's tone (`schoolTone`), a team initial, or a school logo or monogram), on event rows
+  date, on event rows tinted with the host school's tone (`schoolTone`), a team or club initial, or a school logo or monogram), on event rows
   the first game's portrait cover at a fixed 3:4 size or a controller tile
   (it stands for the games, so event rows list no game names as tags; its
   alt text names them), the copy, and an arrow. The copy is the name in navy
@@ -208,9 +208,11 @@ note under Approved direction.
 - **Detail pages** (event, school, club, team): `DetailHero` (a white band
   that meets the site header, with a hairline under it: the breadcrumbs, the
   page's picture, its one h1 in Rubik 700 and its supporting lines, and the
-  page's actions at the right). The picture is the event's first game's
-  portrait cover when it has one, else the logo or initial; a cover that
-  fails to load gives way to the logo. Each fact is said once. The event hero holds
+  page's actions at the right). Each entity's picture is the same here as on
+  its directory row: an event's first game's portrait cover, else the
+  controller tile (a cover that fails to load gives way to it); a team's
+  initial; a club's school logo, else the club's initial; a school's logo or
+  monogram. Each fact is said once. The event hero holds
   the status, the title, and one line with the event type, host, and school,
   with Edit event and Tournament settings as actions for organizers. Below it,
   a tournament has its section `Tabs`; a regular event has none. The body is
@@ -279,7 +281,8 @@ note under Approved direction.
   thumbnails, the banner, and key information); they are never stretched or
   cropped into a landscape banner.
 - School logos show on white tiles when the bundle has one; otherwise the tile is the school's monogram on its pale tone (`SchoolMark`). Teams always show an initial tile
-  (#271).
+  (#271). A club shows its school's logo on white, else the club's initial
+  (`ClubMark`), on its row and its page alike.
 - Essential text and controls are never inside an image.
 
 ### States, resilience, and accessibility
