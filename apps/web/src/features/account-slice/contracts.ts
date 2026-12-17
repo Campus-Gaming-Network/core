@@ -148,6 +148,14 @@ const profileSocialLinkInputSchema = z.object({
     .trim()
     .min(1, "Social link URL is required.")
     .max(500, "Social link URL must be 500 characters or fewer.")
+    // People paste "steamcommunity.com/id/name" as often as a full URL.
+    // Anything that already names a scheme keeps it, so "javascript:" is
+    // still refused below.
+    .transform((value) =>
+      value === "" || /^[a-z][a-z0-9+.-]*:/i.test(value)
+        ? value
+        : `https://${value}`,
+    )
     // Zod runs every check, so an empty URL is left to the required message.
     .refine(
       (value) => value === "" || isHTTPURL(value),
@@ -170,10 +178,17 @@ const updateProfileInputSchema = z.object({
     .string()
     .trim()
     .transform((value) => value.replace(/^@/, "").toLowerCase())
-    .refine(
-      (value) => value === "" || isDiscordUsername(value),
-      "Discord username must be 2 to 32 characters and use only letters, numbers, underscores, and periods, with no two periods in a row.",
-    )
+    .superRefine((value, context) => {
+      if (value === "" || isDiscordUsername(value)) return;
+      context.addIssue({
+        code: "custom",
+        // Discord retired "name#1234" tags; the username that replaced each
+        // one can differ from the name before the "#", so it is not guessed.
+        message: /#\d{1,4}$/.test(value)
+          ? "Discord no longer uses #1234 tags. Enter your current username, shown under your display name in Discord."
+          : "Discord username must be 2 to 32 characters and use only letters, numbers, underscores, and periods, with no two periods in a row.",
+      });
+    })
     .optional(),
   show_in_lists: z.boolean().optional(),
 });

@@ -78,13 +78,14 @@ export function gameSelectMessage({
   igdbChosen: number;
 }): string {
   if (igdbChosen >= maximumPickedGames)
-    return `You have added ${maximumPickedGames} games from IGDB, the most for one save. Games already on CGN can still be added.`;
+    return `You have added ${maximumPickedGames} games new to CGN, the most for one save. Games already on CGN can still be added.`;
   // The placeholder asks for a game; the field says nothing more until a
   // search runs.
   if (query.length < 2) return "";
-  if (igdbState === "loading") return `${catalogCount} on CGN. Searching IGDB…`;
+  if (igdbState === "loading")
+    return `${catalogCount} on CGN. Searching for more…`;
   if (igdbState === "error")
-    return `${catalogCount} on CGN. IGDB search is unavailable; type the game's name below instead.`;
+    return `${catalogCount} on CGN. We can't search for more games right now; type the game's name below instead.`;
   if (igdbState === "limited")
     return `${catalogCount} on CGN. Too many searches. Please try again later.`;
   const total = catalogCount + igdbCount;
