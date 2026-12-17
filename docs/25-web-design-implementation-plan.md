@@ -59,6 +59,8 @@ section wins.
   clearer headings, labels, and button text, or showing a field only when it
   applies. Status, empty, and error text stays, as do disclosures that a
   privacy setting does not cover something (tournament entries, people lists).
+- Fields are required unless marked: an optional field adds "(optional)" to
+  its label (`FormField optional`), and no field is marked "(required)".
 - Type: Inter for body text and controls (400, 600, and 700); Rubik 700
   upright (`--font-heading`) for page titles and the home page's section
   headings; Rubik ExtraBold Italic (`--font-display`) for the "CGN" wordmark

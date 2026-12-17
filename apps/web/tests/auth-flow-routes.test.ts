@@ -2,11 +2,18 @@ import assert from "node:assert/strict";
 import { beforeEach, test, vi } from "vite-plus/test";
 import { establishPrivateAuthPage } from "../src/features/auth-flow-slice/auth-flow.functions.js";
 import { Route as ResetRoute } from "../src/routes/reset-password.js";
+import { Route as SignupRoute } from "../src/routes/signup.js";
 import { Route as VerifyRoute } from "../src/routes/auth.verify-email.js";
 import { loadRoute } from "./route-test.js";
 
 vi.mock("../src/features/auth-flow-slice/auth-flow.functions.js", () => ({
   establishPrivateAuthPage: vi.fn(),
+  getCurrentPolicies: vi.fn(async () => ({
+    termsVersion: "2026-01-01",
+    privacyVersion: "2026-01-01",
+  })),
+  getSignupSchools: vi.fn(async () => ({ schools: [], failed: false })),
+  getSignupConfirmationEmail: vi.fn(async () => "new@example.test"),
   resetPassword: { url: "/test/reset-password" },
   verifyEmail: { url: "/test/verify-email" },
   signup: { url: "/test/signup" },
@@ -59,3 +66,28 @@ for (const [route, path, action] of [
     );
   });
 }
+
+test("/signup asks for age with the terms", async () => {
+  const { render } = await loadRoute(SignupRoute, "/signup");
+  const markup = render();
+  const campus = markup.slice(
+    markup.indexOf("Your campus"),
+    markup.indexOf("Age and terms"),
+  );
+  const terms = markup.slice(markup.indexOf("Age and terms"));
+  assert.doesNotMatch(campus, /name="age_confirmed"/);
+  assert.match(terms, /name="age_confirmed"[\s\S]*name="policies_accepted"/);
+});
+
+test("/signup?auth=created keeps resending the link secondary", async () => {
+  const { render } = await loadRoute(
+    SignupRoute,
+    "/signup",
+    "/signup?auth=created",
+  );
+  const markup = render();
+  assert.match(
+    markup,
+    /<button class="button--secondary" type="submit"[^>]*>Resend verification<\/button>/,
+  );
+});
