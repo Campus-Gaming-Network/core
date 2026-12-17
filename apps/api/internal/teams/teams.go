@@ -233,6 +233,11 @@ func ValidateJoinPassword(password string) error {
 	return nil
 }
 
+// slugSuffixLetters keeps a slug's suffix to letters and digits. The URL
+// alphabet's "-" and "_" read as word breaks, and a suffix that began with "-"
+// doubled the hyphen before it.
+var slugSuffixLetters = strings.NewReplacer("-", "x", "_", "z")
+
 // GenerateSlug returns the slugified name plus a short hash of the owner, the
 // creation time, and the name, so equal names get distinct slugs.
 func GenerateSlug(name string, ownerUserID string, createdAt time.Time) string {
@@ -242,7 +247,7 @@ func GenerateSlug(name string, ownerUserID string, createdAt time.Time) string {
 		createdAt.UTC().Format(time.RFC3339Nano),
 		strings.TrimSpace(name),
 	}, "|")))
-	suffix := base64.RawURLEncoding.EncodeToString(hash[:])[:8]
+	suffix := slugSuffixLetters.Replace(base64.RawURLEncoding.EncodeToString(hash[:])[:8])
 
 	return base + "-" + suffix
 }

@@ -85,7 +85,7 @@ export function RegistrationPanel({
         {state === "registered"
           ? "You're in"
           : state === "requested"
-            ? "Request sent"
+            ? "Waiting for approval"
             : approval
               ? "Request to join"
               : "Register"}
@@ -125,18 +125,18 @@ export function RegistrationPanel({
       ) : state === "requested" && entry ? (
         <>
           <p>
+            The organizers will approve or decline the request
             {entry.team ? (
               <>
-                Your request for{" "}
+                {" "}
+                for{" "}
                 <Link to="/teams/$slug" params={{ slug: entry.team.slug }}>
                   {entry.team.name}
-                </Link>{" "}
-                is waiting for the organizers.
+                </Link>
               </>
-            ) : (
-              "Your request is waiting for the organizers."
-            )}{" "}
-            You hold no spot until they approve it.
+            ) : null}
+            , and you&apos;ll get a notice either way. You hold no spot until
+            then.
           </p>
           {entry.can_manage && tournament.status === "registration_open" ? (
             <EntryButton

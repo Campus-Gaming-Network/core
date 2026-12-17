@@ -1,3 +1,4 @@
+import { shortName } from "../components/short-name";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ChevronRight, Globe, MapPinned, School } from "lucide-react";
 import { ButtonLink } from "../components/button-link";
@@ -63,7 +64,7 @@ function HomePage() {
     Route.useLoaderData();
   const viewer = useViewer();
   const search = Route.useSearch();
-  const firstName = viewer?.name.trim().split(/\s+/)[0];
+  const firstName = viewer ? shortName(viewer.name) : undefined;
   const homeSchool =
     sidebar.status === "found" ? sidebar.homeSchool : undefined;
 

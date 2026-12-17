@@ -568,6 +568,8 @@ goes to the end of the order. Errors:
   `registration_open` and registration has not closed
 - `409 tournament_full` at the entrant cap
 - `409 tournament_already_entered` for a person or team with an active entry
+- `409 tournament_already_requested` for a person or team whose request to
+  join is still waiting for approval
 - `409 tournament_entry_removed` for an entrant an organizer removed
 - `409 tournament_player_already_entered` for a roster player in another
   entry, solo or on a roster

@@ -3,6 +3,7 @@ import { test, vi } from "vite-plus/test";
 import { getEventsViewer } from "../src/features/event-slice/auth.functions.js";
 import { getEventsBrowse } from "../src/features/event-slice/event.functions.js";
 import { Route } from "../src/routes/events.index.js";
+import { routeEvent } from "./route-fixtures.js";
 import { loadRoute } from "./route-test.js";
 
 vi.mock("../src/features/event-slice/event.functions.js", () => ({
@@ -131,5 +132,46 @@ test("only a signed-in viewer gets the followed-schools filter, and following no
       { toggle: true, named: false, followPrompt: true },
       { toggle: false, named: false, followPrompt: false },
     ],
+  );
+});
+
+test("on a tab, the results announcement names the tab its own filter comes from", async () => {
+  vi.mocked(getEventsViewer).mockResolvedValue({
+    status: "unauthenticated",
+    authenticated: false,
+    hasSessionCookie: false,
+  });
+  const { render } = await loadRoute(
+    Route,
+    "/events/",
+    "/events?scope=tournaments&type=tournament&cost=free",
+  );
+  assert.match(
+    render().replaceAll("<!-- -->", ""),
+    /<p aria-live="polite" class="visually-hidden" role="status">0 events found in Tournaments with 1 filter applied\.<\/p>/,
+  );
+});
+
+test("the events results and filter search name themselves once", async () => {
+  vi.mocked(getEventsBrowse).mockResolvedValueOnce({
+    events: [routeEvent],
+    limit: 25,
+    count: 1,
+    has_more: false,
+    has_previous: false,
+    eventsUnavailable: false,
+  });
+  vi.mocked(getEventsViewer).mockResolvedValue({
+    status: "unauthenticated",
+    authenticated: false,
+    hasSessionCookie: false,
+  });
+  const { render } = await loadRoute(Route, "/events/", "/events");
+  const markup = render();
+  assert.equal(markup.match(/role="region"|<section aria-label/g)?.length, 1);
+  assert.match(markup, /<input[^>]*aria-label="Game"[^>]*role="combobox"/);
+  assert.doesNotMatch(
+    markup,
+    /<label class="visually-hidden" for="[^"]*">Game</,
   );
 });

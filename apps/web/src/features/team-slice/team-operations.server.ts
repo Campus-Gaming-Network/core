@@ -151,6 +151,18 @@ export async function newTeamPageOperation(
     return {
       status: "ready",
       defaultSchoolID: profile.home_school_id,
+      ...(profile.home_school
+        ? {
+            defaultSchool: {
+              id: profile.home_school_id,
+              name: profile.home_school.name,
+              slug: profile.home_school.slug,
+              ...(profile.home_school.state
+                ? { state: profile.home_school.state }
+                : {}),
+            },
+          }
+        : {}),
       games: gamesResult.data.games,
       schools: schoolsResult.schools,
       schoolSearchFailed: schoolsResult.failed,

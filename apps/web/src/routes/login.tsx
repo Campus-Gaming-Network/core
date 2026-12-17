@@ -171,7 +171,7 @@ function LoginForm({
         </p>
       ) : problem === "rate-limited" ? (
         <p className="auth-help">
-          Wait several minutes before the next try. If you forgot your password,{" "}
+          If you forgot your password,{" "}
           <Link to="/forgot-password">reset it</Link> instead.
         </p>
       ) : null}

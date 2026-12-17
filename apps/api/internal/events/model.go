@@ -7,6 +7,11 @@ import (
 	"time"
 )
 
+// slugSuffixLetters keeps a slug's suffix to letters and digits. The URL
+// alphabet's "-" and "_" read as word breaks, and a suffix that began with "-"
+// doubled the hyphen before it.
+var slugSuffixLetters = strings.NewReplacer("-", "x", "_", "z")
+
 // GenerateSlug returns a stable, URL-safe slug for an event.
 func GenerateSlug(title string, creatorUserID string, createdAt time.Time) string {
 	base := Slugify(title)
@@ -15,7 +20,7 @@ func GenerateSlug(title string, creatorUserID string, createdAt time.Time) strin
 		createdAt.UTC().Format(time.DateOnly),
 		strings.TrimSpace(title),
 	}, "|")))
-	suffix := base64.RawURLEncoding.EncodeToString(hash[:])[:8]
+	suffix := slugSuffixLetters.Replace(base64.RawURLEncoding.EncodeToString(hash[:])[:8])
 
 	return base + "-" + suffix
 }

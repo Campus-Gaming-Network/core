@@ -58,7 +58,10 @@ import {
 import type { SchoolFilterChoices } from "../features/school-slice/contracts";
 import { getEventsViewer } from "../features/event-slice/auth.functions";
 import { EventCard } from "../features/event-slice/event-card";
-import { EventScopeTabs } from "../features/event-slice/event-scope-tabs";
+import {
+  EventScopeTabs,
+  scopeLabels,
+} from "../features/event-slice/event-scope-tabs";
 import { JoinableEventActions } from "../features/event-slice/joinable-events";
 import {
   currentEventScope,
@@ -496,6 +499,7 @@ function EventsPage() {
                 "event",
                 chips.length,
                 browse.count_capped,
+                scope === "all" ? undefined : scopeLabels[scope],
               )
         }
       />
@@ -527,9 +531,9 @@ function EventsPage() {
             </div>
           </Surface>
         ) : browse.events.length > 0 ? (
-          <section aria-labelledby="event-results-heading">
+          <div>
             <div className="results-heading">
-              <h2 id="event-results-heading">Results</h2>
+              <h2>Results</h2>
               <span>
                 {resultCount(
                   browse.count ?? browse.events.length,
@@ -543,7 +547,7 @@ function EventsPage() {
                 <EventCard event={event} key={event.id} />
               ))}
             </div>
-          </section>
+          </div>
         ) : (
           <Surface variant="empty">
             <h2>No public events found</h2>
