@@ -113,7 +113,7 @@ section wins.
     pill with a labelled remove button ("Remove Street Fighter 6");
   - a status badge (`StatusLabel`): small uppercase text on a filled pill,
     in navy (Full), info blue, success green, Mint (Going), danger red
-    (Cancelled), or a quiet gray.
+    (Cancelled), a blue-to-teal gradient (Site admin, on profiles), or a quiet gray.
 - **Event row:** a four-column grid of the date tile, the first game's
   cover, the details, and an arrow. The details are the title with its
   badges, one line with the time and place, and one line with the tags and

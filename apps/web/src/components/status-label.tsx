@@ -37,7 +37,8 @@ export type TagTint =
  * lifecycle (`upcoming`, `happening_now`, `full`, or `ended`) and `tone` picks
  * one directly: a badge is small capitals on a filled pill. `mint` is only for
  * the viewer's own connection (Going), `strong` is navy (Full), and `admin`
- * marks a site administrator. `tint` colors a fact without making it a badge.
+ * is the brand's blue-to-teal gradient, kept for a site
+ * administrator. `tint` colors a fact without making it a badge.
  * The words always carry the meaning, so nothing rests on color alone. Styles
  * live under "Tags" in styles.css.
  */

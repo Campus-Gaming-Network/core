@@ -1333,10 +1333,18 @@
   }
 
   /* Full, and a site administrator: the site's own navy. */
-  .tag--strong,
-  .tag--admin {
+  .tag--strong {
     color: var(--color-identity-text);
     background: var(--color-identity);
+  }
+
+  /* A site admin's badge alone carries the brand's blue-to-mint gradient, so
+     it reads as a role, not a state. Its mint end is deepened to a teal that
+     keeps white text readable. */
+  .tag--admin {
+    border-color: transparent;
+    color: #ffffff;
+    background: linear-gradient(90deg, var(--color-primary), #00806a);
   }
 
   /* The viewer is going: Mint, kept for that connection alone. */
