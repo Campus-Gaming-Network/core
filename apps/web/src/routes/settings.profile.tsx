@@ -303,10 +303,8 @@ function ProfileForm({
         </FormSection>
         <FormSection title="Privacy">
           <p className="form-help">
-            Your public profile can be seen by anyone, including people who are
-            not signed in: your name, bio, school and its city, member type,
-            roles, social links, Discord username, and game lists. Your email,
-            time zone, and RSVPs are never on it.
+            Anyone can see your public profile. Your email, time zone, and RSVPs
+            are never on it.
           </p>
           <input name="show_in_lists" type="hidden" value="false" />
           <label className="checkbox-field">
@@ -320,11 +318,9 @@ function ProfileForm({
             <span>Show me in member lists</span>
           </label>
           <p className="form-help" id="profile-show-in-lists-help">
-            Signed-in people can see you in event, school, team, and club lists.
-            If you turn this off, other members won’t see you there, but the
-            people who run them still can: event organizers, school admins, team
-            owners, club owners and editors, and Campus Gaming Network admins.
-            Tournament entries always show your name to signed-in people.
+            Turn this off to hide from other members in event, school, team, and
+            club lists. Organizers and admins still see you, and tournament
+            entries still show your name.
           </p>
         </FormSection>
         <div className="form-actions">
