@@ -95,8 +95,13 @@ function LoginForm({
 }) {
   const runLogin = useServerFn(login);
   const [attemptedEmail, setAttemptedEmail] = useState("");
+  // A client navigation would show the new session in the header and the
+  // address bar while this form stayed up until the next page's data
+  // loaded. A document load, as without JavaScript, switches everything at
+  // once.
   const mutation = useEnhancedMutation(
     "We could not log you in. Check your details and try again.",
+    { reloadDocument: true },
   );
 
   async function submit(event: FormEvent<HTMLFormElement>) {
