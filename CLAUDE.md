@@ -63,6 +63,9 @@ Run the checks for the area you changed.
   runs them only when the workflow is started by hand. When they come back,
   rebuild immediately before running them, because they serve the existing
   `.output` build.
+- `pnpm install` installs a pre-commit hook that runs the format check and the
+  lint and typecheck for the staged areas (README, "Local commands"). Fix what
+  it reports; do not skip it with `--no-verify` unless asked.
 - Database-backed Go tests are skipped unless `API_DATABASE_URL` is set. With
   the Compose stack up, use
   `postgres://cgn:cgn@localhost:5432/cgn?sslmode=disable`.
