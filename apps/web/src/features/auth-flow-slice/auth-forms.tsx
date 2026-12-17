@@ -156,6 +156,7 @@ export function SignupForm({
             initialSearchFailed={Boolean(initialSearchFailed)}
             invalid={Boolean(mutation.fieldErrors.home_school_id?.length)}
             label="Your school"
+            markRequired
             name="home_school_id"
             required
             valueField="id"
@@ -165,6 +166,8 @@ export function SignupForm({
             messages={mutation.fieldErrors.home_school_id}
           />
         </div>
+      </FormSection>
+      <FormSection title="Age and terms">
         <label className="checkbox-field">
           <input
             type="checkbox"
@@ -181,8 +184,6 @@ export function SignupForm({
           id="age_confirmed-error"
           messages={mutation.fieldErrors.age_confirmed}
         />
-      </FormSection>
-      <FormSection title="Terms and privacy">
         {policies ? (
           <>
             <input
@@ -391,7 +392,8 @@ export function SignupConfirmation({ email }: { email: string | null }) {
           ) : (
             "We sent a verification link to the address you signed up with."
           )}{" "}
-          Open it to verify your email, then log in.
+          Open it to verify your email, then log in to RSVP to events, join
+          teams, and host your own.
         </p>
       </header>
       <section className="form-stack" aria-labelledby="resend-heading">
@@ -400,7 +402,7 @@ export function SignupConfirmation({ email }: { email: string | null }) {
           Check your spam folder, or send the link again. If the address above
           is wrong, <Link to="/signup">sign up again</Link> with the right one.
         </p>
-        <ResendVerificationForm defaultEmail={email ?? undefined} />
+        <ResendVerificationForm defaultEmail={email ?? undefined} secondary />
       </section>
     </>
   );
@@ -409,9 +411,12 @@ export function SignupConfirmation({ email }: { email: string | null }) {
 export function ResendVerificationForm({
   initialStatus,
   defaultEmail,
+  secondary,
 }: {
   initialStatus?: "sent" | "failed";
   defaultEmail?: string;
+  /** Right after signup the link was only just sent, so resending is not the next step. */
+  secondary?: boolean;
 }) {
   const runResend = useServerFn(resendVerification);
   const mutation = useAuthMutation(
@@ -461,7 +466,11 @@ export function ResendVerificationForm({
           required
         />
       </FormField>
-      <button type="submit" disabled={mutation.pending}>
+      <button
+        className={secondary ? "button--secondary" : undefined}
+        type="submit"
+        disabled={mutation.pending}
+      >
         {mutation.pending ? "Sending…" : "Resend verification"}
       </button>
     </form>
