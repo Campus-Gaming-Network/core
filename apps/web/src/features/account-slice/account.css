@@ -18,7 +18,9 @@
       font-size: var(--text-sm);
     }
 
-    > :is(.panel, .form-stack) + .panel {
+    /* Cards are forms or panels, and a <noscript> fallback can sit between
+       two of them, so the next card is any later sibling, not the next one. */
+    > :is(.panel, .form-stack) ~ :is(.panel, .form-stack) {
       margin-top: var(--space-5);
     }
 
