@@ -133,3 +133,20 @@ test("only a signed-in viewer gets the followed-schools filter, and following no
     ],
   );
 });
+
+test("a state from the URL shows as the chosen State filter and submits once", async () => {
+  vi.mocked(getEventsViewer).mockResolvedValue({
+    status: "unauthenticated",
+    authenticated: false,
+    hasSessionCookie: false,
+  });
+  const { render } = await loadRoute(Route, "/events/", "/events?state=OH");
+  // The no-JavaScript school and game search is its own form and keeps the
+  // state too.
+  const markup = render().replace(/<noscript>[\s\S]*?<\/noscript>/g, "");
+  assert.equal(markup.match(/name="state"/g)?.length, 1);
+  assert.match(
+    markup,
+    /<select[^>]*name="state"[^>]*>[\s\S]*?<option value="OH" selected="">Ohio<\/option>/,
+  );
+});
