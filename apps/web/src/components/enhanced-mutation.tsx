@@ -20,7 +20,10 @@ const emptyFeedback: MutationFeedback = {
   fieldErrors: {},
 };
 
-export function useEnhancedMutation(fallbackMessage: string) {
+export function useEnhancedMutation(
+  fallbackMessage: string,
+  { reloadDocument = false }: { reloadDocument?: boolean } = {},
+) {
   const router = useRouter();
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState(false);
@@ -53,6 +56,7 @@ export function useEnhancedMutation(fallbackMessage: string) {
     form?.setAttribute("aria-busy", "true");
     setPending(true);
     setFeedback(emptyFeedback);
+    let leaving = false;
 
     try {
       const result = await request();
@@ -64,13 +68,21 @@ export function useEnhancedMutation(fallbackMessage: string) {
         return;
       }
 
+      if (reloadDocument) {
+        // The form stays busy until the next document replaces this one.
+        leaving = true;
+        window.location.replace(result.redirectTo);
+        return;
+      }
       await router.invalidate();
       await router.navigate({ href: result.redirectTo, replace: true });
     } catch {
       setFeedback({ message: fallbackMessage, fieldErrors: {} });
     } finally {
-      form?.removeAttribute("aria-busy");
-      setPending(false);
+      if (!leaving) {
+        form?.removeAttribute("aria-busy");
+        setPending(false);
+      }
     }
   }
 
