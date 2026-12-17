@@ -132,7 +132,10 @@ function PublicProfilePage() {
               {verificationLabel(profile.verification_level)}
             </StatusLabel>
             {profile.role_indicators
-              ?.filter((role) => role !== "site_admin")
+              ?.filter(
+                (role) =>
+                  role !== "site_admin" && role !== profile.verification_level,
+              )
               .map((role) => (
                 <StatusLabel key={role}>{roleIndicatorLabel(role)}</StatusLabel>
               ))}
@@ -241,20 +244,6 @@ function PublicProfilePage() {
               },
               ...(homeSchool.location
                 ? [{ term: "School location", value: homeSchool.location }]
-                : []),
-              {
-                term: "Member type",
-                value: verificationLabel(profile.verification_level),
-              },
-              ...(profile.role_indicators && profile.role_indicators.length > 0
-                ? [
-                    {
-                      term: "Roles",
-                      value: profile.role_indicators
-                        .map(roleIndicatorLabel)
-                        .join(", "),
-                    },
-                  ]
                 : []),
             ]}
           />

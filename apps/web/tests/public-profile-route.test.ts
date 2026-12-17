@@ -88,3 +88,21 @@ test("a member's link carries ugc nofollow, shows its host, and opens in a new t
     /My Twitch<span class="social-link__host">example\.test<\/span><span class="visually-hidden"> \(opens in a new tab\)<\/span>/,
   );
 });
+
+test("a staff member's profile names each of their roles once", async () => {
+  vi.mocked(getPublicProfilePage).mockResolvedValue({
+    status: "found",
+    profile: {
+      ...routeProfile,
+      verification_level: "staff_faculty",
+      role_indicators: ["school_admin", "site_admin", "staff_faculty"],
+    },
+    viewer: "anonymous",
+    hasSessionCookie: false,
+  });
+  const { render } = await loadRoute(Route, "/users/$id", "/users/public-user");
+  assert.deepEqual(
+    render().match(/Staff \/ faculty|School admin|Site admin/g),
+    ["Site admin", "Staff / faculty", "School admin"],
+  );
+});
