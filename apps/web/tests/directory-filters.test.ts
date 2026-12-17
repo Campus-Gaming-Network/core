@@ -74,8 +74,9 @@ test("the announcement counts results and filters", () => {
       resultCount(1, "team"),
       resultCount(48, "team"),
       resultCount(100, "team", true),
+      resultCount(6245, "school"),
     ],
-    ["1 team", "48 teams", "100+ teams"],
+    ["1 team", "48 teams", "100+ teams", "6,245 schools"],
   );
 });
 

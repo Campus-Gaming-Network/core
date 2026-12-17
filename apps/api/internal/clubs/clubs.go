@@ -91,6 +91,10 @@ type ListParams struct {
 // one extra row that tells a page whether another follows it.
 const maximumListLimit = 101
 
+// MaximumListCount is the most matches Count counts exactly; past it a list
+// says "100+", as the team and event lists do.
+const MaximumListCount = 100
+
 // SchoolSummary identifies the club's school.
 type SchoolSummary struct {
 	ID    string `json:"id"`
@@ -121,6 +125,7 @@ type Repository interface {
 	GetBySlug(ctx context.Context, slug string) (Club, error)
 	ListBySchool(ctx context.Context, schoolSlug string) ([]ListItem, error)
 	List(ctx context.Context, params ListParams) ([]ListItem, error)
+	Count(ctx context.Context, params ListParams) (count int, capped bool, err error)
 	SubmitClaim(ctx context.Context, input ClaimInput) (ClaimReceipt, error)
 	SubmitRequest(ctx context.Context, input RequestInput) (ClaimReceipt, error)
 }
@@ -292,19 +297,7 @@ func (r *PostgresRepository) List(ctx context.Context, params ListParams) ([]Lis
 		params.Limit = maximumListLimit
 	}
 
-	arguments := []any{
-		strings.TrimSpace(params.Query),
-		strings.TrimSpace(params.SchoolSlug),
-		strings.TrimSpace(params.Type),
-		strings.TrimSpace(params.GameSlug),
-	}
-	where := publishedClub + `
-		AND ($1 = '' OR c.name ILIKE '%' || $1 || '%')
-		AND ($2 = '' OR s.slug = $2)
-		AND ($3 = '' OR c.type = $3)
-		AND ($4 = '' OR EXISTS (
-			SELECT 1 FROM club_games fg JOIN games fgame ON fgame.id = fg.game_id AND fgame.deleted_at IS NULL
-			WHERE fg.club_id = c.id AND fgame.slug = $4))`
+	where, arguments := directoryFilter(params)
 	order := `ORDER BY LOWER(c.name), c.id`
 	if params.After != nil {
 		where += fmt.Sprintf(" AND (LOWER(c.name), c.id) > ($%d, $%d::uuid)", len(arguments)+1, len(arguments)+2)
@@ -359,6 +352,45 @@ func (r *PostgresRepository) List(ctx context.Context, params ListParams) ([]Lis
 		}
 	}
 	return clubs, nil
+}
+
+// Count returns how many clubs match the directory's filters, ignoring the
+// page, up to MaximumListCount; capped reports that more match.
+func (r *PostgresRepository) Count(ctx context.Context, params ListParams) (count int, capped bool, err error) {
+	where, arguments := directoryFilter(params)
+	arguments = append(arguments, MaximumListCount+1)
+	if err := r.pool.QueryRow(ctx, `
+		SELECT COUNT(*)
+		FROM (
+			SELECT 1
+			FROM clubs c
+			JOIN schools s ON s.id = c.school_id AND s.deleted_at IS NULL AND s.is_active = TRUE
+			WHERE `+where+fmt.Sprintf(`
+			LIMIT $%d
+		) matches`, len(arguments)), arguments...).Scan(&count); err != nil {
+		return 0, false, fmt.Errorf("count clubs: %w", err)
+	}
+	if count > MaximumListCount {
+		return MaximumListCount, true, nil
+	}
+	return count, false, nil
+}
+
+// directoryFilter is the WHERE clause List and Count share, over clubs c
+// joined to schools s, with its first four arguments.
+func directoryFilter(params ListParams) (string, []any) {
+	return publishedClub + `
+		AND ($1 = '' OR c.name ILIKE '%' || $1 || '%')
+		AND ($2 = '' OR s.slug = $2)
+		AND ($3 = '' OR c.type = $3)
+		AND ($4 = '' OR EXISTS (
+			SELECT 1 FROM club_games fg JOIN games fgame ON fgame.id = fg.game_id AND fgame.deleted_at IS NULL
+			WHERE fg.club_id = c.id AND fgame.slug = $4))`, []any{
+		strings.TrimSpace(params.Query),
+		strings.TrimSpace(params.SchoolSlug),
+		strings.TrimSpace(params.Type),
+		strings.TrimSpace(params.GameSlug),
+	}
 }
 
 func games(ids, names, slugs []string, covers []bool) []GameSummary {

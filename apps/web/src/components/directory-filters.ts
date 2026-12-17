@@ -75,7 +75,7 @@ export function resultCount(
   noun: string,
   capped = false,
 ): string {
-  return `${count}${capped ? "+" : ""} ${noun}${count === 1 && !capped ? "" : "s"}`;
+  return `${count.toLocaleString("en-US")}${capped ? "+" : ""} ${noun}${count === 1 && !capped ? "" : "s"}`;
 }
 
 /**

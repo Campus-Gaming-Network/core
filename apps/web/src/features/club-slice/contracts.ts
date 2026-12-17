@@ -97,6 +97,9 @@ export const clubsResponseDtoSchema = z.object({
     }),
   ),
   limit: z.number().int().nonnegative(),
+  // Optional so the page still works against an API that does not count.
+  count: z.number().int().nonnegative().optional(),
+  count_capped: z.boolean().optional(),
   has_more: z.boolean(),
   has_previous: z.boolean(),
   next_cursor: z.string().min(1).optional(),
@@ -153,6 +156,8 @@ export type ClubsBrowsePageResult = {
   clubs: (Omit<ClubListItemDTO, "school"> & {
     school: WithSchoolLogo<ClubListItemDTO["school"]>;
   })[];
+  count: number;
+  count_capped: boolean;
   has_more: boolean;
   has_previous: boolean;
   next_cursor?: string;

@@ -123,6 +123,8 @@ export async function clubsBrowsePageOperation(
           ...club,
           school: withBundledSchoolLogo(club.school),
         })),
+        count: data.count ?? data.clubs.length,
+        count_capped: data.count_capped ?? false,
         has_more: data.has_more,
         has_previous: data.has_previous,
         ...(data.next_cursor ? { next_cursor: data.next_cursor } : {}),
@@ -135,6 +137,8 @@ export async function clubsBrowsePageOperation(
         reportError(error);
         return {
           clubs: [],
+          count: 0,
+          count_capped: false,
           has_more: false,
           has_previous: false,
           clubsUnavailable: true,

@@ -255,8 +255,9 @@ confirmed; list rows carry it too. Each game carries `has_cover`, as on events.
 Every hour the API emails the owners of each claimed club that has lapsed
 (`club_confirmation_due`), once per lapse.
 
-`GET /clubs` returns `{"clubs": [{"id", "name", "slug", "type", "summary", "games", "claimed", "needs_confirmation", "school"}], "limit", "has_more", "has_previous", "next_cursor"?, "previous_cursor"?}`,
-where `school` is `{"id", "name", "slug", "city"?, "state"?}`. An unknown
+`GET /clubs` returns `{"clubs": [{"id", "name", "slug", "type", "summary", "games", "claimed", "needs_confirmation", "school"}], "limit", "count", "count_capped", "has_more", "has_previous", "next_cursor"?, "previous_cursor"?}`,
+where `count` is the matches for the filters, counted up to 100 (`count_capped` means more), and
+`school` is `{"id", "name", "slug", "city"?, "state"?}`. An unknown
 school or game slug matches no clubs.
 A claim or club request carries the applicant's evidence: `evidence_text`
 (required, at most 2,000 characters) and `evidence_url` (optional, `http` or

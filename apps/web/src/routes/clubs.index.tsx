@@ -5,6 +5,7 @@ import {
   activeFilterChips,
   filterText,
   mostRestrictiveChip,
+  resultCount,
   resultsAnnouncement,
   type AppliedFilter,
 } from "../components/directory-filters";
@@ -26,13 +27,13 @@ import {
   ResultsAnnouncement,
 } from "../components/filter-toolbar";
 import { ListUnavailable, RoutePending } from "../components/route-boundaries";
-import { SchoolMark } from "../components/school-mark";
 import { StatusLabel } from "../components/status-label";
 import {
   SearchFilter,
   searchFilterFallback,
 } from "../components/search-filter";
 import { getClubsBrowsePage } from "../features/club-slice/club.functions";
+import { ClubMark } from "../features/club-slice/club-mark";
 import {
   clubTypeSchema,
   clubsBrowsePageInput,
@@ -45,7 +46,6 @@ import {
   clubTypeLabels,
 } from "../features/club-slice/presentation";
 import clubCSS from "../features/club-slice/clubs.css?url";
-import { EventGameThumb } from "../features/event-slice/event-game-thumb";
 import {
   gameFilterOption,
   searchGameFilter,
@@ -243,7 +243,12 @@ function ClubsPage() {
         message={
           catalog.clubsUnavailable
             ? "Clubs are unavailable right now."
-            : resultsAnnouncement(catalog.clubs.length, "club", chips.length)
+            : resultsAnnouncement(
+                catalog.count,
+                "club",
+                chips.length,
+                catalog.count_capped,
+              )
         }
       />
 
@@ -255,38 +260,43 @@ function ClubsPage() {
         {catalog.clubsUnavailable ? (
           <ListUnavailable heading="Clubs are unavailable right now" />
         ) : catalog.clubs.length > 0 ? (
-          <div className="list">
-            {catalog.clubs.map((club) => (
-              <Link
-                className={directoryRowClassName}
-                key={club.id}
-                to="/clubs/$slug"
-                params={{ slug: club.slug }}
-              >
-                <DirectoryRow
-                  identity={
-                    <SchoolMark
-                      logoURL={club.school.logo_url}
-                      name={club.school.name}
-                      size={44}
-                      slug={club.school.slug}
-                    />
-                  }
-                  facts={
-                    club.needs_confirmation ? (
-                      <StatusLabel>{clubNeedsConfirmationLabel}</StatusLabel>
-                    ) : undefined
-                  }
-                  media={<EventGameThumb decorative games={club.games} />}
-                  meta={[club.school.name, schoolLocation(club.school, "")]}
-                  name={club.name}
-                  tags={[
-                    clubTypeLabels[club.type],
-                    ...club.games.map((game) => game.name),
-                  ]}
-                />
-              </Link>
-            ))}
+          <div>
+            <div className="results-heading">
+              <h2>Results</h2>
+              <span>
+                {resultCount(catalog.count, "club", catalog.count_capped)}
+              </span>
+            </div>
+            <div className="list">
+              {catalog.clubs.map((club) => (
+                <Link
+                  className={directoryRowClassName}
+                  key={club.id}
+                  to="/clubs/$slug"
+                  params={{ slug: club.slug }}
+                >
+                  <DirectoryRow
+                    identity={
+                      <ClubMark
+                        logoURL={club.school.logo_url}
+                        name={club.name}
+                      />
+                    }
+                    facts={
+                      club.needs_confirmation ? (
+                        <StatusLabel>{clubNeedsConfirmationLabel}</StatusLabel>
+                      ) : undefined
+                    }
+                    meta={[club.school.name, schoolLocation(club.school, "")]}
+                    name={club.name}
+                    tags={[
+                      clubTypeLabels[club.type],
+                      ...club.games.map((game) => game.name),
+                    ]}
+                  />
+                </Link>
+              ))}
+            </div>
           </div>
         ) : (
           <Surface variant="empty">
