@@ -175,7 +175,8 @@ link typed without a scheme before sending it, and names Discord's retired
 `#1234` tags when a username ends in one. The public profile shows
 a Discord link as text because a username has no page to link to. The profile
 shows each `url` link's host after its label, since the label can name any
-site, and marks the link `rel="ugc nofollow noopener"`.
+site, marks the link `rel="ugc nofollow noopener"`, and opens it in a
+new tab.
 
 #### Profile game lists
 

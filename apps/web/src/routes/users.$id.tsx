@@ -183,11 +183,16 @@ function PublicProfilePage() {
                         className="social-link"
                         href={link.url}
                         rel="ugc nofollow noopener"
+                        target="_blank"
                       >
                         <SocialLinkIcon site={socialSite(link.url)} />
                         {link.label.trim() || "Profile link"}
                         <span className="social-link__host">
                           {linkHost(link.url)}
+                        </span>
+                        <span className="visually-hidden">
+                          {" "}
+                          (opens in a new tab)
                         </span>
                       </a>
                     </li>
