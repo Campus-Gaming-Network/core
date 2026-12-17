@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { logout } from "../features/event-slice/auth.functions";
 import type { NavigationViewer } from "../features/event-slice/contracts";
 import { Avatar } from "./avatar";
+import { shortName } from "./short-name";
 
 /**
  * A disclosure of plain links and a native POST form, not an ARIA menu, so it
@@ -83,7 +84,7 @@ export function AccountMenu({
       >
         <Avatar id={viewer.id} name={name} size="small" />
         <span className="account-menu__name">
-          {name.split(/\s+/)[0] || "Account"}
+          {shortName(name) || "Account"}
         </span>
         <ChevronDown
           aria-hidden="true"

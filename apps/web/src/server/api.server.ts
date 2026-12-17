@@ -40,13 +40,25 @@ export type ApiClientDependencies = {
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
+  /** From the API's Retry-After header, when it sent whole seconds. */
+  readonly retryAfterSeconds?: number;
 
-  constructor(status: number, code: string) {
+  constructor(status: number, code: string, retryAfterSeconds?: number) {
     super(code);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    if (retryAfterSeconds !== undefined)
+      this.retryAfterSeconds = retryAfterSeconds;
   }
+}
+
+/** "Too many attempts", with the wait the API asked for when it gave one. */
+export function rateLimitedMessage(error: ApiError): string {
+  const seconds = error.retryAfterSeconds;
+  if (!seconds) return "Too many attempts. Please try again later.";
+  const minutes = Math.ceil(seconds / 60);
+  return `Too many attempts. Try again in ${minutes === 1 ? "1 minute" : `${minutes} minutes`}.`;
 }
 
 export class ApiContractError extends Error {
@@ -116,7 +128,12 @@ export function createApiClient({
       ) {
         onSessionRejected?.();
       }
-      throw new ApiError(response.status, code);
+      const retryAfter = response.headers.get("retry-after")?.trim() ?? "";
+      throw new ApiError(
+        response.status,
+        code,
+        /^\d+$/.test(retryAfter) ? Number(retryAfter) : undefined,
+      );
     }
 
     const parsed = responseSchema.safeParse(payload);
@@ -187,7 +204,7 @@ export function safeApiErrorMessage(error: unknown): string {
     not_team_owner: "Only the team's owner can do that.",
     not_club_owner: "Only a club owner can do that.",
     not_club_officer: "Only a club's owners and editors can do that.",
-    rate_limited: "Too many attempts. Please try again later.",
+    rate_limited: rateLimitedMessage(error),
     report_already_open:
       "You already reported this, and moderators have not finished reviewing it.",
   };

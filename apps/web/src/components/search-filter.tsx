@@ -198,9 +198,6 @@ export function SearchFilter({
           </div>
         ) : (
           <>
-            <label className="visually-hidden" htmlFor={`${id}-input`}>
-              {label}
-            </label>
             <Search
               aria-hidden="true"
               className="search-filter__icon"
@@ -217,6 +214,9 @@ export function SearchFilter({
               aria-controls={`${id}-list`}
               aria-describedby={`${id}-status`}
               aria-expanded={showList}
+              // Not a <label>: its text would follow the menu button's
+              // identical text, and the panel would read "Game Game".
+              aria-label={label}
               autoComplete="off"
               data-refocus={refocusKey}
               id={`${id}-input`}

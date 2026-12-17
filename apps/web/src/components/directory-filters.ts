@@ -78,13 +78,18 @@ export function resultCount(
   return `${count}${capped ? "+" : ""} ${noun}${count === 1 && !capped ? "" : "s"}`;
 }
 
+/**
+ * `within` names the tab the results are on. A tab's own filter is not
+ * counted, so the tab is named to account for it.
+ */
 export function resultsAnnouncement(
   count: number,
   noun: string,
   filterCount: number,
   capped = false,
+  within?: string,
 ): string {
-  const found = `${resultCount(count, noun, capped)} found`;
+  const found = `${resultCount(count, noun, capped)} found${within ? ` in ${within}` : ""}`;
   if (filterCount === 0) return `${found}.`;
   return `${found} with ${filterCount} filter${filterCount === 1 ? "" : "s"} applied.`;
 }

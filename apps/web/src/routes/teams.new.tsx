@@ -104,6 +104,7 @@ function NewTeamPage() {
             query={search.school_q ?? ""}
           />
           <CreateTeamForm
+            defaultSchool={data.defaultSchool}
             defaultSchoolID={data.defaultSchoolID}
             games={data.games}
             idempotencyKey={data.idempotencyKey}
@@ -119,6 +120,7 @@ function NewTeamPage() {
 }
 
 function CreateTeamForm({
+  defaultSchool,
   defaultSchoolID,
   games,
   idempotencyKey,
@@ -127,6 +129,7 @@ function CreateTeamForm({
   schoolSearchFailed,
   schools,
 }: {
+  defaultSchool?: SchoolSummaryDTO;
   defaultSchoolID: string;
   games: GameSummaryDTO[];
   idempotencyKey: string;
@@ -208,13 +211,14 @@ function CreateTeamForm({
           <SchoolSearchSelect
             className="team-school-field"
             defaultSchool={
-              defaultSchoolID
+              defaultSchool ??
+              (defaultSchoolID
                 ? {
                     id: defaultSchoolID,
                     name: "Your home school",
                     slug: defaultSchoolID,
                   }
-                : undefined
+                : undefined)
             }
             defaultValue={defaultSchoolID}
             describedBy={schoolErrors?.length ? "team-school-error" : undefined}

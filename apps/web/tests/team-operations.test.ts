@@ -479,6 +479,11 @@ const profile = {
   name: "Viewer",
   timezone: "America/Los_Angeles",
   home_school_id: "school-home",
+  home_school: {
+    name: "Home University",
+    slug: "home-university",
+    state: "OH",
+  },
 };
 
 test("new team page requires a server-derived session and bounds its catalog DTOs", async () => {
@@ -524,6 +529,12 @@ test("new team page requires a server-derived session and bounds its catalog DTO
   assert.equal(result.status, "ready");
   if (result.status !== "ready") assert.fail("team page should be ready");
   assert.equal(result.defaultSchoolID, "school-home");
+  assert.deepEqual(result.defaultSchool, {
+    id: "school-home",
+    name: "Home University",
+    slug: "home-university",
+    state: "OH",
+  });
   assert.equal(result.games[0]?.name, "Rocket League");
   assert.equal(result.schools[0]?.name, "Example University");
   assert.equal(
@@ -570,6 +581,12 @@ test("new team page skips catalogs without a session and degrades school search 
   assert.deepEqual(degraded, {
     status: "ready",
     defaultSchoolID: "school-home",
+    defaultSchool: {
+      id: "school-home",
+      name: "Home University",
+      slug: "home-university",
+      state: "OH",
+    },
     games: [],
     schools: [],
     schoolSearchFailed: true,

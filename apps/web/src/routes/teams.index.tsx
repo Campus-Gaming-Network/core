@@ -273,9 +273,9 @@ function TeamsPage() {
         {catalog.teamsUnavailable ? (
           <ListUnavailable heading="Teams are unavailable right now" />
         ) : catalog.teams.length > 0 ? (
-          <section aria-labelledby="team-results-heading">
+          <div>
             <div className="results-heading">
-              <h2 id="team-results-heading">Results</h2>
+              <h2>Results</h2>
               <span>
                 {resultCount(
                   catalog.count ?? catalog.teams.length,
@@ -317,7 +317,7 @@ function TeamsPage() {
                 </Link>
               ))}
             </div>
-          </section>
+          </div>
         ) : (
           <Surface variant="empty">
             <h2>No teams found</h2>
