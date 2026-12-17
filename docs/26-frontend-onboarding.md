@@ -181,6 +181,7 @@ together, so a missing record can never render as a soft 404 page with a 200.
 | `loaderDeps`                          | Declares which search values the loader depends on, so the loader reruns when they change.                                                                  |
 | `loader`                              | Calls server functions; maps results to `notFound()`, `redirect()`, a thrown error, or data. Adds `publicOrigin` from context for metadata.                 |
 | `staleTime: 0`                        | Pages with viewer-dependent data always reload; router caching is not treated as a shared cache.                                                            |
+| `preload: false`                      | Not used yet. Links preload their page on hover or focus (`router.tsx`), and a preload is reused for ten seconds; opt out a route whose loader writes.      |
 | `headers`                             | `private, no-store` when the request had a session (or always, for signed-in pages); otherwise `public, max-age=0, must-revalidate`. Always `vary: Cookie`. |
 | `head`                                | Title, description, Open Graph, `noindex`, and the slice stylesheet link, built by a `presentation.ts` helper on top of `components/public-page-head.ts`.   |
 | `pendingComponent` / `errorComponent` | `RoutePending` and `RouteErrorView` from `components/route-boundaries.tsx`. Error views never show upstream messages.                                       |

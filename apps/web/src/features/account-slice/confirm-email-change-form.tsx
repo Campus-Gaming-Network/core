@@ -18,6 +18,8 @@ export function ConfirmEmailChangeForm({ token }: { token: string }) {
         data: new FormData(event.currentTarget),
       });
       if (result.status === "success") {
+        // A page preloaded on hover still holds the old email.
+        await router.invalidate();
         // The same page a post without JavaScript lands on, with the token
         // gone from the address bar.
         await router.navigate({

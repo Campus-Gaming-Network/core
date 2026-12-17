@@ -15,9 +15,22 @@ const serverNonce = createIsomorphicFn()
   .server(() => currentRequestNonce())
   .client(() => undefined);
 
+/**
+ * Links load their page when hovered or focused. A preloaded page counts as
+ * fresh for ten seconds, enough for a hover to become a click without showing
+ * stale counts later; `router.invalidate()` drops preloads after a mutation.
+ * No route opts out: loaders only read, and a form mounted after hydration
+ * makes its own idempotency key (`useIdempotencyKey`).
+ */
+export const preloadOptions = {
+  defaultPreload: "intent",
+  defaultPreloadStaleTime: 10_000,
+} as const;
+
 export function getRouter() {
   return createRouter({
     routeTree,
+    ...preloadOptions,
     defaultPendingComponent: DefaultPending,
     defaultErrorComponent: DefaultError,
     defaultNotFoundComponent: DefaultNotFound,
