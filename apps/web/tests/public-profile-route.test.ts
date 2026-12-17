@@ -66,7 +66,7 @@ test("a profile outage is an error rather than a missing profile", async () => {
   assert.equal(response?.type === "render" && response.status, 500);
 });
 
-test("a member's link carries ugc nofollow and shows the host it goes to", async () => {
+test("a member's link carries ugc nofollow, shows its host, and opens in a new tab", async () => {
   vi.mocked(getPublicProfilePage).mockResolvedValue({
     status: "found",
     profile: {
@@ -82,9 +82,9 @@ test("a member's link carries ugc nofollow and shows the host it goes to", async
   const link = render()
     .replaceAll("<!-- -->", "")
     .match(/<a class="social-link"[^>]*>.*?<\/a>/)?.[0];
-  assert.match(link ?? "", /rel="ugc nofollow noopener"/);
+  assert.match(link ?? "", /rel="ugc nofollow noopener" target="_blank"/);
   assert.match(
     link ?? "",
-    /My Twitch<span class="social-link__host">example\.test<\/span>/,
+    /My Twitch<span class="social-link__host">example\.test<\/span><span class="visually-hidden"> \(opens in a new tab\)<\/span>/,
   );
 });
