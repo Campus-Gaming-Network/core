@@ -14,7 +14,7 @@
     "vite-plus": "catalog:"
   },
   "scripts": {
-    "prepare": "vp config --no-agent",
+    "prepare": "git --version > /dev/null 2>&1 || exit 0; vp config --no-agent",
     "check:apps-compose": "node scripts/check_apps_compose.ts",
     "check:docs-links": "node scripts/check_doc_links.ts",
     "check:migrations": "node scripts/check_migrations.ts",
