@@ -306,6 +306,8 @@ export type NewTeamPageResult =
   | {
       status: "ready";
       defaultSchoolID: string;
+      /** Left out when the viewer's home school could not be read. */
+      defaultSchool?: SchoolSummaryDTO;
       games: GameSummaryDTO[];
       schools: SchoolSummaryDTO[];
       schoolSearchFailed: boolean;

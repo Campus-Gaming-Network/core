@@ -89,11 +89,11 @@ test("the field's message follows the query, the IGDB search, and the IGDB limit
     ],
     [
       "",
-      "2 on CGN. Searching IGDB…",
+      "2 on CGN. Searching for more…",
       "5 games found.",
       "No games match “zz”. Type the game's name below instead.",
       "2 on CGN. Too many searches. Please try again later.",
-      "You have added 5 games from IGDB, the most for one save. Games already on CGN can still be added.",
+      "You have added 5 games new to CGN, the most for one save. Games already on CGN can still be added.",
     ],
   );
 });

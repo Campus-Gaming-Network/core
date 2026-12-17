@@ -97,6 +97,17 @@ export function SchoolSearchSelect({
     [defaultSchool, retainedSchool, schools],
   );
 
+  // A person can type into the server-rendered box before the page hydrates.
+  // The text is still there now, but the next render would write the empty
+  // `query` back over it, so take it over first.
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input?.value || input.value === initialQuery) return;
+    setQuery(input.value);
+    setOpen(document.activeElement === input);
+    // Only on mount: after that, typing goes through state.
+  }, []);
+
   useEffect(() => {
     if (!enhanced) return;
     const normalizedQuery = query.trim();

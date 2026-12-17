@@ -100,11 +100,11 @@ test("a pending request shows as in review, and a reviewed claim links to its cl
   assert.deepEqual(rows, [
     {
       link: undefined,
-      text: "LU Chess Club In review Request to add Lehigh University",
+      text: "C Chess Club In review Request to add Lehigh University",
     },
     {
       link: "/clubs/lehigh-smash",
-      text: "LU Smash Club Not approved Claim to manage Lehigh University · Reason: We could not confirm you run it.",
+      text: "S Smash Club Not approved Claim to manage Lehigh University · Reason: We could not confirm you run it.",
     },
   ]);
 });

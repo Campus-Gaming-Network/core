@@ -63,3 +63,30 @@ test("signup errors about one field name that field for the error summary", asyn
     ],
   );
 });
+
+test("a rate-limited signup says how long the API asked to wait", async () => {
+  const limited = (retryAfter: string) =>
+    signupOperation(signupInput, {
+      api: createApiClient({
+        baseUrl: "http://api:8080",
+        fetcher: async () =>
+          Response.json(
+            { error: "rate_limited" },
+            { status: 429, headers: { "retry-after": retryAfter } },
+          ),
+      }),
+      reportError: () => undefined,
+    });
+  assert.deepEqual(
+    [
+      await limited("900"),
+      await limited("45"),
+      await limited("Wed, 21 Oct 2037 07:28:00 GMT"),
+    ].map((result) => (result.status === "error" ? result.message : "")),
+    [
+      "Too many attempts. Try again in 15 minutes.",
+      "Too many attempts. Try again in 1 minute.",
+      "Too many attempts. Please try again later.",
+    ],
+  );
+});

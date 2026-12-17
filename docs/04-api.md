@@ -170,7 +170,9 @@ it, it replaces the whole list. Each link has a `kind`:
 A `url` link has no `username` and a `discord` link has no `url`; sending the
 other field, an unknown `kind`, or a value that breaks a rule returns
 `400 invalid_request`. Responses always include `kind`. The web account form
-offers three `url` links and one Discord username, and the public profile shows
+offers three `url` links and one Discord username. It adds `https://` to a
+link typed without a scheme before sending it, and names Discord's retired
+`#1234` tags when a username ends in one. The public profile shows
 a Discord link as text because a username has no page to link to. The profile
 shows each `url` link's host after its label, since the label can name any
 site, and marks the link `rel="ugc nofollow noopener"`.
@@ -253,8 +255,9 @@ confirmed; list rows carry it too. Each game carries `has_cover`, as on events.
 Every hour the API emails the owners of each claimed club that has lapsed
 (`club_confirmation_due`), once per lapse.
 
-`GET /clubs` returns `{"clubs": [{"id", "name", "slug", "type", "summary", "games", "claimed", "needs_confirmation", "school"}], "limit", "has_more", "has_previous", "next_cursor"?, "previous_cursor"?}`,
-where `school` is `{"id", "name", "slug", "city"?, "state"?}`. An unknown
+`GET /clubs` returns `{"clubs": [{"id", "name", "slug", "type", "summary", "games", "claimed", "needs_confirmation", "school"}], "limit", "count", "count_capped", "has_more", "has_previous", "next_cursor"?, "previous_cursor"?}`,
+where `count` is the matches for the filters, counted up to 100 (`count_capped` means more), and
+`school` is `{"id", "name", "slug", "city"?, "state"?}`. An unknown
 school or game slug matches no clubs.
 A claim or club request carries the applicant's evidence: `evidence_text`
 (required, at most 2,000 characters) and `evidence_url` (optional, `http` or
@@ -568,6 +571,8 @@ goes to the end of the order. Errors:
   `registration_open` and registration has not closed
 - `409 tournament_full` at the entrant cap
 - `409 tournament_already_entered` for a person or team with an active entry
+- `409 tournament_already_requested` for a person or team whose request to
+  join is still waiting for approval
 - `409 tournament_entry_removed` for an entrant an organizer removed
 - `409 tournament_player_already_entered` for a roster player in another
   entry, solo or on a roster

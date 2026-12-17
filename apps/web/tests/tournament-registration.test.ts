@@ -364,11 +364,12 @@ test("in an approval tournament a player requests to join, sees the payment note
     true,
     "/events/campus-night?tournament=requested",
   );
+  const text = requested.replaceAll("<!-- -->", "").replace(/<[^>]*>/g, " ");
+  assert.equal(text.match(/Request sent/g)?.length, 1);
   assert.match(
-    requested,
-    /Request sent\. The organizers will approve or decline it/,
+    text,
+    /Waiting for approval\s+Request sent\.\s+The organizers will approve or decline the request, and you&#x27;ll get a notice either way\./,
   );
-  assert.match(requested, /Your request is waiting for the organizers\./);
   assert.match(
     requested,
     new RegExp(

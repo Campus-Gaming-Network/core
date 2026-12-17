@@ -4,7 +4,7 @@ import {
   DirectoryRow,
   directoryRowClassName,
 } from "../../components/directory-row";
-import { SchoolMark } from "../../components/school-mark";
+import { ClubMark } from "./club-mark";
 import { StatusLabel } from "../../components/status-label";
 import { Surface } from "../../components/surface";
 import type { YourClubClaimDTO, YourClubDTO } from "./contracts";
@@ -59,13 +59,7 @@ export function YourClubs({
               >
                 <DirectoryRow
                   detail={roleLabels[club.viewer_role]}
-                  identity={
-                    <SchoolMark
-                      name={club.school.name}
-                      size={44}
-                      slug={club.school.slug}
-                    />
-                  }
+                  identity={<ClubMark name={club.name} />}
                   meta={[club.school.name]}
                   name={club.name}
                 />
@@ -83,13 +77,7 @@ export function YourClubs({
               const row = (
                 <DirectoryRow
                   detail={claimKindLabels[claim.kind]}
-                  identity={
-                    <SchoolMark
-                      name={claim.school.name}
-                      size={44}
-                      slug={claim.school.slug}
-                    />
-                  }
+                  identity={<ClubMark name={claim.club?.name ?? claim.name} />}
                   meta={[
                     claim.school.name,
                     claim.review_note

@@ -209,5 +209,14 @@ func TestPostgresRepositoryListsTheClubsDirectory(t *testing.T) {
 		if got := slugs(test.params); !reflect.DeepEqual(got, test.want) {
 			t.Errorf("%s: List() = %v, want %v", name, got, test.want)
 		}
+		if test.params.After != nil || test.params.Before != nil {
+			continue
+		}
+		if count, capped, err := repository.Count(ctx, test.params); err != nil || count != len(test.want) || capped {
+			t.Errorf("%s: Count() = %d, %t, %v; want %d, false, nil", name, count, capped, err, len(test.want))
+		}
+	}
+	if count, _, err := repository.Count(ctx, ListParams{After: &pagecursor.KeyCursor{Key: "arcade society", ID: arcade}, Limit: 1}); err != nil || count != 3 {
+		t.Errorf("Count() on a later page = %d, %v; want every match, 3", count, err)
 	}
 }

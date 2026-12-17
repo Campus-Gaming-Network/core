@@ -1,5 +1,9 @@
 import * as z from "zod";
-import { ApiError, type ApiClient } from "../../server/api.server.js";
+import {
+  ApiError,
+  rateLimitedMessage,
+  type ApiClient,
+} from "../../server/api.server.js";
 import { apiErrorReporter } from "../../server/api-error-reporter.server.js";
 import type { GoalSender } from "../../server/analytics.server.js";
 import { profileDtoSchema } from "../../server/viewer.server.js";
@@ -194,7 +198,7 @@ function authErrorMessage(error: unknown): string {
       "That password is on a list of common passwords. Choose one that is harder to guess.",
     policy_version_mismatch:
       "Our Terms or Privacy Policy changed. Reload this page, review them, and try again.",
-    rate_limited: "Too many attempts. Please try again later.",
+    rate_limited: rateLimitedMessage(error),
   };
   return messages[error.code] ?? "Something went wrong. Please try again.";
 }

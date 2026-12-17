@@ -1,6 +1,8 @@
 package events
 
 import (
+	"fmt"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -388,4 +390,14 @@ func validCreateInput(mutate func(*CreateInput)) CreateInput {
 	}
 	mutate(&input)
 	return input
+}
+
+func TestGenerateSlugSuffixIsLettersAndDigits(t *testing.T) {
+	createdAt := time.Date(2026, 8, 15, 20, 30, 0, 0, time.UTC)
+	suffix := regexp.MustCompile(`^name-[A-Za-z0-9]{8}$`)
+	for index := range 500 {
+		if slug := GenerateSlug("Name", fmt.Sprintf("user-%d", index), createdAt); !suffix.MatchString(slug) {
+			t.Fatalf("GenerateSlug(user-%d) = %q, want name- and 8 letters or digits", index, slug)
+		}
+	}
 }

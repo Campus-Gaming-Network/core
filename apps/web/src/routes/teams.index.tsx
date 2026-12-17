@@ -40,7 +40,6 @@ import {
   searchSchoolFilter,
 } from "../features/school-slice/school-filter-options";
 import { getEventViewerSession } from "../features/event-slice/auth.functions";
-import { EventGameThumb } from "../features/event-slice/event-game-thumb";
 import {
   teamsBrowsePageInput,
   validateTeamsSearch,
@@ -273,9 +272,9 @@ function TeamsPage() {
         {catalog.teamsUnavailable ? (
           <ListUnavailable heading="Teams are unavailable right now" />
         ) : catalog.teams.length > 0 ? (
-          <section aria-labelledby="team-results-heading">
+          <div>
             <div className="results-heading">
-              <h2 id="team-results-heading">Results</h2>
+              <h2>Results</h2>
               <span>
                 {resultCount(
                   catalog.count ?? catalog.teams.length,
@@ -309,7 +308,6 @@ function TeamsPage() {
                         {team.name.slice(0, 1).toUpperCase()}
                       </span>
                     }
-                    media={<EventGameThumb decorative games={team.games} />}
                     meta={[team.school?.name ?? "Independent team"]}
                     name={team.name}
                     tags={team.games.map((game) => game.name)}
@@ -317,7 +315,7 @@ function TeamsPage() {
                 </Link>
               ))}
             </div>
-          </section>
+          </div>
         ) : (
           <Surface variant="empty">
             <h2>No teams found</h2>

@@ -7,7 +7,7 @@ import {
   type EventScope,
 } from "./event-scope";
 
-const scopeLabels: Record<EventScope, string> = {
+export const scopeLabels: Record<EventScope, string> = {
   all: "All events",
   "my-school": "My school",
   online: "Online",

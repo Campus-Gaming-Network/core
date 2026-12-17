@@ -96,9 +96,10 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
   viewer's home school and the schools they follow, across pages and scope
   tabs. Someone who follows no school is pointed to the schools directory
   instead of a list
-- The event and team directories show how many results match the filters
-  ("48 events"), counting up to 100 and then saying "100+"; the school
-  directory shows its exact count. A Sort by control orders events soonest
+- The event, team, and club directories show how many results match the
+  filters ("48 events"), counting up to 100 and then saying "100+"; the
+  school directory shows its exact count ("6,245 schools"). Every directory
+  pages with Previous and Next and no page number. A Sort by control orders events soonest
   first (the default) or most recently added, and teams newest first (the
   default) or by name. The order stays in the URL and works without
   JavaScript. With no results the page shows its empty state, not a count

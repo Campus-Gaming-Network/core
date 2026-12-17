@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Check, Flag, Lock, Star } from "lucide-react";
+import { ArrowRight, Check, Flag, Gamepad2, Lock, Star } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { BreadcrumbLink, Breadcrumbs } from "../../components/breadcrumbs";
 import { ButtonLink } from "../../components/button-link";
@@ -41,7 +41,6 @@ import {
 } from "../people-slice/contracts";
 import { PeoplePreview, PeopleSignedOut } from "../people-slice/people-views";
 import { verificationDetail } from "../people-slice/presentation";
-import { schoolMonogram, schoolTone } from "../../components/school-identity";
 import { formString } from "../../components/form-string";
 import { EventActivityList } from "../event-activity/activity-list";
 import { type EventActivityEntry } from "../event-activity/contracts";
@@ -194,9 +193,7 @@ export function VisibleEventView({
           ) : undefined
         }
         coverURL={leadCoverURL}
-        logoURL={event.host_school.logo_url}
-        tile={schoolMonogram(event.host_school.name)}
-        tone={schoolTone(event.host_school.slug)}
+        tile={<Gamepad2 size={36} strokeWidth={1.75} />}
       >
         {status || event.visibility !== "public" ? (
           <div className="tag-list">

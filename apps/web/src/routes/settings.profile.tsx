@@ -193,7 +193,9 @@ function ProfileForm({
           name={`social_url_${index}`}
           placeholder="https://..."
           spellCheck={false}
-          type="url"
+          // Not type="url": the browser would refuse a link without
+          // "https://" before the form can add it.
+          type="text"
         />
       </FormField>
     </div>
@@ -245,6 +247,7 @@ function ProfileForm({
             />
           </FormField>
           <FormField
+            characterCount
             errorId="profile-bio-error"
             errors={mutation.fieldErrors.bio}
             label="Bio"

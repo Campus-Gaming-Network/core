@@ -109,11 +109,7 @@ export type TournamentMutationResult = {
 
 export const tournamentNotices = {
   registered: { message: "You're registered.", severity: "success" },
-  requested: {
-    message:
-      "Request sent. The organizers will approve or decline it, and you'll get a notice either way.",
-    severity: "success",
-  },
+  requested: { message: "Request sent.", severity: "success" },
   withdrawn: {
     message: "Your entry or request was withdrawn.",
     severity: "success",
@@ -132,6 +128,11 @@ export const tournamentNotices = {
   full: { message: "This tournament is full.", severity: "danger" },
   "already-entered": {
     message: "You or this team are already entered in this tournament.",
+    severity: "danger",
+  },
+  "already-requested": {
+    message:
+      "You already have a request waiting. The organizers will approve or decline it.",
     severity: "danger",
   },
   "entry-removed": {
@@ -173,6 +174,7 @@ export const tournamentErrorNotices: Record<string, TournamentNotice> = {
   tournament_not_found: "closed",
   tournament_full: "full",
   tournament_already_entered: "already-entered",
+  tournament_already_requested: "already-requested",
   tournament_entry_removed: "entry-removed",
   tournament_player_already_entered: "player-entered",
   invalid_tournament_roster: "roster",

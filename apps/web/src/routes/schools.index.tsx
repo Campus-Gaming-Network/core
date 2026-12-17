@@ -166,14 +166,13 @@ function SchoolsPage() {
         {catalog.unavailable ? (
           <ListUnavailable heading="Schools are unavailable right now" />
         ) : catalog.schools.length > 0 ? (
-          <section aria-labelledby="school-results-heading">
+          <div>
             <div className="results-heading">
-              <h2 id="school-results-heading">Results</h2>
+              <h2>Results</h2>
               <span>
                 {catalog.total === undefined
                   ? `Showing ${catalog.schools.length}`
-                  : resultCount(catalog.total, "school")}{" "}
-                · Page {page}
+                  : resultCount(catalog.total, "school")}
               </span>
             </div>
             <div className="list">
@@ -226,7 +225,7 @@ function SchoolsPage() {
                 );
               })}
             </div>
-          </section>
+          </div>
         ) : (
           <Surface variant="empty">
             <h2>No schools found</h2>
@@ -260,7 +259,6 @@ function SchoolsPage() {
           ) : (
             <span />
           )}
-          <span>Page {page}</span>
           {nextSearch ? (
             <Link to="/schools" search={nextSearch}>
               Next

@@ -239,6 +239,16 @@ test("profile and deletion validation support typed and native inputs", () => {
   assert.equal(update.valid, true);
   if (update.valid) assert.equal(update.value.name, "Player One");
 
+  const schemeless = validateUpdateProfileInput({
+    name: "Player",
+    bio: "",
+    timezone: "America/Los_Angeles",
+    social_links: [{ label: "Steam", url: " steamcommunity.com/id/player " }],
+  });
+  assert.deepEqual(schemeless.valid && schemeless.value.social_links, [
+    { label: "Steam", url: "https://steamcommunity.com/id/player" },
+  ]);
+
   const invalidURL = validateUpdateProfileInput({
     name: "Player",
     bio: "",
@@ -329,7 +339,6 @@ test("a Discord username is normalized, checked, and reported on its own field",
     "a",
     "a".repeat(33),
     "player..one",
-    "player#1234",
     "player one",
     "https://discord.gg/invite",
   ]) {
@@ -343,6 +352,18 @@ test("a Discord username is normalized, checked, and reported on its own field",
       username,
     );
   }
+  assert.deepEqual(
+    validateUpdateProfileInput({ ...base, discord_username: "Player#1234" }),
+    {
+      valid: false,
+      message: "Check the highlighted fields and try again.",
+      fieldErrors: {
+        discord_username: [
+          "Discord no longer uses #1234 tags. Enter your current username, shown under your display name in Discord.",
+        ],
+      },
+    },
+  );
 });
 
 test("profile update sends a Discord username as a social link after the URL links", async () => {

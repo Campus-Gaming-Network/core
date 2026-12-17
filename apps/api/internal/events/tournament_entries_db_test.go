@@ -363,7 +363,7 @@ func TestPostgresRepositoryTournamentApproval(t *testing.T) {
 	organizerRequests[0].RegisteredAt = time.Time{}
 	pendingAda := TournamentEntry{ID: adaRequest.ID, Status: EntryPending, Player: &EntryPlayer{PublicID: adaPublicID, Name: "Ada"}}
 	if got, want := []any{adaRequest, twiceErr, adaView, len(publicEntries), publicRequests, organizerRequests, counts(solo)}, []any{
-		pendingAda, ErrAlreadyEntered, &ViewerEntry{ID: adaRequest.ID, Status: EntryPending, CanManage: true},
+		pendingAda, ErrAlreadyRequested, &ViewerEntry{ID: adaRequest.ID, Status: EntryPending, CanManage: true},
 		0, []TournamentEntry(nil), []TournamentEntry{pendingAda}, [2]int{0, 1},
 	}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("pending request = %+v, want %+v", got, want)
@@ -436,6 +436,7 @@ func TestPostgresRepositoryTournamentApproval(t *testing.T) {
 		t.Fatalf("Register(knights) error = %v", err)
 	}
 	_, boSoloErr := repository.Register(ctx, RegisterInput{Slug: team, UserID: bo, TeamSlug: "knights", Roster: []string{boPublicID, adaPublicID}})
+	_, knightsAgainErr := repository.Register(ctx, RegisterInput{Slug: team, UserID: ada, TeamSlug: "knights", Roster: []string{adaPublicID, boPublicID}})
 	if err := repository.DeleteEntry(ctx, team, ada, knights.ID); err != nil {
 		t.Fatalf("cancel knights: %v", err)
 	}
@@ -447,7 +448,7 @@ func TestPostgresRepositoryTournamentApproval(t *testing.T) {
 		t.Fatalf("approve knights: %v", err)
 	}
 	approved.RegisteredAt = time.Time{}
-	if got, want := []any{boSoloErr, approved}, []any{ErrEntryTeamNotAllowed, TournamentEntry{
+	if got, want := []any{boSoloErr, knightsAgainErr, approved}, []any{ErrEntryTeamNotAllowed, ErrAlreadyRequested, TournamentEntry{
 		ID: knights.ID, Status: EntryRegistered, Seed: 1, Team: knights.Team,
 		Roster: []EntryPlayer{{PublicID: adaPublicID, Name: "Ada"}, {PublicID: boPublicID, Name: "Bo"}},
 	}}; !reflect.DeepEqual(got, want) {

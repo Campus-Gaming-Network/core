@@ -34,6 +34,9 @@ var (
 	// ErrAlreadyEntered reports a person or team that already has an active
 	// entry in the tournament.
 	ErrAlreadyEntered = apperror.New(apperror.KindConflict, "tournament_already_entered", "already entered in this tournament")
+	// ErrAlreadyRequested reports a person or team whose request to join is
+	// still waiting for an organizer.
+	ErrAlreadyRequested = apperror.New(apperror.KindConflict, "tournament_already_requested", "a request to join is already waiting")
 	// ErrEntryRemoved reports an entrant an organizer removed, who cannot
 	// register again.
 	ErrEntryRemoved = apperror.New(apperror.KindConflict, "tournament_entry_removed", "an organizer removed this entry from the tournament")
@@ -232,6 +235,17 @@ func (r *PostgresRepository) Register(ctx context.Context, input RegisterInput) 
 		if active, err := personEntered(ctx, tx, tournament.ID, []string{input.UserID}, ""); err != nil {
 			return TournamentEntry{}, err
 		} else if active {
+			var requested bool
+			if err := tx.QueryRow(ctx, `
+				SELECT EXISTS (
+				    SELECT 1 FROM tournament_entries
+				    WHERE tournament_id = $1::uuid AND user_id = $2::uuid AND status = 'pending')
+			`, tournament.ID, input.UserID).Scan(&requested); err != nil {
+				return TournamentEntry{}, fmt.Errorf("check pending request: %w", err)
+			}
+			if requested {
+				return TournamentEntry{}, ErrAlreadyRequested
+			}
 			return TournamentEntry{}, ErrAlreadyEntered
 		}
 	}
@@ -256,7 +270,9 @@ func (r *PostgresRepository) Register(ctx context.Context, input RegisterInput) 
 		}
 	case err != nil:
 		return TournamentEntry{}, fmt.Errorf("load tournament entry: %w", err)
-	case status == EntryRegistered || status == EntryPending:
+	case status == EntryPending:
+		return TournamentEntry{}, ErrAlreadyRequested
+	case status == EntryRegistered:
 		return TournamentEntry{}, ErrAlreadyEntered
 	case status == EntryRemoved:
 		return TournamentEntry{}, ErrEntryRemoved
