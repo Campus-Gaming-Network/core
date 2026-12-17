@@ -234,6 +234,8 @@ export const eventsBrowseInputSchema = z.object({
   type: eventTypeSchema.optional(),
   cost: z.literal("free").optional(),
   repeats: z.literal("hide").optional(),
+  // Only events at the viewer's home school and the schools they follow.
+  followed: z.literal("only").optional(),
   q: eventKeywordSchema.optional(),
   // Calendar days (inclusive) in each event's own time zone.
   from: eventDateSchema.optional(),

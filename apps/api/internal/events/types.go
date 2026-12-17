@@ -252,6 +252,9 @@ type ListParams struct {
 	ClubSlug   string
 	// State keeps events hosted at a school with this two-letter state code.
 	State string
+	// FollowerID keeps events hosted at that user's home school or a school
+	// they follow. Empty applies no such filter.
+	FollowerID string
 	// Query keeps events whose title contains it, ignoring case.
 	Query     string
 	Format    string

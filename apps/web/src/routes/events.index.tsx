@@ -102,6 +102,7 @@ const validateSearch = ownedSearch(validateEventsSearch, {
   type: true,
   cost: true,
   repeats: true,
+  followed: true,
   q: true,
   from: true,
   to: true,
@@ -195,7 +196,12 @@ function EventsPage() {
     browse,
     schoolFilter.selectedSchool ?? homeSchool,
     gameFilter.selectedGame,
-  ).filter((filter) => filter.key !== scopeFilter);
+  ).filter(
+    (filter) =>
+      filter.key !== scopeFilter &&
+      // Signed out, the API ignores the followed filter, so it is not shown.
+      (authenticated || filter.key !== "followed"),
+  );
   const chosenSchool = schoolFilter.selectedSchool
     ? schoolFilterOption(schoolFilter.selectedSchool)
     : undefined;
@@ -257,6 +263,7 @@ function EventsPage() {
           audience: search.audience,
           cost: search.cost,
           repeats: search.repeats,
+          followed: search.followed,
           q: search.q,
           from: search.from,
           to: search.to,
@@ -459,6 +466,14 @@ function EventsPage() {
               name="repeats"
               value="hide"
             />
+            {authenticated ? (
+              <FilterToggle
+                checked={search.followed === "only"}
+                label="Schools I follow"
+                name="followed"
+                value="only"
+              />
+            ) : null}
           </FilterMenu>
           <SortSelect
             options={[
@@ -492,6 +507,25 @@ function EventsPage() {
       >
         {browse.eventsUnavailable ? (
           <ListUnavailable heading="Events are unavailable right now" />
+        ) : authenticated && browse.followsNoSchools ? (
+          <Surface variant="empty">
+            <h2>You don't follow any schools yet</h2>
+            <p>Follow a school from its page to see its events here.</p>
+            <div className="actions">
+              <ButtonLink variant="primary" to="/schools">
+                Find schools to follow
+              </ButtonLink>
+              <ButtonLink
+                variant="secondary"
+                to="/events"
+                search={
+                  chips.find((chip) => chip.key === "followed")?.search ?? {}
+                }
+              >
+                Show all events
+              </ButtonLink>
+            </div>
+          </Surface>
         ) : browse.events.length > 0 ? (
           <section aria-labelledby="event-results-heading">
             <div className="results-heading">
@@ -571,7 +605,7 @@ function EventsPage() {
   );
 }
 
-const moreFilterKeys = ["type", "audience", "cost", "repeats"];
+const moreFilterKeys = ["type", "audience", "cost", "repeats", "followed"];
 
 const eventFormats = ["online", "in_person", "hybrid"] as const;
 

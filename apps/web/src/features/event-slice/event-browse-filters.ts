@@ -22,6 +22,7 @@ export function paginationSearch(
     ...(search.type ? { type: search.type } : {}),
     ...(search.cost ? { cost: search.cost } : {}),
     ...(search.repeats ? { repeats: search.repeats } : {}),
+    ...(search.followed ? { followed: search.followed } : {}),
     ...(search.q ? { q: search.q } : {}),
     ...(search.from ? { from: search.from } : {}),
     ...(search.to ? { to: search.to } : {}),
@@ -36,6 +37,7 @@ export function paginationSearch(
 export const restrictiveOrder = [
   "q",
   "school",
+  "followed",
   "state",
   "type",
   "game",
@@ -127,6 +129,13 @@ export function appliedEventFilters(
       name: "Repeats",
       value: search.repeats,
       label: "Hidden",
+    });
+  if (search.followed)
+    filters.push({
+      key: "followed",
+      name: "Schools",
+      value: search.followed,
+      label: "Followed",
     });
   if (search.q)
     filters.push({

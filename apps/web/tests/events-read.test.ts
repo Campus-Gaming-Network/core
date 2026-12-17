@@ -73,6 +73,7 @@ test("event search accepts bounded filters, a school search, and opaque cursors 
     type: "lan",
     cost: "free",
     repeats: "hide",
+    followed: "only",
     after: " opaque+cursor== ",
     before: ["previous/cursor", "ignored"],
     event: "cancelled",
@@ -90,6 +91,7 @@ test("event search accepts bounded filters, a school search, and opaque cursors 
     type: "lan",
     cost: "free",
     repeats: "hide",
+    followed: "only",
     after: "opaque+cursor==",
     before: "previous/cursor",
     event: "cancelled",
@@ -104,6 +106,7 @@ test("event search accepts bounded filters, a school search, and opaque cursors 
     type: "lan",
     cost: "free",
     repeats: "hide",
+    followed: "only",
     after: "opaque+cursor==",
     before: "previous/cursor",
   });
@@ -117,6 +120,7 @@ test("event search accepts bounded filters, a school search, and opaque cursors 
       type: "bracket",
       cost: "paid",
       repeats: "show",
+      followed: "yes",
       after: "x".repeat(1025),
       event: "backend-message",
     }),
@@ -413,6 +417,7 @@ test("a scope tab keeps the other filters, swaps the scope filter, and drops cur
     type: "lan",
     cost: "free",
     repeats: "hide",
+    followed: "only",
     q: "smash",
     from: "2031-05-01",
     after: "cursor-after",
@@ -426,6 +431,7 @@ test("a scope tab keeps the other filters, swaps the scope filter, and drops cur
     audience: "open",
     cost: "free",
     repeats: "hide",
+    followed: "only",
     q: "smash",
     from: "2031-05-01",
   };
@@ -436,4 +442,70 @@ test("a scope tab keeps the other filters, swaps the scope filter, and drops cur
     { ...kept, scope: "online", format: "online" },
     { ...kept, scope: "tournaments", type: "tournament" },
   ]);
+});
+
+async function readFollowed(cookieHeader: string, followedSchools: unknown[]) {
+  const requests: Array<{ url: string; cookie: string | null }> = [];
+  const result = await getEventsBrowseOperation(
+    { followed: "only", repeats: "hide" },
+    {
+      cookieHeader,
+      api: client(async (input, init) => {
+        const url = requestURL(input);
+        requests.push({
+          url,
+          cookie: new Headers(init?.headers).get("cookie"),
+        });
+        return url.endsWith("/me/schools")
+          ? Response.json({ schools: followedSchools })
+          : Response.json({
+              events: [],
+              limit: 25,
+              has_more: false,
+              has_previous: false,
+            });
+      }),
+    },
+  );
+  return { requests, followsNoSchools: result.followsNoSchools };
+}
+
+test("followed schools go to the API with the session, and signed out they are dropped", async () => {
+  const school = { id: "school-2", name: "Followed", slug: "followed" };
+
+  assert.deepEqual(
+    [
+      await readFollowed("cgn_session=value", [school]),
+      await readFollowed("cgn_session=value", []),
+      await readFollowed("", [school]),
+    ],
+    [
+      {
+        requests: [
+          {
+            url: "http://api:8080/events?repeats=hide&followed=1&limit=25",
+            cookie: "cgn_session=value",
+          },
+          { url: "http://api:8080/me/schools", cookie: "cgn_session=value" },
+        ],
+        followsNoSchools: undefined,
+      },
+      {
+        requests: [
+          {
+            url: "http://api:8080/events?repeats=hide&followed=1&limit=25",
+            cookie: "cgn_session=value",
+          },
+          { url: "http://api:8080/me/schools", cookie: "cgn_session=value" },
+        ],
+        followsNoSchools: true,
+      },
+      {
+        requests: [
+          { url: "http://api:8080/events?repeats=hide&limit=25", cookie: null },
+        ],
+        followsNoSchools: undefined,
+      },
+    ],
+  );
 });

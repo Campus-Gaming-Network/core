@@ -44,6 +44,7 @@ import {
 } from "./contracts.js";
 import { type EventsBrowseResult } from "./event-search.js";
 import { stateTimeZone } from "./event-time.js";
+import { followedSchoolsResponseDtoSchema } from "../school-slice/contracts.js";
 
 const unlockResponseSchema = z.object({
   event: eventDtoSchema,
@@ -202,10 +203,35 @@ export async function editEventPageOperation(
 
 export async function getEventsBrowseOperation(
   input: EventsBrowseInput,
-  { api, reportError = defaultErrorReporter }: PublicReadDependencies,
+  {
+    api,
+    cookieHeader = "",
+    reportError = defaultErrorReporter,
+  }: PublicReadDependencies & { cookieHeader?: string },
 ): Promise<EventsBrowseResult> {
   try {
-    return { ...(await readEvents(api, input)), eventsUnavailable: false };
+    // Followed schools are a signed-in filter; signed out, it is ignored.
+    const { followed, ...publicInput } = input;
+    if (!followed || !cookieHeader) {
+      return {
+        ...(await readEvents(api, publicInput)),
+        eventsUnavailable: false,
+      };
+    }
+    const [events, follows] = await Promise.all([
+      readEvents(api, input, cookieHeader),
+      api({
+        path: "/me/schools",
+        cookieHeader,
+        cache: "no-store",
+        responseSchema: followedSchoolsResponseDtoSchema,
+      }),
+    ]);
+    return {
+      ...events,
+      eventsUnavailable: false,
+      ...(follows.data.schools.length === 0 ? { followsNoSchools: true } : {}),
+    };
   } catch (error) {
     reportError(error);
     return {
@@ -660,7 +686,11 @@ async function readEventFormSchools(api: ApiClient, query: string) {
   return data.schools;
 }
 
-async function readEvents(api: ApiClient, input: EventsBrowseInput) {
+async function readEvents(
+  api: ApiClient,
+  input: EventsBrowseInput,
+  cookieHeader?: string,
+) {
   const search = new URLSearchParams();
   if (input.sort) search.set("sort", input.sort);
   if (input.game) search.set("game", input.game);
@@ -671,6 +701,7 @@ async function readEvents(api: ApiClient, input: EventsBrowseInput) {
   if (input.type) search.set("type", input.type);
   if (input.cost) search.set("cost", input.cost);
   if (input.repeats) search.set("repeats", input.repeats);
+  if (input.followed) search.set("followed", "1");
   if (input.q) search.set("q", input.q);
   if (input.from) search.set("from", input.from);
   if (input.to) search.set("to", input.to);
@@ -680,6 +711,7 @@ async function readEvents(api: ApiClient, input: EventsBrowseInput) {
 
   const { data } = await api({
     path: `/events?${search.toString()}`,
+    ...(cookieHeader ? { cookieHeader } : {}),
     cache: "no-store",
     responseSchema: eventsBrowseResponseDtoSchema,
   });

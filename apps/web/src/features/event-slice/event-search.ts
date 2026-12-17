@@ -46,6 +46,8 @@ export type EventsBrowseResult = {
   next_cursor?: string;
   previous_cursor?: string;
   eventsUnavailable: boolean;
+  /** Set when the followed-schools filter is on and the viewer follows none. */
+  followsNoSchools?: boolean;
 };
 
 const eventScopeSchema = z.enum(["my-school", "online", "tournaments"]);
@@ -103,6 +105,7 @@ export function validateEventsSearch(
     ...(type.success ? { type: type.data } : {}),
     ...(search.cost === "free" ? { cost: "free" as const } : {}),
     ...(search.repeats === "hide" ? { repeats: "hide" as const } : {}),
+    ...(search.followed === "only" ? { followed: "only" as const } : {}),
     ...(keyword ? { q: keyword } : {}),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
@@ -124,6 +127,7 @@ export function eventsBrowseInput(search: EventsSearch): EventsBrowseInput {
     ...(search.type ? { type: search.type } : {}),
     ...(search.cost ? { cost: search.cost } : {}),
     ...(search.repeats ? { repeats: search.repeats } : {}),
+    ...(search.followed ? { followed: search.followed } : {}),
     ...(search.q ? { q: search.q } : {}),
     ...(search.from ? { from: search.from } : {}),
     ...(search.to ? { to: search.to } : {}),
