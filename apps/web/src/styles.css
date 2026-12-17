@@ -1617,8 +1617,7 @@
     margin-top: calc(var(--space-2) - var(--field-gap));
   }
 
-  .field-optional,
-  .field-required {
+  .field-optional {
     color: var(--color-muted);
     font-weight: 400;
   }

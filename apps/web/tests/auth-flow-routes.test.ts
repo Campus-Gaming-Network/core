@@ -67,7 +67,7 @@ for (const [route, path, action] of [
   });
 }
 
-test("/signup asks for age with the terms and marks the school required", async () => {
+test("/signup asks for age with the terms", async () => {
   const { render } = await loadRoute(SignupRoute, "/signup");
   const markup = render();
   const campus = markup.slice(
@@ -77,10 +77,6 @@ test("/signup asks for age with the terms and marks the school required", async 
   const terms = markup.slice(markup.indexOf("Age and terms"));
   assert.doesNotMatch(campus, /name="age_confirmed"/);
   assert.match(terms, /name="age_confirmed"[\s\S]*name="policies_accepted"/);
-  assert.match(
-    campus,
-    /Your school<span aria-hidden="true" class="field-required"> <!-- -->\(required\)<\/span>/,
-  );
 });
 
 test("/signup?auth=created keeps resending the link secondary", async () => {

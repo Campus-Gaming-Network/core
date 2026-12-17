@@ -38,11 +38,6 @@ type Props = {
   initialSchools: SchoolOption[];
   initialSearchFailed: boolean;
   className?: string;
-  /**
-   * Show "(required)" by the label. A search box reads as optional, so a form
-   * whose other fields are plain inputs marks it.
-   */
-  markRequired?: boolean;
   required?: boolean;
   describedBy?: string;
   invalid?: boolean;
@@ -67,7 +62,6 @@ export function SchoolSearchSelect({
   initialSchools,
   initialSearchFailed,
   className,
-  markRequired,
   required,
   describedBy,
   invalid,
@@ -164,20 +158,11 @@ export function SchoolSearchSelect({
       ?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, statusID]);
 
-  // Hidden from screen readers, which already hear "required" from the field.
-  const requiredMark = markRequired ? (
-    <span aria-hidden="true" className="field-required">
-      {" "}
-      (required)
-    </span>
-  ) : null;
-
   // Without JavaScript the live field is hidden (the `live-only` rule in the
   // document head) and this select takes its place and its field name.
   const fallback = (
     <label>
       {label}
-      {requiredMark}
       <select
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
@@ -307,7 +292,6 @@ export function SchoolSearchSelect({
           <>
             <label className="picker__label" htmlFor={`${statusID}-input`}>
               {label}
-              {requiredMark}
             </label>
             <input
               aria-activedescendant={

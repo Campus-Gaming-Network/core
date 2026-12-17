@@ -156,7 +156,6 @@ export function SignupForm({
             initialSearchFailed={Boolean(initialSearchFailed)}
             invalid={Boolean(mutation.fieldErrors.home_school_id?.length)}
             label="Your school"
-            markRequired
             name="home_school_id"
             required
             valueField="id"
