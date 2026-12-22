@@ -4,7 +4,7 @@ export function launchHead(publicOrigin?: string) {
   return pageHead(publicOrigin, {
     bareTitle: true,
     title: siteName,
-    description: `Get notified when ${siteName} goes live.`,
+    description: `${siteName} is coming in 2027. Get notified when the site goes live.`,
     path: "",
   });
 }
