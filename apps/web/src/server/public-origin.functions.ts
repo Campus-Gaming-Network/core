@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getNavigationSessionOperation } from "../features/event-slice/auth-operations.server.js";
 import { plausibleDomain } from "./analytics.server.js";
-import { validatedPublicOrigin } from "./environment.server.js";
+import { launchSettings, validatedPublicOrigin } from "./environment.server.js";
 import { errorMonitoringConfig } from "./error-monitor.server.js";
 import {
   currentSessionRequest,
@@ -26,10 +26,12 @@ export const getPublicRuntimeConfig = createServerFn({ method: "GET" }).handler(
       sessionCookieValue: request.sessionCookieValue,
     });
 
+    const launch = launchSettings();
     return {
       analyticsDomain: plausibleDomain() ?? null,
       errorMonitoring: errorMonitoringConfig(),
       hasSessionCookie,
+      launch: launch ? { contactEmail: launch.contactEmail } : null,
       publicOrigin: validatedPublicOrigin(),
       viewer: session.authenticated ? session.user : null,
     };

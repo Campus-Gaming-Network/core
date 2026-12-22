@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { sitemapXmlResponse } from "../features/seo-slice/seo.server";
-import { validatedPublicOrigin } from "../server/environment.server";
+import {
+  launchSitemapXmlResponse,
+  sitemapXmlResponse,
+} from "../features/seo-slice/seo.server";
+import {
+  launchMode,
+  validatedPublicOrigin,
+} from "../server/environment.server";
 import { methodNotAllowedResponse } from "../server/health.server";
 import { goBFFForHeaders } from "../server/request-boundary.server";
 
@@ -18,7 +24,8 @@ export const Route = createFileRoute("/sitemap.xml")({
   },
 });
 
-function handleSitemapRequest(request: Request): Promise<Response> {
+function handleSitemapRequest(request: Request): Response | Promise<Response> {
+  if (launchMode()) return launchSitemapXmlResponse(validatedPublicOrigin());
   return sitemapXmlResponse({
     api: goBFFForHeaders(request.headers),
     publicOrigin: validatedPublicOrigin(),

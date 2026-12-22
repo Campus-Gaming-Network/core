@@ -12,6 +12,14 @@ export function methodNotAllowedResponse(): Response {
   });
 }
 
+/** Launch mode has no API behind it, so a running web server is healthy. */
+export function launchHealthResponse(): Response {
+  return Response.json(
+    { service: "campus-gaming-network-web", status: "ok" },
+    { headers: { "cache-control": "no-store" } },
+  );
+}
+
 export async function apiHealthResponse(
   dependencies: HealthDependencies = {},
 ): Promise<Response> {

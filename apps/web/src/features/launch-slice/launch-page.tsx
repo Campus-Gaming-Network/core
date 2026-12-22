@@ -1,0 +1,91 @@
+import { useServerFn } from "@tanstack/react-start";
+import { CircleCheck } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { FormField } from "../../components/form-field";
+import { emailInputProps } from "../auth-flow-slice/field-props";
+import {
+  launchMessages,
+  trapField,
+  type LaunchSignupResult,
+  type LaunchStatus,
+} from "./contracts";
+import { joinLaunchList } from "./launch.functions";
+
+const errorId = "launch-email-error";
+
+export function LaunchPage({
+  initialStatus,
+}: {
+  initialStatus?: LaunchStatus;
+}) {
+  const runJoin = useServerFn(joinLaunchList);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const joinedRef = useRef<HTMLDivElement>(null);
+  const [pending, setPending] = useState(false);
+  const [submitted, setSubmitted] = useState<LaunchSignupResult>();
+
+  useEffect(() => {
+    if (!submitted) return;
+    if (submitted.status === "joined") joinedRef.current?.focus();
+    else inputRef.current?.focus();
+  }, [submitted]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setPending(true);
+    try {
+      setSubmitted(await runJoin({ data }));
+    } catch {
+      setSubmitted({ status: "failed", message: launchMessages.failed });
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const status = submitted?.status ?? initialStatus;
+  const error =
+    status && status !== "joined" ? launchMessages[status] : undefined;
+
+  return (
+    <main className="launch-page">
+      <h1>Get notified when Campus Gaming Network goes live</h1>
+      {status === "joined" ? (
+        <div
+          className="launch-joined"
+          ref={joinedRef}
+          role="status"
+          tabIndex={-1}
+        >
+          <CircleCheck aria-hidden="true" size={24} strokeWidth={1.75} />
+          <p>You’re on the list. We’ll email you when the site goes live.</p>
+        </div>
+      ) : (
+        <form
+          action={joinLaunchList.url}
+          aria-busy={pending || undefined}
+          className="launch-form"
+          method="post"
+          onSubmit={submit}
+        >
+          <FormField
+            errorId={errorId}
+            errors={error ? [error] : undefined}
+            label="Email"
+          >
+            <input name="email" {...emailInputProps} ref={inputRef} required />
+          </FormField>
+          <div aria-hidden="true" className="visually-hidden">
+            <label>
+              Website
+              <input autoComplete="off" name={trapField} tabIndex={-1} />
+            </label>
+          </div>
+          <button disabled={pending} type="submit">
+            Notify me
+          </button>
+        </form>
+      )}
+    </main>
+  );
+}

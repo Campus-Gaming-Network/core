@@ -7,6 +7,7 @@ import {
   errorMonitoringConnectSource,
   reportServerError,
 } from "./server/error-monitor.server.js";
+import { launchGateResponse } from "./server/launch-gate.server.js";
 import { sessionEndedFetch } from "./session-ended.js";
 
 const localSiteOrigin = "http://localhost:3000";
@@ -90,6 +91,11 @@ const securityHeadersMiddleware = createMiddleware().server(
   },
 );
 
+const launchGateMiddleware = createMiddleware().server(
+  ({ handlerType, next, request }) =>
+    launchGateResponse(request, handlerType) ?? next(),
+);
+
 export const startInstance = createStart(() => ({
   functionMiddleware: [
     sessionEndedMiddleware,
@@ -98,6 +104,7 @@ export const startInstance = createStart(() => ({
   requestMiddleware: [
     errorReportingMiddleware,
     securityHeadersMiddleware,
+    launchGateMiddleware,
     csrfMiddleware,
   ],
 }));

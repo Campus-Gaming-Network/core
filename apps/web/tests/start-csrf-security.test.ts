@@ -12,7 +12,7 @@ test("installs explicit fail-closed CSRF middleware for server functions", async
     (candidate) => Reflect.get(candidate, csrfSymbol) === true,
   );
   assert.ok(middleware);
-  assert.equal(middlewares.length, 3);
+  assert.equal(middlewares.length, 4);
 
   const origin = process.env.SITE_URL
     ? new URL(process.env.SITE_URL).origin
@@ -55,7 +55,8 @@ test("installs explicit fail-closed CSRF middleware for server functions", async
 
 test("request middleware adds security headers without weakening route policy", async () => {
   const options = await startInstance.getOptions();
-  // Error reporting is first, the security headers second, and CSRF last.
+  // Error reporting is first, the security headers second, then the launch
+  // gate, and CSRF last.
   const middleware = options.requestMiddleware?.[1];
   assert.ok(middleware?.options.server);
   const request = new Request("https://campus.example.test/reset-password");

@@ -1,0 +1,40 @@
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { BrandMark } from "../../components/brand-mark";
+import { SiteSocialLinks } from "../../components/site-social-links";
+
+/** The site's header and footer without links to pages that are not open yet. */
+export function LaunchShell({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      <header className="site-header">
+        <Link aria-label="Campus Gaming Network" className="brand" to="/">
+          <BrandMark className="brand-mark" />
+          <span className="brand-name">CGN</span>
+        </Link>
+      </header>
+      <div id="main-content" tabIndex={-1}>
+        {children}
+      </div>
+      <footer className="site-footer">
+        <div className="site-footer__inner">
+          <span className="site-footer__brand">
+            <BrandMark className="brand-mark" />
+            Campus Gaming Network
+          </span>
+          <nav aria-label="Footer">
+            <ul>
+              <li>
+                <Link to="/privacy">Privacy</Link>
+              </li>
+            </ul>
+          </nav>
+          <SiteSocialLinks />
+        </div>
+      </footer>
+    </>
+  );
+}

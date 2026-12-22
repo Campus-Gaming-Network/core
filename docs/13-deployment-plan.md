@@ -492,6 +492,47 @@ Set `ADMIN_ENABLED=true` last and let the API redeploy. If the new deployment fa
 
 The operator then needs a verified CGN account whose email matches their Access identity. Grant the first site administrator from a shell in the `api` service, following [22 — Admin Console access runbook](./22-admin-console-access-runbook.md#bootstrap-the-first-site-administrator).
 
+## Put up the pre-launch page
+
+Before the release, production can run the `web` service alone in launch mode. It serves one page at `/` that collects emails for the release announcement, and a short privacy notice at `/privacy`. Every other page redirects to `/`. The service needs no `api` or `postgres`, and no server function can reach the API while launch mode is on.
+
+### 1. Prepare Resend
+
+1. Create a segment named `Launch list` and copy its ID.
+2. Create an API key named `CGN Launch list` with **Full access**. A sending-only key cannot add contacts. A full-access key can read and change everything in the Resend account, so set it only on this service and delete it after the announcement.
+3. Check the contact limit of the Resend plan. When the list is full, the form shows an error and Sentry receives a `Resend refused a launch signup: 403` report.
+
+### 2. Create the `web` service
+
+In the Railway `production` environment, create `web` with the settings in [Create the `web` service and staging domain](#5-create-the-web-service-and-staging-domain), connected to branch `next`. Do not generate a Railway domain, because requests to it would skip Cloudflare's rate limit. Set:
+
+```text
+DEPLOYMENT_ENV=production
+SITE_URL=https://campusgamingnetwork.com
+LAUNCH_MODE=true
+LAUNCH_CONTACT_EMAIL=REPLACE-WITH-A-MONITORED-ADDRESS
+LAUNCH_RESEND_API_KEY=REPLACE-WITH-LAUNCH-LIST-KEY
+LAUNCH_RESEND_SEGMENT_ID=REPLACE-WITH-SEGMENT-ID
+SENTRY_DSN=REPLACE-WITH-CGN-WEB-SENTRY-DSN
+PLAUSIBLE_DOMAIN=campusgamingnetwork.com
+NODE_ENV=production
+```
+
+The privacy notice shows `LAUNCH_CONTACT_EMAIL` as the address to write to for removal from the list. The server refuses to start when a `LAUNCH_` value is missing or `LAUNCH_MODE` is anything but `true` or `false`. In Plausible, add a custom event goal named exactly `Launch signup`.
+
+### 3. Connect the domain and limit the form
+
+1. Follow [Add the Railway custom domain](#1-add-the-railway-custom-domain) and [Redirect `www` to the apex](#3-redirect-www-to-the-apex). Remove the old records that point at Vercel first.
+2. In Cloudflare, add a rate limiting rule for paths that start with `/_serverFn/`, counted per IP address, that blocks after 10 requests in 10 seconds. The web app has no rate limit of its own; the usual one is in the API.
+3. Submit a test address twice. Confirm that both show the same confirmation and that the address is in the `Launch list` segment once, then delete it.
+
+### 4. Launch
+
+1. Build the rest of production as described below, and add the remaining [production web variables](#production-web-variables). `web` stays on the launch page while `api` comes up.
+2. Move `web` to branch `main`, remove the `LAUNCH_` variables, and deploy.
+3. After the public acceptance checks pass, send one Resend Broadcast to `Launch list`. Include the `{{{RESEND_UNSUBSCRIBE_URL}}}` placeholder so it has an unsubscribe link.
+4. Delete the segment's contacts and the `CGN Launch list` key. The privacy notice promises that the list is deleted.
+
 ## Backups and restore rehearsal
 
 Railway PostgreSQL is an unmanaged database service: Railway supplies the container and platform features, while the operator remains responsible for backup policy, restore testing, monitoring, and maintenance.<sup>[[15]](#source-15)</sup>

@@ -19,10 +19,14 @@ export function environmentValidationIssues(
   }
 
   const strict = deploymentEnvironment !== "local";
-  const issues: string[] = [];
+  const launch = launchMode(environment);
+  // Launch mode runs without the API, so the settings that reach it are not
+  // required.
+  const strictAPI = strict && !launch;
+  const issues = launchSettingIssues(environment);
 
   const internalURLValue = configuredValue(environment, "API_INTERNAL_URL");
-  if (strict && !internalURLValue) {
+  if (strictAPI && !internalURLValue) {
     issues.push("API_INTERNAL_URL must be set");
   } else {
     const internalURL = parseHTTPOrigin(
@@ -30,10 +34,10 @@ export function environmentValidationIssues(
     );
     if (!internalURL) {
       issues.push("API_INTERNAL_URL must be an absolute HTTP(S) origin");
-    } else if (strict && isLocalHostname(internalURL.hostname)) {
+    } else if (strictAPI && isLocalHostname(internalURL.hostname)) {
       issues.push("API_INTERNAL_URL must not use a local hostname");
     } else if (
-      strict &&
+      strictAPI &&
       internalURL.protocol !== "https:" &&
       !isRailwayPrivateHostname(internalURL.hostname)
     ) {
@@ -64,7 +68,7 @@ export function environmentValidationIssues(
   }
 
   const sessionCookieValue = configuredValue(environment, "API_SESSION_COOKIE");
-  if (strict && !sessionCookieValue) {
+  if (strictAPI && !sessionCookieValue) {
     issues.push("API_SESSION_COOKIE must be set");
   } else if (
     !validCookieName(sessionCookieValue ?? localDefaults.API_SESSION_COOKIE)
@@ -72,7 +76,7 @@ export function environmentValidationIssues(
     issues.push("API_SESSION_COOKIE must be a valid cookie name");
   }
 
-  if (strict) {
+  if (strictAPI) {
     if (configuredLength(environment, "API_PROXY_SHARED_SECRET") < 32) {
       issues.push(
         "API_PROXY_SHARED_SECRET must contain at least 32 characters",
@@ -100,6 +104,48 @@ export function environmentValidationIssues(
     );
   }
 
+  return issues;
+}
+
+/**
+ * Whether this process serves only the pre-launch page, which collects emails
+ * for the release announcement, in place of the site.
+ */
+export function launchMode(environment: Environment = process.env): boolean {
+  return environment.LAUNCH_MODE?.trim().toLowerCase() === "true";
+}
+
+export type LaunchSettings = {
+  contactEmail: string;
+  resendAPIKey: string;
+  segmentID: string;
+};
+
+/** The launch page's settings, or undefined outside launch mode. */
+export function launchSettings(
+  environment: Environment = process.env,
+): LaunchSettings | undefined {
+  if (!launchMode(environment)) return undefined;
+  return {
+    contactEmail: environment.LAUNCH_CONTACT_EMAIL?.trim() ?? "",
+    resendAPIKey: environment.LAUNCH_RESEND_API_KEY?.trim() ?? "",
+    segmentID: environment.LAUNCH_RESEND_SEGMENT_ID?.trim() ?? "",
+  };
+}
+
+function launchSettingIssues(environment: Environment): string[] {
+  const value = environment.LAUNCH_MODE?.trim().toLowerCase();
+  // A misspelled value must not quietly open the whole site.
+  if (value && value !== "true" && value !== "false") {
+    return ["LAUNCH_MODE must be true or false"];
+  }
+  const settings = launchSettings(environment);
+  if (!settings) return [];
+
+  const issues: string[] = [];
+  if (!settings.contactEmail) issues.push("LAUNCH_CONTACT_EMAIL must be set");
+  if (!settings.resendAPIKey) issues.push("LAUNCH_RESEND_API_KEY must be set");
+  if (!settings.segmentID) issues.push("LAUNCH_RESEND_SEGMENT_ID must be set");
   return issues;
 }
 
