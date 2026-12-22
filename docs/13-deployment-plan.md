@@ -523,7 +523,7 @@ The privacy notice shows `LAUNCH_CONTACT_EMAIL` as the address to write to for r
 ### 3. Connect the domain and limit the form
 
 1. Follow [Add the Railway custom domain](#1-add-the-railway-custom-domain) and [Redirect `www` to the apex](#3-redirect-www-to-the-apex). Remove the old records that point at Vercel first.
-2. In Cloudflare, add a rate limiting rule for paths that start with `/_serverFn/`, counted per IP address, that blocks after 10 requests in 10 seconds. The web app has no rate limit of its own; the usual one is in the API.
+2. Open the deployed page's HTML and copy the path in the form's `action`, which looks like `/_serverFn/<id>`. In Cloudflare, add a rate limiting rule where the URI path equals that path, counted per IP address, that blocks after 10 requests in 10 seconds. The web app has no rate limit of its own; the usual one is in the API. Do not match every path under `/_serverFn/`: the rule covers the whole zone, so it would also limit staging and, after launch, normal browsing. Moving or renaming the form's server function changes the path, so update the rule if that happens.
 3. Submit a test address twice. Confirm that both show the same confirmation and that the address is in the `Launch list` segment once, then delete it.
 
 ### 4. Launch
@@ -532,6 +532,7 @@ The privacy notice shows `LAUNCH_CONTACT_EMAIL` as the address to write to for r
 2. Move `web` to branch `main`, remove the `LAUNCH_` variables, and deploy.
 3. After the public acceptance checks pass, send one Resend Broadcast to `Launch list`. Include the `{{{RESEND_UNSUBSCRIBE_URL}}}` placeholder so it has an unsubscribe link.
 4. Delete the segment's contacts and the `CGN Launch list` key. The privacy notice promises that the list is deleted.
+5. Delete the launch form's rate limiting rule in Cloudflare.
 
 ## Backups and restore rehearsal
 
