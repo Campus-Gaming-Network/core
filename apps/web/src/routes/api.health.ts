@@ -1,14 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { launchMode } from "../server/environment.server";
 import {
   apiHealthResponse,
+  launchHealthResponse,
   methodNotAllowedResponse,
 } from "../server/health.server";
 
 export const Route = createFileRoute("/api/health")({
   server: {
     handlers: {
-      GET: () => apiHealthResponse(),
-      HEAD: () => apiHealthResponse(),
+      GET: healthResponse,
+      HEAD: healthResponse,
       POST: methodNotAllowedResponse,
       PUT: methodNotAllowedResponse,
       PATCH: methodNotAllowedResponse,
@@ -17,3 +19,7 @@ export const Route = createFileRoute("/api/health")({
     },
   },
 });
+
+function healthResponse(): Response | Promise<Response> {
+  return launchMode() ? launchHealthResponse() : apiHealthResponse();
+}

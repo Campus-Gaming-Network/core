@@ -18,6 +18,7 @@ import {
   DefaultNotFound,
   DefaultPending,
 } from "../components/route-boundaries";
+import { LaunchShell } from "../features/launch-slice/launch-shell";
 import { logout } from "../features/event-slice/auth.functions";
 import { getPublicRuntimeConfig } from "../server/public-origin.functions";
 import { sessionEndedEvent } from "../session-ended";
@@ -117,7 +118,7 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-  const { viewer } = Route.useRouteContext();
+  const { launch, viewer } = Route.useRouteContext();
   const { errorMonitoring } = Route.useLoaderData();
   const router = useRouter();
 
@@ -141,6 +142,14 @@ function RootComponent() {
       document.documentElement.dataset.errorMonitoring = "true";
     });
   }, [errorMonitoring]);
+
+  if (launch) {
+    return (
+      <LaunchShell>
+        <MainContent />
+      </LaunchShell>
+    );
+  }
 
   return (
     <ViewerContext value={viewer}>

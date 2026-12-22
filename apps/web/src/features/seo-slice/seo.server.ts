@@ -88,7 +88,18 @@ export async function sitemapXmlResponse({
     });
   }
 
-  return new Response(sitemapXml(sitemap, publicOrigin), {
+  return xmlResponse(sitemapXml(sitemap, publicOrigin));
+}
+
+/** The sitemap in launch mode, which serves two pages and has no API. */
+export function launchSitemapXmlResponse(publicOrigin: string): Response {
+  return xmlResponse(
+    urlsetXml([{ path: "" }, { path: "/privacy" }], publicOrigin),
+  );
+}
+
+function xmlResponse(body: string): Response {
+  return new Response(body, {
     headers: {
       ...responseHeaders,
       "content-type": "application/xml; charset=utf-8",
@@ -97,22 +108,30 @@ export async function sitemapXmlResponse({
 }
 
 export function sitemapXml(sitemap: SitemapDTO, publicOrigin: string): string {
-  const urls = [
-    ...fixedPaths.map((path) => ({ path, updatedAt: undefined })),
-    ...sitemap.events.map((entry) => ({
-      path: `/events/${encodeURIComponent(entry.slug)}`,
-      updatedAt: entry.updated_at,
-    })),
-    ...sitemap.schools.map((entry) => ({
-      path: `/schools/${encodeURIComponent(entry.slug)}`,
-      updatedAt: entry.updated_at,
-    })),
-    ...sitemap.teams.map((entry) => ({
-      path: `/teams/${encodeURIComponent(entry.slug)}`,
-      updatedAt: entry.updated_at,
-    })),
-  ];
+  return urlsetXml(
+    [
+      ...fixedPaths.map((path) => ({ path })),
+      ...sitemap.events.map((entry) => ({
+        path: `/events/${encodeURIComponent(entry.slug)}`,
+        updatedAt: entry.updated_at,
+      })),
+      ...sitemap.schools.map((entry) => ({
+        path: `/schools/${encodeURIComponent(entry.slug)}`,
+        updatedAt: entry.updated_at,
+      })),
+      ...sitemap.teams.map((entry) => ({
+        path: `/teams/${encodeURIComponent(entry.slug)}`,
+        updatedAt: entry.updated_at,
+      })),
+    ],
+    publicOrigin,
+  );
+}
 
+function urlsetXml(
+  urls: Array<{ path: string; updatedAt?: string }>,
+  publicOrigin: string,
+): string {
   const entries = urls.map(
     ({ path, updatedAt }) =>
       `  <url><loc>${escapeXml(`${publicOrigin}${path}`)}</loc>${

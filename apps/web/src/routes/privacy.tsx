@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PolicyPage } from "../components/policy-page";
 import { publicPageHead } from "../components/public-page-head";
+import { LaunchPrivacyPage } from "../features/launch-slice/launch-privacy-page";
 import { policyDocument, validatePolicySearch } from "../policies";
 
 const description =
@@ -24,6 +25,8 @@ export const Route = createFileRoute("/privacy")({
 });
 
 function PrivacyPage() {
+  const { launch } = Route.useRouteContext();
   const document = policyDocument("privacy", Route.useSearch().version);
+  if (launch) return <LaunchPrivacyPage contactEmail={launch.contactEmail} />;
   return document ? <PolicyPage document={document} /> : null;
 }

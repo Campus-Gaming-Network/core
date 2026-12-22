@@ -117,6 +117,7 @@ export async function analyticsEventResponse(
  */
 export type AnalyticsGoal =
   | { name: "Signup" }
+  | { name: "Launch signup" }
   | { name: "Join club" }
   | { name: "RSVP"; response: "yes" | "maybe" | "no" };
 

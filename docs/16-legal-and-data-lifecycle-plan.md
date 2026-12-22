@@ -18,6 +18,7 @@ decisions replace them:
 | Safety report      | Purge 24 months after the report becomes `resolved` or `closed`      | `retention_started_at`, with the same reopen/restart behavior                                                  |
 | Domain audit entry | Purge after 24 months unless it is needed for an active case or hold | Normally `created_at`; define the associated-case rule before automation                                       |
 | Database backup    | Expire within 90 days                                                | Backup creation date; verify the actual provider schedule and deletion behavior before launch                  |
+| Launch list        | Delete every address after the release announcement is sent          | Held in Resend, not the database; the operator deletes it by hand ([13](./13-deployment-plan.md#4-launch))     |
 
 ### Automated purges in force
 

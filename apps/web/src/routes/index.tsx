@@ -26,42 +26,73 @@ import {
   homeHead,
   schoolLocation,
 } from "../features/school-slice/presentation";
+import launchCSS from "../features/launch-slice/launch.css?url";
+import { launchStatus } from "../features/launch-slice/contracts";
+import { LaunchPage } from "../features/launch-slice/launch-page";
+import { launchHead } from "../features/launch-slice/presentation";
 import { Surface } from "../components/surface";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => {
     const account = pageNoticeKey(homeAccountNotices, search.account);
-    return account ? { account } : {};
+    const launch = launchStatus(search.launch);
+    return {
+      ...(account ? { account } : {}),
+      ...(launch ? { launch } : {}),
+    };
   },
   loader: async ({ context }) => {
-    const [catalog, events, sidebar, activity, popularGames] =
-      await Promise.all([
-        getHomeCatalog(),
-        getHomeEvents(),
-        loadDirectorySidebar(),
-        loadHomeActivity(),
-        getPopularGames({ data: {} }),
-      ]);
+    if (context.launch) {
+      return { launch: true as const, publicOrigin: context.publicOrigin };
+    }
     return {
-      catalog,
-      events,
-      sidebar,
-      activity,
-      popularGames,
+      launch: false as const,
       publicOrigin: context.publicOrigin,
+      ...(await loadHomeData()),
     };
   },
   staleTime: catalogClientStaleTime,
-  head: ({ loaderData }) => ({
-    ...homeHead(loaderData?.publicOrigin),
-    links: [{ rel: "stylesheet", href: homeCSS }],
-  }),
-  component: HomePage,
+  head: ({ loaderData }) =>
+    loaderData?.launch
+      ? {
+          ...launchHead(loaderData.publicOrigin),
+          links: [{ rel: "stylesheet", href: launchCSS }],
+        }
+      : {
+          ...homeHead(loaderData?.publicOrigin),
+          links: [{ rel: "stylesheet", href: homeCSS }],
+        },
+  component: IndexPage,
 });
 
-function HomePage() {
-  const { catalog, events, sidebar, activity, popularGames } =
-    Route.useLoaderData();
+type HomeData = Awaited<ReturnType<typeof loadHomeData>>;
+
+async function loadHomeData() {
+  const [catalog, events, sidebar, activity, popularGames] = await Promise.all([
+    getHomeCatalog(),
+    getHomeEvents(),
+    loadDirectorySidebar(),
+    loadHomeActivity(),
+    getPopularGames({ data: {} }),
+  ]);
+  return { catalog, events, sidebar, activity, popularGames };
+}
+
+function IndexPage() {
+  const data = Route.useLoaderData();
+  const { launch } = Route.useSearch();
+  return data.launch ? (
+    <LaunchPage initialStatus={launch} />
+  ) : (
+    <HomePage data={data} />
+  );
+}
+
+function HomePage({
+  data: { catalog, events, sidebar, activity, popularGames },
+}: {
+  data: HomeData;
+}) {
   const viewer = useViewer();
   const search = Route.useSearch();
   const firstName = viewer ? shortName(viewer.name) : undefined;
