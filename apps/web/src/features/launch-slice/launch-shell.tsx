@@ -30,6 +30,11 @@ export function LaunchShell({ children }: { children: ReactNode }) {
               <li>
                 <Link to="/privacy">Privacy</Link>
               </li>
+              <li>
+                <a href="https://www.igdb.com/" rel="noreferrer">
+                  Game covers from IGDB.com
+                </a>
+              </li>
             </ul>
           </nav>
           <SiteSocialLinks />

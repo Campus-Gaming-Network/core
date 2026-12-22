@@ -9,7 +9,13 @@ import {
   type LaunchSignupResult,
   type LaunchStatus,
 } from "./contracts";
+import fortniteCover from "./covers/fortnite.jpg";
+import minecraftCover from "./covers/minecraft.jpg";
+import rocketLeagueCover from "./covers/rocket-league.jpg";
 import { joinLaunchList } from "./launch.functions";
+
+// Bundled because launch mode runs without the API that serves covers.
+const covers = [rocketLeagueCover, minecraftCover, fortniteCover];
 
 const errorId = "launch-email-error";
 
@@ -49,43 +55,67 @@ export function LaunchPage({
 
   return (
     <main className="launch-page">
-      <h1>Get notified when Campus Gaming Network goes live</h1>
-      {status === "joined" ? (
-        <div
-          className="launch-joined"
-          ref={joinedRef}
-          role="status"
-          tabIndex={-1}
-        >
-          <CircleCheck aria-hidden="true" size={24} strokeWidth={1.75} />
-          <p>You’re on the list. We’ll email you when the site goes live.</p>
-        </div>
-      ) : (
-        <form
-          action={joinLaunchList.url}
-          aria-busy={pending || undefined}
-          className="launch-form"
-          method="post"
-          onSubmit={submit}
-        >
-          <FormField
-            errorId={errorId}
-            errors={error ? [error] : undefined}
-            label="Email"
+      <div className="launch-copy">
+        <h1>
+          Campus Gaming Network <span>is coming in 2027</span>
+        </h1>
+        {status === "joined" ? (
+          <div
+            className="launch-joined"
+            ref={joinedRef}
+            role="status"
+            tabIndex={-1}
           >
-            <input name="email" {...emailInputProps} ref={inputRef} required />
-          </FormField>
-          <div aria-hidden="true" className="visually-hidden">
-            <label>
-              Website
-              <input autoComplete="off" name={trapField} tabIndex={-1} />
-            </label>
+            <CircleCheck aria-hidden="true" size={24} strokeWidth={1.75} />
+            <p>You’re on the list. We’ll email you when the site goes live.</p>
           </div>
-          <button disabled={pending} type="submit">
-            Notify me
-          </button>
-        </form>
-      )}
+        ) : (
+          <>
+            <p>Get notified when the site goes live.</p>
+            <form
+              action={joinLaunchList.url}
+              aria-busy={pending || undefined}
+              className="launch-form"
+              method="post"
+              onSubmit={submit}
+            >
+              <FormField
+                errorId={errorId}
+                errors={error ? [error] : undefined}
+                label="Email"
+              >
+                <input
+                  name="email"
+                  {...emailInputProps}
+                  ref={inputRef}
+                  required
+                />
+              </FormField>
+              <div aria-hidden="true" className="visually-hidden">
+                <label>
+                  Website
+                  <input autoComplete="off" name={trapField} tabIndex={-1} />
+                </label>
+              </div>
+              <button disabled={pending} type="submit">
+                Notify me
+              </button>
+            </form>
+          </>
+        )}
+      </div>
+      <div className="launch-covers">
+        {covers.map((cover) => (
+          <img
+            alt=""
+            decoding="async"
+            height={352}
+            key={cover}
+            src={cover}
+            width={264}
+          />
+        ))}
+      </div>
     </main>
   );
 }

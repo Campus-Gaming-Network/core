@@ -1,16 +1,132 @@
 @layer features {
+  /* The header sits outside the page, in the shell the privacy notice shares.
+     The mark and name grow by the same factor to keep the brand lockup. */
+  :root:has(main.launch-page) {
+    --header-height: clamp(5rem, 10vw, 6.5rem);
+
+    .site-header .brand {
+      gap: 1rem;
+    }
+
+    .site-header .brand-mark {
+      height: 2.75rem;
+    }
+
+    .site-header .brand-name {
+      font-size: 3.1rem;
+    }
+
+    @media (max-width: 42rem) {
+      .site-header .brand {
+        gap: 0.75rem;
+      }
+
+      .site-header .brand-mark {
+        height: 2.2rem;
+      }
+
+      .site-header .brand-name {
+        font-size: 2.48rem;
+      }
+    }
+  }
+
   main.launch-page {
+    /* The home page's welcome band, so both pages look like one site. */
+    --launch-wash: #f4f8ff;
+    --launch-glow-blue: rgb(12 109 255 / 0.14);
+    --launch-glow-mint: rgb(0 255 204 / 0.22);
+
     display: grid;
     align-content: center;
+    gap: var(--space-7);
+    min-height: calc(100svh - var(--header-height) - 5rem);
+    background:
+      radial-gradient(70% 45% at 25% 0, var(--launch-glow-blue), transparent),
+      radial-gradient(
+        70% 45% at 78% 100%,
+        var(--launch-glow-mint),
+        transparent
+      ),
+      var(--launch-wash);
+    /* Carries the flat tint to the window's edges. */
+    box-shadow: 0 0 0 100vmax var(--launch-wash);
+    clip-path: inset(0 -100vmax);
+
+    @media (min-width: 52rem) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      /* Each glow fades out inside the page, leaving no seam at its edges. */
+      background:
+        radial-gradient(
+          25% 100% at 25% 0,
+          var(--launch-glow-blue),
+          transparent
+        ),
+        radial-gradient(
+          22% 100% at 78% 100%,
+          var(--launch-glow-mint),
+          transparent
+        ),
+        var(--launch-wash);
+    }
+  }
+
+  .launch-copy {
+    display: grid;
     gap: var(--space-5);
-    width: min(100%, calc(34rem + 2 * var(--gutter)));
-    min-height: 70vh;
+    max-width: 34rem;
 
     h1 {
       margin: 0;
-      font-family: var(--font-heading);
-      font-weight: 700;
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 6vw, 4.25rem);
+      font-style: italic;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
       text-wrap: balance;
+
+      span {
+        display: block;
+        margin-top: var(--space-3);
+        color: var(--color-primary);
+        font-family: var(--font-heading);
+        font-size: 0.65em;
+        font-style: normal;
+        font-weight: 700;
+      }
+    }
+
+    > p {
+      margin: 0;
+      font-size: var(--text-lg);
+    }
+  }
+
+  .launch-covers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 12rem));
+    gap: var(--space-4);
+
+    img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 4;
+      border-radius: 0.875rem;
+      object-fit: cover;
+    }
+
+    @media (min-width: 52rem) {
+      grid-template-columns: repeat(3, clamp(7rem, 15vw, 13rem));
+
+      img:nth-child(odd) {
+        margin-top: var(--space-7);
+      }
+
+      img:nth-child(even) {
+        margin-bottom: var(--space-7);
+      }
     }
   }
 

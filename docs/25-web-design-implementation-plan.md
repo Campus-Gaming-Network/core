@@ -63,8 +63,8 @@ section wins.
   its label (`FormField optional`), and no field is marked "(required)".
 - Type: Inter for body text and controls (400, 600, and 700); Rubik 700
   upright (`--font-heading`) for page titles and the home page's section
-  headings; Rubik ExtraBold Italic (`--font-display`) for the "CGN" wordmark
-  and the day number on date tiles. All are bundled with `@fontsource` and
+  headings; Rubik ExtraBold Italic (`--font-display`) for the "CGN" wordmark,
+  the site's name in the pre-launch headline, and the day number on date tiles. All are bundled with `@fontsource` and
   served from the site (`font-src 'self'`). Inter and Rubik 700 include
   their latin-ext files, which a browser fetches only for a page that needs
   them, so an event or team name with accents stays in one font. The
@@ -87,8 +87,12 @@ section wins.
   `data-school-tone`). The tones are not the school's colors, and none is
   red or green.
 - Spacing stays on the 4px scale (`--space-*`). No gradients, except the
-  home page's welcome: a pale blue wash with a faint blue glow by the copy
+  home page's welcome and the pre-launch page: a pale blue wash with a faint blue glow by the copy
   and a mint glow by the covers. Shadows only on menus and dialogs.
+- The pre-launch page uses the home welcome's gradient across the whole page,
+  with a larger logo and three game covers bundled with the app. In its headline
+  the site's name is navy in the wordmark's italic, and "is coming in 2027" is smaller and primary blue.
+  Its footer credits IGDB.com, since the FAQ page is not open yet.
 - Every card takes its inside edge from `--card-padding`: 24px, or 16px in a
   side column and on a phone. Its heading, text, rows, and forms all start on
   that edge. A card heading is 19px with 12px under it. Cards sit 24px apart,
