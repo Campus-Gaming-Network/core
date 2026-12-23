@@ -1,9 +1,5 @@
 import * as z from "zod";
 import {
-  chosenGameFields,
-  type ChosenGame,
-} from "../game-picker/game-select-helpers.js";
-import {
   noGameChosenMessage,
   otherGameSchema,
   pickedIGDBGameIDsSchema,
@@ -180,17 +176,4 @@ function inputValues(input: object | FormData, field: string): string[] {
   return (Array.isArray(values) ? values : [])
     .filter((value): value is string => typeof value === "string")
     .map((value) => value.trim());
-}
-
-/** The add request for one game picked in a list's search field. */
-export function pickedGameInput(
-  list: ProfileGameList,
-  game: ChosenGame,
-): { list: ProfileGameList; game_ids: string[]; igdb_game_ids: string[] } {
-  const field = chosenGameFields(game);
-  return {
-    list,
-    game_ids: field.name === "game_ids" ? [field.value] : [],
-    igdb_game_ids: field.name === "igdb_game_ids" ? [field.value] : [],
-  };
 }
