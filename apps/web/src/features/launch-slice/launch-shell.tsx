@@ -1,21 +1,29 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { BrandMark } from "../../components/brand-mark";
 import { SiteSocialLinks } from "../../components/site-social-links";
 
-/** The site's header and footer without links to pages that are not open yet. */
+/**
+ * The site's header and footer without links to pages that are not open yet.
+ * The launch page carries its own logo, so it has no header.
+ */
 export function LaunchShell({ children }: { children: ReactNode }) {
+  const onLaunchPage = useLocation({
+    select: ({ pathname }) => pathname === "/",
+  });
   return (
     <>
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
-      <header className="site-header">
-        <Link aria-label="Campus Gaming Network" className="brand" to="/">
-          <BrandMark className="brand-mark" />
-          <span className="brand-name">CGN</span>
-        </Link>
-      </header>
+      {onLaunchPage ? null : (
+        <header className="site-header">
+          <Link aria-label="Campus Gaming Network" className="brand" to="/">
+            <BrandMark className="brand-mark" />
+            <span className="brand-name">CGN</span>
+          </Link>
+        </header>
+      )}
       <div id="main-content" tabIndex={-1}>
         {children}
       </div>
