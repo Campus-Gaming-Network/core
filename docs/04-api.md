@@ -68,7 +68,7 @@ All other paths exist in the Go API.
 
 | Method | Path                         | Notes                                                                                                                                                                                                                                                     |
 | ------ | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/auth/signup`               | Rate limited; requires 18+ confirmation, home school selection, and the [policy claim](#policy-acceptance); sends verification email                                                                                                                      |
+| POST   | `/auth/signup`               | Rate limited; requires 18+ confirmation, home school selection, and the [policy claim](#policy-acceptance); answers `202` whether or not the email has an account                                                                                         |
 | POST   | `/auth/login`                |                                                                                                                                                                                                                                                           |
 | POST   | `/auth/logout`               |                                                                                                                                                                                                                                                           |
 | POST   | `/auth/forgot-password`      |                                                                                                                                                                                                                                                           |
@@ -76,6 +76,12 @@ All other paths exist in the Go API.
 | POST   | `/auth/verify-email`         | Consumes the token after explicit confirmation on the web verification page; direct GET returns 405                                                                                                                                                       |
 | POST   | `/auth/resend-verification`  | Rate limited                                                                                                                                                                                                                                              |
 | POST   | `/auth/confirm-email-change` | `{ "token" }` from the link sent to a new address; no session needed. Rate limited per visitor and per token. A missing, used, expired, or superseded token, or an address another account took since the request, returns `400 invalid_or_expired_token` |
+
+Signing up: `POST /auth/signup` returns `202 {"status": "check_email"}` for a
+new email and for one that already has an account, so it never reveals who is
+registered. A new account is emailed its verification link. For a registered
+email nothing about the account changes, and its owner is emailed that someone
+tried to sign up, with links to log in or reset the password.
 
 Logging in: `POST /auth/login` returns `401 invalid_credentials` for an unknown
 or deleted email or a wrong password, `403 account_suspended` when the password
@@ -928,6 +934,7 @@ Bulk IGDB sync, impersonation, feature flags, and site announcements are later.
 | Event cancellation                 | Active yes/maybe RSVPs and tournament entrants; best effort, without ICS — from `events@campusgamingnetwork.com`                          |
 | Event time or place change         | The people who get `event.changed`; what changed, and the new time and place — from `events@campusgamingnetwork.com`                      |
 | Signup verification                | Link — from `account@campusgamingnetwork.com`                                                                                             |
+| Signup with a registered email     | To the account's owner, with links to log in or reset the password — from `account@campusgamingnetwork.com`                               |
 | Password reset                     | Link — from `account@campusgamingnetwork.com`                                                                                             |
 | Email change                       | Confirmation link to the new address, and a notice to the old one — from `account@campusgamingnetwork.com`                                |
 | Co-organizer invite                | Accept link — from `events@campusgamingnetwork.com`                                                                                       |

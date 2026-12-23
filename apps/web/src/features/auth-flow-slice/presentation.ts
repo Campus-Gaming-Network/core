@@ -1,9 +1,6 @@
 import { publicPageHead } from "../../components/public-page-head.js";
 import type { VerifyEmailSearch } from "./contracts.js";
 
-/** The signup error for a taken email; the form links to log in and reset beside it. */
-export const emailTakenMessage = "That email already has an account.";
-
 /** Head for a login, signup, or password page. None of them belong in search. */
 export function authPageHead(
   publicOrigin: string | undefined,

@@ -6,8 +6,6 @@ import {
 } from "../../server/api.server.js";
 import { apiErrorReporter } from "../../server/api-error-reporter.server.js";
 import type { GoalSender } from "../../server/analytics.server.js";
-import { profileDtoSchema } from "../../server/viewer.server.js";
-import { emailTakenMessage } from "./presentation.js";
 import {
   authStatusDtoSchema,
   currentPoliciesDtoSchema,
@@ -46,9 +44,8 @@ export async function signupOperation(
         privacy_acknowledged: input.policies_accepted,
         privacy_version: input.privacy_version,
       },
-      responseSchema: profileDtoSchema,
-      successMessage:
-        "Account created. Check your email for the verification link before logging in.",
+      responseSchema: authStatusDtoSchema,
+      successMessage: "Check your email for the next step.",
     },
     dependencies,
   );
@@ -178,7 +175,6 @@ async function performAuthMutation(
 }
 
 const errorFields: Record<string, string> = {
-  email_already_registered: "email",
   home_school_not_found: "home_school_id",
   password_too_common: "password",
 };
@@ -190,7 +186,6 @@ function authErrorMessage(error: unknown): string {
 
   const messages: Record<string, string> = {
     database_unavailable: "The service is starting up. Try again in a moment.",
-    email_already_registered: emailTakenMessage,
     home_school_not_found: "Choose an active home school from the list.",
     invalid_or_expired_token: "That link is invalid or has expired.",
     invalid_request: "Check the form fields and try again.",

@@ -103,7 +103,7 @@ func (r *Router) handleSignup(w http.ResponseWriter, req *http.Request) {
 		rateLimitExceeded(w, r)
 		return
 	}
-	profile, err := r.account.Signup(req.Context(), users.SignupInput{
+	err := r.account.Signup(req.Context(), users.SignupInput{
 		Email:        input.Email,
 		Password:     input.Password,
 		Name:         input.Name,
@@ -118,13 +118,10 @@ func (r *Router) handleSignup(w http.ResponseWriter, req *http.Request) {
 		},
 	})
 	if err != nil {
-		if users.IsDuplicateEmail(err) {
-			err = apperror.Wrap(apperror.KindConflict, "email_already_registered", err)
-		}
 		writeApplicationError(w, err, "signup_failed")
 		return
 	}
-	writeJSON(w, http.StatusCreated, profile)
+	writeJSON(w, http.StatusAccepted, map[string]string{"status": "check_email"})
 }
 
 func (r *Router) handleLogin(w http.ResponseWriter, req *http.Request) {

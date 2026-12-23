@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"sort"
 	"strings"
 	"testing"
@@ -31,9 +32,8 @@ func TestPassV0SuccessResponseContracts(t *testing.T) {
 			httptest.NewRequest(http.MethodPost, "/auth/signup", strings.NewReader(validPassV0SignupJSON())),
 		)
 
-		payload := requireJSONContract(t, response, http.StatusCreated, profileContractKeys)
-		requireStringContract(t, payload, "email", "player@example.com")
-		requireStringContract(t, payload, "home_school_id", "33333333-3333-3333-3333-333333333333")
+		payload := requireJSONContract(t, response, http.StatusAccepted, []string{"status"})
+		requireStringContract(t, payload, "status", "check_email")
 	})
 
 	t.Run("resend verification", func(t *testing.T) {
@@ -203,6 +203,35 @@ func TestPassV0SuccessResponseContracts(t *testing.T) {
 	})
 }
 
+func TestSignupAnswersTheSameForNewAndRegisteredEmails(t *testing.T) {
+	type outcome struct {
+		Status  int
+		Header  http.Header
+		Body    string
+		Notices []string
+	}
+	signup := func(createErr error) outcome {
+		userStore := &passV0ContractUsers{createErr: createErr}
+		router := &Router{account: newPassV0ContractAccountService(userStore)}
+		response := serveContractRequest(
+			http.HandlerFunc(router.handleSignup),
+			httptest.NewRequest(http.MethodPost, "/auth/signup", strings.NewReader(validPassV0SignupJSON())),
+		)
+		return outcome{response.Code, response.Header(), response.Body.String(), userStore.signupAttemptNotices}
+	}
+
+	created := signup(nil)
+	registered := signup(&pgconn.PgError{Code: "23505", ConstraintName: "users_email_key"})
+	if created.Status != http.StatusAccepted || created.Notices != nil {
+		t.Fatalf("new signup = %+v, want 202 and no notice", created)
+	}
+	want := created
+	want.Notices = []string{"player@example.com"}
+	if !reflect.DeepEqual(registered, want) {
+		t.Fatalf("registered signup = %+v, want %+v", registered, want)
+	}
+}
+
 func TestPassV0ErrorResponseContracts(t *testing.T) {
 	t.Run("rate limited", func(t *testing.T) {
 		router := &Router{
@@ -212,7 +241,7 @@ func TestPassV0ErrorResponseContracts(t *testing.T) {
 		}
 		handler := http.HandlerFunc(router.handleSignup)
 		first := serveContractRequest(handler, httptest.NewRequest(http.MethodPost, "/auth/signup", strings.NewReader(validPassV0SignupJSON())))
-		requireJSONContract(t, first, http.StatusCreated, profileContractKeys)
+		requireJSONContract(t, first, http.StatusAccepted, []string{"status"})
 		response := serveContractRequest(handler, httptest.NewRequest(http.MethodPost, "/auth/signup", strings.NewReader(validPassV0SignupJSON())))
 
 		requireErrorContract(t, response, http.StatusTooManyRequests, "rate_limited")
@@ -337,17 +366,6 @@ func TestPassV0ErrorResponseContracts(t *testing.T) {
 			}
 		})
 	}
-
-	t.Run("duplicate signup", func(t *testing.T) {
-		userStore := &passV0ContractUsers{createErr: &pgconn.PgError{Code: "23505", ConstraintName: "users_email_key"}}
-		router := &Router{account: newPassV0ContractAccountService(userStore)}
-		response := serveContractRequest(
-			http.HandlerFunc(router.handleSignup),
-			httptest.NewRequest(http.MethodPost, "/auth/signup", strings.NewReader(validPassV0SignupJSON())),
-		)
-
-		requireErrorContract(t, response, http.StatusConflict, "email_already_registered")
-	})
 
 	t.Run("blocked signup name", func(t *testing.T) {
 		userStore := &passV0ContractUsers{}
@@ -634,8 +652,9 @@ func validPassV0SignupJSON() string {
 }
 
 type passV0ContractUsers struct {
-	createCalled bool
-	createErr    error
+	createCalled         bool
+	createErr            error
+	signupAttemptNotices []string
 }
 
 func (r *passV0ContractUsers) Create(_ context.Context, params users.CreateParams) (users.Profile, error) {
@@ -675,6 +694,11 @@ func (r *passV0ContractUsers) FindCredentialsByEmail(context.Context, string) (u
 
 func (r *passV0ContractUsers) CreateWithVerificationToken(ctx context.Context, params users.CreateParams, _ string, _ []byte, _ time.Time) (users.Profile, error) {
 	return r.Create(ctx, params)
+}
+
+func (r *passV0ContractUsers) EnqueueSignupAttemptNotice(_ context.Context, email string, _ []byte) error {
+	r.signupAttemptNotices = append(r.signupAttemptNotices, email)
+	return nil
 }
 
 func (r *passV0ContractUsers) VerifyEmailByToken(context.Context, []byte, time.Time) error {

@@ -24,7 +24,7 @@ import {
   verifyEmail,
 } from "./auth-flow.functions";
 import { emailInputProps, passwordRules } from "./field-props";
-import { emailTakenMessage, resendVerificationMessage } from "./presentation";
+import { resendVerificationMessage } from "./presentation";
 import { SchoolSearchSelect } from "../../components/school-search-select";
 import { detectTimeZone } from "./timezone";
 import { useAuthMutation } from "./use-auth-mutation";
@@ -116,12 +116,6 @@ export function SignupForm({
             required
           />
         </FormField>
-        {mutation.fieldErrors.email?.includes(emailTakenMessage) ? (
-          <p className="auth-help">
-            <Link to="/login">Log in</Link> or{" "}
-            <Link to="/forgot-password">reset your password</Link>.
-          </p>
-        ) : null}
         <FormField
           errorId="password-error"
           errors={mutation.fieldErrors.password}

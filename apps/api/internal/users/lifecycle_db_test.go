@@ -57,6 +57,14 @@ func TestPostgresRepositoryCreateWithVerificationTokenCommitsAndRollsBack(t *tes
 		assertLifecycleRowCount(t, pool, `SELECT COUNT(*) FROM email_verification_tokens WHERE user_id = $1::uuid`, profile.ID, 1)
 	})
 
+	t.Run("signup attempt notice is queued to the account's address", func(t *testing.T) {
+		attemptHash := []byte("signup-attempt-token-" + suffix)
+		if err := repository.EnqueueSignupAttemptNotice(ctx, " "+strings.ToUpper(email), attemptHash); err != nil {
+			t.Fatalf("EnqueueSignupAttemptNotice() error = %v", err)
+		}
+		assertLifecycleRowCount(t, pool, `SELECT COUNT(*) FROM email_outbox WHERE kind = 'signup_attempt_notice' AND recipient = $1`, email, 1)
+	})
+
 	t.Run("token insertion failure rolls back user creation", func(t *testing.T) {
 		rollbackEmail := "rolled-back-signup-" + suffix + "@example.test"
 		_, err := repository.CreateWithVerificationToken(ctx, CreateParams{

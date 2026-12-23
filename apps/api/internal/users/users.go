@@ -136,6 +136,7 @@ type Repository interface {
 // use cases that must commit several related rows together.
 type AccountLifecycleRepository interface {
 	CreateWithVerificationToken(ctx context.Context, params CreateParams, rawToken string, tokenHash []byte, expiresAt time.Time) (Profile, error)
+	EnqueueSignupAttemptNotice(ctx context.Context, email string, tokenHash []byte) error
 	VerifyEmailByToken(ctx context.Context, tokenHash []byte, now time.Time) error
 	UpdateProfileWithSocialLinks(ctx context.Context, id string, update ProfileUpdate, links []SocialLink) (Profile, error)
 }

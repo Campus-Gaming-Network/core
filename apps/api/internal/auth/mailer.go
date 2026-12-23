@@ -19,6 +19,7 @@ import (
 type Mailer interface {
 	SendVerification(ctx context.Context, recipient string, token string, idempotencyKey string) (string, error)
 	SendPasswordReset(ctx context.Context, recipient string, token string, idempotencyKey string) (string, error)
+	SendSignupAttemptNotice(ctx context.Context, recipient string, idempotencyKey string) (string, error)
 	SendEmailChangeVerification(ctx context.Context, recipient string, token string, idempotencyKey string) (string, error)
 	SendEmailChangedNotice(ctx context.Context, recipient string, idempotencyKey string) (string, error)
 }
@@ -41,6 +42,12 @@ func (m *ResendMailer) SendVerification(ctx context.Context, recipient string, t
 
 func (m *ResendMailer) SendPasswordReset(ctx context.Context, recipient string, token string, idempotencyKey string) (string, error) {
 	return m.sendMessage(ctx, recipient, "Reset your Campus Gaming Network password", passwordResetMessage(passwordResetLink(m.SiteURL, token)), "password_reset", idempotencyKey)
+}
+
+// SendSignupAttemptNotice tells an account's owner that someone tried to sign
+// up with their address.
+func (m *ResendMailer) SendSignupAttemptNotice(ctx context.Context, recipient string, idempotencyKey string) (string, error) {
+	return m.sendMessage(ctx, recipient, "You already have a Campus Gaming Network account", signupAttemptMessage(m.SiteURL), "signup_attempt_notice", idempotencyKey)
 }
 
 // SendEmailChangeVerification sends the link that moves an account to this
@@ -85,6 +92,23 @@ func passwordResetMessage(link string) emaillayout.Message {
 			"If you did not ask to reset your password, you can ignore this email. Your password stays the same.",
 		},
 		Reason: "You received this email because a password reset was requested for this address.",
+	}
+}
+
+func signupAttemptMessage(siteURL string) emaillayout.Message {
+	site := strings.TrimRight(siteURL, "/")
+	return emaillayout.Message{
+		Preview: "Someone tried to sign up with your email address.",
+		Heading: "You already have an account",
+		Paragraphs: []string{
+			"Someone tried to sign up for Campus Gaming Network with this email address, but it already has an account. If that was you, log in with the button below.",
+		},
+		Action: &emaillayout.Action{Label: "Log in", URL: site + "/login"},
+		Notes: []string{
+			"Forgot your password? Reset it at " + site + "/forgot-password.",
+			"If this was not you, you can ignore this email. Nothing about your account changed.",
+		},
+		Reason: "You received this email because this address was used to sign up for Campus Gaming Network.",
 	}
 }
 

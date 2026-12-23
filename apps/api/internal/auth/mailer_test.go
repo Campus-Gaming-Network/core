@@ -255,6 +255,9 @@ func TestResendMailerSendsEmailChangeMessages(t *testing.T) {
 	if _, err := mailer.SendEmailChangedNotice(context.Background(), "old@example.com", "notice-key"); err != nil {
 		t.Fatalf("SendEmailChangedNotice() error = %v", err)
 	}
+	if _, err := mailer.SendSignupAttemptNotice(context.Background(), "owner@example.com", "attempt-key"); err != nil {
+		t.Fatalf("SendSignupAttemptNotice() error = %v", err)
+	}
 
 	render := func(message emaillayout.Message) string {
 		t.Helper()
@@ -274,6 +277,11 @@ func TestResendMailerSendsEmailChangeMessages(t *testing.T) {
 			To:      []string{"old@example.com"},
 			Subject: "Your Campus Gaming Network email was changed",
 			HTML:    render(emailChangedMessage("https://campusgamingnetwork.com/forgot-password")),
+		},
+		{
+			To:      []string{"owner@example.com"},
+			Subject: "You already have a Campus Gaming Network account",
+			HTML:    render(signupAttemptMessage("https://campusgamingnetwork.com")),
 		},
 	}
 	if !reflect.DeepEqual(messages, want) {

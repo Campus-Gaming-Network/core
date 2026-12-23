@@ -44,12 +44,19 @@ func (m *accountMailerStub) SendEmailChangedNotice(_ context.Context, recipient 
 	return "", m.err
 }
 
-func TestDispatcherSendsEmailChangeMessages(t *testing.T) {
+func (m *accountMailerStub) SendSignupAttemptNotice(_ context.Context, recipient string, _ string) (string, error) {
+	m.called++
+	m.sent = append(m.sent, "signup-attempt:"+recipient)
+	return "", m.err
+}
+
+func TestDispatcherSendsAccountNotices(t *testing.T) {
 	mailer := &accountMailerStub{}
 	dispatcher := &Dispatcher{Account: mailer}
 	for _, message := range []emailoutbox.Message{
 		{Kind: emailoutbox.KindEmailChangeVerification, Recipient: "new@example.com", IdempotencyKey: "change-key", Payload: json.RawMessage(`{"token":"change-secret","user_id":"user-1"}`)},
 		{Kind: emailoutbox.KindEmailChangedNotice, Recipient: "old@example.com", IdempotencyKey: "notice-key", Payload: json.RawMessage(`{"user_id":"user-1"}`)},
+		{Kind: emailoutbox.KindSignupAttemptNotice, Recipient: "owner@example.com", IdempotencyKey: "attempt-key", Payload: json.RawMessage(`{}`)},
 	} {
 		if _, err := dispatcher.Send(t.Context(), message); err != nil {
 			t.Fatalf("Send(%s) error = %v", message.Kind, err)
@@ -62,7 +69,7 @@ func TestDispatcherSendsEmailChangeMessages(t *testing.T) {
 	if !emailoutbox.IsPermanent(err) {
 		t.Fatalf("Send(empty token) error = %v, want permanent", err)
 	}
-	if want := []string{"change:new@example.com:change-secret", "notice:old@example.com"}; !reflect.DeepEqual(mailer.sent, want) {
+	if want := []string{"change:new@example.com:change-secret", "notice:old@example.com", "signup-attempt:owner@example.com"}; !reflect.DeepEqual(mailer.sent, want) {
 		t.Fatalf("sent = %v, want %v", mailer.sent, want)
 	}
 }
