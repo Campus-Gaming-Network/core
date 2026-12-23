@@ -90,7 +90,7 @@ section wins.
   home page's welcome and the pre-launch page: a pale blue wash with a faint blue glow by the copy
   and a mint glow by the covers. Shadows only on menus and dialogs.
 - The pre-launch page uses the home welcome's gradient across the whole page,
-  with a larger logo and three game covers bundled with the app. In its headline
+  with no header, the logo mark above the headline, and three game covers bundled with the app. In its headline
   the site's name is navy in the wordmark's italic, and "is coming in 2027" is smaller and primary blue.
   Its footer credits IGDB.com, since the FAQ page is not open yet.
 - Every card takes its inside edge from `--card-padding`: 24px, or 16px in a

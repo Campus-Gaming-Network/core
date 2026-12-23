@@ -52,16 +52,15 @@ export const Route = createFileRoute("/")({
     };
   },
   staleTime: catalogClientStaleTime,
-  head: ({ loaderData }) =>
-    loaderData?.launch
-      ? {
-          ...launchHead(loaderData.publicOrigin),
-          links: [{ rel: "stylesheet", href: launchCSS }],
-        }
-      : {
-          ...homeHead(loaderData?.publicOrigin),
-          links: [{ rel: "stylesheet", href: homeCSS }],
-        },
+  head: ({ loaderData }) => {
+    const { css, head } = loaderData?.launch
+      ? { css: launchCSS, head: launchHead(loaderData.publicOrigin) }
+      : { css: homeCSS, head: homeHead(loaderData?.publicOrigin) };
+    return {
+      ...head,
+      links: [...head.links, { rel: "stylesheet", href: css }],
+    };
+  },
   component: IndexPage,
 });
 

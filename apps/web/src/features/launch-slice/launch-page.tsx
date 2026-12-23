@@ -1,6 +1,7 @@
 import { useServerFn } from "@tanstack/react-start";
 import { CircleCheck } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { BrandMark } from "../../components/brand-mark";
 import { FormField } from "../../components/form-field";
 import { emailInputProps } from "../auth-flow-slice/field-props";
 import {
@@ -15,7 +16,11 @@ import rocketLeagueCover from "./covers/rocket-league.jpg";
 import { joinLaunchList } from "./launch.functions";
 
 // Bundled because launch mode runs without the API that serves covers.
-const covers = [rocketLeagueCover, minecraftCover, fortniteCover];
+const covers = [
+  { game: "Rocket League", url: rocketLeagueCover },
+  { game: "Minecraft", url: minecraftCover },
+  { game: "Fortnite", url: fortniteCover },
+];
 
 const errorId = "launch-email-error";
 
@@ -56,9 +61,13 @@ export function LaunchPage({
   return (
     <main className="launch-page">
       <div className="launch-copy">
+        <BrandMark className="launch-mark" />
         <h1>
           Campus Gaming Network <span>is coming in 2027</span>
         </h1>
+        <p className="launch-lede">
+          Where college gamers meet, team up, and play.
+        </p>
         {status === "joined" ? (
           <div
             className="launch-joined"
@@ -105,13 +114,13 @@ export function LaunchPage({
         )}
       </div>
       <div className="launch-covers">
-        {covers.map((cover) => (
+        {covers.map(({ game, url }) => (
           <img
-            alt=""
+            alt={game}
             decoding="async"
             height={352}
-            key={cover}
-            src={cover}
+            key={game}
+            src={url}
             width={264}
           />
         ))}

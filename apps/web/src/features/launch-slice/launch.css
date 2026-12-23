@@ -1,36 +1,4 @@
 @layer features {
-  /* The header sits outside the page, in the shell the privacy notice shares.
-     The mark and name grow by the same factor to keep the brand lockup. */
-  :root:has(main.launch-page) {
-    --header-height: clamp(5rem, 10vw, 6.5rem);
-
-    .site-header .brand {
-      gap: 1rem;
-    }
-
-    .site-header .brand-mark {
-      height: 2.75rem;
-    }
-
-    .site-header .brand-name {
-      font-size: 3.1rem;
-    }
-
-    @media (max-width: 42rem) {
-      .site-header .brand {
-        gap: 0.75rem;
-      }
-
-      .site-header .brand-mark {
-        height: 2.2rem;
-      }
-
-      .site-header .brand-name {
-        font-size: 2.48rem;
-      }
-    }
-  }
-
   main.launch-page {
     /* The home page's welcome band, so both pages look like one site. */
     --launch-wash: #f4f8ff;
@@ -40,7 +8,7 @@
     display: grid;
     align-content: center;
     gap: var(--space-7);
-    min-height: calc(100svh - var(--header-height) - 5rem);
+    min-height: calc(100svh - 5rem);
     background:
       radial-gradient(70% 45% at 25% 0, var(--launch-glow-blue), transparent),
       radial-gradient(
@@ -102,6 +70,17 @@
       margin: 0;
       font-size: var(--text-lg);
     }
+
+    > .launch-lede {
+      font-size: var(--text-xl);
+      line-height: 1.35;
+      text-wrap: balance;
+    }
+  }
+
+  .launch-mark {
+    width: auto;
+    height: clamp(3.5rem, 8vw, 5rem);
   }
 
   .launch-covers {

@@ -14,6 +14,7 @@ import {
 import { schoolHead } from "../src/features/school-slice/presentation.js";
 import { teamHead } from "../src/features/team-slice/presentation.js";
 import type { TeamDTO } from "../src/features/team-slice/contracts.js";
+import { Route as homeRoute } from "../src/routes/index.js";
 import { publicProfileHead } from "../src/features/public-profile/presentation.js";
 
 const origin = "https://cgn.example";
@@ -95,6 +96,20 @@ test("a public page head has canonical, Open Graph, and large Twitter card tags"
     },
   );
 });
+
+for (const launch of [true, false]) {
+  test(`the ${launch ? "pre-launch" : "home"} page keeps its canonical link beside its stylesheet`, () => {
+    const head = homeRoute.options.head as unknown as (context: {
+      loaderData: { launch: boolean; publicOrigin: string };
+    }) => { links: Array<{ rel: string; href: string }> };
+    const { links } = head({ loaderData: { launch, publicOrigin: origin } });
+    assert.deepEqual(
+      links.filter(({ rel }) => rel === "canonical"),
+      [{ rel: "canonical", href: origin }],
+    );
+    assert.equal(links.filter(({ rel }) => rel === "stylesheet").length, 1);
+  });
+}
 
 test("a noindex page head has robots, no canonical, no image, and no structured data", () => {
   assert.deepEqual(
