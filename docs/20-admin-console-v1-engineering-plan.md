@@ -674,7 +674,8 @@ tagged `runtime:server` or `runtime:browser`, with `DEPLOYMENT_ENV` as the
 Sentry environment. Server events carry the error and its stack trace and no
 request, cookie, header, or user. The browser loads the SDK from the console's
 own bundle, sends no session pings or breadcrumbs, and sends the page address
-without its query string; the address path can include a record ID. The CSP
+without its query string; the address path can include a record ID. Each
+browser event tells Sentry not to record the visitor's IP address. The CSP
 `connect-src` admits the DSN's ingest origin and nothing else beyond the
 console. Without `SENTRY_DSN` the console reports nothing and `connect-src`
 stays `'self'`. To confirm server reporting, set `ADMIN_MAINTENANCE_TOKEN`
