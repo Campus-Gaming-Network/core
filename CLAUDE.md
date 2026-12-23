@@ -12,6 +12,36 @@
   say so in the pull request instead of narrowing the scope silently.
 - Issues labeled `needs-human` or `needs-spec` are not ready to implement.
 
+### Risk and confidence
+
+End every pull request description with these three lines. Use the levels, not
+numbers or percentages, and give the reason for each.
+
+```markdown
+**Risk: medium.** What could break, and how to undo it.
+**Confidence: medium.** What was exercised, and what was not.
+**Human check:** what to look at, or "none".
+```
+
+Risk is how bad a mistake would be. Rate by the riskiest thing touched:
+
+- High: migrations, authentication or permissions, email to users, personal
+  data, deployment configuration, or anything hard to undo.
+- Medium: shared code, API behavior, or runtime dependencies.
+- Low: docs, copy, tests, or isolated UI.
+
+Confidence is how well the change was checked:
+
+- High: the changed behavior was exercised, and a test would fail if it broke.
+  For a change with no behavior to test, such as docs, the relevant checks
+  pass.
+- Medium: the checks pass, but something relevant was not exercised.
+- Low: a key assumption is untested.
+
+High risk or low confidence always needs a human check before merging. Medium
+risk with medium confidence needs a quick look at a named spot. Anything else
+can say "none". Update the lines when later commits change the answer.
+
 ## Layout
 
 - `apps/web`: public site (TanStack Start)
@@ -94,6 +124,8 @@ Run the checks for the area you changed.
 
 - The pull request targets `next` and names the issue it closes.
 - The issue's "Done when" line is met, with a test that proves it.
+- The description ends with the risk, confidence, and human check lines, and
+  they match the diff.
 - The checks for each changed area pass.
 - New tests are deterministic: no sleeps, wall-clock timing, or dependence on
   execution order.
