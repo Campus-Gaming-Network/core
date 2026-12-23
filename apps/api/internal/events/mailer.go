@@ -23,6 +23,7 @@ import (
 type RSVPMailer interface {
 	SendRSVPConfirmation(ctx context.Context, recipient string, event Event, idempotencyKey string) (string, error)
 	SendCancellationNotification(ctx context.Context, recipient string, event Event, idempotencyKey string) (string, error)
+	SendEventChange(ctx context.Context, recipient string, change ChangePayload, idempotencyKey string) (string, error)
 	SendOrganizerInvite(ctx context.Context, recipient string, invite OrganizerInvitePayload, idempotencyKey string) (string, error)
 }
 
@@ -40,7 +41,6 @@ type ResendMailer struct {
 // invite and returns the provider message ID.
 func (m *ResendMailer) SendRSVPConfirmation(ctx context.Context, recipient string, event Event, idempotencyKey string) (string, error) {
 	eventLink := eventURL(m.SiteURL, event.Slug)
-	ics := EventICS(event, eventLink, m.now())
 	message := rsvpConfirmationMessage(event, eventLink)
 	htmlBody, err := emaillayout.HTML(message)
 	if err != nil {
@@ -63,18 +63,12 @@ func (m *ResendMailer) SendRSVPConfirmation(ctx context.Context, recipient strin
 		Text        string       `json:"text"`
 		Attachments []attachment `json:"attachments"`
 	}{
-		From:    m.From,
-		To:      []string{recipient},
-		Subject: "You're going to " + event.Title,
-		HTML:    htmlBody,
-		Text:    emaillayout.Text(message),
-		Attachments: []attachment{
-			{
-				Filename:    safeICSFilename(event.Slug),
-				Content:     base64.StdEncoding.EncodeToString([]byte(ics)),
-				ContentType: "text/calendar; charset=utf-8; method=PUBLISH",
-			},
-		},
+		From:        m.From,
+		To:          []string{recipient},
+		Subject:     "You're going to " + event.Title,
+		HTML:        htmlBody,
+		Text:        emaillayout.Text(message),
+		Attachments: []attachment{calendarAttachment(event, eventLink, m.now())},
 	}
 	body, err := json.Marshal(payload)
 	if err != nil {
@@ -124,6 +118,28 @@ func (m *ResendMailer) SendCancellationNotification(ctx context.Context, recipie
 		cancellationMessage(event, strings.TrimRight(m.SiteURL, "/")+"/events"), "event cancellation", idempotencyKey)
 }
 
+// SendEventChange emails recipient that an event's time or place changed and
+// returns the provider message ID. Someone going to an event that is not
+// private also gets a calendar file that replaces the one from their RSVP.
+func (m *ResendMailer) SendEventChange(ctx context.Context, recipient string, change ChangePayload, idempotencyKey string) (string, error) {
+	event := change.Event
+	if m.APIKey == "" {
+		if m.Logger != nil {
+			m.Logger.Info("local event change notification",
+				"event_id", event.ID,
+			)
+		}
+		return "local-" + idempotencyKey, nil
+	}
+	link := eventURL(m.SiteURL, event.Slug)
+	var attachments []attachment
+	if attachesCalendar(event) {
+		attachments = append(attachments, calendarAttachment(event, link, m.now()))
+	}
+	return m.sendMessage(ctx, recipient, "Event changed: "+event.Title,
+		eventChangeMessage(change, link), "event change", idempotencyKey, attachments...)
+}
+
 // SendOrganizerInvite emails the link that accepts an invite to co-organize
 // an event and returns the provider message ID.
 func (m *ResendMailer) SendOrganizerInvite(ctx context.Context, recipient string, invite OrganizerInvitePayload, idempotencyKey string) (string, error) {
@@ -138,23 +154,25 @@ func (m *ResendMailer) SendOrganizerInvite(ctx context.Context, recipient string
 		organizerInviteMessage(invite, link), "event organizer invite", idempotencyKey)
 }
 
-func (m *ResendMailer) sendMessage(ctx context.Context, recipient, subject string, message emaillayout.Message, label, idempotencyKey string) (string, error) {
+func (m *ResendMailer) sendMessage(ctx context.Context, recipient, subject string, message emaillayout.Message, label, idempotencyKey string, attachments ...attachment) (string, error) {
 	htmlBody, err := emaillayout.HTML(message)
 	if err != nil {
 		return "", err
 	}
 	payload := struct {
-		From    string   `json:"from"`
-		To      []string `json:"to"`
-		Subject string   `json:"subject"`
-		HTML    string   `json:"html"`
-		Text    string   `json:"text"`
+		From        string       `json:"from"`
+		To          []string     `json:"to"`
+		Subject     string       `json:"subject"`
+		HTML        string       `json:"html"`
+		Text        string       `json:"text"`
+		Attachments []attachment `json:"attachments,omitempty"`
 	}{
-		From:    m.From,
-		To:      []string{recipient},
-		Subject: subject,
-		HTML:    htmlBody,
-		Text:    emaillayout.Text(message),
+		From:        m.From,
+		To:          []string{recipient},
+		Subject:     subject,
+		HTML:        htmlBody,
+		Text:        emaillayout.Text(message),
+		Attachments: attachments,
 	}
 	body, err := json.Marshal(payload)
 	if err != nil {
@@ -211,6 +229,14 @@ type attachment struct {
 	Filename    string `json:"filename"`
 	Content     string `json:"content"`
 	ContentType string `json:"content_type,omitempty"`
+}
+
+func calendarAttachment(event Event, eventURL string, now time.Time) attachment {
+	return attachment{
+		Filename:    safeICSFilename(event.Slug),
+		Content:     base64.StdEncoding.EncodeToString([]byte(EventICS(event, eventURL, now))),
+		ContentType: "text/calendar; charset=utf-8; method=PUBLISH",
+	}
 }
 
 // EventICS renders event as an iCalendar document linking to eventURL.
@@ -283,15 +309,19 @@ func (m *ResendMailer) now() time.Time {
 	return time.Now()
 }
 
-func rsvpConfirmationMessage(event Event, eventURL string) emaillayout.Message {
-	// The event page shows the start in the event's time zone, so the email
-	// does too. A payload without a usable zone falls back to UTC.
+// emailTime formats value in the event's time zone, as the event page does. A
+// payload without a usable zone falls back to UTC.
+func emailTime(event Event, value time.Time) string {
 	location, err := time.LoadLocation(event.Timezone)
 	if err != nil {
 		location = time.UTC
 	}
+	return value.In(location).Format("Mon, Jan 2, 2006, 3:04 PM MST")
+}
+
+func rsvpConfirmationMessage(event Event, eventURL string) emaillayout.Message {
 	details := []emaillayout.Detail{
-		{Label: "When", Value: event.StartsAt.In(location).Format("Mon, Jan 2, 2006, 3:04 PM MST")},
+		{Label: "When", Value: emailTime(event, event.StartsAt)},
 		{Label: "Where", Value: icsLocation(event)},
 	}
 	if label := AudienceLabel(event.Audience); label != "" {
@@ -315,6 +345,36 @@ func cancellationMessage(event Event, eventsURL string) emaillayout.Message {
 		Action:     &emaillayout.Action{Label: "Find other events", URL: eventsURL},
 		Reason:     "You received this email because you RSVPed to this event.",
 	}
+}
+
+func attachesCalendar(event Event) bool {
+	return !event.IsPrivate() && event.ViewerRSVP != nil && *event.ViewerRSVP == RSVPYes
+}
+
+func eventChangeMessage(change ChangePayload, eventURL string) emaillayout.Message {
+	event := change.Event
+	summary := changeSummary(event.Title, change.Changed)
+	message := emaillayout.Message{
+		Preview:    summary,
+		Heading:    "Event changed",
+		Paragraphs: []string{summary},
+		Action:     &emaillayout.Action{Label: "View event", URL: eventURL},
+		Reason:     "You received this email because you RSVPed to or entered this event.",
+	}
+	// A private event's password may have changed since the RSVP, so its new
+	// details stay behind the event page.
+	if event.IsPrivate() {
+		return message
+	}
+	message.Details = []emaillayout.Detail{
+		{Label: "Starts", Value: emailTime(event, event.StartsAt)},
+		{Label: "Ends", Value: emailTime(event, event.EndsAt)},
+		{Label: "Where", Value: icsLocation(event)},
+	}
+	if attachesCalendar(event) {
+		message.Paragraphs = append(message.Paragraphs, "The attached invite updates the event in your calendar.")
+	}
+	return message
 }
 
 func organizerInviteMessage(invite OrganizerInvitePayload, link string) emaillayout.Message {

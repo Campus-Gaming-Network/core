@@ -87,6 +87,19 @@ func (d *Dispatcher) Send(ctx context.Context, message emailoutbox.Message) (str
 		}
 		providerID, err := d.Events.SendCancellationNotification(ctx, message.Recipient, payload.Event, message.IdempotencyKey)
 		return providerID, classifyProviderError(err)
+	case emailoutbox.KindEventChange:
+		if _, err := decodeEventPayload(message.Payload); err != nil {
+			return "", err
+		}
+		var payload eventstore.ChangePayload
+		if json.Unmarshal(message.Payload, &payload) != nil || len(payload.Changed) == 0 {
+			return "", emailoutbox.Permanent(errors.New("invalid event change email payload"))
+		}
+		if d.Events == nil {
+			return "", errors.New("event mailer unavailable")
+		}
+		providerID, err := d.Events.SendEventChange(ctx, message.Recipient, payload, message.IdempotencyKey)
+		return providerID, classifyProviderError(err)
 	case emailoutbox.KindOrganizerInvite:
 		var payload eventstore.OrganizerInvitePayload
 		if json.Unmarshal(message.Payload, &payload) != nil || strings.TrimSpace(payload.Token) == "" || strings.TrimSpace(payload.InviterName) == "" {

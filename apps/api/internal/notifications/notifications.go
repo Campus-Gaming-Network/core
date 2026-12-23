@@ -18,6 +18,7 @@ import (
 // Notification types the site writes.
 const (
 	TypeEventCancelled           = "event.cancelled"
+	TypeEventChanged             = "event.changed"
 	TypeEventOrganizerJoined     = "event.organizer_joined"
 	TypeTeamMemberJoined         = "team.member_joined"
 	TypeTeamOwnershipTransferred = "team.ownership_transferred"

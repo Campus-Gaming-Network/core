@@ -252,6 +252,9 @@ adds no entries, brackets, or standings until organizers attach a
   `yes`/`maybe` RSVPs; cancellation does not fail if email delivery fails
 - A cancelled event's page stays readable for 24 hours after the cancellation,
   with no RSVPs; a cancelled private event is not found
+- Changing when or where an event happens queues an email and a notification
+  for its attendees in the same transaction; see
+  [04 — API](./04-api.md#email-side-effects)
 - An event that has ended cannot be edited or cancelled
 - Recurring event creation expands into normal event rows. The series root
   stores the recurrence rule and end date; generated occurrences point to the

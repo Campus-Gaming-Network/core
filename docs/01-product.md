@@ -302,6 +302,11 @@ club on CGN, which lists them as members here.
 - Visibility: **public** (in search) · **unlisted** (link only) · **private** (password modal; content gated/blurred until unlocked)
 - Cancel events with a soft delete; active **yes/maybe** RSVPs receive a
   best-effort cancellation email after the event is cancelled
+- Changing an event's start or end, or its place (format, location name, or
+  address), emails active **yes/maybe** RSVPs and tournament entrants and
+  leaves them a notification. A new online meeting link alone goes only to
+  people going, who are the only attendees who can see it. The person making
+  the change gets neither, and an edit to anything else sends nothing
 - A cancelled public or unlisted event's page stays up for **24 hours** after
   the cancellation, marked cancelled, with RSVPs, interest, the calendar link,
   and the attendee list gone; after that it is not found. A cancelled private
@@ -573,11 +578,14 @@ visitors see counts only; the API answers them with 401.
 ### Notifications & email
 
 - An in-app inbox at `/notifications`, with an unread count in the header, holds
-  a notice for each active yes/maybe attendee when an event is cancelled, for
+  a notice for each active yes/maybe attendee when an event is cancelled or
+  its time or place changes, for
   an event's creator when someone accepts a co-organizer invite, for a team's
   owner when someone joins the team, and for a member when a team's ownership
   is transferred to them
 - Email after event RSVP yes (details + calendar add) from `events@campusgamingnetwork.com`
+- Email attendees after an event's time or place changes (see
+  [Events](#events)) from `events@campusgamingnetwork.com`
 - Email active yes/maybe RSVPs after an event is cancelled from
   `events@campusgamingnetwork.com` (best effort; no ICS attachment)
 - Email a team's owner when someone joins the team, and a member when a
