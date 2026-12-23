@@ -156,7 +156,9 @@ see every entry. See [02 — Domain model](./02-domain-model.md#event-activity-l
   and so does the event change email to someone whose RSVP is yes, unless the
   event is private.
 - Registration closes automatically; ended or full → no new yes RSVPs
-- An event that has ended cannot be edited or cancelled (`409 event_ended`)
+- An event that has ended cannot be edited, and can be removed only when nobody
+  else took part in it (`409 event_ended`); see
+  [02 — Domain model](./02-domain-model.md)
 - Soft cancel only; active yes/maybe RSVPs receive a best-effort cancellation email
 - Basic blocked-language filtering rejects disallowed names, bios, event/team
   text, reports, and support messages before persistence

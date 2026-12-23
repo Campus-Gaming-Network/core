@@ -29,8 +29,11 @@ var (
 	ErrOrganizerRequired = apperror.New(apperror.KindAuthorization, "not_event_organizer", "event organizer required")
 	ErrEventFull         = apperror.New(apperror.KindConflict, "event_full", "event is full")
 	ErrRSVPClosed        = apperror.New(apperror.KindConflict, "event_rsvp_closed", "event rsvp is closed")
-	// ErrEventEnded reports an edit or cancellation of an event that has
-	// already ended.
+	// ErrEventStartsInPast reports a new event, or an edit that moves an
+	// event's start, to a time that has passed.
+	ErrEventStartsInPast = apperror.New(apperror.KindUnprocessable, "event_starts_in_past", "event must not start in the past")
+	// ErrEventEnded reports an edit of an event that has already ended, or a
+	// cancellation of one that other people took part in.
 	ErrEventEnded = apperror.New(apperror.KindConflict, "event_ended", "event has ended")
 	// ErrIdempotencyKeyReused reports a key whose original event belongs to
 	// another creator or has since been cancelled.
@@ -133,7 +136,7 @@ type Event struct {
 	// co-organizers.
 	ViewerIsCreator bool `json:"viewer_is_creator,omitempty"`
 	// ViewerCanCancel is set for the creator and for an owner or editor of
-	// the host club.
+	// the host club, until the event ends with other people taking part.
 	ViewerCanCancel bool `json:"viewer_can_cancel,omitempty"`
 	// CancelledAt is when the event was cancelled. Only GetPageBySlug sets
 	// it; every other read leaves cancelled events out.
@@ -361,7 +364,8 @@ type UpdateParams struct {
 type Access struct {
 	// Edit is true for an organizer, or an owner or editor of the host club.
 	Edit bool
-	// Cancel is true for the creator, or an owner or editor of the host club.
+	// Cancel is true for the creator, or an owner or editor of the host club,
+	// unless the event has ended and other people took part in it.
 	Cancel bool
 }
 

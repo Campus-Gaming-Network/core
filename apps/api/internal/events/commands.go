@@ -24,6 +24,10 @@ func (r *PostgresRepository) Create(ctx context.Context, params CreateParams) (E
 		return Event{}, apperror.Validation("private password hash is required")
 	}
 
+	if startsInPast(params.StartsAt, r.now()) {
+		return Event{}, ErrEventStartsInPast
+	}
+
 	params = normalizeCreateParams(params)
 	if !adminmutation.UUID(params.HostSchoolID) {
 		return Event{}, ErrHostSchoolNotFound
@@ -80,9 +84,13 @@ func (r *PostgresRepository) Update(ctx context.Context, params UpdateParams) (E
 	}
 	defer tx.Rollback(ctx)
 
-	eventID, currentPrivatePasswordHash, err := lockEditableEvent(ctx, tx, params.Slug, params.EditorUserID, r.now())
+	eventID, currentPrivatePasswordHash, currentStartsAt, err := lockEditableEvent(ctx, tx, params.Slug, params.EditorUserID, r.now())
 	if err != nil {
 		return Event{}, err
+	}
+	// An event under way keeps its start, so its other fields stay editable.
+	if !params.StartsAt.Truncate(time.Minute).Equal(currentStartsAt.Truncate(time.Minute)) && startsInPast(params.StartsAt, r.now()) {
+		return Event{}, ErrEventStartsInPast
 	}
 	if !adminmutation.UUID(params.HostSchoolID) {
 		return Event{}, ErrHostSchoolNotFound
@@ -224,7 +232,8 @@ func (r *PostgresRepository) Update(ctx context.Context, params UpdateParams) (E
 }
 
 // Delete cancels an event for its creator or an owner or editor of its host
-// club.
+// club. An event that has ended can only be removed when nobody else took part
+// in it, and removing it tells nobody.
 func (r *PostgresRepository) Delete(ctx context.Context, slug string, userID string) error {
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
@@ -242,12 +251,22 @@ func (r *PostgresRepository) Delete(ctx context.Context, slug string, userID str
 	if err != nil {
 		return fmt.Errorf("load event cancellation email: %w", err)
 	}
-	if !r.now().Before(event.EndsAt) {
-		return ErrEventEnded
-	}
-	recipients, err := attendeeRecipients(ctx, tx, eventID)
-	if err != nil {
-		return err
+	var recipients []attendeeRecipient
+	if r.now().Before(event.EndsAt) {
+		recipients, err = attendeeRecipients(ctx, tx, eventID)
+		if err != nil {
+			return err
+		}
+	} else {
+		var attended bool
+		if err := tx.QueryRow(ctx, `
+			SELECT `+attendedByOthers("$2")+` FROM events e WHERE e.id = $1::uuid
+		`, eventID, strings.TrimSpace(userID)).Scan(&attended); err != nil {
+			return fmt.Errorf("check ended event attendance: %w", err)
+		}
+		if attended {
+			return ErrEventEnded
+		}
 	}
 	for _, recipient := range recipients {
 		if err := emailoutbox.Enqueue(ctx, tx, emailoutbox.Intent{

@@ -255,7 +255,11 @@ adds no entries, brackets, or standings until organizers attach a
 - Changing when or where an event happens queues an email and a notification
   for its attendees in the same transaction; see
   [04 — API](./04-api.md#email-side-effects)
-- An event that has ended cannot be edited or cancelled
+- An event cannot be created or moved to start in the past; one under way keeps
+  its start and can still be edited
+- An event that has ended cannot be edited. It can be removed only when nobody
+  but its creator and the person removing it answered yes or maybe or entered
+  its tournament, so a mistake can go and other people's history stays
 - Recurring event creation expands into normal event rows. The series root
   stores the recurrence rule and end date; generated occurrences point to the
   root and have independent RSVPs, URLs, and cancellation behavior

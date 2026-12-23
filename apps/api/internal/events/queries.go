@@ -18,10 +18,12 @@ import (
 func (r *PostgresRepository) Access(ctx context.Context, slug string, userID string) (Access, error) {
 	var access Access
 	err := r.pool.QueryRow(ctx, `
-		SELECT `+editableBy("$2")+`, e.creator_user_id = $2::uuid OR `+hostClubOfficer("$2")+`
+		SELECT `+editableBy("$2")+`,
+		       (e.creator_user_id = $2::uuid OR `+hostClubOfficer("$2")+`)
+		       AND (e.ends_at > $3 OR NOT `+attendedByOthers("$2")+`)
 		FROM events e
 		WHERE e.slug = $1 AND e.deleted_at IS NULL
-	`, strings.TrimSpace(slug), strings.TrimSpace(userID)).Scan(&access.Edit, &access.Cancel)
+	`, strings.TrimSpace(slug), strings.TrimSpace(userID), r.now()).Scan(&access.Edit, &access.Cancel)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Access{}, nil
 	}

@@ -441,15 +441,22 @@ export function VisibleEventView({
             </Surface>
           ) : null}
 
-          {event.viewer_can_cancel && event.lifecycle !== "ended" ? (
+          {event.viewer_can_cancel ? (
             <Surface
               variant="panel"
               className="event-manage"
               aria-labelledby="event-cancel-title"
             >
-              <h2 id="event-cancel-title">Cancel this event</h2>
+              <h2 id="event-cancel-title">
+                {event.lifecycle === "ended"
+                  ? "Remove this event"
+                  : "Cancel this event"}
+              </h2>
               <div className="actions">
-                <CancelEventForm slug={event.slug} />
+                <CancelEventForm
+                  slug={event.slug}
+                  ended={event.lifecycle === "ended"}
+                />
               </div>
             </Surface>
           ) : null}
@@ -519,7 +526,13 @@ export function InterestEventForm({ event }: { event: EventDTO }) {
   );
 }
 
-export function CancelEventForm({ slug }: { slug: string }) {
+export function CancelEventForm({
+  slug,
+  ended,
+}: {
+  slug: string;
+  ended: boolean;
+}) {
   const runCancelEvent = useServerFn(cancelEvent);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState(false);
@@ -545,20 +558,20 @@ export function CancelEventForm({ slug }: { slug: string }) {
         ref={triggerRef}
         type="submit"
       >
-        Cancel event
+        {ended ? "Remove event" : "Cancel event"}
       </Button>
       <ConfirmDialog
         cancelLabel="Keep event"
-        confirmLabel="Yes, cancel event"
-        heading="Cancel this event?"
+        confirmLabel={ended ? "Yes, remove event" : "Yes, cancel event"}
+        heading={ended ? "Remove this event?" : "Cancel this event?"}
         onClose={() => setConfirming(false)}
         open={confirming}
         pending={mutation.pending}
         returnFocusRef={triggerRef}
       >
         <p>
-          Attendees will no longer be able to RSVP. This action cannot be
-          undone.
+          {ended ? null : "Attendees will no longer be able to RSVP. "}
+          This action cannot be undone.
         </p>
         {mutation.message ? <p role="alert">{mutation.message}</p> : null}
       </ConfirmDialog>

@@ -244,6 +244,26 @@ func hostClubOfficer(userParam string) string {
 		)`
 }
 
+// attendedByOthers is true for event e when someone other than its creator and
+// userParam answered yes or maybe, or entered its tournament.
+func attendedByOthers(userParam string) string {
+	return `EXISTS (
+		    SELECT 1 FROM (
+		        SELECT r.user_id FROM event_rsvps r
+		        WHERE r.event_id = e.id AND r.deleted_at IS NULL AND r.response IN ('yes', 'maybe')
+		        UNION ALL
+		        SELECT te.user_id FROM tournament_entries te
+		        JOIN tournaments t ON t.id = te.tournament_id
+		        WHERE t.event_id = e.id AND ` + activeEntry + ` AND te.user_id IS NOT NULL
+		        UNION ALL
+		        SELECT p.user_id FROM tournament_entry_players p
+		        JOIN tournaments t ON t.id = p.tournament_id
+		        WHERE t.event_id = e.id
+		    ) attendee
+		    WHERE attendee.user_id NOT IN (e.creator_user_id, ` + userParam + `::uuid)
+		)`
+}
+
 // checkHostClub returns ErrHostClubNotAllowed unless clubID is a published
 // club and, when requireOfficer is set, userID owns or edits it. It returns
 // ErrHostClubSchool when the club is not at schoolID.
@@ -283,34 +303,35 @@ type editableEventLocker interface {
 // lockEditableEvent locks the event with slug for an edit by userID, who must
 // organize it or own or edit its host club. An event that ended before now
 // cannot be edited.
-func lockEditableEvent(ctx context.Context, locker editableEventLocker, slug string, userID string, now time.Time) (string, sql.NullString, error) {
+func lockEditableEvent(ctx context.Context, locker editableEventLocker, slug string, userID string, now time.Time) (string, sql.NullString, time.Time, error) {
 	var eventID string
 	var currentPrivatePasswordHash sql.NullString
 	var organizer bool
-	var endsAt time.Time
+	var startsAt, endsAt time.Time
 	err := locker.QueryRow(ctx, `
 		SELECT e.id::text,
 		       e.private_password_hash,
+		       e.starts_at,
 		       e.ends_at,
 		       `+editableBy("$2")+` AS organizer
 		FROM events e
 		WHERE e.slug = $1
 		  AND e.deleted_at IS NULL
 		FOR UPDATE OF e
-	`, strings.TrimSpace(slug), strings.TrimSpace(userID)).Scan(&eventID, &currentPrivatePasswordHash, &endsAt, &organizer)
+	`, strings.TrimSpace(slug), strings.TrimSpace(userID)).Scan(&eventID, &currentPrivatePasswordHash, &startsAt, &endsAt, &organizer)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", sql.NullString{}, ErrEventNotFound
+		return "", sql.NullString{}, time.Time{}, ErrEventNotFound
 	}
 	if err != nil {
-		return "", sql.NullString{}, fmt.Errorf("lock editable event: %w", err)
+		return "", sql.NullString{}, time.Time{}, fmt.Errorf("lock editable event: %w", err)
 	}
 	if !organizer {
-		return "", sql.NullString{}, ErrOrganizerRequired
+		return "", sql.NullString{}, time.Time{}, ErrOrganizerRequired
 	}
 	if !now.Before(endsAt) {
-		return "", sql.NullString{}, ErrEventEnded
+		return "", sql.NullString{}, time.Time{}, ErrEventEnded
 	}
-	return eventID, currentPrivatePasswordHash, nil
+	return eventID, currentPrivatePasswordHash, startsAt, nil
 }
 
 // errIdempotencyKeyTaken reports that an insert did nothing because an earlier

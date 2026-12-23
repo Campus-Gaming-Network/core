@@ -102,7 +102,7 @@ func TestPostgresRepositoryKeepsACancelledEventPageForADay(t *testing.T) {
 	}
 }
 
-func TestPostgresRepositoryRefusesToEditOrCancelAnEndedEvent(t *testing.T) {
+func TestPostgresRepositoryRefusesToEditAnEndedEvent(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	fixture := newLifecycleFixture(t, "ended_event_rules")
@@ -128,13 +128,97 @@ func TestPostgresRepositoryRefusesToEditOrCancelAnEndedEvent(t *testing.T) {
 	if _, err := repository.Update(ctx, update); !errors.Is(err, ErrEventEnded) {
 		t.Fatalf("Update() at the end error = %v, want %v", err, ErrEventEnded)
 	}
-	if err := repository.Delete(ctx, event.Slug, fixture.creatorID); !errors.Is(err, ErrEventEnded) {
-		t.Fatalf("Delete() at the end error = %v, want %v", err, ErrEventEnded)
-	}
 
 	repository.now = func() time.Time { return event.EndsAt.Add(-time.Minute) }
 	if _, err := repository.Update(ctx, update); err != nil {
 		t.Fatalf("Update() before the end error = %v", err)
+	}
+}
+
+func TestPostgresRepositoryRemovesAnEndedEventOnlyWhenNobodyElseTookPart(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	fixture := newLifecycleFixture(t, "ended_event_removal")
+	repository := fixture.repository
+	guestID := dbtest.InsertUser(t, repository.pool, fixture.schoolID, "guest@example.test", "Guest")
+	startsAt := time.Date(2030, time.March, 1, 19, 0, 0, 0, time.UTC)
+	repository.now = func() time.Time { return startsAt.Add(-time.Hour) }
+	mistake := fixture.create(t, "Mistaken Night", startsAt)
+	attended := fixture.create(t, "Attended Night", startsAt)
+	for _, rsvp := range []RSVPInput{
+		{Slug: mistake.Slug, UserID: fixture.creatorID, Response: RSVPYes},
+		{Slug: mistake.Slug, UserID: guestID, Response: RSVPNo},
+		{Slug: attended.Slug, UserID: guestID, Response: RSVPYes},
+	} {
+		if _, err := repository.SetRSVP(ctx, rsvp); err != nil {
+			t.Fatalf("SetRSVP(%+v) error = %v", rsvp, err)
+		}
+	}
+
+	repository.now = func() time.Time { return mistake.EndsAt }
+	type outcome struct {
+		Access Access
+		Err    error
+	}
+	remove := func(slug string) outcome {
+		access, err := repository.Access(ctx, slug, fixture.creatorID)
+		if err != nil {
+			t.Fatalf("Access(%s) error = %v", slug, err)
+		}
+		return outcome{access, repository.Delete(ctx, slug, fixture.creatorID)}
+	}
+	got := []outcome{remove(mistake.Slug), remove(attended.Slug)}
+	want := []outcome{{Access{Edit: true, Cancel: true}, nil}, {Access{Edit: true}, ErrEventEnded}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("removals = %+v, want %+v", got, want)
+	}
+	if _, err := repository.GetBySlug(ctx, mistake.Slug); !errors.Is(err, pgx.ErrNoRows) {
+		t.Fatalf("GetBySlug() of a removed event error = %v, want no rows", err)
+	}
+	var cancellations int
+	if err := repository.pool.QueryRow(ctx, `SELECT COUNT(*) FROM email_outbox WHERE kind = 'event_cancellation'`).Scan(&cancellations); err != nil {
+		t.Fatalf("count cancellation emails: %v", err)
+	}
+	if cancellations != 0 {
+		t.Fatalf("cancellation emails = %d, want none for an event that is over", cancellations)
+	}
+}
+
+func TestPostgresRepositoryRefusesToMoveAnEventIntoThePast(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	fixture := newLifecycleFixture(t, "past_event_start")
+	repository := fixture.repository
+	now := time.Date(2030, time.March, 1, 19, 0, 30, 0, time.UTC)
+	repository.now = func() time.Time { return now }
+	thisMinute := now.Truncate(time.Minute)
+
+	if _, err := repository.Create(ctx, CreateParams{CreateInput: fixture.input("Past Night", thisMinute.Add(-time.Minute))}); !errors.Is(err, ErrEventStartsInPast) {
+		t.Fatalf("Create() a minute ago error = %v, want %v", err, ErrEventStartsInPast)
+	}
+	event := fixture.create(t, "Now Night", thisMinute)
+
+	repository.now = func() time.Time { return now.Add(30 * time.Minute) }
+	move := func(startsAt time.Time) error {
+		_, err := repository.Update(ctx, UpdateParams{UpdateInput: UpdateInput{
+			Slug:         event.Slug,
+			EditorUserID: fixture.creatorID,
+			Title:        "Renamed Night",
+			HostSchoolID: fixture.schoolID,
+			GameIDs:      []string{fixture.gameID},
+			Visibility:   VisibilityPublic,
+			Format:       FormatOnline,
+			Audience:     AudienceOpen,
+			EventType:    EventTypeGameNight,
+			StartsAt:     startsAt,
+			EndsAt:       event.EndsAt,
+			Timezone:     "UTC",
+		}})
+		return err
+	}
+	got := []error{move(event.StartsAt.Add(-time.Hour)), move(event.StartsAt), move(event.StartsAt.Add(45 * time.Minute))}
+	if want := []error{ErrEventStartsInPast, nil, nil}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("edits to an earlier, unchanged, and later start = %v, want %v", got, want)
 	}
 }
 
