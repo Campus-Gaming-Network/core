@@ -38,8 +38,9 @@ type Option =
 /**
  * One field for a form's games. Typing shows the games already on Campus
  * Gaming Network at once and, after a pause, more games from IGDB; Enter or a
- * click adds one, and every chosen game is listed below with its cover and a
- * Remove button. A catalog game is submitted as `game_ids`, an IGDB game the
+ * click chooses one, and every chosen game is listed below with its cover and a
+ * Remove button. Nothing is saved until the form is submitted. A catalog
+ * game is submitted as `game_ids`, an IGDB game the
  * catalog does not hold as `igdb_game_ids` (at most five), so the server
  * contract is unchanged. The search field is rendered from the first paint,
  * so nothing swaps when the page hydrates. Without JavaScript it is hidden
@@ -55,7 +56,6 @@ export function GameSelect({
   initialGames = [],
   label,
   optional = false,
-  onPick,
   otherGameContext,
   otherGameErrorId,
   otherGameErrors,
@@ -69,12 +69,6 @@ export function GameSelect({
   label: string;
   /** Mark the field "(optional)": an event may have no game, a team may not. */
   optional?: boolean;
-  /**
-   * Hands each picked game to the caller instead of listing it in the form,
-   * for a form that saves every pick at once. The caller then says whether
-   * it was saved, so the field never announces a game that is not stored.
-   */
-  onPick?: (game: ChosenGame) => void;
   /**
    * Names which list the "Game not listed?" field adds to, for a screen
    * reader, where a page has one game field per list.
@@ -187,12 +181,8 @@ export function GameSelect({
         : { kind: "igdb", match: option.match };
     setQuery("");
     setOpen(false);
-    if (onPick) {
-      onPick(game);
-      return;
-    }
     setChosen((current) => [...current, game]);
-    setAnnouncement(`${chosenGameName(game)} added.`);
+    setAnnouncement(`${chosenGameName(game)} chosen.`);
   }
 
   function remove(item: ChosenGame) {
@@ -342,10 +332,10 @@ export function GameSelect({
                     </span>
                     <span className="picker__option-action">
                       {chosenAlready
-                        ? "Added"
+                        ? "Chosen"
                         : blocked
                           ? "Limit reached"
-                          : "Add"}
+                          : "Choose"}
                     </span>
                   </li>,
                 ];

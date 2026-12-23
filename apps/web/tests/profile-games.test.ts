@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import { createApiClient, type Fetcher } from "../src/server/api.server.js";
 import {
-  pickedGameInput,
   validateAddProfileGamesInput,
   validateMoveProfileGameInput,
   validateRemoveProfileGameInput,
@@ -222,14 +221,8 @@ test("a game picked in the search field is saved to that list as the game picked
     return Response.json(lists);
   });
   const picks = [
-    pickedGameInput("favorite", {
-      kind: "igdb",
-      match: { igdb_id: 1942, name: "Rocket League", game_id: gameID },
-    }),
-    pickedGameInput("want_to_play", {
-      kind: "igdb",
-      match: { igdb_id: 7346, name: "Campus Kart" },
-    }),
+    { list: "favorite", game_ids: [gameID] },
+    { list: "want_to_play", igdb_game_ids: ["7346"] },
   ];
 
   await Promise.all(

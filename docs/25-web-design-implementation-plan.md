@@ -443,7 +443,8 @@ note under Approved direction.
   show at once and IGDB results follow after a pause, under group headings,
   each with its portrait cover or the controller tile. Any number of catalog
   games and up to five IGDB games can be added; chosen games are listed with
-  their covers and a Remove button. School results and the chosen-school card
+  their covers and a Remove button, and nothing is saved until the form's own
+  button is pressed, on the profile's game lists too. School results and the chosen-school card
   show the school's logo or initial; the card has a Change button. Signup,
   settings, and the team form use the same school field. Submitted field
   names and the no-JavaScript fallbacks are unchanged.

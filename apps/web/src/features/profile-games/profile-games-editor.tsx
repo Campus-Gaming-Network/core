@@ -5,15 +5,10 @@ import {
   useEnhancedMutation,
 } from "../../components/enhanced-mutation";
 import { GameSelect } from "../../components/game-select";
-import {
-  catalogGamesFromSummaries,
-  chosenGameName,
-  type ChosenGame,
-} from "../game-picker/game-select-helpers";
+import { catalogGamesFromSummaries } from "../game-picker/game-select-helpers";
 import { GameTile } from "../game-picker/game-tile";
 import {
   maximumFavoriteGames,
-  pickedGameInput,
   profileGameListLabels,
   profileGameLists,
   type ListedGameDTO,
@@ -78,7 +73,8 @@ function GameListEditor({
   const mutation = useEnhancedMutation(
     "We could not update your games. Please try again.",
   );
-  const [pickStatus, setPickStatus] = useState("");
+  // Remounts the add field after a save, so it starts empty again.
+  const [additions, setAdditions] = useState(0);
   const label = profileGameListLabels[list];
   // "Games I like" keeps its capital I inside a sentence.
   const inSentence = label.charAt(0).toLowerCase() + label.slice(1);
@@ -98,17 +94,16 @@ function GameListEditor({
     };
   }
 
-  async function savePick(game: ChosenGame) {
-    if (mutation.pending) return;
-    const name = chosenGameName(game);
-    setPickStatus(`Adding ${name}…`);
+  async function submitAdd(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
     let saved = false;
     await mutation.execute(async () => {
-      const result = await runAdd({ data: pickedGameInput(list, game) });
+      const result = await runAdd({ data: form });
       saved = result.status === "success";
       return result;
     });
-    setPickStatus(saved ? `${name} added to ${inSentence}.` : "");
+    if (saved) setAdditions((count) => count + 1);
   }
 
   return (
@@ -206,10 +201,11 @@ function GameListEditor({
           action={addProfileGames.url}
           className="form-stack profile-game-list__add"
           method="post"
-          onSubmit={submitWith((data) => runAdd({ data }))}
+          onSubmit={submitAdd}
         >
           <input name="list" type="hidden" value={list} />
           <GameSelect
+            key={additions}
             catalog={catalogGamesFromSummaries(offered)}
             errorId={errorID}
             errors={mutation.fieldErrors.game_ids}
@@ -227,14 +223,10 @@ function GameListEditor({
               </label>
             }
             label={`Add to ${inSentence}`}
-            onPick={savePick}
             otherGameContext={`Add it to ${label}`}
             otherGameErrorId={`games-${list}-other-error`}
             otherGameErrors={mutation.fieldErrors.other_game}
           />
-          <p aria-live="polite" className="form-help" role="status">
-            {pickStatus}
-          </p>
           <div className="form-actions">
             <button disabled={mutation.pending} type="submit">
               {mutation.pending ? "Adding…" : `Add to ${inSentence}`}
