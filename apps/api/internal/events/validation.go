@@ -226,6 +226,12 @@ func validateEventFields(input CreateInput, requirePrivatePassword bool) error {
 	return nil
 }
 
+// startsInPast compares whole minutes, the precision the event form offers, so
+// an event can start right now.
+func startsInPast(startsAt time.Time, now time.Time) bool {
+	return startsAt.Before(now.Truncate(time.Minute))
+}
+
 func calendarDateAfter(value time.Time, limit time.Time) bool {
 	valueYear, valueMonth, valueDay := value.Date()
 	limitYear, limitMonth, limitDay := limit.Date()

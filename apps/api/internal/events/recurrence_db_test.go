@@ -73,6 +73,7 @@ func TestPostgresRepositoryCreatesMonthlySeriesFromOriginalLocalAnchor(t *testin
 	recurrenceUntil := time.Date(2029, time.January, 31, 23, 59, 59, int(time.Second-time.Nanosecond), location)
 
 	repository := NewPostgresRepository(pool)
+	repository.now = func() time.Time { return startsAt.AddDate(0, 0, -1) }
 	event, err := repository.Create(ctx, CreateParams{CreateInput: CreateInput{
 		Title:           "Monthly Anchor Test",
 		CreatorUserID:   userID,

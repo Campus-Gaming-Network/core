@@ -872,3 +872,32 @@ test("creating a tournament-type event goes on to its tournament settings", asyn
     "/events/campus-tournament/tournament?settings=created",
   );
 });
+
+test("a start time in the past is reported on the start field", async () => {
+  const dependencies = {
+    api: client(async () =>
+      Response.json({ error: "event_starts_in_past" }, { status: 422 }),
+    ),
+    cookieHeader: "cgn_session=value",
+    reportError: () => undefined,
+  };
+  const payload = { ...validPayload(), idempotency_key: idempotencyKey };
+  const message =
+    "That start time has passed. Choose a time that is still ahead.";
+  const refused = {
+    status: "error",
+    message,
+    fieldErrors: { starts_at: [message] },
+  };
+
+  assert.deepEqual(
+    [
+      await createEventOperation(payload, dependencies),
+      await updateEventOperation(
+        { slug: "event", ...withoutCreateOnlyFields(payload) },
+        dependencies,
+      ),
+    ],
+    [refused, refused],
+  );
+});

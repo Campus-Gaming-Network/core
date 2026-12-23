@@ -58,8 +58,7 @@ func TestPostgresRepositoryListPublicPagesSoonestFirstWithoutEndedEvents(t *test
 		t.Fatalf("load timezone: %v", err)
 	}
 	repository := NewPostgresRepository(pool)
-	// December has ended and January is under way.
-	repository.now = func() time.Time { return time.Date(2031, time.January, 10, 19, 30, 0, 0, location) }
+	repository.now = func() time.Time { return time.Date(2030, time.December, 1, 0, 0, 0, 0, location) }
 	starts := []time.Time{
 		time.Date(2030, time.December, 10, 19, 0, 0, 0, location),
 		time.Date(2031, time.January, 10, 19, 0, 0, 0, location),
@@ -85,6 +84,8 @@ func TestPostgresRepositoryListPublicPagesSoonestFirstWithoutEndedEvents(t *test
 			t.Fatalf("Create() error = %v", err)
 		}
 	}
+	// December has ended and January is under way.
+	repository.now = func() time.Time { return time.Date(2031, time.January, 10, 19, 30, 0, 0, location) }
 	january, february, march := created[1], created[2], created[3]
 	cursor := func(event Event) *pagecursor.Cursor {
 		return &pagecursor.Cursor{Timestamp: event.StartsAt, ID: event.ID}

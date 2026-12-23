@@ -460,7 +460,7 @@ export async function createEventOperation(
     };
   } catch (error) {
     reportError(error);
-    return { status: "error", message: safeApiErrorMessage(error) };
+    return eventWriteFailure(error);
   }
 }
 
@@ -487,8 +487,19 @@ export async function updateEventOperation(
     };
   } catch (error) {
     reportError(error);
-    return { status: "error", message: safeApiErrorMessage(error) };
+    return eventWriteFailure(error);
   }
+}
+
+function eventWriteFailure(error: unknown): EventMutationResult {
+  const message = safeApiErrorMessage(error);
+  return {
+    status: "error",
+    message,
+    ...(error instanceof ApiError && error.code === "event_starts_in_past"
+      ? { fieldErrors: { starts_at: [message] } }
+      : {}),
+  };
 }
 
 export async function cancelEventOperation(

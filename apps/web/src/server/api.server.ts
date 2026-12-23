@@ -170,6 +170,8 @@ export function safeApiErrorMessage(error: unknown): string {
     authentication_required: "Please log in to continue.",
     database_unavailable: "The service is starting up. Try again in a moment.",
     email_not_verified: "Please verify your email before logging in.",
+    event_starts_in_past:
+      "That start time has passed. Choose a time that is still ahead.",
     event_ended: "That event has ended, so it can no longer be changed.",
     home_school_change_too_soon:
       "You can change your school once every 30 days.",
