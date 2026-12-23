@@ -114,11 +114,11 @@ func TestSignupRateLimitsVisitorsIndependentlyBehindBFF(t *testing.T) {
 	second := signupRequestFromBFF("198.51.100.11", "shared-secret")
 	repeated := signupRequestFromBFF("198.51.100.10", "shared-secret")
 
-	if response := serveContractRequest(handler, first); response.Code != http.StatusCreated {
-		t.Fatalf("first visitor status = %d, want %d; body = %s", response.Code, http.StatusCreated, response.Body.String())
+	if response := serveContractRequest(handler, first); response.Code != http.StatusAccepted {
+		t.Fatalf("first visitor status = %d, want %d; body = %s", response.Code, http.StatusAccepted, response.Body.String())
 	}
-	if response := serveContractRequest(handler, second); response.Code != http.StatusCreated {
-		t.Fatalf("second visitor status = %d, want %d; body = %s", response.Code, http.StatusCreated, response.Body.String())
+	if response := serveContractRequest(handler, second); response.Code != http.StatusAccepted {
+		t.Fatalf("second visitor status = %d, want %d; body = %s", response.Code, http.StatusAccepted, response.Body.String())
 	}
 	if response := serveContractRequest(handler, repeated); response.Code != http.StatusTooManyRequests {
 		t.Fatalf("repeated visitor status = %d, want %d; body = %s", response.Code, http.StatusTooManyRequests, response.Body.String())
@@ -139,8 +139,8 @@ func TestSpoofedVisitorHeadersShareDirectCallerQuota(t *testing.T) {
 	first := signupRequestFromBFF("198.51.100.10", "wrong-secret")
 	second := signupRequestFromBFF("198.51.100.11", "wrong-secret")
 
-	if response := serveContractRequest(handler, first); response.Code != http.StatusCreated {
-		t.Fatalf("first status = %d, want %d; body = %s", response.Code, http.StatusCreated, response.Body.String())
+	if response := serveContractRequest(handler, first); response.Code != http.StatusAccepted {
+		t.Fatalf("first status = %d, want %d; body = %s", response.Code, http.StatusAccepted, response.Body.String())
 	}
 	if response := serveContractRequest(handler, second); response.Code != http.StatusTooManyRequests {
 		t.Fatalf("spoofed second status = %d, want %d; body = %s", response.Code, http.StatusTooManyRequests, response.Body.String())

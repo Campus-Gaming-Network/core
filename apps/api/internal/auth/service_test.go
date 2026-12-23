@@ -32,6 +32,7 @@ type fakeUsers struct {
 	deleteErr                   error
 	findEmail                   string
 	findEmailErr                error
+	signupAttemptNotices        []string
 }
 
 func (f *fakeUsers) Create(_ context.Context, params users.CreateParams) (users.Profile, error) {
@@ -84,6 +85,11 @@ func (f *fakeUsers) CreateWithVerificationToken(ctx context.Context, params user
 	f.verificationToken = rawToken
 	f.verificationExpiry = expiresAt
 	return profile, nil
+}
+
+func (f *fakeUsers) EnqueueSignupAttemptNotice(_ context.Context, email string, _ []byte) error {
+	f.signupAttemptNotices = append(f.signupAttemptNotices, email)
+	return nil
 }
 
 func (f *fakeUsers) VerifyEmailByToken(_ context.Context, tokenHash []byte, now time.Time) error {
@@ -199,7 +205,7 @@ func TestAccountServiceSignupPersistsDeliveryIntentWithoutCallingProvider(t *tes
 	service := NewAccountService(userStore, fakeSchools{}, &fakeSessions{}, &fakeTokens{}, time.Hour, time.Hour, time.Hour)
 	service.Policies = testPolicies{}
 
-	profile, err := service.Signup(context.Background(), users.SignupInput{
+	err := service.Signup(context.Background(), users.SignupInput{
 		Email:        "player@example.com",
 		Password:     "a-long-enough-password",
 		Name:         "Player",
@@ -211,10 +217,7 @@ func TestAccountServiceSignupPersistsDeliveryIntentWithoutCallingProvider(t *tes
 	if err != nil {
 		t.Fatalf("Signup() error = %v", err)
 	}
-	if profile.Email != "player@example.com" {
-		t.Fatalf("profile email = %q, want the created account", profile.Email)
-	}
-	if userStore.created.Email == "" {
+	if userStore.created.Email != "player@example.com" {
 		t.Fatal("signup did not persist the account")
 	}
 	if userStore.verificationToken == "" {
@@ -228,7 +231,7 @@ func TestAccountServiceSignupDatabaseFailureDoesNotExposePartialAccount(t *testi
 	service := NewAccountService(userStore, fakeSchools{}, &fakeSessions{}, &fakeTokens{}, time.Hour, time.Hour, time.Hour)
 	service.Policies = testPolicies{}
 
-	_, err := service.Signup(context.Background(), users.SignupInput{
+	err := service.Signup(context.Background(), users.SignupInput{
 		Email:        "player@example.com",
 		Password:     "a-long-enough-password",
 		Name:         "Player",
@@ -268,7 +271,7 @@ func TestAccountServiceSignupAndLogin(t *testing.T) {
 	service := NewAccountService(userStore, fakeSchools{}, sessions, &fakeTokens{}, time.Hour, time.Hour, time.Hour)
 	service.Policies = testPolicies{}
 
-	profile, err := service.Signup(context.Background(), users.SignupInput{
+	err := service.Signup(context.Background(), users.SignupInput{
 		Email:        "Player@Example.com",
 		Password:     "a-long-enough-password",
 		Name:         "Player",
@@ -280,8 +283,8 @@ func TestAccountServiceSignupAndLogin(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Signup() error = %v", err)
 	}
-	if profile.Email != "player@example.com" {
-		t.Fatalf("profile email = %q, want normalized email", profile.Email)
+	if userStore.created.Email != "player@example.com" {
+		t.Fatalf("created email = %q, want normalized email", userStore.created.Email)
 	}
 	if userStore.created.PasswordHash == "a-long-enough-password" || !ComparePassword(userStore.created.PasswordHash, "a-long-enough-password") {
 		t.Fatal("signup did not store a verifiable password hash")
@@ -290,12 +293,12 @@ func TestAccountServiceSignupAndLogin(t *testing.T) {
 		t.Fatal("signup did not persist a verification token delivery intent")
 	}
 
-	if _, err := service.Login(context.Background(), profile.Email, "a-long-enough-password"); err != ErrEmailUnverified {
+	if _, err := service.Login(context.Background(), userStore.created.Email, "a-long-enough-password"); err != ErrEmailUnverified {
 		t.Fatalf("Login() error = %v, want ErrEmailUnverified", err)
 	}
 	now := time.Now()
 	userStore.credentials.Profile.EmailVerifiedAt = &now
-	result, err := service.Login(context.Background(), profile.Email, "a-long-enough-password")
+	result, err := service.Login(context.Background(), userStore.created.Email, "a-long-enough-password")
 	if err != nil {
 		t.Fatalf("verified Login() error = %v", err)
 	}
@@ -416,7 +419,7 @@ func TestAccountServiceSignupPersistsHomeSchoolAndAgeConfirmation(t *testing.T) 
 	confirmedAt := time.Date(2026, time.September, 3, 19, 30, 0, 0, time.UTC)
 	service.now = func() time.Time { return confirmedAt }
 
-	_, err := service.Signup(context.Background(), users.SignupInput{
+	err := service.Signup(context.Background(), users.SignupInput{
 		Email:        "player@example.com",
 		Password:     "a-long-enough-password",
 		Name:         "Player",

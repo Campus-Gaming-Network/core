@@ -80,6 +80,18 @@ func (r *PostgresRepository) CreateWithVerificationToken(ctx context.Context, pa
 	return profile, nil
 }
 
+// EnqueueSignupAttemptNotice queues the email that tells an account's owner
+// someone tried to sign up with their address. tokenHash is the unused token of
+// that signup and only makes the message's idempotency key unique.
+func (r *PostgresRepository) EnqueueSignupAttemptNotice(ctx context.Context, email string, tokenHash []byte) error {
+	return emailoutbox.Enqueue(ctx, r.pool, emailoutbox.Intent{
+		Kind:           emailoutbox.KindSignupAttemptNotice,
+		Recipient:      NormalizeEmail(email),
+		Payload:        map[string]string{},
+		IdempotencyKey: emailoutbox.TokenKey(emailoutbox.KindSignupAttemptNotice, tokenHash),
+	})
+}
+
 // VerifyEmailByToken consumes a live token and applies the corresponding
 // account verification transition in one transaction. Deleted and suspended
 // users deliberately look the same as invalid or expired tokens.

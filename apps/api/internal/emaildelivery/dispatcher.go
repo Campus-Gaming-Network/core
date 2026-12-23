@@ -57,6 +57,12 @@ func (d *Dispatcher) Send(ctx context.Context, message emailoutbox.Message) (str
 		}
 		providerID, err := d.Account.SendPasswordReset(ctx, message.Recipient, payload.Token, message.IdempotencyKey)
 		return providerID, classifyProviderError(err)
+	case emailoutbox.KindSignupAttemptNotice:
+		if d.Account == nil {
+			return "", errors.New("account mailer unavailable")
+		}
+		providerID, err := d.Account.SendSignupAttemptNotice(ctx, message.Recipient, message.IdempotencyKey)
+		return providerID, classifyProviderError(err)
 	case emailoutbox.KindEmailChangeVerification:
 		payload, err := decodeTokenPayload(message.Payload)
 		if err != nil {

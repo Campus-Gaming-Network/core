@@ -26,19 +26,11 @@ async function failWith(error: string, status: number) {
 test("signup errors about one field name that field for the error summary", async () => {
   assert.deepEqual(
     [
-      await failWith("email_already_registered", 409),
       await failWith("home_school_not_found", 422),
       await failWith("password_too_common", 400),
       await failWith("rate_limited", 429),
     ],
     [
-      {
-        status: "error",
-        message: "That email already has an account.",
-        fieldErrors: {
-          email: ["That email already has an account."],
-        },
-      },
       {
         status: "error",
         message: "Choose an active home school from the list.",

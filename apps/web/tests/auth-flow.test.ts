@@ -22,16 +22,6 @@ import { signupSchoolSearchOperation } from "../src/features/auth-flow-slice/sig
 import { createApiClient, type Fetcher } from "../src/server/api.server.js";
 import { bodyText, requestURL } from "./fetch-stub.js";
 
-const profile = {
-  id: "user-1",
-  public_id: "Ab3dEf5hJk",
-  email: "new@example.test",
-  verification_level: "basic",
-  name: "New Player",
-  timezone: "America/Los_Angeles",
-  home_school_id: "school-1",
-};
-
 const signupInput = {
   email: "new@example.test",
   password: "Password123!",
@@ -173,7 +163,7 @@ test("email and token validation trims accepted data without echoing rejected PI
   assert.equal(JSON.stringify(invalid).includes("private-address"), false);
 });
 
-test("signup posts only its validated contract and strips the upstream profile", async () => {
+test("signup posts only its validated contract and strips the upstream response", async () => {
   let url = "";
   let init: RequestInit | undefined;
   const result = await signupOperation(signupInput, {
@@ -182,11 +172,11 @@ test("signup posts only its validated contract and strips the upstream profile",
       init = requestInit;
       return Response.json(
         {
-          ...profile,
+          status: "check_email",
           session_token: "never-return",
           private_note: "never-return",
         },
-        { status: 201 },
+        { status: 202 },
       );
     }),
   });
@@ -208,8 +198,7 @@ test("signup posts only its validated contract and strips the upstream profile",
   });
   assert.deepEqual(result, {
     status: "success",
-    message:
-      "Account created. Check your email for the verification link before logging in.",
+    message: "Check your email for the next step.",
   });
   assert.equal(JSON.stringify(result).includes("new@example.test"), false);
   assert.equal(JSON.stringify(result).includes("Password123"), false);
@@ -410,12 +399,12 @@ test("a signup naming a version that is no longer current asks the person to rel
 
 test("only a signup that succeeds sends the Signup goal", async () => {
   const goals: unknown[] = [];
-  for (const status of [201, 409]) {
+  for (const status of [202, 409]) {
     await signupOperation(signupInput, {
       api: client(async () =>
-        status === 201
-          ? Response.json(profile, { status })
-          : Response.json({ error: "email_taken" }, { status }),
+        status === 202
+          ? Response.json({ status: "check_email" }, { status })
+          : Response.json({ error: "policy_version_mismatch" }, { status }),
       ),
       reportError: () => undefined,
       sendGoal: (goal) => goals.push(goal),

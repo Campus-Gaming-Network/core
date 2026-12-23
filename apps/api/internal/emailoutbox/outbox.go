@@ -24,6 +24,9 @@ import (
 const (
 	KindAccountVerification = "account_verification"
 	KindPasswordReset       = "password_reset"
+	// KindSignupAttemptNotice tells an account's owner that someone tried to
+	// sign up with their address.
+	KindSignupAttemptNotice = "signup_attempt_notice"
 	KindRSVPConfirmation    = "event_rsvp_confirmation"
 	KindEventCancellation   = "event_cancellation"
 	KindEventChange         = "event_change"

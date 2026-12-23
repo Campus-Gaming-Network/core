@@ -69,40 +69,43 @@ func NewAccountService(userStore users.AccountRepository, schoolStore schools.Re
 	return service
 }
 
-func (s *AccountService) Signup(ctx context.Context, input users.SignupInput) (users.Profile, error) {
+// Signup creates an account and queues its verification email. An address that
+// already has an account succeeds the same way, so signup never reveals who is
+// registered; that account's owner is emailed instead.
+func (s *AccountService) Signup(ctx context.Context, input users.SignupInput) error {
 	if err := users.ValidateSignup(input); err != nil {
-		return users.Profile{}, err
+		return err
 	}
 	exists, err := s.Schools.ExistsActive(ctx, input.HomeSchoolID)
 	if err != nil {
-		return users.Profile{}, err
+		return err
 	}
 	if !exists {
-		return users.Profile{}, ErrHomeSchoolNotFound
+		return ErrHomeSchoolNotFound
 	}
 
 	now := s.now()
 	if s.Policies == nil {
-		return users.Profile{}, policies.ErrUnavailable
+		return policies.ErrUnavailable
 	}
 	currentPolicies, err := s.Policies.Current(ctx, now)
 	if err != nil {
-		return users.Profile{}, err
+		return err
 	}
 	policyDocumentIDs, err := currentPolicies.Resolve(input.Policies)
 	if err != nil {
-		return users.Profile{}, err
+		return err
 	}
 
 	passwordHash, err := HashPassword(input.Password)
 	if err != nil {
-		return users.Profile{}, err
+		return err
 	}
 	token, tokenHash, err := NewToken()
 	if err != nil {
-		return users.Profile{}, err
+		return err
 	}
-	profile, err := s.Users.CreateWithVerificationToken(ctx, users.CreateParams{
+	_, err = s.Users.CreateWithVerificationToken(ctx, users.CreateParams{
 		Email:          users.NormalizeEmail(input.Email),
 		PasswordHash:   passwordHash,
 		Name:           strings.TrimSpace(input.Name),
@@ -112,11 +115,10 @@ func (s *AccountService) Signup(ctx context.Context, input users.SignupInput) (u
 
 		PolicyDocumentIDs: policyDocumentIDs,
 	}, token, tokenHash, now.Add(s.VerificationTTL))
-	if err != nil {
-		return users.Profile{}, err
+	if users.IsDuplicateEmail(err) {
+		return s.Users.EnqueueSignupAttemptNotice(ctx, input.Email, tokenHash)
 	}
-
-	return profile, nil
+	return err
 }
 
 func (s *AccountService) Login(ctx context.Context, email string, password string) (LoginResult, error) {

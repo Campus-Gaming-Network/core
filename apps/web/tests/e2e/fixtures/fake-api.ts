@@ -717,11 +717,7 @@ async function handleRequest(
       json(response, 409, { error: "policy_version_mismatch" });
       return;
     }
-    json(response, 201, {
-      ...profileFor(body.email),
-      name: body.name,
-      email_verified_at: undefined,
-    });
+    json(response, 202, { status: "check_email" });
     return;
   }
 
