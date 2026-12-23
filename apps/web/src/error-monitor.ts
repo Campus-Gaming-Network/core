@@ -11,6 +11,9 @@ export function startBrowserErrorMonitoring(
 
   Sentry.init({
     ...config,
+    // By default the SDK asks Sentry to record the visitor's IP address, which
+    // is taken from the connection, so beforeSend cannot remove it.
+    dataCollection: { userInfo: false },
     // Breadcrumbs record clicked elements, console output, and request URLs.
     // Session tracking contacts Sentry on every page load; without it the
     // browser contacts Sentry only to report an error.
