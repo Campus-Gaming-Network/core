@@ -114,7 +114,8 @@ func TestDispatcherClassifiesProviderResponses(t *testing.T) {
 }
 
 type eventMailerStub struct {
-	sent []eventstore.OrganizerInvitePayload
+	sent    []eventstore.OrganizerInvitePayload
+	changes []eventstore.ChangePayload
 }
 
 func (m *eventMailerStub) SendRSVPConfirmation(context.Context, string, eventstore.Event, string) (string, error) {
@@ -122,6 +123,11 @@ func (m *eventMailerStub) SendRSVPConfirmation(context.Context, string, eventsto
 }
 
 func (m *eventMailerStub) SendCancellationNotification(context.Context, string, eventstore.Event, string) (string, error) {
+	return "", nil
+}
+
+func (m *eventMailerStub) SendEventChange(_ context.Context, _ string, change eventstore.ChangePayload, _ string) (string, error) {
+	m.changes = append(m.changes, change)
 	return "", nil
 }
 
@@ -149,6 +155,36 @@ func TestDispatcherSendsOrganizerInvitesAndQuarantinesBadOnes(t *testing.T) {
 	}
 	if want := []eventstore.OrganizerInvitePayload{{Token: "invite-secret", EventTitle: "Chess Night", InviterName: "Ana"}}; !reflect.DeepEqual(mailer.sent, want) {
 		t.Fatalf("sent = %+v, want %+v", mailer.sent, want)
+	}
+}
+
+func TestDispatcherSendsEventChangesAndQuarantinesBadOnes(t *testing.T) {
+	mailer := &eventMailerStub{}
+	dispatcher := &Dispatcher{Events: mailer}
+	send := func(payload string) error {
+		_, err := dispatcher.Send(t.Context(), emailoutbox.Message{
+			Kind: emailoutbox.KindEventChange, Recipient: "player@example.com", IdempotencyKey: "change-key", Payload: json.RawMessage(payload),
+		})
+		return err
+	}
+	if err := send(`{"event":{"id":"event-1","title":"Chess Night","slug":"chess"},"user_id":"user-1","changed":["time"]}`); err != nil {
+		t.Fatalf("Send() error = %v", err)
+	}
+	for _, payload := range []string{
+		`{"event":{"id":"event-1","title":"Chess Night","slug":"chess"},"changed":[]}`,
+		`{"event":{"id":"event-1","title":"Chess Night"},"changed":["time"]}`,
+		`null`,
+	} {
+		if err := send(payload); !emailoutbox.IsPermanent(err) {
+			t.Fatalf("Send(%s) error = %v, want permanent", payload, err)
+		}
+	}
+	want := []eventstore.ChangePayload{{
+		Event:  eventstore.Event{ID: "event-1", Title: "Chess Night", Slug: "chess"},
+		UserID: "user-1", Changed: []string{"time"},
+	}}
+	if !reflect.DeepEqual(mailer.changes, want) {
+		t.Fatalf("sent = %+v, want %+v", mailer.changes, want)
 	}
 }
 

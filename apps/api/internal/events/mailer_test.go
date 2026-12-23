@@ -255,6 +255,88 @@ func TestEventCancellationMessage(t *testing.T) {
 	}
 }
 
+func TestResendMailerSendsEventChanges(t *testing.T) {
+	type email struct {
+		Subject     string       `json:"subject"`
+		HTML        string       `json:"html"`
+		Text        string       `json:"text"`
+		Attachments []attachment `json:"attachments"`
+	}
+	var sent []email
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body email
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode email: %v", err)
+		}
+		sent = append(sent, body)
+		_, _ = w.Write([]byte(`{"id":"provider-id"}`))
+	}))
+	t.Cleanup(server.Close)
+	now := time.Date(2026, time.August, 1, 12, 0, 0, 0, time.UTC)
+	mailer := &ResendMailer{
+		APIKey: "key", Endpoint: server.URL, SiteURL: "https://cgn.example/",
+		Now: func() time.Time { return now },
+	}
+
+	yes, maybe := RSVPYes, RSVPMaybe
+	startsAt := time.Date(2026, time.August, 15, 20, 0, 0, 0, time.UTC)
+	going := Event{
+		ID: "event-1", Title: "Smash <Night>", Slug: "smash-night", Visibility: VisibilityPublic, Format: FormatInPerson,
+		StartsAt: startsAt, EndsAt: startsAt.Add(2 * time.Hour), Timezone: "America/Los_Angeles",
+		LocationName: "Student Union", Revision: 3, ViewerRSVP: &yes,
+	}
+	undecided := going
+	undecided.ViewerRSVP = &maybe
+	private := going
+	private.Visibility = VisibilityPrivate
+
+	link := "https://cgn.example/events/smash-night"
+	summary := "The time and place of Smash <Night> changed."
+	message := emaillayout.Message{
+		Preview:    summary,
+		Heading:    "Event changed",
+		Paragraphs: []string{summary},
+		Action:     &emaillayout.Action{Label: "View event", URL: link},
+		Reason:     "You received this email because you RSVPed to or entered this event.",
+	}
+	privateMessage := message
+	message.Details = []emaillayout.Detail{
+		{Label: "Starts", Value: "Sat, Aug 15, 2026, 1:00 PM PDT"},
+		{Label: "Ends", Value: "Sat, Aug 15, 2026, 3:00 PM PDT"},
+		{Label: "Where", Value: "Student Union"},
+	}
+	undecidedMessage := message
+	message.Paragraphs = []string{summary, "The attached invite updates the event in your calendar."}
+
+	var want []email
+	for _, test := range []struct {
+		event       Event
+		message     emaillayout.Message
+		attachments []attachment
+	}{
+		{going, message, []attachment{{
+			Filename:    "smash-night.ics",
+			Content:     base64.StdEncoding.EncodeToString([]byte(EventICS(going, link, now))),
+			ContentType: "text/calendar; charset=utf-8; method=PUBLISH",
+		}}},
+		{undecided, undecidedMessage, nil},
+		{private, privateMessage, nil},
+	} {
+		change := ChangePayload{Event: test.event, Changed: []string{changedTime, changedPlace}}
+		if _, err := mailer.SendEventChange(t.Context(), "player@example.test", change, "key"); err != nil {
+			t.Fatalf("SendEventChange() error = %v", err)
+		}
+		html, err := emaillayout.HTML(test.message)
+		if err != nil {
+			t.Fatalf("render: %v", err)
+		}
+		want = append(want, email{"Event changed: Smash <Night>", html, emaillayout.Text(test.message), test.attachments})
+	}
+	if !reflect.DeepEqual(sent, want) {
+		t.Fatalf("emails = %+v\nwant %+v", sent, want)
+	}
+}
+
 func TestResendMailerSendsOrganizerInvites(t *testing.T) {
 	var bodies []map[string]any
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

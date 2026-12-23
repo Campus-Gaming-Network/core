@@ -140,8 +140,8 @@ const groups: FAQGroup[] = [
           <>
             On <Link to="/notifications">Notifications</Link>, linked from the
             header with a count of anything unread. It tells you when an event
-            you are going to is cancelled, and when someone accepts your invite
-            to help run an event.
+            you are going to is cancelled or its time or place changes, and when
+            someone accepts your invite to help run an event.
           </>
         ),
       },
@@ -301,9 +301,9 @@ const groups: FAQGroup[] = [
         answer: (
           <>
             Yes. You and any co-organizers can edit it, and only you, as its
-            creator, can cancel it. When an event is cancelled, we email
-            everyone who answered yes or maybe, and it shows in their
-            notifications.
+            creator, can cancel it. When an event is cancelled, or its time or
+            place changes, we email everyone who answered yes or maybe, and it
+            shows in their notifications.
           </>
         ),
       },

@@ -212,6 +212,9 @@ func (r *PostgresRepository) Update(ctx context.Context, params UpdateParams) (E
 		if err := writeActivity(ctx, tx, eventID, params.EditorUserID, ActionUpdated, before, after, edited); err != nil {
 			return Event{}, err
 		}
+		if err := r.notifyEventChange(ctx, tx, eventID, params.EditorUserID, edited); err != nil {
+			return Event{}, err
+		}
 	}
 
 	if err := tx.Commit(ctx); err != nil {
@@ -242,7 +245,7 @@ func (r *PostgresRepository) Delete(ctx context.Context, slug string, userID str
 	if !r.now().Before(event.EndsAt) {
 		return ErrEventEnded
 	}
-	recipients, err := cancellationRecipients(ctx, tx, eventID)
+	recipients, err := attendeeRecipients(ctx, tx, eventID)
 	if err != nil {
 		return err
 	}
@@ -447,17 +450,20 @@ func (r *PostgresRepository) SetRSVP(ctx context.Context, input RSVPInput) (Even
 	return event, nil
 }
 
-type cancellationRecipient struct {
+type attendeeRecipient struct {
 	UserID string
 	Email  string
+	// RSVP is empty for a tournament entrant who has not RSVP'd.
+	RSVP string
 }
 
-func cancellationRecipients(ctx context.Context, tx pgx.Tx, eventID string) ([]cancellationRecipient, error) {
+func attendeeRecipients(ctx context.Context, tx pgx.Tx, eventID string) ([]attendeeRecipient, error) {
 	// People going or maybe, and every tournament entrant: solo players and
 	// roster players.
 	rows, err := tx.Query(ctx, `
-		SELECT u.id::text, u.email::text
+		SELECT u.id::text, u.email::text, COALESCE(rsvp.response, '')
 		FROM users u
+		LEFT JOIN event_rsvps rsvp ON rsvp.event_id = $1::uuid AND rsvp.user_id = u.id AND rsvp.deleted_at IS NULL
 		WHERE u.deleted_at IS NULL
 		  AND u.account_status = 'active'
 		  AND u.id IN (
@@ -474,19 +480,19 @@ func cancellationRecipients(ctx context.Context, tx pgx.Tx, eventID string) ([]c
 		ORDER BY u.id
 	`, eventID)
 	if err != nil {
-		return nil, fmt.Errorf("list event cancellation recipients: %w", err)
+		return nil, fmt.Errorf("list event attendees: %w", err)
 	}
 	defer rows.Close()
-	var recipients []cancellationRecipient
+	var recipients []attendeeRecipient
 	for rows.Next() {
-		var recipient cancellationRecipient
-		if err := rows.Scan(&recipient.UserID, &recipient.Email); err != nil {
-			return nil, fmt.Errorf("scan event cancellation recipient: %w", err)
+		var recipient attendeeRecipient
+		if err := rows.Scan(&recipient.UserID, &recipient.Email, &recipient.RSVP); err != nil {
+			return nil, fmt.Errorf("scan event attendee: %w", err)
 		}
 		recipients = append(recipients, recipient)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterate event cancellation recipients: %w", err)
+		return nil, fmt.Errorf("iterate event attendees: %w", err)
 	}
 	return recipients, nil
 }

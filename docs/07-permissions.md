@@ -152,7 +152,9 @@ see every entry. See [02 — Domain model](./02-domain-model.md#event-activity-l
   **yes** and to the event's organizers. The API leaves it out of every other
   response: public lists, a visitor's or a maybe/no viewer's event page, and
   the interest, RSVP, and unlock responses unless the requester is going or
-  organizes the event. The RSVP confirmation email (sent on yes) includes it.
+  organizes the event. The RSVP confirmation email (sent on yes) includes it,
+  and so does the event change email to someone whose RSVP is yes, unless the
+  event is private.
 - Registration closes automatically; ended or full → no new yes RSVPs
 - An event that has ended cannot be edited or cancelled (`409 event_ended`)
 - Soft cancel only; active yes/maybe RSVPs receive a best-effort cancellation email

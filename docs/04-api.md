@@ -795,6 +795,7 @@ game that is hidden, deleted, or has no stored cover gets `404`
 Inbox responses are `private, no-store`. `GET /me/notifications` returns `{"notifications": [...], "next_cursor"}`; `next_cursor` is empty on the last page, and a malformed one or an out-of-range `limit` is `400 invalid_cursor` or `400 invalid_limit`. Each notification has `id`, `type`, `title`, `body`, `created_at`, `read_at` once read (marking it again keeps the first time), and `event_slug` or `team_slug` while the event or team it is about is still listed. The site writes these types, each in the same transaction as the change it announces:
 
 - `event.cancelled` to each active yes/maybe attendee when an event is cancelled, by its creator or because the creator deleted their account. The person cancelling gets none.
+- `event.changed` to each active yes/maybe attendee and tournament entrant when an edit changes an event's start, end, format, location name, or address. A change to `online_url` alone goes only to yes RSVPs. The person editing gets none. The body says what changed, never the new values.
 - `event.organizer_joined` to an event's creator when someone accepts a [co-organizer invite](#co-organizers).
 - `tournament.entry_removed` to the solo player, or to the roster and the team's owner and captains, when an organizer removes a [tournament entry](#tournaments).
 - `tournament.entry_requested` to an event's creator and co-organizers, other than the requester, for each request to join a tournament in approval mode.
@@ -925,6 +926,7 @@ Bulk IGDB sync, impersonation, feature flags, and site announcements are later.
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Event RSVP (yes)                   | Details + ICS — from `events@campusgamingnetwork.com`                                                                                     |
 | Event cancellation                 | Active yes/maybe RSVPs and tournament entrants; best effort, without ICS — from `events@campusgamingnetwork.com`                          |
+| Event time or place change         | The people who get `event.changed`; what changed, and the new time and place — from `events@campusgamingnetwork.com`                      |
 | Signup verification                | Link — from `account@campusgamingnetwork.com`                                                                                             |
 | Password reset                     | Link — from `account@campusgamingnetwork.com`                                                                                             |
 | Email change                       | Confirmation link to the new address, and a notice to the old one — from `account@campusgamingnetwork.com`                                |
@@ -936,6 +938,8 @@ Bulk IGDB sync, impersonation, feature flags, and site announcements are later.
 | Club ownership offered             | To the member offered the club, with a link to the club page — from `notifications@campusgamingnetwork.com`                               |
 | Club claim approved or rejected    | To the applicant, with a link to the club or to support; never the evidence or review note — from `notifications@campusgamingnetwork.com` |
 | (Future) team invite links         | As needed                                                                                                                                 |
+
+The event change email leaves out the online meeting link unless the recipient's RSVP is yes. Yes RSVPs also get an ICS with the event's new `revision`, which replaces the one from their RSVP. For a private event the email names what changed and links to the page, with no time, place, or ICS, because the password may have changed since the RSVP. Each edit that changes the time or place sends its own email.
 
 Every email renders through one layout (`internal/emaillayout`): the site's name in a navy header, a heading, the message, one main action as a blue button with its plain address beneath it, smaller notes, and a footer saying why the recipient got it. Styles are inline because mail clients drop style blocks; a dark color scheme is added for clients that honor `prefers-color-scheme`. There are no images or remote fonts, every value is HTML-escaped, and an action's address must be `http` or `https`. Each email also carries a plain-text version. Account emails explain the action and what to do if the recipient did not ask for it. The cancellation email links to the events list, since the cancelled event's page comes down a day later. `internal/emaillayout/testdata/full.html` pins the shared markup.
 
