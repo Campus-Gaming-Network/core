@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"time"
@@ -213,8 +214,15 @@ func (i *Importer) finish(ctx context.Context, runID string, result ImportResult
 	return nil
 }
 
-func (i *Importer) run(ctx context.Context) (ImportResult, error) {
-	var result ImportResult
+func (i *Importer) run(ctx context.Context) (result ImportResult, err error) {
+	// The import shares a process with the API, which an unrecovered panic
+	// would take down.
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			i.logger.Error("game import panicked", "panic", fmt.Sprint(recovered), "stack", string(debug.Stack()))
+			err = fmt.Errorf("game import panicked: %v", recovered)
+		}
+	}()
 	candidates, err := i.Plan(ctx)
 	if err != nil {
 		return result, err

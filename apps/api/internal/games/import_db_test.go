@@ -303,3 +303,36 @@ func TestImportStoppedByShutdownIsRecordedAsFailed(t *testing.T) {
 		t.Fatalf("runs = %+v, want %+v", runs, want)
 	}
 }
+
+type panickingCovers struct{ IGDBSource }
+
+func (source panickingCovers) Cover(ctx context.Context, imageID string) (igdb.Cover, error) {
+	if imageID == "co2" {
+		panic("unexpected cover")
+	}
+	return source.IGDBSource.Cover(ctx, imageID)
+}
+
+func TestImportThatPanicsIsRecordedAsFailedAndKeepsItsGames(t *testing.T) {
+	pool := dbtest.NewMigratedPool(t, "game_import_panic")
+	now := time.Date(2026, time.December, 28, 12, 0, 0, 0, time.UTC)
+	importer := newTestImporter(t, pool, &importIGDB{
+		popular: map[int][]int64{igdb.PopularityPlaying: {1, 2}},
+		games: []importRow{
+			importGame(1, "Game 1", "game-1", 0, "multiplayer"),
+			importGame(2, "Game 2", "game-2", 0, "multiplayer"),
+		},
+	}, &now)
+	importer.source = panickingCovers{importer.source}
+
+	if result, ran, err := importer.Run(t.Context()); err == nil || !ran || result != (ImportResult{Added: 1}) {
+		t.Fatalf("Run() that panics = %+v, %t, %v; want one game added and an error", result, ran, err)
+	}
+	want := []catalogRow{{Name: "Game 1", Slug: "game-1", IGDBID: 1, Active: true, HasCover: true}}
+	if catalog := readCatalog(t, pool); !reflect.DeepEqual(catalog, want) {
+		t.Fatalf("catalog = %+v, want %+v", catalog, want)
+	}
+	if runs, want := readImportRuns(t, pool), []importRunRow{{Status: "failed", Added: 1, Failed: true}}; !reflect.DeepEqual(runs, want) {
+		t.Fatalf("runs = %+v, want %+v", runs, want)
+	}
+}
