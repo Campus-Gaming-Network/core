@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -268,6 +269,13 @@ func demoPick[T any](generator *gofakeit.Faker, values []T) T {
 	return values[generator.IntN(len(values))]
 }
 
+// demoSentences joins count different sentences into one paragraph.
+func demoSentences(generator *gofakeit.Faker, sentences []string, count int) string {
+	shuffled := slices.Clone(sentences)
+	generator.ShuffleStrings(shuffled)
+	return strings.Join(shuffled[:min(count, len(shuffled))], " ")
+}
+
 // demoSchoolIndex skews toward the front of the pool so some schools are busy
 // and most are quiet, as the real catalog would be.
 func demoSchoolIndex(generator *gofakeit.Faker, count int) int {
@@ -343,7 +351,7 @@ func seedDemoUsers(w *demoWriter, generator *gofakeit.Faker, options DemoOptions
 
 		var bio any
 		if generator.IntN(100) < 60 {
-			bio = strings.TrimSpace(generator.LoremIpsumSentence(8 + generator.IntN(30)))
+			bio = demoSentences(generator, demoUserBios, 1+generator.IntN(3))
 		}
 		var verifiedAt any
 		if verified {
@@ -358,7 +366,7 @@ func seedDemoUsers(w *demoWriter, generator *gofakeit.Faker, options DemoOptions
 			VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9::uuid, $10, $11, $10)
 			ON CONFLICT DO NOTHING
 		`, user.ID, user.Email, passwordHash, verifiedAt, level, user.Name, bio,
-			demoPick(generator, demoTimezones), school.ID, now.AddDate(0, 0, -generator.IntN(400)-1), status)
+			demoTimezone(school.State), school.ID, now.AddDate(0, 0, -generator.IntN(400)-1), status)
 
 		if index == personaNewcomer {
 			users[index] = user
@@ -453,15 +461,27 @@ func seedDemoEvents(
 			}
 		}
 
-		kind := demoPick(generator, demoEventKinds)
-		title := fmt.Sprintf("%s %s", kind, demoPick(generator, demoEventModifiers))
-		if generator.IntN(2) == 0 {
-			title = fmt.Sprintf("%s %s", shortSchoolName(school.Name), title)
+		rule, occurrences, step := "", 1, time.Duration(0)
+		if generator.IntN(100) < 3 {
+			rule = demoPick(generator, []string{"weekly", "biweekly", "monthly"})
+			occurrences = 3 + generator.IntN(10)
+			step = map[string]time.Duration{"weekly": 7 * 24 * time.Hour, "biweekly": 14 * 24 * time.Hour}[rule]
 		}
-		title = strings.TrimSpace(title)
+
+		// Every tournament-type event has a tournament, and settings attach to
+		// one event, so a series takes another type (docs/01-product.md).
+		eventType := demoEventTypes[index%len(demoEventTypes)]
+		if eventType == "tournament" && rule != "" {
+			eventType = "game_night"
+		}
+
+		baseTitle := demoPick(generator, demoEventKinds[eventType]) + " " + demoPick(generator, demoEventModifiers)
+		if generator.IntN(2) == 0 {
+			baseTitle = shortSchoolName(school.Name) + " " + baseTitle
+		}
+		titleSuffix := ""
 		if generator.IntN(40) == 0 {
-			title += " — " + strings.Repeat("Extended Edition ", 4)
-			title = strings.TrimSpace(title)
+			titleSuffix = demoLongTitleSuffix
 		}
 
 		var startsAt time.Time
@@ -518,12 +538,14 @@ func seedDemoEvents(
 			}
 		}
 
-		description := demoPick(generator, demoEventPitches) + " " + demoPick(generator, demoEventPitches)
+		description := demoSentences(generator, demoEventPitches, 2)
 		switch generator.IntN(10) {
 		case 0:
 			description = ""
 		case 1:
-			description = strings.TrimSpace(generator.LoremIpsumParagraph(3, 5, 14, "\n\n"))
+			pitches := slices.Clone(demoEventPitches)
+			generator.ShuffleStrings(pitches)
+			description = strings.Join(pitches[:3], " ") + "\n\n" + strings.Join(pitches[3:], " ")
 		}
 
 		createdAt := startsAt.AddDate(0, 0, -(3 + generator.IntN(40)))
@@ -532,12 +554,6 @@ func seedDemoEvents(
 		}
 		organizers := demoDistinct(generator, activeUsers, generator.IntN(4), creator)
 
-		rule, occurrences, step := "", 1, time.Duration(0)
-		if generator.IntN(100) < 3 {
-			rule = demoPick(generator, []string{"weekly", "biweekly", "monthly"})
-			occurrences = 3 + generator.IntN(10)
-			step = map[string]time.Duration{"weekly": 7 * 24 * time.Hour, "biweekly": 14 * 24 * time.Hour}[rule]
-		}
 		var until any
 		lastStart := startsAt
 		if rule != "" {
@@ -545,20 +561,10 @@ func seedDemoEvents(
 			until = lastStart
 		}
 
-		// Every tournament-type event has a tournament, and settings attach to
-		// one event, so a series takes another type (docs/01-product.md).
-		eventType := demoEventTypes[index%len(demoEventTypes)]
-		if eventType == "tournament" && rule != "" {
-			eventType = "game_night"
-		}
-		if eventType == "tournament" {
-			title = strings.Replace(title, kind, demoTournamentKinds[index%len(demoTournamentKinds)], 1)
-		}
-
 		rootID := demoID("event", index)
 		row := map[string]any{
 			"school": school.ID, "description": description, "visibility": visibility, "format": format,
-			"timezone": demoPick(generator, demoTimezones), "venue": venue, "address": address, "online": online,
+			"timezone": demoTimezone(school.State), "venue": venue, "address": address, "online": online,
 			"password": password, "audience": demoEventAudiences[index%len(demoEventAudiences)],
 			"type": eventType, "cost": cost, "payNote": payNote, "payURL": payURL, "created": createdAt,
 		}
@@ -576,6 +582,10 @@ func seedDemoEvents(
 				Tournament:   eventType == "tournament",
 				Private:      visibility == "private",
 				Cancelled:    generator.IntN(100) < 5,
+			}
+			title := baseTitle + titleSuffix
+			if rule != "" {
+				title = fmt.Sprintf("%s #%d%s", baseTitle, occurrence+1, titleSuffix)
 			}
 			slug := events.GenerateSlug(title, users[creator].ID, createdAt)
 			if occurrence > 0 {
@@ -698,7 +708,7 @@ func seedDemoTeams(
 			VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9)
 			ON CONFLICT DO NOTHING
 		`, teamID, users[owner].ID, schoolID, name, slug,
-			strings.TrimSpace(generator.LoremIpsumSentence(6+generator.IntN(24))), passwordHash, createdAt, deletedAt)
+			demoSentences(generator, demoTeamBios, 1+generator.IntN(3)), passwordHash, createdAt, deletedAt)
 		w.queue(`
 			INSERT INTO team_members (team_id, user_id, role) VALUES ($1::uuid, $2::uuid, 'owner')
 			ON CONFLICT DO NOTHING
