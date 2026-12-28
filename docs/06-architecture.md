@@ -58,7 +58,7 @@ See [14 — Architecture diagrams](./14-architecture-diagrams.md) for Mermaid vi
 | Object storage   | Cloudflare R2                                                 | School logos via Admin Console (PNG/JPG ≤5 MB); custom event banners later                                   |
 | Errors           | Sentry                                                        | Web, Admin Console (each server and browser), and API failures when `SENTRY_DSN` is set; never the Admin API |
 | Avatars          | Boring Avatars Beam drawn by the web app (`/api/avatars/:id`) | No avatar service is contacted; custom avatars later                                                         |
-| Maps             | Google Maps embed (mini)                                      | Later nicety; address text first                                                                             |
+| Maps             | Google Maps directions link                                   | No embedded map                                                                                              |
 | Games data       | IGDB import when a user picks a game                          | Not user-editable; covers stored in Postgres                                                                 |
 | Analytics        | Plausible, proxied through the web origin                     | No Google Analytics; no cookies; see [13](./13-deployment-plan.md)                                           |
 | Client data libs | TanStack where justified                                      | Main site uses Start/Router; Query/Table remain optional                                                     |

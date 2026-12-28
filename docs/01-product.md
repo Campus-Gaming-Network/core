@@ -15,7 +15,6 @@
 
 ## Non-goals (not scheduled yet)
 
-- Tournaments: specified under [Tournaments](#tournaments) and not built yet
 - On-site payment processing (paid events may be listed for now, but organizers handle payment off-site)
 - Near-you / geo discovery (later)
 - Schools outside the United States
@@ -351,7 +350,6 @@ club on CGN, which lists them as members here.
 - Registration closes automatically; ended or full events block new yes RSVPs
 - Status display: upcoming (date/time), happening now, ended
 - Soft deletes only
-- Past events: organizers may make minor corrections only (not date/location)
 - Organizer role badges are shown on event pages
 - Report inappropriate events
 - Reference any number of games, including none (an informational meeting or club social); browse/filter by game
@@ -362,12 +360,11 @@ club on CGN, which lists them as members here.
 
 ### Tournaments
 
-Tournament settings and status (#263), registration (#265),
-single-elimination brackets (#266), results (#267), and the tournament tabs
-and bracket view (#268), the seeding page (#333), and match times with the
-Schedule tab (#334) are built. This section is the spec; the phases
-are listed at the end. An event is something you attend and a tournament is
-something you enter, so a tournament adds entry, seeding, matches, and results
+Settings, registration, organizer approval, seeding, single-elimination
+brackets, results, and the match schedule are built. Round robin and Swiss
+(#269) and double elimination (#270) are not; the build order is
+[05 — Phase 6b](./05-roadmap.md#phase-6b--tournaments). An event is something
+you attend and a tournament is something you enter, so a tournament adds entry, seeding, matches, and results
 to an event instead of repeating the event's own facts.
 
 - **Part of an event:** a tournament is a record attached to exactly one event
@@ -506,11 +503,6 @@ to an event instead of repeating the event's own facts.
 - **Not in the first version:** check-in, entry fees on CGN (an event's cost
   and payment note still apply), self-reported results, match chat, streaming
   embeds, and tournament series or leagues across events
-- **Phases:** (1) settings and status (#263), registration (#265),
-  organizer approval (#324), and the external bracket link (#264); (2)
-  single-elimination brackets (#266), results (#267), and the tournament tabs
-  and bracket view (#268); (3) round robin and Swiss (#269); (4) double
-  elimination (#270)
 
 ### Games
 

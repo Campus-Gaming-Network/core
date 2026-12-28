@@ -20,7 +20,7 @@ These docs are the source of truth for product intent, domain rules, architectur
 | [07 — Permissions](./07-permissions.md)                                             | Roles, ACLs, impersonation, and the Admin Console                                                                  |
 | [08 — Open questions](./08-open-questions.md)                                       | Unresolved product/tech decisions                                                                                  |
 | [09 — School data](./09-school-data.md)                                             | One-time College Scorecard seed; the Admin Console owns the catalog after it                                       |
-| [10 — Delivery status](./10-delivery-status.md)                                     | Status tracker and remaining Now/Next/Later work                                                                   |
+| [10 — Delivery status](./10-delivery-status.md)                                     | Feature and launch-gate checklist                                                                                  |
 | [11 — Implementation decisions](./11-implementation-decisions.md)                   | Concrete engineering choices for Phase 0 and early implementation work                                             |
 | [13 — Railway deployment guide](./13-deployment-plan.md)                            | Step-by-step Railway, PostgreSQL, Resend, Cloudflare, backup, launch, and rollback runbook                         |
 | [14 — Architecture diagrams](./14-architecture-diagrams.md)                         | Mermaid overviews of the frontend, backend, and complete system                                                    |

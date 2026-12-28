@@ -233,8 +233,6 @@ type GameSummary struct {
 	HasCover bool `json:"has_cover"`
 }
 
-// ListParams filters and pages the public event list.
-// Event list orders.
 const (
 	// SortSoonest lists events under way, then upcoming ones by start time.
 	SortSoonest = "soonest"
@@ -246,6 +244,7 @@ const (
 // list says "100+".
 const MaximumListCount = 100
 
+// ListParams filters and pages the public event list.
 type ListParams struct {
 	// Sort is SortSoonest or SortRecent; anything else is SortSoonest.
 	Sort       string

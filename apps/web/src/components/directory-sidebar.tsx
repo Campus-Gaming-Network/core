@@ -6,16 +6,14 @@ import { SchoolLogo } from "./school-logo";
 import { SchoolMark } from "./school-mark";
 
 /**
- * The home page's left column (reference sheet 12): the viewer's home school
- * and the first schools they follow. It holds no section links; the header is
- * the one global navigation. A visitor, or a viewer whose school data could
- * not load, gets no column and the page uses the full width. A home school is
- * chosen at signup and cannot be changed yet (#249), so the block has no
- * "Change" link. A long school name ends in an ellipsis and its link's title
- * gives the full name. Below the tablet width the column is hidden. Render it
- * after the main content, so the page's h1 is the first heading; the
- * `.layout-with-sidebar` grid places it on the left. Styles live in
- * components.css.
+ * The home page's left column: the viewer's home school and the first schools
+ * they follow. It holds no section links; the header is the one global
+ * navigation. A visitor, or a viewer whose school data could not load, gets no
+ * column and the page uses the full width. A long school name ends in an
+ * ellipsis and its link's title gives the full name. Below the tablet width the
+ * column is hidden. Render it after the main content, so the page's h1 is the
+ * first heading; the `.layout-with-sidebar` grid places it on the left. Styles
+ * live in components.css.
  */
 export function DirectorySidebar({
   sidebar,

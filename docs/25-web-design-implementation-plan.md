@@ -265,8 +265,8 @@ note under Approved direction.
   under the last one; shorter sectioned forms stay one card whose sections
   are divided by rules and end in an action bar. There is no live preview (#256).
 - **Settings and account**: a left settings nav with no label of its own
-  (Profile, Account, Delete account) beside the page, a row of links above it on a phone. Only
-  existing sections are listed (#249-#251 track the rest). Deleting the
+  (Profile, Security, Data, Delete account) beside the page, a row of links above it on a phone. Only
+  existing sections are listed (notification preferences are #251). Deleting the
   account has its own page (`/settings/delete-account`) under a "Danger zone"
   heading: a panel with a full red border, a typed DELETE confirmation, and a final dialog;
   a failed native submission returns there.
@@ -623,12 +623,8 @@ These screens can be implemented against existing routes and contracts:
 | Support and reporting | `/support`, event report forms       | Default, validation, submitted, unavailable                                                                  |
 | Information pages     | Static routes                        | Normal, not found                                                                                            |
 
-### Existing data that needs a new web surface
+### Boundaries
 
-- Per-user notifications have persistence foundations, but the product docs
-  intentionally defer the authenticated API and inbox UI.
-- The dashboard can use existing upcoming RSVP and followed-school activity
-  responses before richer invitations or notifications are added.
 - The Admin Console already owns moderation operations; public-site moderation
   controls must not be copied into `apps/web`.
 
@@ -642,7 +638,6 @@ documents are updated and their contracts are implemented:
 - Team invitation links and invitation acceptance.
 - Organizer announcements and delivery history.
 - Personalized recommendation preferences.
-- Member directory discovery preferences.
 - Post-event standings, media, recaps, and feedback.
 - Connected third-party accounts.
 - Organizer-approval workflow.
