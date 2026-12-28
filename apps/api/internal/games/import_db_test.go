@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/dbtest"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/igdb"
+	"github.com/getsentry/sentry-go"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -334,5 +336,70 @@ func TestImportThatPanicsIsRecordedAsFailedAndKeepsItsGames(t *testing.T) {
 	}
 	if runs, want := readImportRuns(t, pool), []importRunRow{{Status: "failed", Added: 1, Failed: true}}; !reflect.DeepEqual(runs, want) {
 		t.Fatalf("runs = %+v, want %+v", runs, want)
+	}
+}
+
+func TestFailedImportsAreReportedOnceAndShutdownsAreNot(t *testing.T) {
+	type report struct {
+		Task       string
+		Error      string
+		PanicStack bool
+	}
+	for name, test := range map[string]struct {
+		broken bool
+		panics bool
+		stop   bool
+		want   []report
+	}{
+		"outage":   {broken: true, want: []report{{Task: "game_import", Error: "download cover of IGDB game 3: igdb: unavailable: status 502"}}},
+		"panic":    {panics: true, want: []report{{Task: "game_import", Error: "panic: unexpected cover", PanicStack: true}}},
+		"shutdown": {stop: true},
+		"success":  {},
+	} {
+		t.Run(name, func(t *testing.T) {
+			transport := &sentry.MockTransport{}
+			client, err := sentry.NewClient(sentry.ClientOptions{Dsn: "https://public@sentry.invalid/1", Transport: transport})
+			if err != nil {
+				t.Fatal(err)
+			}
+			sentry.CurrentHub().BindClient(client)
+			t.Cleanup(func() { sentry.CurrentHub().BindClient(nil) })
+
+			fake := &importIGDB{popular: map[int][]int64{igdb.PopularityPlaying: {1, 2, 3}}, brokenCovers: map[string]bool{}}
+			for id := int64(1); id <= 3; id++ {
+				fake.games = append(fake.games, importGame(id, fmt.Sprintf("Game %d", id), fmt.Sprintf("game-%d", id), 0, "multiplayer"))
+				fake.brokenCovers[fmt.Sprintf("co%d", id)] = test.broken
+			}
+			now := time.Date(2026, time.December, 28, 12, 0, 0, 0, time.UTC)
+			importer := newTestImporter(t, dbtest.NewMigratedPool(t, "game_import_report"), fake, &now)
+			if test.panics {
+				importer.source = panickingCovers{importer.source}
+			}
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			if test.stop {
+				importer.wait = func(ctx context.Context, _ time.Duration) error {
+					cancel()
+					return ctx.Err()
+				}
+			}
+
+			importer.runAndReport(ctx)
+
+			var reports []report
+			for _, event := range transport.Events() {
+				exception := event.Exception[len(event.Exception)-1]
+				reports = append(reports, report{
+					Task:  event.Tags["task"],
+					Error: exception.Value,
+					PanicStack: exception.Stacktrace != nil && slices.ContainsFunc(exception.Stacktrace.Frames, func(frame sentry.Frame) bool {
+						return strings.HasSuffix(frame.Function, "panickingCovers.Cover")
+					}),
+				})
+			}
+			if !reflect.DeepEqual(reports, test.want) {
+				t.Fatalf("reports = %+v, want %+v", reports, test.want)
+			}
+		})
 	}
 }

@@ -13,6 +13,7 @@ import (
 
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/adminmutation"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/apperror"
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/errormonitor"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/igdb"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/safety"
 	"github.com/jackc/pgx/v5"
@@ -43,7 +44,11 @@ const (
 
 	// This stable key spells "CGN_GAME" in ASCII.
 	importClaimLockID int64 = 0x43474e5f47414d45
+
+	importTask = "game_import"
 )
+
+var errImportPanicked = errors.New("game import panicked")
 
 var popularityLists = []int{
 	igdb.PopularityTwitchHours,
@@ -126,18 +131,27 @@ func (i *Importer) Start(ctx context.Context, interval time.Duration) {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 	for {
-		result, ran, err := i.Run(ctx)
-		switch {
-		case err != nil:
-			i.logger.Error("game import failed", "error", err, "added", result.Added, "skipped", result.Skipped)
-		case ran:
-			i.logger.Info("game import finished", "added", result.Added, "skipped", result.Skipped)
-		}
+		i.runAndReport(ctx)
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
 		}
+	}
+}
+
+func (i *Importer) runAndReport(ctx context.Context) {
+	result, ran, err := i.Run(ctx)
+	switch {
+	case err != nil:
+		i.logger.Error("game import failed", "error", err, "added", result.Added, "skipped", result.Skipped)
+		// A deploy that stops a run is not a fault, and run has already
+		// reported a panic with its stack.
+		if ctx.Err() == nil && !errors.Is(err, errImportPanicked) {
+			errormonitor.CaptureTaskError(importTask, err)
+		}
+	case ran:
+		i.logger.Info("game import finished", "added", result.Added, "skipped", result.Skipped)
 	}
 }
 
@@ -220,7 +234,8 @@ func (i *Importer) run(ctx context.Context) (result ImportResult, err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			i.logger.Error("game import panicked", "panic", fmt.Sprint(recovered), "stack", string(debug.Stack()))
-			err = fmt.Errorf("game import panicked: %v", recovered)
+			errormonitor.CaptureTaskPanic(importTask, recovered)
+			err = fmt.Errorf("%w: %v", errImportPanicked, recovered)
 		}
 	}()
 	candidates, err := i.Plan(ctx)
