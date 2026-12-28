@@ -15,7 +15,7 @@ type RouteErrorViewProps = {
   title?: string;
 };
 
-// Placeholders shaped like the redesigned pages (heading, filter row, compact
+// Placeholders shaped like the pages (heading, filter row, compact
 // directory rows) so any route can fall back to them. The message stays in the
 // live region for screen readers; the placeholders are decorative.
 export function RoutePending({ message = "Loading page…" }: RoutePendingProps) {

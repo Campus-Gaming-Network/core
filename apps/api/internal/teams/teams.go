@@ -88,9 +88,6 @@ type GameSummary struct {
 	HasCover bool `json:"has_cover"`
 }
 
-// ListParams filters and pages the public team list. After and Before are
-// mutually exclusive keyset cursors.
-// Team list orders.
 const (
 	// SortNewest lists the teams created most recently first.
 	SortNewest = "newest"
@@ -102,6 +99,8 @@ const (
 // list says "100+".
 const MaximumListCount = 100
 
+// ListParams filters and pages the public team list. After and Before are
+// mutually exclusive keyset cursors.
 type ListParams struct {
 	// Sort is SortNewest or SortName; anything else is SortNewest.
 	Sort       string

@@ -2,32 +2,27 @@
 
 Central hub for collegiate gamers: discover schools, events, teams, and campus gaming activity.
 
-The product/domain docs live in [`docs/`](./docs/README.md). This root README
-covers the local scaffold and current implementation status.
+The product and engineering docs live in [`docs/`](./docs/README.md). This
+README covers running the repository locally.
 
 ## Current status
 
-The feature slices through events, teams, dashboard, and basic
-safety intake are implemented locally:
+The first-release product is implemented and runs on a Railway staging
+environment. Production serves only a pre-launch page that collects emails for
+the release announcement. Where the project stands and what is next:
+[`docs/00-current-state.md`](./docs/00-current-state.md). Open tasks are
+[GitHub Issues](https://github.com/Campus-Gaming-Network/core/issues) on the
+[CGN core project board](https://github.com/orgs/Campus-Gaming-Network/projects/4).
 
-- `apps/web` — TanStack Start main site with public pages, auth forms, profiles, schools, events, teams, dashboard, support, and report UI, plus route metadata and pending, error, and not-found boundaries
-- `apps/api` — Go API with health, auth/session middleware, schools/games, events, teams, dashboard helpers, support tickets, reports, and the Admin Console API
-- `apps/admin` — TanStack Start Admin Console (in progress and release-gated; see [`docs/20-admin-console-v1-engineering-plan.md`](./docs/20-admin-console-v1-engineering-plan.md))
-- `apps/docs` — VitePress viewer for the Markdown product and engineering documentation
-- `db/migrations` — versioned SQL migrations
-- `docker-compose.yml` — web + API + Postgres
-- `.github/workflows/ci.yml` — Go format, vet, and PostgreSQL-backed tests; workspace format, audit, typecheck, lint, unit, build, and browser tests
+- `apps/web`: TanStack Start public site: accounts, profiles, schools, events, tournaments, teams, clubs, notifications, support, and reports
+- `apps/admin`: TanStack Start Admin Console, release-gated and deployed separately (see [`docs/20-admin-console-v1-engineering-plan.md`](./docs/20-admin-console-v1-engineering-plan.md))
+- `apps/api`: Go API behind both apps
+- `apps/docs`: VitePress viewer for the Markdown in `docs/`
+- `db/migrations`: versioned SQL migrations
+- `docker-compose.yml`: web, API, and Postgres, with optional profiles for the Admin Console, the docs viewer, and demo data
+- `.github/workflows/ci.yml`: Go format, vet, and PostgreSQL-backed tests; workspace format, audit, typecheck, lint, unit tests, and builds. The browser suites are paused ([Local commands](#local-commands))
 
-Implemented locally: identity/profile, 18+ and home-school signup enforcement,
-email verification, password reset, all 6,243 seeded schools, a game catalog imported from IGDB,
-school follow/unfollow, events with RSVP/interested/private unlock/default
-banners, teams with password join/captains/ownership transfer, dashboard
-sections, support tickets, and event/user reports.
-
-Remaining launch work is the external launch rehearsal and production rollout
-tracked in [`docs/10-delivery-status.md`](./docs/10-delivery-status.md). Railway build,
-pre-deploy migration, health-check, one-time seed, and smoke-test configuration
-now lives in [`railway/`](./railway) and is documented in
+Deployment is documented in
 [`docs/13-deployment-plan.md`](./docs/13-deployment-plan.md).
 
 ## Quick start

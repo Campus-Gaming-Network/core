@@ -76,8 +76,7 @@ Verification is not a substitute for school admin or site admin.
 | Create/edit/delete school                       |           |                 |              |                   |            |                 | ✓ (Admin Console)   |
 | Edit games                                      |           |                 |              |                   |            |                 | ✓ (Admin Console)   |
 | Remove other school admin                       |           |                 | ✗            |                   |            |                 | ✓ only              |
-| Edit past event date/location                   |           | ✗               | ✗            | ✗                 | ✗          | ✗               | break-glass TBD     |
-| Minor edit past event                           |           |                 |              |                   |            | ✓               | ✓                   |
+| Edit an event that has ended                    |           | ✗               | ✗            | ✗                 | ✗          | ✗               | ✗                   |
 | Soft-delete event                               |           |                 |              | if hosting        |            | creator only    | ✓                   |
 | View event activity log                         | public†   | public†         | public†      | all if hosting†   | public†    | all             | all (Admin Console) |
 | View all reports                                |           |                 |              |                   |            |                 | ✓                   |
@@ -166,8 +165,7 @@ see every entry. See [02 — Domain model](./02-domain-model.md#event-activity-l
 
 ## Tournament rules
 
-Settings, status (#263), entries (#265), seeds, brackets (#266), and
-results (#267) are built. [01 — Product](./01-product.md#tournaments) is the spec. A tournament belongs to
+[01 — Product](./01-product.md#tournaments) is the spec. A tournament belongs to
 one event, so it follows that event's visibility and access: a private event's
 tournament is hidden, as the event is, until the viewer unlocks it.
 

@@ -15,7 +15,7 @@ Decisions to resolve before or during implementation. Until answered, implemente
 ### Events
 
 6. **Approved organizers** — Who approves badge organizers, and is approval per-school or global?
-7. **Past event “minor corrections”** — Exact allowlist of editable fields?
+7. **Editing past events** — **Decided:** an event that has ended cannot be edited ([01](./01-product.md#events)).
 8. **Private unlock session** — Cookie/session length after password modal success? Rate-limit / lockout policy?
 9. **Tournament capacity** — **Decided:** the entrant cap counts entries, so teams in a team tournament ([01](./01-product.md#tournaments)).
 10. **Custom event banners (later)** — Moderation workflow when user uploads return?
@@ -39,7 +39,7 @@ Decisions to resolve before or during implementation. Until answered, implemente
 ### Technical
 
 18. **Go API style** — **Decided:** REST/JSON behind the BFF ([11](./11-implementation-decisions.md)).
-19. **Analytics** — Plausible vs Cloudflare Web Analytics vs other?
+19. **Analytics** — **Decided:** Plausible, proxied through the web origin ([13](./13-deployment-plan.md)).
 20. **Activity log vs audit log** — **Decided for events:** the event activity log reads `audit_logs`, with no second table ([02](./02-domain-model.md#event-activity-log)). Still open for a per-user activity history: one table with `kind`, or two tables?
 21. **Friends / i18n** — timing and depth after the first release? (Notifications are decided: an in-app inbox; see [01](./01-product.md#notifications--email).)
 

@@ -270,13 +270,12 @@ adds no entries, brackets, or standings until organizers attach a
 ```text
 payload = creatorUserId + "|" + createdDate (UTC date) + "|" + eventTitle
 digest  = SHA-256(payload)
-short   = first 8 characters of Base64URL(digest) (no padding)
+short   = first 8 characters of Base64URL(digest) (no padding), with "-" as "x" and "_" as "z"
 slug    = slugify(eventTitle) + "-" + short
 ```
 
 **Edit rules**
 
-- Past events: organizers may edit **minor corrections only** — not date or location
 - Event organizer summaries show the account verification level plus
   school-admin and staff/faculty role indicators when applicable to the host
   school; future club owner/editor and approved-organizer grants can extend this model
@@ -368,8 +367,7 @@ Site admins see every entry in the Admin Console audit log.
 
 ### Tournament
 
-Settings and status (#263), entries (#265), seeds, single-elimination
-brackets (#266), and results (#267) are built.
+Settings, entries, seeds, single-elimination brackets, and results are built.
 [01 — Product](./01-product.md#tournaments) is the spec. A tournament belongs to exactly one event whose type is `tournament`, and an
 event has at most one tournament. Everything an event already has (title,
 slug, time, place, visibility, host, organizers, private access,

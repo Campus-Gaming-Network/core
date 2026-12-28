@@ -6,17 +6,9 @@ Feature and launch-gate checklist for Campus Gaming Network. Locked product deci
 
 Work is grouped **Now** (building toward the first public release), **Next** (planned immediately after), and **Later** (planned, not yet scheduled). Nothing here is written off — Later means "not scheduled yet", not "out of scope".
 
-**Current focus, milestone, and next tasks:** see [00 — Current state](./00-current-state.md).
+**Current focus, milestone, next tasks, and blockers:** see [00 — Current state](./00-current-state.md). Priorities are the P1, P2, and P3 labels on the open issues.
 
-**Priority order:**
-
-1. Quality pass on current user journeys: signup, event creation, RSVP, team joining, and dashboard.
-2. Lightweight moderation and operations: reports/support queue, deactivation tools, audit history, and notifications.
-3. Expand trust and safety beyond the first role and content-filtering pass.
-4. Production-readiness hardening: monitoring, legal content, performance, and launch checks.
-5. Clubs: the core shipped; seeding clubs from the research list (#120) and recruiting posts (#125) remain ([05 — Phase 6a](./05-roadmap.md#phase-6a--clubs)). Tournaments: single elimination is built; round robin and Swiss (#269) and double elimination (#270) remain ([05 — Phase 6b](./05-roadmap.md#phase-6b--tournaments)).
-
-**First release slice:** auth → home school on signup → schools search/follow → events + games → teams → dashboard.
+**First release slice:** auth → optional home school on signup → schools search/follow → events + games → teams → dashboard.
 
 **Engineering backlog:** open [GitHub Issues](https://github.com/Campus-Gaming-Network/core/issues).
 The 2026-09-05 review's [action plan](https://github.com/Campus-Gaming-Network/core/blob/next/docs/archive/17-codebase-review-action-plan.md) is complete and archived.
@@ -224,7 +216,6 @@ Tracked ticket by ticket in [20 — Admin Console v1 engineering plan](./20-admi
 
 ### Near-term candidates
 
-- [ ] Google Maps embed (address text is enough first)
 - [x] Event co-organizers: email invites, edit rights, removal and stepping down, and creator transfer
 - [ ] Richer profile fields (majors, graduation automation, faculty extras)
 - [x] Database-backed audit-history foundation (broader domain adoption and UIs remain)
@@ -237,7 +228,7 @@ Tracked ticket by ticket in [20 — Admin Console v1 engineering plan](./20-admi
 ### Larger feature areas
 
 - [x] Clubs (see [05 — Phase 6a](./05-roadmap.md#phase-6a--clubs) for what is later)
-- [ ] Tournaments
+- [ ] Tournaments: single elimination is built; other formats remain (see [05 — Phase 6b](./05-roadmap.md#phase-6b--tournaments))
 - [ ] On-site payments
 - [ ] Waitlists
 - [ ] Team invite-link tokens
@@ -249,12 +240,3 @@ Tracked ticket by ticket in [20 — Admin Console v1 engineering plan](./20-admi
 - [ ] Custom avatars
 - [ ] Elasticsearch
 - [ ] International schools
-
----
-
-## Suggested order
-
-1. Foundation + auth + schools + **game catalog**
-2. Events (default banners) + teams + dashboard + legal/support
-3. Admin Console (TanStack Start), separate release — school logos
-4. Work down the Later list by value

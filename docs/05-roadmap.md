@@ -4,7 +4,7 @@ Phased delivery for a single developer. Each phase should be shippable. Do not p
 
 **URLs:** first release = `campusgamingnetwork.com` · Admin Console = `admin.campusgamingnetwork.com` (separate TanStack Start release in `apps/admin`; in progress and release-gated).
 
-**Infra:** Railway (TanStack Start web, Go API, PostgreSQL) · Cloudflare DNS/protection · Resend email (`events@` / `account@`) · game catalog imported from IGDB. `notifications@` and `support@` workflows, plus Cloudflare R2 for Admin Console logo uploads, are later.
+**Infra:** Railway (TanStack Start web, Go API, PostgreSQL) · Cloudflare DNS/protection · Resend email (`events@` / `account@`) · game catalog imported from IGDB. `notifications@` sends activity email; `support@` workflows are later. Cloudflare R2 stores Admin Console logo uploads.
 
 **Not yet scheduled:** on-site payments, waitlists, team invite links, feature flags, near-you, custom event banner uploads. Admin Console v1 is in progress and release-gated: it runs on staging and is not deployed to production.
 
@@ -62,7 +62,7 @@ service, and PostgreSQL database, with Cloudflare for DNS/protection.
 - Private: gated/blurred content + password modal (no inspectable details pre-unlock)
 - Optional capacity; counts **RSVP yes only**; when full, block yes (**no waitlist**)
 - Online/in-person; description limit; **default banner placeholder** (no custom uploads); paid events allowed with off-site payment instructions only
-- Location address (+ mini map optional/later)
+- Location address with a directions link to Google Maps
 - Show the creator as the event organizer
 - RSVP yes/no/maybe; separate **interested** favorite
 - Registration auto-close; lifecycle UI (upcoming / now / ended / full)
@@ -76,7 +76,7 @@ service, and PostgreSQL database, with Cloudflare for DNS/protection.
 
 ## Phase 3 — Teams + dashboard
 
-**Goal:** Teams and a useful home dashboard (still no clubs/tournaments).
+**Goal:** Teams and a useful home dashboard (clubs and tournaments come in Phase 6).
 
 - Teams: create; **public** pages; password only to join/interact; captains; ownership transfer
 - User dashboard: upcoming RSVPs, followed-school activity, team activity
@@ -131,7 +131,6 @@ feeling unfinished.
 
 - Bulk or scheduled IGDB sync (single-game refresh via the Admin Console is implemented)
 - **Implemented:** popular games on the home page and by school
-
 - Events/teams keep game associations
 
 **Exit:** Catalog can grow without user-editable games.
@@ -181,15 +180,13 @@ bracket to a result.
 - Extend the database-backed audit foundation across more domains; add user-visible activity history (**implemented:** the notification API and inbox)
 - Broader rate limiting
 - Impersonation for site admins (audited)
-- Past-event edit restrictions enforced
 - On-site payments decision (paid events currently remain off-site-payment listings)
 - Event/tournament **waitlists**
 - Team **invite links**
 - **Near you** / geo discovery
 - Feature flags
 - Announcements (if still deferred)
-- Non-GA analytics
-- Accessibility pass; mobile pass
+- Screen-reader and real-device accessibility checks
 - Performance pass (SSR, code splitting)
 
 **Exit:** Production checklist signed off.
@@ -208,7 +205,6 @@ bracket to a result.
 - Friends graph
 - Elasticsearch (stay on Postgres search)
 - International schools
-- Google Maps embed (optional nicety after address works)
 
 ## Suggested build order inside a phase
 
