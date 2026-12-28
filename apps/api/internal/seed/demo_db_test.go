@@ -2,10 +2,12 @@ package seed
 
 import (
 	"context"
+	"maps"
 	"testing"
 	"time"
 
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/dbtest"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Runs only when API_DATABASE_URL points at a migrated database. Seeding twice
@@ -17,16 +19,20 @@ func TestEnsureDemoDataIsIdempotentAndResettable(t *testing.T) {
 	// schema of its own where no other package can delete a row it picked.
 	pool := dbtest.NewMigratedPool(t, "seed")
 
+	// Fixed IDs, because the seed orders schools by a hash of the ID.
 	if _, err := pool.Exec(ctx, `
-		INSERT INTO schools (name, slug) VALUES ('Demo Guard School', 'demo-guard-school')`); err != nil {
-		t.Fatalf("insert school: %v", err)
+		INSERT INTO schools (id, name, slug, city, state) VALUES
+			('00000000-0000-4000-8000-000000000001', 'Napa Demo College', 'napa-demo', 'Napa', 'CA'),
+			('00000000-0000-4000-8000-000000000002', 'Bethlehem Demo College', 'bethlehem-demo', 'Bethlehem', 'PA'),
+			('00000000-0000-4000-8000-000000000003', 'Abilene Demo College', 'abilene-demo', 'Abilene', 'TX')`); err != nil {
+		t.Fatalf("insert schools: %v", err)
 	}
 
 	options := DemoOptions{
 		Password: "Password12345!",
 		Seed:     7,
 		Users:    40,
-		Events:   80,
+		Events:   240,
 		Teams:    6,
 		Now:      time.Date(2026, time.September, 30, 12, 0, 0, 0, time.UTC),
 	}
@@ -116,6 +122,8 @@ func TestEnsureDemoDataIsIdempotentAndResettable(t *testing.T) {
 			t.Fatalf("no public %s tournament among %v", status, seen)
 		}
 	}
+	assertDemoEventsAreConsistent(t, pool)
+
 	second, err := EnsureDemoData(ctx, pool, options)
 	if err != nil {
 		t.Fatalf("second EnsureDemoData() error = %v", err)
@@ -132,5 +140,82 @@ func TestEnsureDemoDataIsIdempotentAndResettable(t *testing.T) {
 	}
 	if got := countDemoRows(); got != [6]int{} {
 		t.Fatalf("rows after reset = %v, want none", got)
+	}
+}
+
+// assertDemoEventsAreConsistent checks that what an event says about itself
+// agrees: its time zone with its school's state, its title with its type and
+// tournament format, and a series title with the occurrence's place in it.
+func assertDemoEventsAreConsistent(t *testing.T, pool *pgxpool.Pool) {
+	t.Helper()
+	ctx := context.Background()
+
+	rows, err := pool.Query(ctx, `
+		SELECT DISTINCT s.state, e.timezone FROM events e JOIN schools s ON s.id = e.host_school_id`)
+	if err != nil {
+		t.Fatalf("read event time zones: %v", err)
+	}
+	defer rows.Close()
+	zones := map[string]string{}
+	for rows.Next() {
+		var state, zone string
+		if err := rows.Scan(&state, &zone); err != nil {
+			t.Fatalf("scan event time zone: %v", err)
+		}
+		if previous, ok := zones[state]; ok {
+			t.Fatalf("%s events use both %s and %s", state, previous, zone)
+		}
+		zones[state] = zone
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatalf("read event time zones: %v", err)
+	}
+	wantZones := map[string]string{
+		"CA": "America/Los_Angeles", "PA": "America/New_York", "TX": "America/Chicago",
+	}
+	if !maps.Equal(zones, wantZones) {
+		t.Fatalf("event time zones by state = %v, want %v", zones, wantZones)
+	}
+
+	var formatTitles, wrongFormat, typedTitles, wrongType, occurrences, wrongNumber int
+	if err := pool.QueryRow(ctx, `
+		WITH titled_formats AS (
+			SELECT t.format, named.format AS named
+			FROM tournaments t
+			JOIN events e ON e.id = t.event_id
+			JOIN (VALUES
+				('single elim', 'single_elimination'), ('double elim', 'double_elimination'),
+				('round robin', 'round_robin'), ('swiss', 'swiss')
+			) AS named (phrase, format) ON e.title ILIKE '%' || named.phrase || '%'
+		), titled_types AS (
+			SELECT e.event_type, named.event_type AS named
+			FROM events e
+			JOIN (VALUES
+				('Watch Party', 'watch_party'), ('Beginner Clinic', 'workshop'),
+				('Casual Night', 'game_night'), ('Tournament', 'tournament'), ('Tryouts', 'tryout')
+			) AS named (phrase, event_type) ON e.title LIKE '%' || named.phrase || '%'
+		), series AS (
+			SELECT title, ROW_NUMBER() OVER (
+				PARTITION BY COALESCE(recurrence_parent_id, id) ORDER BY starts_at
+			) AS place
+			FROM events WHERE recurrence_rule IS NOT NULL
+		)
+		SELECT
+			(SELECT COUNT(*) FROM titled_formats),
+			(SELECT COUNT(*) FROM titled_formats WHERE format <> named),
+			(SELECT COUNT(*) FROM titled_types),
+			(SELECT COUNT(*) FROM titled_types WHERE event_type <> named),
+			(SELECT COUNT(*) FROM series),
+			(SELECT COUNT(*) FROM series WHERE title !~ ('#' || place || '( |$)'))
+	`).Scan(&formatTitles, &wrongFormat, &typedTitles, &wrongType, &occurrences, &wrongNumber); err != nil {
+		t.Fatalf("read event titles: %v", err)
+	}
+	if formatTitles == 0 || typedTitles == 0 || occurrences == 0 {
+		t.Fatalf("titles naming a format = %d, naming a type = %d, in a series = %d; want some of each",
+			formatTitles, typedTitles, occurrences)
+	}
+	if wrongFormat != 0 || wrongType != 0 || wrongNumber != 0 {
+		t.Fatalf("titles naming another format = %d, another type = %d, another occurrence = %d; want none",
+			wrongFormat, wrongType, wrongNumber)
 	}
 }

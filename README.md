@@ -103,8 +103,8 @@ To browse a realistic, well-populated local site, start the stack with the
 pnpm run compose:up:demo
 ```
 
-It adds about 3,000 users, 6,000 event rows (including recurring series),
-150,000 RSVPs, 1,200 teams, reports, support tickets, and notifications across
+It adds about 3,000 users, 4,800 event rows (including recurring series),
+110,000 RSVPs, 1,200 teams, reports, support tickets, and notifications across
 every visibility, format, capacity, and verification state. Every demo account
 uses the password `Password12345!` and an email at `@demo.campusgamingnetwork.test`.
 Useful logins: `player@`, `organizer@`, `schooladmin@`, `faculty@`, `suspended@`,
