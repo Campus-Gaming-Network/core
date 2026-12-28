@@ -110,7 +110,7 @@ export async function newEventPageOperation(
 
   return {
     status: "ready",
-    defaultSchoolID: viewer.profile.home_school_id,
+    defaultSchoolID: viewer.profile.home_school_id ?? "",
     ...(viewer.profile.home_school
       ? { defaultSchool: viewer.profile.home_school }
       : {}),

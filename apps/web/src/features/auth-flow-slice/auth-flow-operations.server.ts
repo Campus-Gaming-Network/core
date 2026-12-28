@@ -36,6 +36,7 @@ export async function signupOperation(
         password: input.password,
         name: input.name,
         home_school_id: input.home_school_id,
+        no_home_school: input.no_home_school,
         age_confirmed: input.age_confirmed,
         timezone: input.timezone,
         // Agreement and acknowledgement are separate facts in the API.

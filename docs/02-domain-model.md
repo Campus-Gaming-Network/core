@@ -41,7 +41,7 @@ SiteAnnouncement ── global banner                        (later)
 | Bio, social links   | Profile; a social link is a URL with a label, or a Discord username                                                                                        |
 | Profile games       | Three ordered lists: Favorite games (at most 5), Games I like, and Want to play. A game is in at most one of a user's lists; adding it to another moves it |
 | Timezone            | Default from system; used to display event times                                                                                                           |
-| School affiliations | Selects one home school during signup; can follow additional schools afterward                                                                             |
+| School affiliations | Selects one home school during signup, or none; can follow additional schools afterward                                                                    |
 | Majors              | Later: multiple allowed (open question in [08](./08-open-questions.md))                                                                                    |
 | Graduation          | Later: expected graduation date; alumni still participate                                                                                                  |
 | Degree level        | Later: undergrad / graduate / etc. (open question)                                                                                                         |

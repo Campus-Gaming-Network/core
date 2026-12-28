@@ -58,6 +58,10 @@ func TestPostgresRepositoryCreateReplaysIdempotencyKey(t *testing.T) {
 		}
 	}
 	ownerID, otherUserID := userIDs[0], userIDs[1]
+	// Creating a team takes no home school.
+	if _, err := pool.Exec(ctx, `UPDATE users SET home_school_id = NULL WHERE id = $1::uuid`, ownerID); err != nil {
+		t.Fatalf("clear home school: %v", err)
+	}
 	if err := pool.QueryRow(ctx, `
 		INSERT INTO games (name, slug)
 		VALUES ('Idempotent Team Game', $1)

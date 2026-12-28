@@ -442,6 +442,27 @@ func TestAccountServiceSignupPersistsHomeSchoolAndAgeConfirmation(t *testing.T) 
 	}
 }
 
+func TestAccountServiceSignupWithoutHomeSchoolSkipsTheSchoolLookup(t *testing.T) {
+	userStore := &fakeUsers{}
+	// A nil school store fails the test if signup looks a school up.
+	service := NewAccountService(userStore, nil, &fakeSessions{}, &fakeTokens{}, time.Hour, time.Hour, time.Hour)
+	service.Policies = testPolicies{}
+
+	if err := service.Signup(context.Background(), users.SignupInput{
+		Email:        "player@example.com",
+		Password:     "a-long-enough-password",
+		Name:         "Player",
+		NoHomeSchool: true,
+		AgeConfirmed: true,
+		Policies:     testPolicyClaim,
+	}); err != nil {
+		t.Fatalf("Signup() error = %v", err)
+	}
+	if userStore.created.Email != "player@example.com" || userStore.created.HomeSchoolID != "" {
+		t.Fatalf("created = %+v, want an account without a home school", userStore.created)
+	}
+}
+
 func TestAccountServiceResetPasswordStoresHash(t *testing.T) {
 	userStore := &fakeUsers{}
 	tokens := &fakeTokens{}

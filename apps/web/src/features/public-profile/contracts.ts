@@ -47,7 +47,7 @@ export const publicProfileDtoSchema = z.object({
   name: z.string(),
   bio: z.string().optional(),
   verification_level: z.string().min(1),
-  home_school_id: identifierSchema,
+  home_school_id: identifierSchema.optional(),
   home_school: schoolSummarySchema.optional(),
   social_links: z.array(socialLinkSchema).optional(),
   role_indicators: z.array(z.string()).optional(),

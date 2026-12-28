@@ -49,6 +49,13 @@ export function SignupForm({
   const mutation = useAuthMutation(
     "We could not create your account. Please try again.",
   );
+  const [noSchool, setNoSchool] = useState(false);
+  const noSchoolRef = useRef<HTMLInputElement>(null);
+
+  // The box can be checked before the page hydrates, when no handler runs.
+  useEffect(() => {
+    setNoSchool(Boolean(noSchoolRef.current?.checked));
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -133,7 +140,8 @@ export function SignupForm({
         <DeviceTimeZone />
       </FormSection>
       <FormSection title="Your campus">
-        <div>
+        {/* Disabled, the picker neither submits a school nor asks for one. */}
+        <fieldset className="signup-school" disabled={noSchool}>
           <SchoolSearchSelect
             defaultSchool={schools.find(
               (school) => school.id === selectedSchoolId,
@@ -152,13 +160,23 @@ export function SignupForm({
             label="Your school"
             name="home_school_id"
             required
+            requiredWithoutJavaScript={false}
             valueField="id"
           />
           <FieldError
             id="home_school_id-error"
             messages={mutation.fieldErrors.home_school_id}
           />
-        </div>
+        </fieldset>
+        <label className="checkbox-field">
+          <input
+            name="no_home_school"
+            onChange={(event) => setNoSchool(event.currentTarget.checked)}
+            ref={noSchoolRef}
+            type="checkbox"
+          />
+          <span>I’m not at a school</span>
+        </label>
       </FormSection>
       <FormSection title="Age and terms">
         <label className="checkbox-field">

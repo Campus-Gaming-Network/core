@@ -44,6 +44,11 @@ const userColumns = [
     sortValue: (row) => row.email,
   }),
   dataColumn<AdminUser>({
+    id: "home_school",
+    header: "Home school",
+    sortValue: (row) => row.home_school_name || "None",
+  }),
+  dataColumn<AdminUser>({
     id: "state",
     header: "State",
     sortValue: (row) => row.account_status,

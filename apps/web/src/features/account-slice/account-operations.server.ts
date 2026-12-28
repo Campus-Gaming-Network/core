@@ -319,7 +319,7 @@ export async function changeHomeSchoolOperation(
     });
     return {
       status: "success",
-      message: "Your school was changed.",
+      message: "Your school was saved.",
       redirectTo: "/settings/profile?settings=school-changed#school",
       notice: "school-changed",
     };

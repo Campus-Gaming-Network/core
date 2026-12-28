@@ -24,6 +24,38 @@ func TestValidateSignupAcceptsMinimumPasswordLength(t *testing.T) {
 	}
 }
 
+func TestValidateSignupNeedsExactlyOneOfAHomeSchoolAndNoHomeSchool(t *testing.T) {
+	type choice struct {
+		schoolID string
+		none     bool
+	}
+	got := map[choice]bool{}
+	want := map[choice]bool{
+		{"school-id", false}: true,
+		{"", true}:           true,
+		{"", false}:          false,
+		{"  ", false}:        false,
+		{"school-id", true}:  false,
+	}
+	for input := range want {
+		got[input] = ValidateSignup(SignupInput{
+			Email:        "player@example.com",
+			Password:     "kq7-vx2m",
+			Name:         "Player",
+			HomeSchoolID: input.schoolID,
+			NoHomeSchool: input.none,
+			AgeConfirmed: true,
+			Policies: policies.Claim{
+				TermsAgreed: true, TermsVersion: "terms-v1",
+				PrivacyAcknowledged: true, PrivacyVersion: "privacy-v1",
+			},
+		}) == nil
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("accepted = %v, want %v", got, want)
+	}
+}
+
 func TestValidateSignupRejectsPasswordBelowMinimumLength(t *testing.T) {
 	err := ValidateSignup(SignupInput{
 		Email:        "player@example.com",

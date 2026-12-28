@@ -48,5 +48,18 @@ test("a school change's outcome is shown inside the School card the redirect scr
 
   const section = markup.slice(markup.indexOf('id="school"'));
   assert.ok(markup.includes('id="school"'));
-  assert.match(section, /Your school was changed\./);
+  assert.match(section, /Your school was saved\./);
+});
+
+test("someone without a school is offered to add one", async () => {
+  const route = createFileRoute("/settings/profile")({
+    component: () =>
+      createElement(HomeSchoolForm, {
+        query: "",
+        schools: [],
+        searchFailed: false,
+      }),
+  });
+  const { render } = await loadRoute(route, "/settings/profile");
+  assert.match(render(), /<button[^>]*type="submit"[^>]*>Add school<\/button>/);
 });

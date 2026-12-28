@@ -360,7 +360,7 @@ Do not create the production deployment until all checks pass.
 - [ ] `/api/health` returns HTTP 200 and reports both services healthy.
 - [ ] School search returns the imported catalog.
 - [ ] A game picked from IGDB search in the event form appears in event filters and in the Admin Console.
-- [ ] Signup requires the 18+ confirmation and a home school.
+- [ ] Signup requires the 18+ confirmation and a home school or "I'm not at a school".
 - [ ] Signup sends a verification email to a controlled tester.
 - [ ] Verification requires explicit confirmation; login and logout work.
 - [ ] Forgot-password and reset-password emails work.

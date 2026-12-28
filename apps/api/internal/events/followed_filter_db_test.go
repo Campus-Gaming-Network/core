@@ -77,4 +77,15 @@ func TestPostgresRepositoryFiltersEventsToFollowedSchools(t *testing.T) {
 	if !reflect.DeepEqual(titles, want) || count != len(want) {
 		t.Fatalf("followed events = %v (count %d), want %v", titles, count, want)
 	}
+
+	noSchool := dbtest.InsertUser(t, pool, "", "no-school@example.test", "No School")
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO user_school_follows (user_id, school_id) VALUES ($1::uuid, $2::uuid)
+	`, noSchool, first); err != nil {
+		t.Fatalf("insert follow: %v", err)
+	}
+	events, err := repository.ListPublic(ctx, ListParams{FollowerID: noSchool, Limit: 10})
+	if err != nil || len(events) != 1 || events[0].Title != "First Night" {
+		t.Fatalf("followed events without a home school = %v, %v; want First Night", events, err)
+	}
 }

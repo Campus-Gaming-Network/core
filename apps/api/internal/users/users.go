@@ -35,7 +35,7 @@ type Profile struct {
 	Name              string       `json:"name"`
 	Bio               string       `json:"bio,omitempty"`
 	Timezone          string       `json:"timezone"`
-	HomeSchoolID      string       `json:"home_school_id"`
+	HomeSchoolID      string       `json:"home_school_id,omitempty"`
 	HomeSchool        *HomeSchool  `json:"home_school,omitempty"`
 	SocialLinks       []SocialLink `json:"social_links,omitempty"`
 	RoleIndicators    []string     `json:"role_indicators,omitempty"`
@@ -50,7 +50,7 @@ type PublicProfile struct {
 	Name              string       `json:"name"`
 	Bio               string       `json:"bio,omitempty"`
 	VerificationLevel string       `json:"verification_level"`
-	HomeSchoolID      string       `json:"home_school_id"`
+	HomeSchoolID      string       `json:"home_school_id,omitempty"`
 	HomeSchool        *HomeSchool  `json:"home_school,omitempty"`
 	SocialLinks       []SocialLink `json:"social_links,omitempty"`
 	RoleIndicators    []string     `json:"role_indicators,omitempty"`
@@ -98,6 +98,9 @@ type SignupInput struct {
 	Password     string
 	Name         string
 	HomeSchoolID string
+	// NoHomeSchool is the person saying they are not at a school. Signup needs
+	// it or HomeSchoolID, so nobody skips the school by accident.
+	NoHomeSchool bool
 	AgeConfirmed bool
 	Timezone     string
 	// Policies is what the person says they were shown and accepted. The
@@ -109,7 +112,7 @@ type CreateParams struct {
 	Email          string
 	PasswordHash   string
 	Name           string
-	HomeSchoolID   string
+	HomeSchoolID   string // empty for an account without a school
 	AgeConfirmedAt time.Time
 	Timezone       string
 	// PolicyDocumentIDs are the published Terms and Privacy versions accepted
@@ -201,8 +204,12 @@ func ValidateSignup(input SignupInput) error {
 	if err := safety.ValidateCleanText("name", input.Name); err != nil {
 		return err
 	}
-	if strings.TrimSpace(input.HomeSchoolID) == "" {
-		return apperror.Validation("home school is required")
+	hasHomeSchool := strings.TrimSpace(input.HomeSchoolID) != ""
+	if !hasHomeSchool && !input.NoHomeSchool {
+		return apperror.Validation("home school is required unless no_home_school is true")
+	}
+	if hasHomeSchool && input.NoHomeSchool {
+		return apperror.Validation("home school must be empty when no_home_school is true")
 	}
 	if !input.AgeConfirmed {
 		return apperror.Validation("18+ confirmation is required")
@@ -306,9 +313,9 @@ func (r *PostgresRepository) Create(ctx context.Context, params CreateParams) (P
 	var profile Profile
 	err := r.pool.QueryRow(ctx, `
 		INSERT INTO users (email, password_hash, name, timezone, home_school_id, age_confirmed_at)
-		VALUES ($1, $2, $3, $4, $5::uuid, $6)
+		VALUES ($1, $2, $3, $4, NULLIF($5, '')::uuid, $6)
 		RETURNING id::text, public_id, email::text, email_verified_at, verification_level,
-		          name, COALESCE(bio, ''), timezone, home_school_id::text, show_in_lists
+		          name, COALESCE(bio, ''), timezone, COALESCE(home_school_id::text, ''), show_in_lists
 	`, NormalizeEmail(params.Email), params.PasswordHash, strings.TrimSpace(params.Name), timezone, params.HomeSchoolID, params.AgeConfirmedAt).Scan(
 		&profile.ID,
 		&profile.PublicID,
@@ -347,7 +354,7 @@ func (r *PostgresRepository) find(ctx context.Context, predicate string, arg any
 	var profile Profile
 	err := r.pool.QueryRow(ctx, `
 		SELECT u.id::text, u.public_id, u.email::text, u.email_verified_at, u.verification_level,
-		       u.name, COALESCE(u.bio, ''), u.timezone, u.home_school_id::text, u.show_in_lists
+		       u.name, COALESCE(u.bio, ''), u.timezone, COALESCE(u.home_school_id::text, ''), u.show_in_lists
 		FROM users u
 		WHERE `+predicate+`
 		  AND u.deleted_at IS NULL
@@ -377,7 +384,7 @@ func (r *PostgresRepository) UpdateProfile(ctx context.Context, id string, updat
 		SET name = $2, bio = NULLIF($3, ''), timezone = $4, show_in_lists = $5
 		WHERE id = $1::uuid AND deleted_at IS NULL AND account_status = 'active'
 		RETURNING id::text, public_id, email::text, email_verified_at, verification_level,
-		          name, COALESCE(bio, ''), timezone, home_school_id::text, show_in_lists
+		          name, COALESCE(bio, ''), timezone, COALESCE(home_school_id::text, ''), show_in_lists
 	`, id, strings.TrimSpace(update.Name), strings.TrimSpace(update.Bio), strings.TrimSpace(update.Timezone), update.ShowInLists).Scan(
 		&profile.ID,
 		&profile.PublicID,
@@ -404,7 +411,7 @@ func (r *PostgresRepository) FindCredentialsByEmail(ctx context.Context, email s
 	err := r.pool.QueryRow(ctx, `
 		SELECT u.id::text, u.public_id, u.email::text, u.password_hash, u.email_verified_at,
 		       u.verification_level, u.name, COALESCE(u.bio, ''), u.timezone,
-		       u.home_school_id::text, u.show_in_lists,
+		       COALESCE(u.home_school_id::text, ''), u.show_in_lists,
 		       u.account_status = 'suspended'
 		FROM users u
 		WHERE u.email = $1
@@ -502,11 +509,13 @@ type profileQueryer interface {
 }
 
 func profileWithAssociations(ctx context.Context, queryer profileQueryer, profile Profile) (Profile, error) {
-	homeSchool, err := getHomeSchool(ctx, queryer, profile.HomeSchoolID)
-	if err != nil {
-		return Profile{}, err
+	if profile.HomeSchoolID != "" {
+		homeSchool, err := getHomeSchool(ctx, queryer, profile.HomeSchoolID)
+		if err != nil {
+			return Profile{}, err
+		}
+		profile.HomeSchool = homeSchool
 	}
-	profile.HomeSchool = homeSchool
 
 	links, err := listSocialLinks(ctx, queryer, profile.ID)
 	if err != nil {

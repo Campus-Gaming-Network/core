@@ -396,7 +396,7 @@ export const eventFormPageInputSchema = z.object({
 
 export const eventFormViewerDtoSchema = z.object({
   id: identifierSchema,
-  home_school_id: identifierSchema,
+  home_school_id: identifierSchema.optional(),
   home_school: schoolSummarySchema.optional(),
   timezone: identifierSchema,
 });

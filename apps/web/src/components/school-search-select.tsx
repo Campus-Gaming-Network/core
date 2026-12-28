@@ -39,6 +39,11 @@ type Props = {
   initialSearchFailed: boolean;
   className?: string;
   required?: boolean;
+  /**
+   * False when another control can stand in for a school: without JavaScript
+   * the browser would block the form before the server sees that control.
+   */
+  requiredWithoutJavaScript?: boolean;
   describedBy?: string;
   invalid?: boolean;
   onValueChange?: (value: string, school?: SchoolOption) => void;
@@ -63,6 +68,7 @@ export function SchoolSearchSelect({
   initialSearchFailed,
   className,
   required,
+  requiredWithoutJavaScript = required,
   describedBy,
   invalid,
   onValueChange,
@@ -179,7 +185,7 @@ export function SchoolSearchSelect({
         aria-invalid={invalid || undefined}
         defaultValue={defaultValue}
         name={name}
-        required={required}
+        required={requiredWithoutJavaScript}
       >
         <option value="">{emptyLabel}</option>
         {options.map((school) => (

@@ -391,6 +391,33 @@ test("new-event page data enforces auth then loads default profile and catalogs"
   );
 });
 
+test("new-event page for someone without a home school has no default school and uses the profile's time zone", async () => {
+  const ready = await newEventPageOperation(
+    { schoolQuery: "" },
+    {
+      api: client(async (input) => {
+        const { pathname } = new URL(requestURL(input));
+        if (pathname === "/me") {
+          return Response.json({ id: "viewer-1", timezone: "America/Denver" });
+        }
+        return Response.json({ games: [game], teams: [], clubs: [] });
+      }),
+      cookieHeader: "cgn_session=session-value",
+      sessionCookieValue: "session-value",
+    },
+  );
+  assert.deepEqual(ready, {
+    status: "ready",
+    defaultSchoolID: "",
+    defaultTimeZone: "America/Denver",
+    games: [game],
+    hostTeams: [],
+    hostClubs: [],
+    schools: [],
+    schoolSearchFailed: false,
+  });
+});
+
 const myTeams = [
   { id: "team-1", name: "Red Team", slug: "red-team", viewer_role: "owner" },
   {

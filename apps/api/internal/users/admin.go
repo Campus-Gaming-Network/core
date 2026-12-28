@@ -34,7 +34,7 @@ type TrustChange struct {
 	StaffFaculty *bool `json:"staff_faculty"`
 }
 
-const adminUserColumns = `u.id::text,u.email::text,u.name,u.home_school_id::text,COALESCE((SELECT sc.name FROM schools sc WHERE sc.id=u.home_school_id),''),u.email_verified_at,u.verification_level,
+const adminUserColumns = `u.id::text,u.email::text,u.name,COALESCE(u.home_school_id::text,''),COALESCE((SELECT sc.name FROM schools sc WHERE sc.id=u.home_school_id),''),u.email_verified_at,u.verification_level,
  u.account_status,u.created_at,u.updated_at,u.deleted_at,
  EXISTS(SELECT 1 FROM site_role_grants g WHERE g.user_id=u.id AND g.revoked_at IS NULL),
  (SELECT count(*) FROM school_admins s WHERE s.user_id=u.id AND s.deleted_at IS NULL)`

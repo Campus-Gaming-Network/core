@@ -168,3 +168,21 @@ func TestExportHoldsEveryPartOfOneAccountAndNoOneElses(t *testing.T) {
 		t.Fatalf("Export() of a deleted account error = %v, want %v", err, ErrAccountNotFound)
 	}
 }
+
+func TestExportOfAnAccountWithoutAHomeSchool(t *testing.T) {
+	ctx := context.Background()
+	pool := dbtest.NewMigratedPool(t, "data_export")
+	userID := dbtest.InsertUser(t, pool, "", "no-school@example.test", "No School")
+
+	export, err := NewPostgresRepository(pool).Export(ctx, userID)
+	if err != nil {
+		t.Fatalf("Export() error = %v", err)
+	}
+	var account map[string]any
+	if err := json.Unmarshal(export.Account, &account); err != nil {
+		t.Fatalf("decode account: %v", err)
+	}
+	if school, present := account["home_school"]; !present || school != nil || account["email"] != "no-school@example.test" {
+		t.Fatalf("account = %v, want the account with a null home school", account)
+	}
+}

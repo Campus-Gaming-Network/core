@@ -26,6 +26,7 @@ type signupRequest struct {
 	Password     string `json:"password"`
 	Name         string `json:"name"`
 	HomeSchoolID string `json:"home_school_id"`
+	NoHomeSchool bool   `json:"no_home_school"`
 	AgeConfirmed bool   `json:"age_confirmed"`
 	Timezone     string `json:"timezone"`
 	// The person agrees to the Terms and acknowledges the Privacy Policy, each
@@ -108,6 +109,7 @@ func (r *Router) handleSignup(w http.ResponseWriter, req *http.Request) {
 		Password:     input.Password,
 		Name:         input.Name,
 		HomeSchoolID: input.HomeSchoolID,
+		NoHomeSchool: input.NoHomeSchool,
 		AgeConfirmed: input.AgeConfirmed,
 		Timezone:     input.Timezone,
 		Policies: policies.Claim{

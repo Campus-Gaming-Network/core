@@ -76,12 +76,15 @@ func (s *AccountService) Signup(ctx context.Context, input users.SignupInput) er
 	if err := users.ValidateSignup(input); err != nil {
 		return err
 	}
-	exists, err := s.Schools.ExistsActive(ctx, input.HomeSchoolID)
-	if err != nil {
-		return err
-	}
-	if !exists {
-		return ErrHomeSchoolNotFound
+	homeSchoolID := strings.TrimSpace(input.HomeSchoolID)
+	if homeSchoolID != "" {
+		exists, err := s.Schools.ExistsActive(ctx, homeSchoolID)
+		if err != nil {
+			return err
+		}
+		if !exists {
+			return ErrHomeSchoolNotFound
+		}
 	}
 
 	now := s.now()
@@ -109,7 +112,7 @@ func (s *AccountService) Signup(ctx context.Context, input users.SignupInput) er
 		Email:          users.NormalizeEmail(input.Email),
 		PasswordHash:   passwordHash,
 		Name:           strings.TrimSpace(input.Name),
-		HomeSchoolID:   input.HomeSchoolID,
+		HomeSchoolID:   homeSchoolID,
 		AgeConfirmedAt: now,
 		Timezone:       input.Timezone,
 
