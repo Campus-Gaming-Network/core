@@ -20,7 +20,9 @@ import (
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/emailoutbox"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/errormonitor"
 	eventstore "github.com/Campus-Gaming-Network/core/apps/api/internal/events"
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/games"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/httpapi"
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/igdb"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/mailhttp"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/maintenance"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/redact"
@@ -101,6 +103,15 @@ func run() int {
 	workers.Go(func() {
 		clubs.NewPostgresRepository(database).StartConfirmationReminders(ctx, clubs.DefaultReminderInterval, slog.Default())
 	})
+
+	if cfg.IGDBConfigured() {
+		workers.Go(func() {
+			games.NewImporter(games.NewPostgresRepository(database), igdb.NewClient(igdb.Config{
+				ClientID: cfg.IGDBClientID, ClientSecret: cfg.IGDBClientSecret,
+				APIURL: cfg.IGDBAPIURL, TokenURL: cfg.IGDBTokenURL, ImageURL: cfg.IGDBImageURL,
+			}), slog.Default()).Start(ctx, games.DefaultImportCheckInterval)
+		})
+	}
 
 	mailClient := mailhttp.NewClient()
 	emailWorker := emailoutbox.NewWorker(

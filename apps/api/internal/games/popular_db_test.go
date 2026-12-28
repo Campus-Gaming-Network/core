@@ -108,12 +108,16 @@ func TestPostgresRepositoryRanksGamesByUpcomingPublicEvents(t *testing.T) {
 		t.Fatalf("Popular() = %+v, want %+v", got, want)
 	}
 
-	// Games with no upcoming public event follow by name, up to the limit.
-	suggested, err := repository.Suggested(ctx, now, 5)
+	// Games with no upcoming public event follow by popularity, then name, up
+	// to the limit.
+	if _, err := pool.Exec(ctx, `INSERT INTO game_popularity (game_id, rank) VALUES ($1::uuid, 1)`, secret.ID); err != nil {
+		t.Fatalf("rank a game: %v", err)
+	}
+	suggested, err := repository.Suggested(ctx, now, 6)
 	if err != nil {
 		t.Fatalf("Suggested() error = %v", err)
 	}
-	if want := []Game{valorant, away, chess, rocket, ended}; !reflect.DeepEqual(suggested, want) {
+	if want := []Game{valorant, away, chess, rocket, secret, ended}; !reflect.DeepEqual(suggested, want) {
 		t.Fatalf("Suggested() = %+v, want %+v", suggested, want)
 	}
 }

@@ -59,7 +59,7 @@ See [14 — Architecture diagrams](./14-architecture-diagrams.md) for Mermaid vi
 | Errors           | Sentry                                                        | Web, Admin Console (each server and browser), and API failures when `SENTRY_DSN` is set; never the Admin API |
 | Avatars          | Boring Avatars Beam drawn by the web app (`/api/avatars/:id`) | No avatar service is contacted; custom avatars later                                                         |
 | Maps             | Google Maps directions link                                   | No embedded map                                                                                              |
-| Games data       | IGDB import when a user picks a game                          | Not user-editable; covers stored in Postgres                                                                 |
+| Games data       | Weekly IGDB import of popular games, and user picks           | Not user-editable; covers stored in Postgres                                                                 |
 | Analytics        | Plausible, proxied through the web origin                     | No Google Analytics; no cookies; see [13](./13-deployment-plan.md)                                           |
 | Client data libs | TanStack where justified                                      | Main site uses Start/Router; Query/Table remain optional                                                     |
 
@@ -202,7 +202,7 @@ The school and game catalogs are effectively static — roughly 6,200 schools gr
 
 - Schools are bootstrapped once from the Scorecard seed; users cannot create schools.
 - Admin Console: school create/edit/activation/delete, school logos, school admins, and the games catalog. School commands refresh the serving process's in-memory catalog after they commit.
-- Games: imported from IGDB when a user picks one; **not** editable by end users. Site admins correct, hide, delete, and refresh them. Only the Go API calls IGDB. It caches one Twitch app token in memory and stores covers in Postgres, so no page loads an image from IGDB.
+- Games: imported from IGDB by a weekly job in the API and when a user picks one; **not** editable by end users. Site admins correct, hide, delete, and refresh them. Only the Go API calls IGDB. It caches one Twitch app token in memory and stores covers in Postgres, so no page loads an image from IGDB.
 
 ## Auth & security
 

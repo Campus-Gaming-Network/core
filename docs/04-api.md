@@ -718,17 +718,19 @@ completed.
 | GET    | `/popular-games`         | Games with the most upcoming public events (public)      |
 
 End users cannot edit games. A signed-in user can add one while creating an
-event or team, and site admins correct, hide, delete, and refresh games through
+event or team, a weekly job in the API adds popular ones from IGDB, and site
+admins correct, hide, delete, and refresh games through
 the [Admin API](#admin-api); admins do not add games.
 
 `GET /games` returns `{ "games": [{ "id", "name", "slug", "cover_url"? }] }`, at
 most `limit` active games (default 20, 1 to 50, else `400 invalid_limit`). It
 never returns the whole catalog. With no `q` it suggests games for a picker to
 offer before anyone searches: those listed by the most public events that have
-not ended first, then the rest by name. With `q` (1 to 100 characters after
+not ended first, then the rest by popularity on IGDB and name. With `q` (1 to 100 characters after
 trimming, else `400 invalid_game_query`) it returns games whose name contains
 `q`, ignoring case and matching `%` and `_` literally: an exact name first,
-then names that start with `q`, then the rest, each by name. `GET /games/:slug`
+then names that start with `q`, then the rest, each by popularity on IGDB and
+then name. `GET /games/:slug`
 returns one game in the same shape. The web app serves the search to browsers
 at `/api/games/catalog-search?q=`, for the directories' game filters and the
 event, team, club, and profile forms.
@@ -916,7 +918,7 @@ and `user_submitted`. A refresh that fails uses these codes: `503` `igdb_not_con
 `422` `igdb_game_invalid`, and `422` `igdb_cover_unusable` (larger than 100 KB
 or not a JPEG, PNG, or WebP). A failed refresh changes nothing.
 
-Bulk IGDB sync, impersonation, feature flags, and site announcements are later.
+Impersonation, feature flags, and site announcements are later.
 
 ### Sitemap
 

@@ -15,7 +15,7 @@ The 2026-09-05 review's [action plan](https://github.com/Campus-Gaming-Network/c
 
 **School seed:** 6,243 operating schools (4,943 main · **1,300 branch**). Import all, `is_active=true`; branch campuses use the same UI/UX; review later in the Admin Console.
 
-**Games:** imported from IGDB when users pick them in the event and team forms; site admins correct, hide, and delete them in the Admin Console. The catalog starts with the seed's starter set; the six hand-made launch games were removed.
+**Games:** imported from IGDB by a weekly job, and when users pick them in the event and team forms; site admins correct, hide, and delete them in the Admin Console. The six hand-made launch games were removed.
 
 ---
 
@@ -111,7 +111,7 @@ No blocking decisions left for media/slugs/email. Optional later: exact default 
 - [x] Browse/filter events by catalog games
 - [x] End users cannot edit games
 - [x] Users add a missing game from the event and team forms: IGDB search (cached for 24 hours) or a typed name
-- [x] Seed command imports a starter set of games from IGDB
+- [x] Weekly import of popular games from IGDB
 
 ### Events
 
@@ -223,7 +223,7 @@ Tracked ticket by ticket in [20 — Admin Console v1 engineering plan](./20-admi
 - [ ] User-visible activity history
 - [ ] Site-wide announcements
 - [ ] Impersonation
-- [ ] Bulk or scheduled IGDB sync (single-game refresh is implemented)
+- [ ] Scheduled updates of stored games from IGDB (the weekly import only adds games; single-game refresh is implemented)
 
 ### Larger feature areas
 

@@ -71,4 +71,16 @@ func TestPostgresRepositorySearchRanksExactThenPrefixAndMatchesLiterally(t *test
 	if got, want := names("qxzv arena", 1), []string{"Qxzv Arena"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("Search(qxzv arena, limit 1) = %v, want %v", got, want)
 	}
+
+	// Popularity orders equally good matches, but does not lift a worse one.
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO game_popularity (game_id, rank)
+		SELECT id, CASE slug WHEN 'search-test-super-qxzv-arena' THEN 1 ELSE 2 END FROM games
+		WHERE slug IN ('search-test-super-qxzv-arena', 'search-test-qxzv-underscore-arena')
+	`); err != nil {
+		t.Fatalf("rank fixtures: %v", err)
+	}
+	if got, want := names("qxzv", 10), []string{"Qxzv_Arena", "Qxzv Arena", "Qxzv Arena Deluxe", "Super Qxzv Arena"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("Search(qxzv) with ranks = %v, want %v", got, want)
+	}
 }

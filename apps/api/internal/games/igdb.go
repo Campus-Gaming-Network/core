@@ -33,27 +33,20 @@ var (
 
 const searchCacheTTL = "24 hours"
 
-// StarterGameSlugs are the IGDB slugs the seed command imports so a new
-// catalog is not empty. IGDB's "minecraft--1" is stored as "minecraft", because
-// a catalog slug cannot hold a double hyphen.
-var StarterGameSlugs = []string{
-	"rocket-league", "valorant", "league-of-legends", "overwatch-2",
-	"super-smash-bros-ultimate", "counter-strike-2", "fortnite",
-	"minecraft--1",
-}
-
 // IGDBSource is the part of the IGDB client the catalog uses.
 type IGDBSource interface {
 	Search(ctx context.Context, query string) ([]igdb.Game, error)
 	Game(ctx context.Context, id int64) (igdb.Game, error)
-	GameBySlug(ctx context.Context, slug string) (igdb.Game, error)
+	PopularGameIDs(ctx context.Context, popularityType, limit int) ([]int64, error)
+	MostRatedGameIDs(ctx context.Context, genreSlug string, limit int) ([]int64, error)
+	GamesByID(ctx context.Context, ids []int64) ([]igdb.GameDetails, error)
 	Cover(ctx context.Context, imageID string) (igdb.Cover, error)
 	Thumbnail(ctx context.Context, imageID string) (igdb.Cover, error)
 }
 
-// IGDBService brings the IGDB games users pick into the catalog and keeps
-// them in sync. Admins never add games: they edit, hide, delete, and refresh
-// the ones users brought in.
+// IGDBService brings IGDB games into the catalog, both the ones users pick and
+// the popular ones an Importer finds, and keeps them in sync. Admins never add
+// games: they edit, hide, delete, and refresh the ones already there.
 type IGDBService struct {
 	repository *PostgresRepository
 	source     IGDBSource
@@ -244,59 +237,32 @@ func (s *IGDBService) EnsureFromIGDB(ctx context.Context, igdbID int64) (AdminGa
 	return existing, nil
 }
 
-// EnsureStarterGames imports the starter games the catalog does not hold yet,
-// linking a game already stored under the same slug without IGDB (such as a
-// demo seed game) instead of copying it, and returns how many it added or
-// linked. A slug IGDB does not know is skipped.
-func (s *IGDBService) EnsureStarterGames(ctx context.Context) (int, error) {
-	added := 0
-	for _, slug := range StarterGameSlugs {
-		source, err := s.source.GameBySlug(ctx, slug)
-		if errors.Is(err, igdb.ErrNotFound) {
-			continue
+// create downloads an entry's cover and stores both. A game is stored without
+// a cover that is missing, unreachable, or unusable, so an image cannot block
+// an event or team. A refresh can add it later.
+func (s *IGDBService) create(ctx context.Context, source igdb.Game) (AdminGame, error) {
+	var cover *igdb.Cover
+	if source.CoverImageID != "" {
+		if downloaded, err := s.source.Cover(ctx, source.CoverImageID); err == nil {
+			cover = &downloaded
 		}
-		if err != nil {
-			return added, err
-		}
-		var exists bool
-		if err := s.repository.pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM games WHERE igdb_id=$1)`, source.ID).Scan(&exists); err != nil {
-			return added, err
-		}
-		if exists {
-			continue
-		}
-		if _, err := s.create(ctx, source); err != nil {
-			return added, err
-		}
-		added++
 	}
-	return added, nil
+	return s.repository.storeFromIGDB(ctx, source, cover)
 }
 
-// create stores an IGDB entry and its cover as an active game. When the
+// storeFromIGDB stores an IGDB entry and its cover as an active game. When the
 // catalog already holds a game under the entry's slug that no IGDB entry is
 // linked to (a demo seed game or one a user typed), that game is linked to
 // the entry instead of a second copy being made, so its events and teams
 // keep pointing at the one game. A linked game keeps its own name and slug,
 // as a refresh does; a game a user typed becomes a regular active catalog
 // game, while any other keeps its own visibility. A slug held by a
-// different IGDB entry or a deleted game still gets a numeric suffix. IGDB is
-// called before the transaction opens, so no transaction waits on the
-// network.
-func (s *IGDBService) create(ctx context.Context, source igdb.Game) (AdminGame, error) {
-	r := s.repository
+// different IGDB entry or a deleted game still gets a numeric suffix. The
+// caller downloads the cover first, so no transaction waits on the network.
+func (r *PostgresRepository) storeFromIGDB(ctx context.Context, source igdb.Game, cover *igdb.Cover) (AdminGame, error) {
 	name := strings.TrimSpace(source.Name)
 	if !adminmutation.Text(name, 200, true) {
 		return AdminGame{}, ErrIGDBGameInvalid
-	}
-	var cover *igdb.Cover
-	if source.CoverImageID != "" {
-		// A game is stored without a cover that is missing, unreachable, or
-		// unusable, so an image cannot block an event or team. A refresh can
-		// add it later.
-		if downloaded, err := s.source.Cover(ctx, source.CoverImageID); err == nil {
-			cover = &downloaded
-		}
 	}
 
 	tx, err := r.pool.Begin(ctx)

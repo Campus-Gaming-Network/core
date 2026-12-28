@@ -16,7 +16,7 @@ Club   ── games, links, members (owner, editors, members), claims
 Team   ── games, members (URL + password), owner, captains
 Event ── games, organizers, RSVPs, interests, location, capacity, visibility, slug
 Tournament ── exactly one Event, one game, solo | team, entrants, matches (single elimination built; other formats planned)
-Game ── added from IGDB when a user picks it (corrected and hidden by site admins, not editable by end users)
+Game ── added from IGDB by a weekly job or when a user picks it (corrected and hidden by site admins, not editable by end users)
 
 Report ── target: Event | User | …
 Notification ── User
@@ -442,8 +442,9 @@ cancellation, activity log) stays on the event.
 
 | Field / concept       | Notes                                                                                                                                                                                                                                                                                                                       |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source                | Imported from IGDB by a user's pick in a game picker or by the seed command's starter set. Admins never add games                                                                                                                                                                                                           |
-| New imports           | Active: a user's pick and the starter set both import active; an admin can hide the game later                                                                                                                                                                                                                              |
+| Source                | Imported from IGDB by the API's weekly job for popular games, or by a user's pick in a game picker. Admins never add games                                                                                                                                                                                                  |
+| New imports           | Active, from the weekly job and from a user's pick; an admin can hide the game later                                                                                                                                                                                                                                        |
+| Weekly import         | Adds multiplayer games high in IGDB's popularity lists, and well-known fighting games. Leaves out DLC, bundles, single-player games, and any game an admin hid or deleted. A game's best list position breaks ties in search and suggestions                                                                                |
 | Typed games           | A name a user types is unlisted: usable on events and teams, absent from the picker                                                                                                                                                                                                                                         |
 | Blocking              | A hidden or deleted game cannot be added by users                                                                                                                                                                                                                                                                           |
 | Refresh               | Updates the sync time and cover; never the name or slug                                                                                                                                                                                                                                                                     |

@@ -21,7 +21,7 @@ PostgreSQL is the system of record. Conventions first; then core tables. Exact c
 
 Keep the first migration set scoped to shipped features. Create only the tables needed for auth/profile, home school and follows, schools seed, launch games, events, teams, reports/support tickets, and operational needs.
 
-Do **not** create first-pass tables for user-visible activity history, feature flags, site announcements, on-site payments, IGDB bulk-sync runs, or broader Admin Console-only workflows until those phases are actively being built. The operations foundation includes audit history and per-user notifications. Audit history is readable through capability-gated Admin Console API routes; notifications are read through `GET /me/notifications` and shown in the web inbox.
+Do **not** create first-pass tables for user-visible activity history, feature flags, site announcements, on-site payments, or broader Admin Console-only workflows until those phases are actively being built. The operations foundation includes audit history and per-user notifications. Audit history is readable through capability-gated Admin Console API routes; notifications are read through `GET /me/notifications` and shown in the web inbox.
 
 ## Core tables (logical)
 
@@ -349,12 +349,22 @@ igdb_search_cache
   -- IGDB search results, reused for 24 hours by the user search
   -- expired rows are deleted when a new search is stored
   -- a GIN index on results (migration 000029) lets GET /igdb-covers/:image_id check that a cached search returned an image ID
+
+game_popularity
+  game_id pk -> games, rank (1 is best), updated_at
+  -- a game's best position in the IGDB lists the weekly import reads; every successful run replaces all rows
+  -- breaks ties in game search and suggested games
+  -- its own table because an update to games changes updated_at, which would make open admin edits conflict
+
+game_import_runs
+  id, started_at, finished_at nullable, status (running | succeeded | failed), added, skipped, error nullable
+  -- one row per weekly import; a row still running also keeps a second API instance from starting
 ```
 
 **Catalog source:** migration `000020` removed the six hand-made launch games
-that `000003` seeded, along with their event and team links. The seed command
-imports a starter set from IGDB when credentials are set (`StarterGameSlugs` in
-`apps/api/internal/games/igdb.go`); after that the catalog grows as users pick
+that `000003` seeded, along with their event and team links. The API
+imports popular games from IGDB every week when credentials are set
+(`apps/api/internal/games/import.go`), and the catalog also grows as users pick
 games. Slugs come from IGDB, with a numeric suffix when one is
 taken. A typed game's slug is made from its name, and typing a name whose slug
 exists reuses that game.
@@ -482,7 +492,7 @@ Do not list `unlisted` or `private` events in discovery search. Unlisted is reac
 ## Migrations
 
 - Versioned SQL migrations live in `db/migrations` and are applied by the Go migrator
-- First migrations stay scoped to shipped features; defer schema for feature flags, site announcements, on-site payments, IGDB sync, and Admin Console-only workflows.
+- First migrations stay scoped to shipped features; defer schema for feature flags, site announcements, on-site payments, and Admin Console-only workflows.
 - In Railway production, run the Go migrator as a pre-deploy command or dedicated migration service/job before the API serves traffic
 - Never rely on manual prod SQL for schema changes
 - The migrator runs each file in one transaction, so `CREATE INDEX CONCURRENTLY` is not available; indexes build under a write lock, which is acceptable at current table sizes
