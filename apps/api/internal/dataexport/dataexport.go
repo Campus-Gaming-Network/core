@@ -87,8 +87,8 @@ var sections = []section{
 			    'account_status', u.account_status, 'show_in_lists', u.show_in_lists,
 			    'email_verified_at', u.email_verified_at, 'age_confirmed_at', u.age_confirmed_at,
 			    'created_at', u.created_at, 'updated_at', u.updated_at,
-			    'home_school', jsonb_build_object('name', s.name, 'slug', s.slug))
-			FROM users u JOIN schools s ON s.id = u.home_school_id
+			    'home_school', CASE WHEN s.id IS NOT NULL THEN jsonb_build_object('name', s.name, 'slug', s.slug) END)
+			FROM users u LEFT JOIN schools s ON s.id = u.home_school_id
 			WHERE u.id = $1::uuid`,
 	},
 	{

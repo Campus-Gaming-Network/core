@@ -107,7 +107,7 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
   online events open to everyone, then events at schools in the same state
   (`/events?state=`, shown as a removable State filter), then creating an
   event. The State filter is also a choice under More filters
-- Select a home school during signup; follow additional schools afterward (logged in)
+- Select a home school during signup, or say you are not at a school; follow additional schools afterward (logged in)
 - See popular games by school
 - **Home**, when signed in, opens its event lists with the viewer's next three
   events (RSVP yes or maybe), then the next three public events at schools they
@@ -186,13 +186,21 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
 - School admin (and faculty) role shown with a visible indicator
 - Sponsored teams/groups
 - Users select one home school at signup and can follow multiple additional schools
+- Someone who is not at a school checks "I'm not at a school" at signup instead.
+  Leaving both blank is refused, so nobody skips the school by accident. Their
+  profile reads "No home school listed", they are on no school's member list or
+  count, and they can use everything else: follow schools, RSVP, create and
+  join teams, enter tournaments, and create events by choosing a host school.
+  They can add a school later in profile settings, which does not start the
+  30-day wait below. A school that is set can be changed but not removed
 - A user changes their home school in profile settings, at most once every 30
   days; the first change after signup has no wait, so a wrong pick can be fixed
   at once. The wait keeps a school switch from being used to reach one
   school's members after another. Teams, club roles, follows, and event access
   stay as they are; the school's member list, the directory sidebar, and the
   home page follow the new school. Each change writes a
-  `user.home_school_changed` audit row with both school IDs
+  `user.home_school_changed` audit row with both school IDs (the first is null
+  when a school is added)
 - Popular games by school
 - Signed-in people see the school's members, the people whose home school it is;
   see [People lists](#people-lists)
@@ -643,7 +651,7 @@ visitors see counts only; the API answers them with 401.
 
 An email-verified user (18+) can:
 
-1. Select a home school, follow additional schools, and browse public events
+1. Select a home school or sign up without one, follow additional schools, and browse public events
 2. Create a public, unlisted, or private event (no approval) with optional capacity (yes-count) and optional off-site payment instructions
 3. RSVP yes/no/maybe, mark events as interested, and receive a confirmation email + calendar invite on yes
 4. Create or join a team (URL + password)

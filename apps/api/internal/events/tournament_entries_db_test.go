@@ -20,7 +20,8 @@ func TestPostgresRepositoryTournamentRegistration(t *testing.T) {
 		return dbtest.InsertUser(t, pool, schoolID, email, name, dbtest.VerifiedEmail())
 	}
 	organizerID := user("entry-organizer@example.test", "Organizer")
-	owner := user("entry-owner@example.test", "Owner")
+	// Registering, alone or as a team, takes no home school.
+	owner := dbtest.InsertUser(t, pool, "", "entry-owner@example.test", "Owner", dbtest.VerifiedEmail())
 	captain := user("entry-captain@example.test", "Captain")
 	member := user("entry-member@example.test", "Member")
 	rival := user("entry-rival@example.test", "Rival")

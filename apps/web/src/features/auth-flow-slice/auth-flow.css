@@ -57,6 +57,17 @@
     }
   }
 
+  .signup-school {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+
+    &:disabled .school-select__card {
+      opacity: 0.55;
+    }
+  }
+
   .auth-footer {
     margin: 0;
   }

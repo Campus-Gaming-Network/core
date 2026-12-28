@@ -548,6 +548,29 @@ test("new team page requires a server-derived session and bounds its catalog DTO
   assert.equal(serialized.includes("strip-me"), false);
 });
 
+test("new team page has no default school for someone without a home school", async () => {
+  const { home_school_id: _id, home_school: _school, ...noSchool } = profile;
+  const result = await newTeamPageOperation(
+    { schoolQuery: "" },
+    {
+      api: client(async (input) =>
+        Response.json(
+          requestURL(input).endsWith("/me") ? noSchool : { games: [] },
+        ),
+      ),
+      cookieHeader: "cgn_session=server-only",
+      sessionCookieValue: "server-only",
+    },
+  );
+  assert.deepEqual(result, {
+    status: "ready",
+    defaultSchoolID: "",
+    games: [],
+    schools: [],
+    schoolSearchFailed: false,
+  });
+});
+
 test("new team page skips catalogs without a session and degrades school search only", async () => {
   let anonymousCalls = 0;
   const anonymous = await newTeamPageOperation(

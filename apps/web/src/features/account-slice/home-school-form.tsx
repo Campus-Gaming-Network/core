@@ -86,7 +86,11 @@ export function HomeSchoolForm({
           />
           <div className="school-change__submit" hidden={!changed}>
             <button disabled={mutation.pending} type="submit">
-              {mutation.pending ? "Changing…" : "Change school"}
+              {mutation.pending
+                ? "Saving…"
+                : current
+                  ? "Change school"
+                  : "Add school"}
             </button>
           </div>
         </FormSection>

@@ -8,6 +8,7 @@ const signupInput = {
   password: "Password123!",
   name: "New Player",
   home_school_id: "school-1",
+  no_home_school: false,
   age_confirmed: true as const,
   timezone: "America/Los_Angeles",
   policies_accepted: true as const,

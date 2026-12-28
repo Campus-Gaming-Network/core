@@ -10,7 +10,8 @@ export const profileDtoSchema = z.object({
   name: z.string(),
   bio: z.string().optional(),
   timezone: z.string().min(1),
-  home_school_id: z.string().min(1),
+  // Missing for someone who is not at a school.
+  home_school_id: z.string().min(1).optional(),
   // A home school the web cannot read is left out rather than failing the
   // whole viewer read. The events directory's My school tab and the account
   // menu's Your school link use it, and an empty My school tab links to

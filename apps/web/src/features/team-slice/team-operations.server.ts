@@ -150,8 +150,8 @@ export async function newTeamPageOperation(
 
     return {
       status: "ready",
-      defaultSchoolID: profile.home_school_id,
-      ...(profile.home_school
+      defaultSchoolID: profile.home_school_id ?? "",
+      ...(profile.home_school && profile.home_school_id
         ? {
             defaultSchool: {
               id: profile.home_school_id,

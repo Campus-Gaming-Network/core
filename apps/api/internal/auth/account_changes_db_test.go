@@ -326,3 +326,33 @@ func TestAccountServiceChangeHomeSchool(t *testing.T) {
 		t.Fatalf("audit rows = %v, want %v", got, want)
 	}
 }
+
+func TestAccountServiceAddsAFirstHomeSchoolWithoutStartingTheWait(t *testing.T) {
+	ctx := context.Background()
+	fixture := newAccountChangeFixture(t)
+	first := dbtest.InsertSchool(t, fixture.pool, "First College", "first-college")
+	second := dbtest.InsertSchool(t, fixture.pool, "Second College", "second-college")
+	if _, err := fixture.pool.Exec(ctx, `UPDATE users SET home_school_id = NULL WHERE id = $1::uuid`, fixture.userID); err != nil {
+		t.Fatalf("clear home school: %v", err)
+	}
+	now := time.Date(2031, time.January, 10, 12, 0, 0, 0, time.UTC)
+	fixture.service.now = func() time.Time { return now }
+
+	profile, err := fixture.service.ChangeHomeSchool(ctx, fixture.userID, first)
+	if err != nil || profile.HomeSchoolID != first {
+		t.Fatalf("add first school = %q, %v; want %q", profile.HomeSchoolID, err, first)
+	}
+	if got := fixture.count(t, `
+		SELECT COUNT(*) FROM audit_logs
+		WHERE entity_id = $1::uuid AND action = 'user.home_school_changed'
+		  AND before_json = '{"home_school_id": null}' AND after_json->>'home_school_id' = $2
+	`, fixture.userID, first); got != 1 {
+		t.Fatalf("audit rows for the first school = %d, want 1", got)
+	}
+	if _, err := fixture.service.ChangeHomeSchool(ctx, fixture.userID, second); err != nil {
+		t.Fatalf("change right after adding a first school error = %v", err)
+	}
+	if _, err := fixture.service.ChangeHomeSchool(ctx, fixture.userID, first); !errors.Is(err, ErrHomeSchoolChangeTooSoon) {
+		t.Fatalf("second change error = %v, want %v", err, ErrHomeSchoolChangeTooSoon)
+	}
+}

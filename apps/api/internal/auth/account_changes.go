@@ -29,7 +29,8 @@ var (
 
 // HomeSchoolChangeInterval is how long a person waits between home school
 // changes, so switching schools cannot be used to reach one school's members
-// after another. The first change after signup has no wait.
+// after another. The first change after signup has no wait, and adding a first
+// school does not start one.
 const HomeSchoolChangeInterval = 30 * 24 * time.Hour
 
 // Audit actions for changes a person makes to their own account. They name no
@@ -309,7 +310,9 @@ func (r *TokenRepository) UseEmailChangeToken(ctx context.Context, tokenHash []b
 
 // ChangeHomeSchool sets the person's home school and records the change,
 // unless schoolID is already their school or they changed it less than
-// HomeSchoolChangeInterval before now.
+// HomeSchoolChangeInterval before now. Adding a school to an account without
+// one leaves the last-change time alone, so a wrong first pick can be fixed at
+// once, as one made at signup can.
 func (r *TokenRepository) ChangeHomeSchool(ctx context.Context, userID string, schoolID string, now time.Time) error {
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
@@ -317,7 +320,7 @@ func (r *TokenRepository) ChangeHomeSchool(ctx context.Context, userID string, s
 	}
 	defer tx.Rollback(ctx)
 
-	var current string
+	var current *string
 	var changedAt *time.Time
 	err = tx.QueryRow(ctx, `
 		SELECT home_school_id::text, home_school_changed_at
@@ -328,7 +331,7 @@ func (r *TokenRepository) ChangeHomeSchool(ctx context.Context, userID string, s
 	if err != nil {
 		return fmt.Errorf("read home school: %w", err)
 	}
-	if current == schoolID {
+	if current != nil && *current == schoolID {
 		return ErrHomeSchoolUnchanged
 	}
 	if changedAt != nil && now.Before(changedAt.Add(HomeSchoolChangeInterval)) {
@@ -336,7 +339,11 @@ func (r *TokenRepository) ChangeHomeSchool(ctx context.Context, userID string, s
 	}
 	if _, err := tx.Exec(ctx, `
 		UPDATE users
-		SET home_school_id = $2::uuid, home_school_changed_at = $3
+		SET home_school_id = $2::uuid,
+		    home_school_changed_at = CASE
+				WHEN home_school_id IS NULL THEN home_school_changed_at
+				ELSE $3
+			END
 		WHERE id = $1::uuid
 	`, userID, schoolID, now); err != nil {
 		var pgErr *pgconn.PgError

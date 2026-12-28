@@ -87,6 +87,36 @@ test("the profile keeps show_in_lists and treats an API that does not send it as
   });
 });
 
+test("the dashboard and sidebar load for someone without a home school", async () => {
+  const { home_school_id: _id, ...noSchool } = profile;
+  const dependencies = {
+    api: (async ({ path, responseSchema }) => {
+      const bodies: Record<string, unknown> = {
+        "/me": noSchool,
+        "/me/events?limit=25": {
+          upcoming_rsvps: [],
+          followed_school_events: [],
+          interested_events: [],
+        },
+        "/me/teams?limit=25": { teams: [], limit: 25 },
+        "/me/schools": { schools: [] },
+      };
+      return result(responseSchema.parse(bodies[path]));
+    }) as ApiClient,
+    cookieHeader: "cgn_session=live",
+    sessionCookieValue: "live",
+  };
+  const dashboard = await accountDashboardOperation(dependencies);
+  const sidebar = await directorySidebarOperation(dependencies);
+  assert.deepEqual(
+    [dashboard, sidebar].map((page) => [page.status, "homeSchool" in page]),
+    [
+      ["found", false],
+      ["found", false],
+    ],
+  );
+});
+
 test("account dashboard distinguishes 401 from an upstream outage", async () => {
   const unauthorized = (async () => {
     throw new ApiError(401, "authentication_required");

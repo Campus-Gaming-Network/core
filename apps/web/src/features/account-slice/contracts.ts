@@ -54,7 +54,7 @@ export const accountProfileDtoSchema = z.object({
   name: z.string(),
   bio: z.string().optional(),
   timezone: identifierSchema,
-  home_school_id: identifierSchema,
+  home_school_id: identifierSchema.optional(),
   home_school: schoolSummarySchema.optional(),
   // Up to three URL links and one Discord username.
   social_links: z.array(socialLinkSchema).max(4).optional(),

@@ -33,7 +33,7 @@ export const currentPoliciesDtoSchema = z.object({
 
 export type SignupPolicies = { termsVersion: string; privacyVersion: string };
 
-const signupInputSchema = z.object({
+const signupFieldsSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
   name: z
@@ -41,7 +41,8 @@ const signupInputSchema = z.object({
     .trim()
     .min(1, "Name is required.")
     .max(120, "Name must be 120 characters or fewer."),
-  home_school_id: z.string().trim().min(1, "Choose a home school.").max(200),
+  home_school_id: z.string().trim().max(200),
+  no_home_school: z.boolean(),
   age_confirmed: z.literal(true, {
     error: "Confirm that you are 18 or older.",
   }),
@@ -59,6 +60,20 @@ const signupInputSchema = z.object({
   terms_version: policyVersionSchema,
   privacy_version: policyVersionSchema,
 });
+
+// The school rules span two fields. `when` runs them even if another field
+// failed, so the form reports every problem at once.
+const signupInputSchema = signupFieldsSchema
+  .refine((input) => input.home_school_id || input.no_home_school, {
+    path: ["home_school_id"],
+    error: "Choose your school, or check “I’m not at a school”.",
+    when: () => true,
+  })
+  .refine((input) => !(input.home_school_id && input.no_home_school), {
+    path: ["home_school_id"],
+    error: "Choose a school or check “I’m not at a school”, not both.",
+    when: () => true,
+  });
 
 export const emailInputSchema = z.object({ email: emailSchema });
 
@@ -106,6 +121,7 @@ export function validateSignupServerInput(
     password: normalizedInputValue(input, "password"),
     name: normalizedInputValue(input, "name"),
     home_school_id: normalizedInputValue(input, "home_school_id"),
+    no_home_school: checkedInputValue(input, "no_home_school"),
     age_confirmed: checkedInputValue(input, "age_confirmed"),
     timezone: normalizedInputValue(input, "timezone") || "America/Los_Angeles",
     policies_accepted: checkedInputValue(input, "policies_accepted"),

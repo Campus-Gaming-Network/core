@@ -88,7 +88,7 @@ No blocking decisions left for media/slugs/email. Optional later: exact default 
 ### Auth & profiles
 
 - [x] Signup / login / logout
-- [x] Signup requires selecting a home school
+- [x] Signup requires selecting a home school or checking "I'm not at a school"
 - [x] Search the full active school catalog from signup, event create/edit, and team create without a fixed first-page picker
 - [x] Verification email + explicit confirmation + resend (rate limited)
 - [x] 18+ checkbox (store timestamp)

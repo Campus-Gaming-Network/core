@@ -30,9 +30,9 @@ func (r *PostgresRepository) CreateWithVerificationToken(ctx context.Context, pa
 	var profile Profile
 	err = tx.QueryRow(ctx, `
 		INSERT INTO users (email, password_hash, name, timezone, home_school_id, age_confirmed_at)
-		VALUES ($1, $2, $3, $4, $5::uuid, $6)
+		VALUES ($1, $2, $3, $4, NULLIF($5, '')::uuid, $6)
 		RETURNING id::text, public_id, email::text, email_verified_at, verification_level,
-		          name, COALESCE(bio, ''), timezone, home_school_id::text, show_in_lists
+		          name, COALESCE(bio, ''), timezone, COALESCE(home_school_id::text, ''), show_in_lists
 	`, NormalizeEmail(params.Email), params.PasswordHash, strings.TrimSpace(params.Name), timezone, params.HomeSchoolID, params.AgeConfirmedAt).Scan(
 		&profile.ID,
 		&profile.PublicID,
@@ -173,7 +173,7 @@ func (r *PostgresRepository) UpdateProfileWithSocialLinks(ctx context.Context, i
 		SET name = $2, bio = NULLIF($3, ''), timezone = $4, show_in_lists = $5
 		WHERE id = $1::uuid AND deleted_at IS NULL AND account_status = 'active'
 		RETURNING id::text, public_id, email::text, email_verified_at, verification_level,
-		          name, COALESCE(bio, ''), timezone, home_school_id::text, show_in_lists
+		          name, COALESCE(bio, ''), timezone, COALESCE(home_school_id::text, ''), show_in_lists
 	`, id, strings.TrimSpace(update.Name), strings.TrimSpace(update.Bio), strings.TrimSpace(update.Timezone), update.ShowInLists).Scan(
 		&profile.ID,
 		&profile.PublicID,

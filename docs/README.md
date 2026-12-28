@@ -107,7 +107,7 @@ would add a second description of each endpoint to maintain.
 - **RSVP vs interested** — RSVP = yes/no/maybe; interested = favorite (separate).
 - **Capacity** — optional; counts **RSVP yes only**; full blocks new yes; no waitlist yet.
 - **Names** — single `name` field; profile at `/users/:public_id`.
-- **Schools** — user selects one home school on signup, may follow more schools later; import all 6,243 seed rows (1,300 branches) as active; branch campuses use the same UI/UX as other schools; `unitid` optional.
+- **Schools** — user selects one home school on signup or says they are not at a school, may follow more schools later; import all 6,243 seed rows (1,300 branches) as active; branch campuses use the same UI/UX as other schools; `unitid` optional.
 - **Paid events** — allowed as informational/off-site payment only; organizers handle payment outside the product.
 - **Games** — imported from IGDB when users pick them; site admins only correct, hide, and delete them. There is no hand-made launch list. Covers are stored in Postgres and the FAQ page credits IGDB.com.
 - **Images** — event banners use the default placeholder; school logos use approved uploads or bundled institutional assets; a school without one shows a two-letter monogram on one of ten pale tones. See [School data](./09-school-data.md#institutional-logos).

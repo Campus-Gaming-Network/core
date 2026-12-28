@@ -27,6 +27,7 @@ const signupInput = {
   password: "Password123!",
   name: "New Player",
   home_school_id: "school-1",
+  no_home_school: false,
   age_confirmed: true as const,
   timezone: "America/Los_Angeles",
   policies_accepted: true as const,
@@ -126,7 +127,7 @@ test("signup validates typed and native inputs with accessible field errors", ()
     "Password must be at least 8 characters.",
   ]);
   assert.deepEqual(invalid.fieldErrors.home_school_id, [
-    "Choose a home school.",
+    "Choose your school, or check “I’m not at a school”.",
   ]);
   assert.deepEqual(invalid.fieldErrors.age_confirmed, [
     "Confirm that you are 18 or older.",
@@ -142,6 +143,30 @@ test("signup validates typed and native inputs with accessible field errors", ()
     false,
   );
   assert.equal(JSON.stringify(invalid).includes("secret"), false);
+});
+
+test("signup takes a school or the no-school box, and refuses both", () => {
+  const form = new FormData();
+  for (const [name, value] of Object.entries(signupInput)) {
+    form.set(name, value === true ? "on" : String(value));
+  }
+  form.set("home_school_id", "");
+  form.set("no_home_school", "on");
+  assert.deepEqual(validateSignupServerInput(form), {
+    valid: true,
+    value: { ...signupInput, home_school_id: "", no_home_school: true },
+  });
+
+  form.set("home_school_id", "school-1");
+  assert.deepEqual(validateSignupServerInput(form), {
+    valid: false,
+    message: "Check the highlighted fields and try again.",
+    fieldErrors: {
+      home_school_id: [
+        "Choose a school or check “I’m not at a school”, not both.",
+      ],
+    },
+  });
 });
 
 test("email and token validation trims accepted data without echoing rejected PII", () => {
@@ -189,6 +214,7 @@ test("signup posts only its validated contract and strips the upstream response"
     password: "Password123!",
     name: "New Player",
     home_school_id: "school-1",
+    no_home_school: false,
     age_confirmed: true,
     timezone: "America/Los_Angeles",
     terms_agreed: true,

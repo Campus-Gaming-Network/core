@@ -36,7 +36,7 @@ export const settingsNotices = {
   },
   "profile-updated": { message: "Profile updated.", severity: "success" },
   "school-changed": {
-    message: "Your school was changed.",
+    message: "Your school was saved.",
     severity: "success",
   },
   "school-change-failed": {
