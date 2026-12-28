@@ -8,6 +8,7 @@ import {
   noGameChosenMessage,
   otherGameSchema,
   pickedIGDBGameIDsSchema,
+  submittedGameIDs,
 } from "../game-picker/contracts.js";
 import { pageNoticeKey } from "../../components/page-notice.js";
 import type { GameFilterChoices } from "../game-picker/contracts.js";
@@ -51,12 +52,6 @@ export const gameSummaryDtoSchema = z.object({
   has_cover: z.boolean().optional(),
 });
 
-// The catalog list for the team form's game field: a game also says, through
-// `cover_url`, whether the site serves its cover.
-const catalogGameDtoSchema = gameSummaryDtoSchema.extend({
-  cover_url: z.string().optional(),
-});
-
 /** Public team fields allowed to cross the Start loader boundary. */
 export const teamDtoSchema = z.object({
   id: identifierSchema,
@@ -98,10 +93,6 @@ export const teamsResponseDtoSchema = z.object({
 
 export const gamesResponseDtoSchema = z.object({
   games: z.array(gameSummaryDtoSchema),
-});
-
-export const catalogGamesResponseDtoSchema = z.object({
-  games: z.array(catalogGameDtoSchema),
 });
 
 export const schoolsResponseDtoSchema = z.object({
@@ -399,7 +390,7 @@ export function validateCreateTeamServerInput(
     name: inputValue(input, "name"),
     description: inputValue(input, "description"),
     school_id: inputValue(input, "school_id"),
-    game_ids: inputValues(input, "game_ids"),
+    game_ids: submittedGameIDs((field) => inputValues(input, field)),
     igdb_game_ids: inputValues(input, "igdb_game_ids"),
     other_game: inputValue(input, "other_game"),
     password: inputValue(input, "password"),
@@ -427,7 +418,7 @@ export function validateEditTeamServerInput(
     name: inputValue(input, "name"),
     description: inputValue(input, "description"),
     school_id: inputValue(input, "school_id"),
-    game_ids: inputValues(input, "game_ids"),
+    game_ids: submittedGameIDs((field) => inputValues(input, field)),
     igdb_game_ids: inputValues(input, "igdb_game_ids"),
     other_game: inputValue(input, "other_game"),
   };

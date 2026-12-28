@@ -1,11 +1,14 @@
 import type { GoalSender } from "../../server/analytics.server.js";
 import { ApiError, type ApiClient } from "../../server/api.server.js";
 import { apiErrorReporter } from "../../server/api-error-reporter.server.js";
-import { loadGameFilterChoices } from "../game-picker/game-filter.server.js";
 import { loadSchoolFilterChoices } from "../school-slice/school-filter.server.js";
 import { withBundledSchoolLogo } from "../school-slice/school-logos.server.js";
 import * as z from "zod";
-import { catalogGamesResponseDtoSchema } from "../team-slice/contracts.js";
+import {
+  loadGameFilterChoices,
+  loadGameSuggestions,
+} from "../game-picker/game-filter.server.js";
+import { mergeGames } from "../game-picker/game-select-helpers.js";
 import {
   acceptedEditorInviteDtoSchema,
   claimFailureMessages,
@@ -272,8 +275,12 @@ export async function yourClubsOperation({
   }
 }
 
+/**
+ * A club's settings, with the games its picker offers first. `gameQuery` is
+ * the no-JavaScript game search, whose matches join them.
+ */
 export async function clubManagementOperation(
-  { slug }: { slug: string },
+  { slug, gameQuery }: { slug: string; gameQuery?: string },
   {
     api,
     cookieHeader,
@@ -283,23 +290,20 @@ export async function clubManagementOperation(
 ): Promise<ClubManagementResult> {
   if (!sessionCookieValue) return { status: "unauthenticated" };
   try {
-    const [management, games] = await Promise.all([
+    const [management, suggestions, search] = await Promise.all([
       api({
         path: `/clubs/${encodeURIComponent(slug)}/manage`,
         cache: "no-store",
         cookieHeader,
         responseSchema: clubManagementDtoSchema,
       }),
-      api({
-        path: "/games",
-        cache: "no-store",
-        responseSchema: catalogGamesResponseDtoSchema,
-      }),
+      loadGameSuggestions(api, reportError),
+      loadGameFilterChoices(api, { gameQuery }, reportError),
     ]);
     return {
       status: "found",
       management: management.data,
-      games: games.data.games.map(({ id, name }) => ({ id, name })),
+      games: mergeGames(search.games, suggestions),
     };
   } catch (error) {
     if (error instanceof ApiError) {

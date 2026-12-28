@@ -13,6 +13,23 @@ export const otherGameSchema = z
   .max(100, "Game name must be 100 characters or fewer.")
   .default("");
 
+/** Holds a form's saved games until the picker runs and names them itself. */
+export const keptGameIDsField = "kept_game_ids";
+/** Sent by the no-JavaScript list, whose own choices replace the saved games. */
+export const gamesListedField = "games_listed";
+
+/**
+ * The catalog games a form submitted. A form sent before the picker runs has
+ * no named choices, which must not read as every saved game being removed.
+ */
+export function submittedGameIDs<Value>(
+  values: (field: string) => Value[],
+): Value[] {
+  return values(gamesListedField).length > 0
+    ? values("game_ids")
+    : [...values("game_ids"), ...values(keptGameIDsField)];
+}
+
 export const noGameChosenMessage =
   "Choose a game, search for one, or type its name.";
 

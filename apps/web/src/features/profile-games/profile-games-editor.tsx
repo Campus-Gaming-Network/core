@@ -45,10 +45,10 @@ export function ProfileGamesEditor({
       {page.status === "ready" ? (
         profileGameLists.map((list) => (
           <GameListEditor
-            catalog={page.catalog}
             games={page.lists[list]}
             key={list}
             list={list}
+            suggestions={page.suggestions}
           />
         ))
       ) : (
@@ -59,13 +59,13 @@ export function ProfileGamesEditor({
 }
 
 function GameListEditor({
-  catalog,
   games,
   list,
+  suggestions,
 }: {
-  catalog: ListedGameDTO[];
   games: ListedGameDTO[];
   list: ProfileGameList;
+  suggestions: ListedGameDTO[];
 }) {
   const runAdd = useServerFn(addProfileGames);
   const runMove = useServerFn(moveProfileGame);
@@ -81,8 +81,7 @@ function GameListEditor({
   const headingID = `games-${list}-heading`;
   const errorID = `games-${list}-error`;
   const full = list === "favorite" && games.length >= maximumFavoriteGames;
-  const listedIDs = new Set(games.map((game) => game.id));
-  const offered = catalog.filter((game) => !listedIDs.has(game.id));
+  const listedIDs = games.map((game) => game.id);
 
   function submitWith(
     run: (form: FormData) => Promise<Awaited<ReturnType<typeof runAdd>>>,
@@ -206,19 +205,21 @@ function GameListEditor({
           <input name="list" type="hidden" value={list} />
           <GameSelect
             key={additions}
-            catalog={catalogGamesFromSummaries(offered)}
             errorId={errorID}
             errors={mutation.fieldErrors.game_ids}
+            excludeIDs={listedIDs}
             fallback={
               <label>
                 Add a game to {inSentence}
                 <select name="game_ids" defaultValue="">
                   <option value="">Choose a game</option>
-                  {offered.map((game) => (
-                    <option key={game.id} value={game.id}>
-                      {game.name}
-                    </option>
-                  ))}
+                  {suggestions
+                    .filter((game) => !listedIDs.includes(game.id))
+                    .map((game) => (
+                      <option key={game.id} value={game.id}>
+                        {game.name}
+                      </option>
+                    ))}
                 </select>
               </label>
             }
@@ -226,6 +227,7 @@ function GameListEditor({
             otherGameContext={`Add it to ${label}`}
             otherGameErrorId={`games-${list}-other-error`}
             otherGameErrors={mutation.fieldErrors.other_game}
+            suggestions={catalogGamesFromSummaries(suggestions)}
           />
           <div className="form-actions">
             <button disabled={mutation.pending} type="submit">

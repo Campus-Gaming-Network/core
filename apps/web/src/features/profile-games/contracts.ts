@@ -96,7 +96,7 @@ export type ProfileGamesPageResult =
   | {
       status: "ready";
       lists: ProfileGameListsDTO;
-      catalog: ListedGameDTO[];
+      suggestions: ListedGameDTO[];
     }
   | { status: "unauthenticated" }
   | { status: "unavailable" };

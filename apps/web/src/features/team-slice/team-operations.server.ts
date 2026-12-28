@@ -3,11 +3,13 @@ import { ApiError, type ApiClient } from "../../server/api.server.js";
 import { apiErrorReporter } from "../../server/api-error-reporter.server.js";
 import { optionalViewerProfile } from "../../server/viewer.server.js";
 import { gamePickerErrorMessages } from "../game-picker/contracts.js";
-import { loadGameFilterChoices } from "../game-picker/game-filter.server.js";
+import {
+  loadGameFilterChoices,
+  loadGameSuggestions,
+} from "../game-picker/game-filter.server.js";
 import { loadSchoolFilterChoices } from "../school-slice/school-filter.server.js";
 import { withBundledSchoolLogo } from "../school-slice/school-logos.server.js";
 import {
-  catalogGamesResponseDtoSchema,
   schoolsResponseDtoSchema,
   teamMutationResponseDtoSchema,
   teamDetailResponseDtoSchema,
@@ -139,12 +141,8 @@ export async function newTeamPageOperation(
               return { schools: [], failed: true };
             })
         : Promise.resolve({ schools: [], failed: false });
-    const [gamesResult, schoolsResult] = await Promise.all([
-      api({
-        path: "/games",
-        cache: "no-store",
-        responseSchema: catalogGamesResponseDtoSchema,
-      }),
+    const [games, schoolsResult] = await Promise.all([
+      loadGameSuggestions(api, reportError),
       schoolsPromise,
     ]);
 
@@ -163,7 +161,7 @@ export async function newTeamPageOperation(
             },
           }
         : {}),
-      games: gamesResult.data.games,
+      games,
       schools: schoolsResult.schools,
       schoolSearchFailed: schoolsResult.failed,
     };
@@ -199,11 +197,7 @@ export async function editTeamPageOperation(
   }
   try {
     const [games, schools] = await Promise.all([
-      api({
-        path: "/games",
-        cache: "no-store",
-        responseSchema: catalogGamesResponseDtoSchema,
-      }),
+      loadGameSuggestions(api, reportError),
       schoolQuery.length >= 2
         ? readSchools(api, schoolQuery)
             .then((found) => ({ found, failed: false }))
@@ -216,7 +210,7 @@ export async function editTeamPageOperation(
     return {
       status: "ready",
       team: detail.team,
-      games: games.data.games,
+      games,
       schools: schools.found,
       schoolSearchFailed: schools.failed,
     };

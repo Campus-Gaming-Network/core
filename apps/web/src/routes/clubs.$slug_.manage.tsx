@@ -7,6 +7,7 @@ import {
 import { useId, type ReactNode } from "react";
 import { BreadcrumbLink, Breadcrumbs } from "../components/breadcrumbs";
 import { FieldError } from "../components/enhanced-mutation";
+import { GameSelect } from "../components/game-select";
 import { FormField } from "../components/form-field";
 import { PageNoticeView } from "../components/page-notice-view";
 import { pageHead } from "../components/public-page-head";
@@ -26,13 +27,20 @@ import {
   clubNeedsConfirmationLabel,
   clubTypeLabels,
 } from "../features/club-slice/presentation";
+import {
+  catalogGamesFromSummaries,
+  mergeGames,
+} from "../features/game-picker/game-select-helpers";
 import clubCSS from "../features/club-slice/clubs.css?url";
 import { PageIntro } from "../components/page-heading";
 
 export const Route = createFileRoute("/clubs/$slug_/manage")({
   validateSearch: validateClubManageSearch,
-  loader: async ({ context, params }) => {
-    const result = await getClubManagement({ data: { slug: params.slug } });
+  loaderDeps: ({ search }) => ({ gameQuery: search.game_q }),
+  loader: async ({ context, deps, params }) => {
+    const result = await getClubManagement({
+      data: { slug: params.slug, gameQuery: deps.gameQuery },
+    });
     const path: `/${string}` = `/clubs/${encodeURIComponent(params.slug)}/manage`;
     if (result.status === "unauthenticated") {
       throw redirect({ to: "/login", search: { next: path } });
@@ -130,6 +138,21 @@ function ManageClubPage() {
         />
 
         <ManageSection title="Club details">
+          <noscript>
+            <form className="search-bar compact" method="get">
+              <label>
+                Search games
+                <input
+                  defaultValue={search.game_q ?? ""}
+                  enterKeyHint="search"
+                  maxLength={100}
+                  name="game_q"
+                  type="search"
+                />
+              </label>
+              <button type="submit">Search</button>
+            </form>
+          </noscript>
           <ClubCommandForm
             command="profile"
             fieldIds={{
@@ -199,26 +222,40 @@ function ManageClubPage() {
                     rows={4}
                   />
                 </FormField>
-                <fieldset className="club-game-options">
-                  <legend>Games</legend>
-                  {games.map((game) => (
-                    <label className="checkbox-field" key={game.id}>
-                      <input
-                        defaultChecked={club.games.some(
-                          (chosen) => chosen.id === game.id,
-                        )}
-                        name="game_ids"
-                        type="checkbox"
-                        value={game.id}
+                <GameSelect
+                  catalogOnly
+                  errorId="club-games-error"
+                  errors={errors.game_ids}
+                  fallback={
+                    <fieldset className="club-game-options">
+                      <legend>Games</legend>
+                      {mergeGames<{ id: string; name: string }>(
+                        club.games,
+                        games,
+                      ).map((game) => (
+                        <label className="checkbox-field" key={game.id}>
+                          <input
+                            defaultChecked={club.games.some(
+                              (chosen) => chosen.id === game.id,
+                            )}
+                            name="game_ids"
+                            type="checkbox"
+                            value={game.id}
+                          />
+                          {game.name}
+                        </label>
+                      ))}
+                      <FieldError
+                        id="club-games-error"
+                        messages={errors.game_ids}
                       />
-                      {game.name}
-                    </label>
-                  ))}
-                  <FieldError
-                    id="club-games-error"
-                    messages={errors.game_ids}
-                  />
-                </fieldset>
+                    </fieldset>
+                  }
+                  initialGames={catalogGamesFromSummaries(club.games)}
+                  label="Games"
+                  optional
+                  suggestions={catalogGamesFromSummaries(games)}
+                />
               </>
             )}
           </ClubCommandForm>

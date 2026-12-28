@@ -1,12 +1,11 @@
-import * as z from "zod";
 import {
   ApiError,
   safeApiErrorMessage,
   type ApiClient,
 } from "../../server/api.server.js";
 import { apiErrorReporter } from "../../server/api-error-reporter.server.js";
+import { loadGameSuggestions } from "../game-picker/game-filter.server.js";
 import {
-  listedGameDtoSchema,
   profileGameListsDtoSchema,
   type AddProfileGamesInput,
   type ListedGameInput,
@@ -21,10 +20,6 @@ type Dependencies = {
   reportError?: (error: unknown) => void;
 };
 
-const catalogResponseSchema = z.object({
-  games: z.array(listedGameDtoSchema),
-});
-
 const updatedDestination = "/settings/profile?settings=games-updated#games";
 
 export async function profileGamesPageOperation({
@@ -33,23 +28,19 @@ export async function profileGamesPageOperation({
   reportError = defaultErrorReporter,
 }: Dependencies): Promise<ProfileGamesPageResult> {
   try {
-    const [lists, catalog] = await Promise.all([
+    const [lists, suggestions] = await Promise.all([
       api({
         path: "/me/games",
         cookieHeader,
         cache: "no-store",
         responseSchema: profileGameListsDtoSchema,
       }),
-      api({
-        path: "/games",
-        cache: "no-store",
-        responseSchema: catalogResponseSchema,
-      }),
+      loadGameSuggestions(api, reportError),
     ]);
     return {
       status: "ready",
       lists: lists.data,
-      catalog: catalog.data.games,
+      suggestions,
     };
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {

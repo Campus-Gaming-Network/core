@@ -234,7 +234,6 @@ function CreateTeamForm({
           <FieldError id="team-school-error" messages={schoolErrors} />
 
           <GameSelect
-            catalog={catalogGamesFromSummaries(games)}
             errorId="team-games-error"
             errors={gameErrors}
             fallback={
@@ -258,6 +257,7 @@ function CreateTeamForm({
             label="Games"
             otherGameErrorId="team-other-game-error"
             otherGameErrors={mutation.fieldErrors.other_game}
+            suggestions={catalogGamesFromSummaries(games)}
           />
         </FormSection>
 

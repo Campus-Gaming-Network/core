@@ -33,7 +33,7 @@ function client(fetcher: Fetcher) {
   return createApiClient({ baseUrl: "http://api:8080", fetcher });
 }
 
-test("the profile games page reads the viewer's lists and the catalog", async () => {
+test("the profile games page reads the viewer's lists and the suggested games", async () => {
   const calls: Array<{ cookie: string | null; url: string }> = [];
   const api = client(async (input, init) => {
     const url = requestURL(input);
@@ -56,13 +56,32 @@ test("the profile games page reads the viewer's lists and the catalog", async ()
       result: {
         status: "ready",
         lists,
-        catalog: [{ id: gameID, name: "Rocket League", slug: "rocket-league" }],
+        suggestions: [
+          { id: gameID, name: "Rocket League", slug: "rocket-league" },
+        ],
       },
       calls: [
         { cookie: "cgn_session=server-only", url: "http://api:8080/me/games" },
         { cookie: null, url: "http://api:8080/games" },
       ],
     },
+  );
+});
+
+test("the profile games page still loads its lists when the suggested games fail", async () => {
+  const reported: unknown[] = [];
+  const result = await profileGamesPageOperation({
+    api: client(async (input) =>
+      requestURL(input).endsWith("/me/games")
+        ? Response.json(lists)
+        : Response.json({ error: "games_failed" }, { status: 500 }),
+    ),
+    cookieHeader: "cgn_session=server-only",
+    reportError: (error) => reported.push(error),
+  });
+  assert.deepEqual(
+    { result, reports: reported.length },
+    { result: { status: "ready", lists, suggestions: [] }, reports: 1 },
   );
 });
 

@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/config"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/games"
@@ -13,7 +14,7 @@ import (
 )
 
 // fakeGameCatalog holds Rocket League, with a stored cover, and records the
-// last search it was asked for.
+// last search or suggestion limit it was asked for.
 type fakeGameCatalog struct {
 	query string
 	limit int
@@ -21,7 +22,8 @@ type fakeGameCatalog struct {
 
 var fakeRocketLeague = games.Game{ID: "game-1", Name: "Rocket League", Slug: "rocket-league", CoverURL: "https://images.igdb.com/rl.jpg", HasCover: true}
 
-func (*fakeGameCatalog) List(context.Context) ([]games.Game, error) {
+func (catalog *fakeGameCatalog) Suggested(_ context.Context, _ time.Time, limit int) ([]games.Game, error) {
+	catalog.limit = limit
 	return []games.Game{fakeRocketLeague}, nil
 }
 
@@ -37,7 +39,7 @@ func (*fakeGameCatalog) GetBySlug(_ context.Context, slug string) (games.Game, e
 	return fakeRocketLeague, nil
 }
 
-func TestGamesSearchesByNameAndLooksUpOneGame(t *testing.T) {
+func TestGamesSuggestsSearchesByNameAndLooksUpOneGame(t *testing.T) {
 	const siteCover = `"cover_url":"https://cgn.example/api/games/rocket-league/cover"`
 	const rocketLeague = `{"id":"game-1","name":"Rocket League","slug":"rocket-league",` + siteCover + `}`
 	for _, test := range []struct {
@@ -48,7 +50,9 @@ func TestGamesSearchesByNameAndLooksUpOneGame(t *testing.T) {
 		wantQuery string
 		wantLimit int
 	}{
-		{name: "whole catalog", path: "/games", status: 200, body: `{"games":[` + rocketLeague + `]}`},
+		{name: "suggested games with the default limit", path: "/games", status: 200, body: `{"games":[` + rocketLeague + `]}`, wantLimit: games.DefaultSearchLimit},
+		{name: "suggested games with a limit", path: "/games?limit=5", status: 200, body: `{"games":[` + rocketLeague + `]}`, wantLimit: 5},
+		{name: "suggested games over the maximum", path: "/games?limit=51", status: 400, body: `{"error":"invalid_limit"}`},
 		{name: "search with the default limit", path: "/games?q=+rocket+", status: 200, body: `{"games":[` + rocketLeague + `]}`, wantQuery: "rocket", wantLimit: games.DefaultSearchLimit},
 		{name: "search with a limit", path: "/games?q=rocket&limit=5", status: 200, body: `{"games":[` + rocketLeague + `]}`, wantQuery: "rocket", wantLimit: 5},
 		{name: "empty query", path: "/games?q=+", status: 400, body: `{"error":"invalid_game_query"}`},

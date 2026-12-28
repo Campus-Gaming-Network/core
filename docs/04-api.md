@@ -710,7 +710,7 @@ completed.
 
 | Method | Path                     | Notes                                                    |
 | ------ | ------------------------ | -------------------------------------------------------- |
-| GET    | `/games`                 | Browse (public); active games only; `q` searches by name |
+| GET    | `/games`                 | Suggested games, or a name search with `q` (public)      |
 | GET    | `/games/:slug`           | One active game (public); `404 game_not_found` otherwise |
 | GET    | `/games/:slug/cover`     | Stored cover image of an active game                     |
 | GET    | `/games/igdb-search?q=`  | Auth; search IGDB from a game picker                     |
@@ -721,15 +721,17 @@ End users cannot edit games. A signed-in user can add one while creating an
 event or team, and site admins correct, hide, delete, and refresh games through
 the [Admin API](#admin-api); admins do not add games.
 
-`GET /games` with no `q` returns every active game by name, as
-`{ "games": [{ "id", "name", "slug", "cover_url"? }] }`. With `q` (1 to 100
-characters after trimming, else `400 invalid_game_query`) it returns at most
-`limit` (default 20, 1 to 50, else `400 invalid_limit`) active games whose
-name contains `q`, ignoring case and matching `%` and `_` literally: an exact
-name first, then names that start with `q`, then the rest, each by name. The
-directories' game filters use the search and `GET /games/:slug`, which returns
-one game in the same shape, so they never load the whole catalog. The web app
-serves the filter's search to browsers at `/api/games/catalog-search?q=`.
+`GET /games` returns `{ "games": [{ "id", "name", "slug", "cover_url"? }] }`, at
+most `limit` active games (default 20, 1 to 50, else `400 invalid_limit`). It
+never returns the whole catalog. With no `q` it suggests games for a picker to
+offer before anyone searches: those listed by the most public events that have
+not ended first, then the rest by name. With `q` (1 to 100 characters after
+trimming, else `400 invalid_game_query`) it returns games whose name contains
+`q`, ignoring case and matching `%` and `_` literally: an exact name first,
+then names that start with `q`, then the rest, each by name. `GET /games/:slug`
+returns one game in the same shape. The web app serves the search to browsers
+at `/api/games/catalog-search?q=`, for the directories' game filters and the
+event, team, club, and profile forms.
 
 `GET /popular-games` returns up to 8 active games ranked by how many public
 events that have not ended list them, most first, then by name, as

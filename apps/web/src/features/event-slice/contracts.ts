@@ -70,7 +70,7 @@ const eventHostTeamSchema = z.object({
 });
 const eventHostClubSchema = eventHostTeamSchema;
 
-export const gameSummaryDtoSchema = z.object({
+const gameSummaryDtoSchema = z.object({
   id: identifierSchema,
   name: z.string(),
   slug: identifierSchema,
@@ -214,10 +214,6 @@ export const eventsBrowseResponseDtoSchema = z.object({
   has_previous: z.boolean(),
   next_cursor: eventCursorSchema.optional(),
   previous_cursor: eventCursorSchema.optional(),
-});
-
-export const gamesBrowseResponseDtoSchema = z.object({
-  games: z.array(gameSummaryDtoSchema),
 });
 
 export const eventStateSchema = z.string().regex(/^[A-Z]{2}$/);

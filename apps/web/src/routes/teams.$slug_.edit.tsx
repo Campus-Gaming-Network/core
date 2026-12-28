@@ -26,7 +26,10 @@ import {
   SchoolSearchSelect,
 } from "../components/school-search-select";
 import { useUnsavedChangesGuard } from "../components/unsaved-changes";
-import { catalogGamesFromSummaries } from "../features/game-picker/game-select-helpers";
+import {
+  catalogGamesFromSummaries,
+  mergeGames,
+} from "../features/game-picker/game-select-helpers";
 import {
   validateEditTeamSearch,
   type GameSummaryDTO,
@@ -233,7 +236,6 @@ function TeamDetailsForm({
           />
           <FieldError id="team-school-error" messages={schoolErrors} />
           <GameSelect
-            catalog={catalogGamesFromSummaries(games)}
             errorId="team-games-error"
             errors={gameErrors}
             fallback={
@@ -244,7 +246,7 @@ function TeamDetailsForm({
               >
                 <legend>Games</legend>
                 <div className="team-option-list">
-                  {games.map((game) => (
+                  {mergeGames<GameSummaryDTO>(team.games, games).map((game) => (
                     <label className="checkbox-field" key={game.id}>
                       <input
                         defaultChecked={teamGameIDs.has(game.id)}
@@ -263,6 +265,7 @@ function TeamDetailsForm({
             label="Games"
             otherGameErrorId="team-other-game-error"
             otherGameErrors={mutation.fieldErrors.other_game}
+            suggestions={catalogGamesFromSummaries(games)}
           />
         </FormSection>
         <div className="form-actions">

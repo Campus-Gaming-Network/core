@@ -24,7 +24,7 @@ type Game struct {
 
 // Repository is the public, read-only view of the game catalog.
 type Repository interface {
-	List(ctx context.Context) ([]Game, error)
+	Suggested(ctx context.Context, now time.Time, limit int) ([]Game, error)
 	Search(ctx context.Context, query string, limit int) ([]Game, error)
 	GetBySlug(ctx context.Context, slug string) (Game, error)
 }
@@ -32,7 +32,8 @@ type Repository interface {
 // MaximumSearchQueryLength is the longest name a search accepts, in characters.
 const MaximumSearchQueryLength = 100
 
-// DefaultSearchLimit and MaximumSearchLimit bound how many matches a search returns.
+// DefaultSearchLimit and MaximumSearchLimit bound how many games a search or
+// the suggested list returns.
 const (
 	DefaultSearchLimit = 20
 	MaximumSearchLimit = 50
@@ -55,16 +56,29 @@ func NewPostgresRepository(pool *pgxpool.Pool) *PostgresRepository {
 	return &PostgresRepository{pool: pool}
 }
 
-// List returns every active game by name.
-func (r *PostgresRepository) List(ctx context.Context) ([]Game, error) {
+// Suggested returns up to limit active games for a picker to offer before
+// anyone searches: those that the most public events not ended by now list
+// come first, then the rest by name. Unlike Popular it includes games with no
+// such event, so a site with few events still has games to offer.
+func (r *PostgresRepository) Suggested(ctx context.Context, now time.Time, limit int) ([]Game, error) {
 	rows, err := r.pool.Query(ctx, `
 		SELECT `+gameColumns+`
 		FROM games
-		WHERE deleted_at IS NULL AND is_active = TRUE
-		ORDER BY name, id
-	`)
+		LEFT JOIN (
+			SELECT eg.game_id, COUNT(*) AS upcoming_events
+			FROM event_games eg
+			JOIN events e ON e.id = eg.event_id
+			WHERE e.deleted_at IS NULL
+			  AND e.visibility = 'public'
+			  AND e.ends_at > $1
+			GROUP BY eg.game_id
+		) counts ON counts.game_id = games.id
+		WHERE games.deleted_at IS NULL AND games.is_active = TRUE
+		ORDER BY COALESCE(counts.upcoming_events, 0) DESC, games.name, games.id
+		LIMIT $2
+	`, now, limit)
 	if err != nil {
-		return nil, fmt.Errorf("list games: %w", err)
+		return nil, fmt.Errorf("list suggested games: %w", err)
 	}
 	return collectGames(rows)
 }

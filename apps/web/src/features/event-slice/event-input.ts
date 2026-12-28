@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { submittedGameIDs } from "../game-picker/contracts.js";
 import {
   createEventMutationInputSchema,
   eventInterestInputSchema,
@@ -163,7 +164,7 @@ function eventWriteCandidate(
     description: normalizedInputValue(input, "description"),
     host_school_id: normalizedInputValue(input, "host_school_id"),
     ...eventHost(input),
-    game_ids: normalizedInputValues(input, "game_ids"),
+    game_ids: submittedGameIDs((field) => normalizedInputValues(input, field)),
     igdb_game_ids: normalizedInputValues(input, "igdb_game_ids"),
     other_game: normalizedInputValue(input, "other_game"),
     visibility: normalizedInputValue(input, "visibility"),
