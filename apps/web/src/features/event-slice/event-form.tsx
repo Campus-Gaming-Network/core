@@ -8,7 +8,10 @@ import {
 } from "../../components/enhanced-mutation.js";
 import { FormField } from "../../components/form-field";
 import { GameSelect } from "../../components/game-select";
-import { catalogGamesFromSummaries } from "../game-picker/game-select-helpers";
+import {
+  catalogGamesFromSummaries,
+  mergeGames,
+} from "../game-picker/game-select-helpers";
 import { useUnsavedChangesGuard } from "../../components/unsaved-changes";
 import { ButtonLink } from "../../components/button-link";
 import { FormSection } from "../../components/form-section";
@@ -93,12 +96,6 @@ export function EventForm({
   // flagged only after a submit attempt.
   const [attempted, setAttempted] = useState(false);
   const { formRef, dialog: leaveDialog } = useUnsavedChangesGuard();
-  // The picker lists active games only. Keep an event's other games, retired
-  // or typed in, selectable so saving other changes does not drop them.
-  const retiredGames =
-    event?.games.filter(
-      (eventGame) => !games.some((game) => game.id === eventGame.id),
-    ) ?? [];
 
   async function submit(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault();
@@ -368,7 +365,6 @@ export function EventForm({
 
         <FormSection id="event-games" title="Games and capacity">
           <GameSelect
-            catalog={catalogGamesFromSummaries(games)}
             errorId="event-game-ids-error"
             errors={errors("game_ids")}
             fallback={
@@ -384,16 +380,13 @@ export function EventForm({
                     multiple
                     name="game_ids"
                   >
-                    {games.map((game) => (
-                      <option key={game.id} value={game.id}>
-                        {game.name}
-                      </option>
-                    ))}
-                    {retiredGames.map((game) => (
-                      <option key={game.id} value={game.id}>
-                        {game.name} (not in the list)
-                      </option>
-                    ))}
+                    {mergeGames<EventGameDTO>(event?.games ?? [], games).map(
+                      (game) => (
+                        <option key={game.id} value={game.id}>
+                          {game.name}
+                        </option>
+                      ),
+                    )}
                   </select>
                 </FormField>
               </>
@@ -403,6 +396,7 @@ export function EventForm({
             optional
             otherGameErrorId="event-other-game-error"
             otherGameErrors={errors("other_game")}
+            suggestions={catalogGamesFromSummaries(games)}
           />
           <FormField
             errorId="event-capacity-error"

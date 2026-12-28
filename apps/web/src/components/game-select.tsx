@@ -10,8 +10,11 @@ import {
 } from "react";
 import {
   gameSearchResponseSchema,
+  gamesListedField,
+  keptGameIDsField,
   type GameSearchMatch,
 } from "../features/game-picker/contracts";
+import { searchCatalogGames } from "../features/game-picker/game-filter-options";
 import { GameTile } from "../features/game-picker/game-tile";
 import {
   gameMatchCoverURL,
@@ -19,39 +22,38 @@ import {
   maximumPickedGames,
 } from "../features/game-picker/picker-helpers";
 import {
-  catalogGameMatches,
+  catalogGamesFromSummaries,
   chosenGameFields,
   chosenGameName,
+  gameKey,
+  gameOptions,
   gameSelectMessage,
   type CatalogGame,
   type ChosenGame,
+  type GameSearchState,
 } from "../features/game-picker/game-select-helpers";
 import { FieldError } from "./enhanced-mutation";
 import { isListboxKey, nextActiveIndex } from "./listbox-navigation";
 
 const searchDelayMilliseconds = 250;
 
-type Option =
-  | { kind: "catalog"; game: CatalogGame }
-  | { kind: "igdb"; match: GameSearchMatch };
-
 /**
- * One field for a form's games. Typing shows the games already on Campus
- * Gaming Network at once and, after a pause, more games from IGDB; Enter or a
- * click chooses one, and every chosen game is listed below with its cover and a
- * Remove button. Nothing is saved until the form is submitted. A catalog
- * game is submitted as `game_ids`, an IGDB game the
- * catalog does not hold as `igdb_game_ids` (at most five), so the server
- * contract is unchanged. The search field is rendered from the first paint,
+ * One field for a form's games. The empty box offers `suggestions`; typing
+ * searches the games already on Campus Gaming Network and, from two letters,
+ * IGDB. Enter or a click chooses one, and every chosen game is listed below
+ * with its cover and a Remove button. Nothing is saved until the form is
+ * submitted. A catalog game is submitted as `game_ids`, an IGDB game the
+ * catalog does not hold as `igdb_game_ids` (at most five). The search field is rendered from the first paint,
  * so nothing swaps when the page hydrates. Without JavaScript it is hidden
  * (the `live-only` rule in the document head) and the form's own `fallback`
  * control (a multi-select or checkboxes) takes its place.
  * The "Game not listed?" field works either way.
  */
 export function GameSelect({
-  catalog,
+  catalogOnly = false,
   errorId,
   errors,
+  excludeIDs,
   fallback,
   initialGames = [],
   label,
@@ -59,10 +61,17 @@ export function GameSelect({
   otherGameContext,
   otherGameErrorId,
   otherGameErrors,
+  suggestions,
 }: {
-  catalog: CatalogGame[];
+  /**
+   * Offer only games already on CGN: no IGDB search and no "Game not
+   * listed?" field, for a form whose API takes catalog games alone.
+   */
+  catalogOnly?: boolean;
   errorId: string;
   errors?: string[];
+  /** Games never offered, such as those already in a profile list. */
+  excludeIDs?: string[];
   fallback: ReactNode;
   /** The games already chosen (an edited event's), kept even if retired. */
   initialGames?: CatalogGame[];
@@ -74,8 +83,9 @@ export function GameSelect({
    * reader, where a page has one game field per list.
    */
   otherGameContext?: string;
-  otherGameErrorId: string;
+  otherGameErrorId?: string;
   otherGameErrors?: string[];
+  suggestions: CatalogGame[];
 }) {
   const enhanced = useHydrated();
   const listID = useId();
@@ -83,11 +93,13 @@ export function GameSelect({
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
+  // The two searches answer in either order, so the highlight follows a game,
+  // not a position that a late answer could give to another game.
+  const [activeKey, setActiveKey] = useState<string>();
+  const [catalogMatches, setCatalogMatches] = useState<CatalogGame[]>([]);
+  const [catalogState, setCatalogState] = useState<GameSearchState>("idle");
   const [igdbMatches, setIGDBMatches] = useState<GameSearchMatch[]>([]);
-  const [searchState, setSearchState] = useState<
-    "idle" | "loading" | "done" | "error" | "limited"
-  >("idle");
+  const [igdbState, setIGDBState] = useState<GameSearchState>("idle");
   const [chosen, setChosen] = useState<ChosenGame[]>(() =>
     initialGames.map((game) => ({ kind: "catalog", game })),
   );
@@ -103,58 +115,75 @@ export function GameSelect({
     ),
   );
   const igdbCount = chosenIGDBIDs.size;
-  const catalogOptions = catalogGameMatches(catalog, trimmed);
-  const catalogIDs = new Set(catalog.map((game) => game.id));
-  // An IGDB result the catalog already holds is offered once, as the catalog
-  // game, so it is not added twice.
-  const igdbOptions = igdbMatches.filter(
-    (match) => !match.game_id || !catalogIDs.has(match.game_id),
+  const options = gameOptions({
+    catalog: trimmed ? catalogMatches : suggestions,
+    igdb: trimmed ? igdbMatches : [],
+    excludeIDs,
+  });
+  const catalogCount = options.filter(({ kind }) => kind === "catalog").length;
+  const activeIndex = options.findIndex(
+    (option) => gameKey(option) === activeKey,
   );
-  const options: Option[] = [
-    ...catalogOptions.map((game) => ({ kind: "catalog" as const, game })),
-    ...igdbOptions.map((match) => ({ kind: "igdb" as const, match })),
-  ];
   const showList = open && options.length > 0;
 
   useEffect(() => {
-    setActiveIndex(-1);
-    if (trimmed.length < 2) {
-      setIGDBMatches([]);
-      setSearchState("idle");
-      return;
-    }
+    setActiveKey(undefined);
+    const searchIGDB = !catalogOnly && trimmed.length >= 2;
+    if (!trimmed) setCatalogMatches([]);
+    if (!searchIGDB) setIGDBMatches([]);
+    setCatalogState(trimmed ? "loading" : "idle");
+    setIGDBState(searchIGDB ? "loading" : "idle");
+    if (!trimmed) return;
+
     const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      setSearchState("loading");
+    const { signal } = controller;
+
+    async function readCatalog() {
+      try {
+        const games = await searchCatalogGames(trimmed, signal);
+        if (signal.aborted) return;
+        setCatalogMatches(catalogGamesFromSummaries(games));
+        setCatalogState("done");
+      } catch {
+        if (signal.aborted) return;
+        setCatalogMatches([]);
+        setCatalogState("error");
+      }
+    }
+
+    async function readIGDB() {
       try {
         const response = await fetch(
           `/api/games/igdb-search?${new URLSearchParams({ q: trimmed })}`,
-          { signal: controller.signal },
+          { signal },
         );
+        if (signal.aborted) return;
         if (response.status === 429) {
           setIGDBMatches([]);
-          setSearchState("limited");
+          setIGDBState("limited");
           return;
         }
         if (!response.ok) throw new Error("game search failed");
-        const parsed = gameSearchResponseSchema.safeParse(
-          await response.json(),
-        );
-        if (!parsed.success) throw new Error("invalid game search response");
-        setIGDBMatches(parsed.data.games);
-        setSearchState("done");
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError")
-          return;
+        const { games } = gameSearchResponseSchema.parse(await response.json());
+        if (signal.aborted) return;
+        setIGDBMatches(games);
+        setIGDBState("done");
+      } catch {
+        if (signal.aborted) return;
         setIGDBMatches([]);
-        setSearchState("error");
+        setIGDBState("error");
       }
+    }
+
+    const timer = window.setTimeout(() => {
+      void readCatalog();
+      if (searchIGDB) void readIGDB();
     }, searchDelayMilliseconds);
     return () => {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [trimmed]);
+  }, [catalogOnly, trimmed]);
 
   useEffect(() => {
     if (activeIndex < 0) return;
@@ -163,26 +192,22 @@ export function GameSelect({
       ?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, listID]);
 
-  function isChosen(option: Option): boolean {
+  function isChosen(option: ChosenGame): boolean {
     return option.kind === "catalog"
       ? chosenCatalogIDs.has(option.game.id)
       : chosenIGDBIDs.has(option.match.igdb_id);
   }
 
-  function isBlocked(option: Option): boolean {
+  function isBlocked(option: ChosenGame): boolean {
     return option.kind === "igdb" && igdbCount >= maximumPickedGames;
   }
 
-  function add(option: Option) {
+  function add(option: ChosenGame) {
     if (isChosen(option) || isBlocked(option)) return;
-    const game: ChosenGame =
-      option.kind === "catalog"
-        ? { kind: "catalog", game: option.game }
-        : { kind: "igdb", match: option.match };
     setQuery("");
     setOpen(false);
-    setChosen((current) => [...current, game]);
-    setAnnouncement(`${chosenGameName(game)} chosen.`);
+    setChosen((current) => [...current, option]);
+    setAnnouncement(`${chosenGameName(option)} chosen.`);
   }
 
   function remove(item: ChosenGame) {
@@ -196,9 +221,8 @@ export function GameSelect({
     if (isListboxKey(key) && options.length > 0) {
       event.preventDefault();
       setOpen(true);
-      setActiveIndex((current) =>
-        nextActiveIndex(current, options.length, key),
-      );
+      const next = options[nextActiveIndex(activeIndex, options.length, key)];
+      setActiveKey(next && gameKey(next));
     } else if (key === "Enter") {
       // Enter adds the highlighted game; it never submits the form.
       event.preventDefault();
@@ -215,10 +239,12 @@ export function GameSelect({
     announcement ||
     gameSelectMessage({
       query: trimmed,
-      catalogCount: catalogOptions.length,
-      igdbState: searchState,
-      igdbCount: igdbOptions.length,
+      catalogState,
+      catalogCount,
+      igdbState,
+      igdbCount: options.length - catalogCount,
       igdbChosen: igdbCount,
+      catalogOnly,
     });
 
   return (
@@ -275,7 +301,7 @@ export function GameSelect({
           {message}
         </p>
         <ul
-          aria-busy={searchState === "loading"}
+          aria-busy={catalogState === "loading" || igdbState === "loading"}
           aria-label="Games"
           className="picker__options"
           hidden={!showList}
@@ -296,10 +322,7 @@ export function GameSelect({
                   option.kind === "catalog"
                     ? option.game.coverURL
                     : gameMatchCoverURL(option.match);
-                const optionKey =
-                  option.kind === "catalog"
-                    ? `catalog-${option.game.id}`
-                    : `igdb-${option.match.igdb_id}`;
+                const optionKey = gameKey(option);
                 return [
                   groupStart ? (
                     <li
@@ -321,7 +344,7 @@ export function GameSelect({
                     // Keep focus in the search box while clicking.
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => add(option)}
-                    onMouseMove={() => setActiveIndex(index)}
+                    onMouseMove={() => setActiveKey(optionKey)}
                     role="option"
                   >
                     <GameTile coverURL={coverURL} />
@@ -361,10 +384,10 @@ export function GameSelect({
                       ? name
                       : gameMatchTitle(item.match)}
                   </span>
-                  {/* Named only once the page runs; without JavaScript
-                        the fallback control submits the games. */}
+                  {/* Until the page runs these are the saved games, which
+                        the no-JavaScript fallback control replaces. */}
                   <input
-                    name={enhanced ? field.name : undefined}
+                    name={enhanced ? field.name : keptGameIDsField}
                     type="hidden"
                     value={field.value}
                   />
@@ -384,29 +407,34 @@ export function GameSelect({
         ) : null}
         <FieldError id={errorId} messages={errors} />
       </div>
-      <noscript>{fallback}</noscript>
-      <label>
-        <span>
-          Game not listed?
-          {otherGameContext ? (
-            <span className="visually-hidden"> {otherGameContext}</span>
-          ) : null}
-        </span>
-        <input
-          aria-describedby={
-            otherGameErrors?.length ? otherGameErrorId : undefined
-          }
-          aria-invalid={otherGameErrors?.length ? true : undefined}
-          maxLength={100}
-          name="other_game"
-          placeholder="Type the game's name"
-        />
-        {otherGameErrors?.length ? (
-          <span className="form-error" id={otherGameErrorId}>
-            {otherGameErrors.join(" ")}
+      <noscript>
+        <input name={gamesListedField} type="hidden" value="true" />
+        {fallback}
+      </noscript>
+      {catalogOnly ? null : (
+        <label>
+          <span>
+            Game not listed?
+            {otherGameContext ? (
+              <span className="visually-hidden"> {otherGameContext}</span>
+            ) : null}
           </span>
-        ) : null}
-      </label>
+          <input
+            aria-describedby={
+              otherGameErrors?.length ? otherGameErrorId : undefined
+            }
+            aria-invalid={otherGameErrors?.length ? true : undefined}
+            maxLength={100}
+            name="other_game"
+            placeholder="Type the game's name"
+          />
+          {otherGameErrors?.length ? (
+            <span className="form-error" id={otherGameErrorId}>
+              {otherGameErrors.join(" ")}
+            </span>
+          ) : null}
+        </label>
+      )}
     </>
   );
 }

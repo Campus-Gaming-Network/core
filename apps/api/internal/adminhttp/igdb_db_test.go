@@ -482,7 +482,7 @@ func TestAUserCreatesAnEventAndATeamForGamesTheCatalogLacked(t *testing.T) {
 	if again, err := f.game.EnsureCustom(ctx, "campus trivia night"); err != nil || !reflect.DeepEqual(again, typed) {
 		t.Fatalf("second typed game = %+v, %v; want the same game", again, err)
 	}
-	listed, err := f.game.List(ctx)
+	listed, err := f.game.Suggested(ctx, time.Now(), games.MaximumSearchLimit)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -594,7 +594,7 @@ func TestStarterGamesAreImportedOnce(t *testing.T) {
 			t.Fatalf("starter games added = %d, want %d", added, want)
 		}
 	}
-	listed, err := f.game.List(ctx)
+	listed, err := f.game.Suggested(ctx, time.Now(), games.MaximumSearchLimit)
 	if err != nil {
 		t.Fatal(err)
 	}

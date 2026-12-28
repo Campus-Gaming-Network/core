@@ -300,6 +300,87 @@ test("the Manage page needs a session and an owner or editor", async () => {
   );
 });
 
+test("a club save sent before the picker runs keeps its games, and the no-JavaScript list replaces them", () => {
+  const gamesSaved = (fields: Record<string, string | string[]>) => {
+    const { value } = command({
+      command: "profile",
+      slug: "smash-club",
+      page: "manage",
+      name: "Smash Club",
+      type: "student_club",
+      summary: "",
+      how_to_join: "",
+      ...fields,
+    });
+    return value.command === "profile" ? value.game_ids : undefined;
+  };
+  assert.deepEqual(
+    [
+      gamesSaved({ kept_game_ids: ["hidden-game", "game-1"] }),
+      gamesSaved({
+        kept_game_ids: ["hidden-game", "game-1"],
+        games_listed: "true",
+        game_ids: ["hidden-game"],
+      }),
+      gamesSaved({ game_ids: ["game-2"] }),
+      gamesSaved({}),
+    ],
+    [["hidden-game", "game-1"], ["hidden-game"], ["game-2"], []],
+  );
+});
+
+test("the Manage page offers matches for its game search first, and loads without any games", async () => {
+  const game = (id: string) => ({ id, name: id, slug: id });
+  const management = {
+    club: {
+      id: "club-1",
+      name: "Smash Club",
+      slug: "smash-club",
+      type: "student_club",
+      summary: "",
+      how_to_join: "",
+      school: { id: "school-1", name: "Example University", slug: "example" },
+      games: [],
+      links: [],
+      claimed: true,
+      member_count: 1,
+      needs_confirmation: false,
+    },
+    role: "owner",
+    members: [],
+    invites: [],
+  };
+  const load = (gamesResponse: (url: URL) => Response) =>
+    clubManagementOperation(
+      { slug: "smash-club", gameQuery: "che" },
+      {
+        api: recordingClient((url) =>
+          url.endsWith("/manage")
+            ? Response.json(management)
+            : gamesResponse(new URL(url)),
+        ).api,
+        cookieHeader: "cgn_session=x",
+        sessionCookieValue: "x",
+        reportError: () => {},
+      },
+    );
+  const pages = await Promise.all([
+    load((url) =>
+      Response.json({
+        games:
+          url.searchParams.get("q") === "che"
+            ? [game("chess")]
+            : [game("valorant"), game("chess")],
+      }),
+    ),
+    load(() => Response.json({ error: "games_failed" }, { status: 500 })),
+  ]);
+  assert.deepEqual(
+    pages.map((page) => (page.status === "found" ? page.games : page.status)),
+    [[game("chess"), game("valorant")], []],
+  );
+});
+
 test("joining on CGN posts with the session and returns to the club page", async () => {
   const { api, sent } = recordingClient(
     () => new Response(null, { status: 204 }),

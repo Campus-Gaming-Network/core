@@ -50,7 +50,7 @@ test("the game pickers' listboxes are not tab stops, and each Game not listed fi
     createElement(ProfileGamesEditor, {
       page: {
         status: "ready",
-        catalog: [],
+        suggestions: [],
         lists: { favorite: [], like: [], want_to_play: [] },
       },
     }),

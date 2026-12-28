@@ -9,7 +9,7 @@ import (
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/dbtest"
 )
 
-func TestPostgresRepositoryPopularCountsUpcomingPublicEventsPerGame(t *testing.T) {
+func TestPostgresRepositoryRanksGamesByUpcomingPublicEvents(t *testing.T) {
 	ctx := context.Background()
 	pool := dbtest.NewMigratedPool(t, "popular_games")
 	now := time.Date(2026, time.October, 17, 12, 0, 0, 0, time.UTC)
@@ -106,5 +106,14 @@ func TestPostgresRepositoryPopularCountsUpcomingPublicEventsPerGame(t *testing.T
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("Popular() = %+v, want %+v", got, want)
+	}
+
+	// Games with no upcoming public event follow by name, up to the limit.
+	suggested, err := repository.Suggested(ctx, now, 5)
+	if err != nil {
+		t.Fatalf("Suggested() error = %v", err)
+	}
+	if want := []Game{valorant, away, chess, rocket, ended}; !reflect.DeepEqual(suggested, want) {
+		t.Fatalf("Suggested() = %+v, want %+v", suggested, want)
 	}
 }

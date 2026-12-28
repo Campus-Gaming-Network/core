@@ -47,7 +47,7 @@ test("choosing a search result and pressing the button adds the game once, witho
         page: {
           status: "ready",
           lists: { favorite: [], like: [], want_to_play: [] },
-          catalog: [{ id: gameID, name: "Valorant", slug: "valorant" }],
+          suggestions: [{ id: gameID, name: "Valorant", slug: "valorant" }],
         },
       }),
     ),

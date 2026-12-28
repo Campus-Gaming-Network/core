@@ -25,6 +25,27 @@ async function searchCatalogGames(
 }
 
 /**
+ * The games a form's picker offers before anyone searches. A form works
+ * without them, so a failure is reported and leaves the list empty.
+ */
+export async function loadGameSuggestions(
+  api: ApiClient,
+  reportError: (error: unknown) => void,
+): Promise<GameFilterOption[]> {
+  try {
+    const { data } = await api({
+      path: "/games",
+      cache: "no-store",
+      responseSchema: gameFilterOptionsResponseSchema,
+    });
+    return data.games;
+  } catch (error) {
+    reportError(error);
+    return [];
+  }
+}
+
+/**
  * Loads a directory's game filter: the game its `game` slug names, so the
  * filter shows a name and cover instead of a slug, and the matches for a
  * no-JavaScript `game_q` search. The catalog is never loaded whole, so the

@@ -21,6 +21,15 @@ func (r *Router) handleGames(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	values := req.URL.Query()
+	limit := games.DefaultSearchLimit
+	if values.Has("limit") {
+		var err error
+		limit, err = strconv.Atoi(values.Get("limit"))
+		if err != nil || limit < 1 || limit > games.MaximumSearchLimit {
+			writeError(w, http.StatusBadRequest, "invalid_limit")
+			return
+		}
+	}
 	var result []games.Game
 	var err error
 	if values.Has("q") {
@@ -29,17 +38,9 @@ func (r *Router) handleGames(w http.ResponseWriter, req *http.Request) {
 			writeError(w, http.StatusBadRequest, "invalid_game_query")
 			return
 		}
-		limit := games.DefaultSearchLimit
-		if values.Has("limit") {
-			limit, err = strconv.Atoi(values.Get("limit"))
-			if err != nil || limit < 1 || limit > games.MaximumSearchLimit {
-				writeError(w, http.StatusBadRequest, "invalid_limit")
-				return
-			}
-		}
 		result, err = r.games.Search(req.Context(), query, limit)
 	} else {
-		result, err = r.games.List(req.Context())
+		result, err = r.games.Suggested(req.Context(), time.Now(), limit)
 	}
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "games_unavailable")

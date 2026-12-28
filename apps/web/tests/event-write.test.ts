@@ -492,10 +492,9 @@ test("new-event catalogs keep school failure inline and make game failure fatal"
       reportError: (error) => reported.push(error),
     },
   );
-  assert.deepEqual(gameFailure, {
-    status: "error",
-    message: "Event creation is unavailable.",
-  });
+  assert.equal(gameFailure.status, "ready");
+  if (gameFailure.status !== "ready") assert.fail("game failure was fatal");
+  assert.deepEqual(gameFailure.games, []);
   // Schools, teams, and clubs in the first read; games, teams, and clubs in
   // the second.
   assert.equal(reported.length, 6);

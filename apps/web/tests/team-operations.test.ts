@@ -930,6 +930,32 @@ test("only the team's owner gets the edit page", async () => {
   );
 });
 
+test("the team pages load without suggested games when that request fails", async () => {
+  const reported: unknown[] = [];
+  const options = {
+    api: client(async (input) => {
+      const url = requestURL(input);
+      if (url.endsWith("/games"))
+        return Response.json({ error: "games_failed" }, { status: 500 });
+      return Response.json(
+        url.endsWith("/me") ? profile : { ...team, viewer_role: "owner" },
+      );
+    }),
+    cookieHeader: "cgn_session=s",
+    sessionCookieValue: "s",
+    reportError: (error: unknown) => reported.push(error),
+  };
+  const pages = await Promise.all([
+    newTeamPageOperation({ schoolQuery: "" }, options),
+    editTeamPageOperation({ slug: "team-a", schoolQuery: "" }, options),
+  ]);
+  assert.deepEqual(
+    pages.map((page) => (page.status === "ready" ? page.games : page.status)),
+    [[], []],
+  );
+  assert.equal(reported.length, 2);
+});
+
 test("a team edit and a join password reset post to their endpoints and return to the team", async () => {
   const calls: { url: string; body: unknown }[] = [];
   const api = client(async (input, init) => {

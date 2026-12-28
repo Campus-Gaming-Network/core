@@ -13,10 +13,11 @@ export function gameFilterOption(game: GameFilterOption): SearchFilterOption {
   };
 }
 
-export async function searchGameFilter(
+/** Searches the catalog's active games by name, from the browser. */
+export async function searchCatalogGames(
   query: string,
   signal: AbortSignal,
-): Promise<SearchFilterOption[]> {
+): Promise<GameFilterOption[]> {
   const search = new URLSearchParams({ q: query });
   const response = await fetch(
     `/api/games/catalog-search?${search.toString()}`,
@@ -27,5 +28,12 @@ export async function searchGameFilter(
     await response.json(),
   );
   if (!parsed.success) throw new Error("invalid game search response");
-  return parsed.data.games.map(gameFilterOption);
+  return parsed.data.games;
+}
+
+export async function searchGameFilter(
+  query: string,
+  signal: AbortSignal,
+): Promise<SearchFilterOption[]> {
+  return (await searchCatalogGames(query, signal)).map(gameFilterOption);
 }

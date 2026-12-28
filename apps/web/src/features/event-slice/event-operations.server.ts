@@ -21,7 +21,6 @@ import {
   eventFormClubsResponseDtoSchema,
   eventFormTeamsResponseDtoSchema,
   eventsBrowseResponseDtoSchema,
-  gamesBrowseResponseDtoSchema,
   idResponseDtoSchema,
   type CreateEventPayload,
   type EditEventPageResult,
@@ -43,6 +42,7 @@ import {
   type UnlockEventResult,
 } from "./contracts.js";
 import { type EventsBrowseResult } from "./event-search.js";
+import { loadGameSuggestions } from "../game-picker/game-filter.server.js";
 import { stateTimeZone } from "./event-time.js";
 import { followedSchoolsResponseDtoSchema } from "../school-slice/contracts.js";
 
@@ -104,9 +104,6 @@ export async function newEventPageOperation(
     readEventFormHostTeams(api, cookieHeader, reportError),
     readEventFormHostClubs(api, cookieHeader, reportError),
   ]);
-  if (resources.status === "error") {
-    return { status: "error", message: "Event creation is unavailable." };
-  }
 
   return {
     status: "ready",
@@ -176,9 +173,6 @@ export async function editEventPageOperation(
     readEventFormHostTeams(api, cookieHeader, reportError),
     readEventFormHostClubs(api, cookieHeader, reportError),
   ]);
-  if (resources.status === "error") {
-    return { status: "error", message: "Event editing is unavailable." };
-  }
   // The event keeps its team or club even when the editor no longer leads it.
   const currentTeam = detail.event.host_team;
   const currentClub = detail.event.host_club;
@@ -647,44 +641,23 @@ async function readEventFormResources(
   schoolQuery: string,
   api: ApiClient,
   reportError: (error: unknown) => void,
-): Promise<
-  | {
-      status: "ready";
-      games: z.output<typeof gamesBrowseResponseDtoSchema>["games"];
-      schools: z.output<typeof eventFormSchoolsResponseDtoSchema>["schools"];
-      schoolSearchFailed: boolean;
-    }
-  | { status: "error" }
-> {
-  const schoolsPromise =
+) {
+  const [games, schools] = await Promise.all([
+    loadGameSuggestions(api, reportError),
     schoolQuery.length >= 2
       ? readEventFormSchools(api, schoolQuery)
-          .then((schools) => ({ schools, failed: false }))
+          .then((found) => ({ found, failed: false }))
           .catch((error: unknown) => {
             reportError(error);
-            return { schools: [], failed: true };
+            return { found: [], failed: true };
           })
-      : Promise.resolve({ schools: [], failed: false });
-
-  try {
-    const [{ data: games }, schools] = await Promise.all([
-      api({
-        path: "/games",
-        cache: "no-store",
-        responseSchema: gamesBrowseResponseDtoSchema,
-      }),
-      schoolsPromise,
-    ]);
-    return {
-      status: "ready",
-      games: games.games,
-      schools: schools.schools,
-      schoolSearchFailed: schools.failed,
-    };
-  } catch (error) {
-    reportError(error);
-    return { status: "error" };
-  }
+      : { found: [], failed: false },
+  ]);
+  return {
+    games,
+    schools: schools.found,
+    schoolSearchFailed: schools.failed,
+  };
 }
 
 async function readEventFormSchools(api: ApiClient, query: string) {

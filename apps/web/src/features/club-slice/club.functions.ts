@@ -26,6 +26,7 @@ import {
   clubCommandPage,
   clubRequestPage,
   clubsBrowsePageInputSchema,
+  clubManagementInputSchema,
   clubSlugInputSchema,
   validateClubClaimServerInput,
   validateClubCommandInput,
@@ -56,7 +57,7 @@ export const getClubDetail = createServerFn({ method: "GET" })
   });
 
 export const getClubManagement = createServerFn({ method: "GET" })
-  .validator(slugReadInput(clubSlugInputSchema))
+  .validator(slugReadInput(clubManagementInputSchema))
   .handler(async ({ data }) => {
     setPrivateNoStoreResponse();
     return clubManagementOperation(data, currentSessionRequest());

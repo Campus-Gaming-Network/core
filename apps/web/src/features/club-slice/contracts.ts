@@ -4,7 +4,12 @@ import {
   type ReportContentNotice,
 } from "../content-report/contracts.js";
 import * as z from "zod";
-import type { GameFilterChoices } from "../game-picker/contracts.js";
+import {
+  gameFilterInputSchema,
+  submittedGameIDs,
+  type GameFilterChoices,
+  type GameFilterOption,
+} from "../game-picker/contracts.js";
 import type {
   SchoolFilterChoices,
   WithSchoolLogo,
@@ -124,6 +129,10 @@ export const clubsBrowsePageInputSchema = z.object({
 });
 
 export const clubSlugInputSchema = z.object({ slug: slugSchema });
+
+export const clubManagementInputSchema = clubSlugInputSchema.extend({
+  gameQuery: gameFilterInputSchema.shape.gameQuery,
+});
 
 export type ClubType = z.output<typeof clubTypeSchema>;
 export type ClubDTO = Omit<z.output<typeof clubDtoSchema>, "school"> & {
@@ -437,7 +446,7 @@ export type ClubManagementResult =
   | {
       status: "found";
       management: ClubManagementDTO;
-      games: Array<{ id: string; name: string }>;
+      games: GameFilterOption[];
     }
   | { status: "unauthenticated" | "forbidden" | "not_found" | "error" };
 
@@ -628,7 +637,7 @@ export function validateClubCommandInput(
     type: inputValue(input, "type"),
     summary: inputValue(input, "summary"),
     how_to_join: inputValue(input, "how_to_join"),
-    game_ids: inputValues(input, "game_ids"),
+    game_ids: submittedGameIDs((field) => inputValues(input, field)),
     links,
     email: inputValue(input, "email").toLowerCase(),
     invite_id: inputValue(input, "invite_id"),
@@ -647,6 +656,8 @@ export function validateClubCommandInput(
 export type ClubManageSearch = {
   club?: ClubNotice;
   report?: ReportContentNotice;
+  /** The no-JavaScript game search. */
+  game_q?: string;
 };
 
 export function validateClubManageSearch(
@@ -654,11 +665,15 @@ export function validateClubManageSearch(
 ): ClubManageSearch {
   const value = Array.isArray(search.club) ? search.club[0] : search.club;
   const report = reportContentNoticeKey(search);
+  const gameQuery = gameFilterInputSchema.shape.gameQuery.safeParse(
+    search.game_q,
+  ).data;
   return {
     ...(typeof value === "string" && Object.hasOwn(clubNotices, value)
       ? { club: value as ClubNotice }
       : {}),
     ...(report ? { report } : {}),
+    ...(gameQuery ? { game_q: gameQuery } : {}),
   };
 }
 
