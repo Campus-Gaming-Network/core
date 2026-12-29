@@ -506,11 +506,12 @@ to an event instead of repeating the event's own facts.
 
 ### Games
 
-- Users bring games in: there is no admin import step. Site admins only correct stored games (name, slug, cover), hide them, delete unused ones, or refresh them from IGDB in the Admin Console
+- A weekly job adds popular multiplayer games from IGDB, so common games can be found before anyone uses them. It only adds games: it never renames, hides, or deletes one, and never brings back one an admin hid or deleted
+- Users add anything else: there is no admin import step. Site admins only correct stored games (name, slug, cover), hide them, delete unused ones, or refresh them from IGDB in the Admin Console
 - A user creating an event or team whose game is not listed can search IGDB and add it, or type the game's name. No admin approval is needed
 - A game added from IGDB search joins the list for everyone. A typed name stays on that event or team and is not listed
 - A site admin blocks a game by hiding or deleting it
-- Games IGDB tags as erotic are never shown in search and cannot be imported
+- Games IGDB tags as erotic are never shown in search and cannot be imported. The weekly job also leaves out names with blocked language
 - The FAQ page credits IGDB.com for game data
 - Used to browse/filter events (tournaments included) and show popularity by school
 

@@ -71,13 +71,14 @@ flowchart TB
         end
 
         Outbox["emailoutbox worker"]
-        Background["Maintenance sweeper,<br/>club reminders, catalog refresh"]
+        Background["Maintenance sweeper,<br/>club reminders, catalog refresh,<br/>weekly game import"]
     end
 
     subgraph Operations["One-shot commands"]
         MigrateCmd["cmd/migrate"]
         SeedCmd["cmd/seed"]
         AdminCLI["cmd/cgn-admin"]
+        GamesCLI["cmd/cgn-games"]
     end
 
     MigrationFiles["db/migrations/*.up.sql"]
@@ -159,7 +160,7 @@ flowchart LR
 
     Admin -.->|"shared admin API"| API
     Admin -.-> R2
-    API -->|"user search and import, admin refresh"| IGDB
+    API -->|"weekly import, user search and import, admin refresh"| IGDB
     Web -->|"errors"| Sentry
     API -->|"errors"| Sentry
     Admin -.->|"errors"| Sentry

@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -46,6 +47,8 @@ var (
 	ErrCoverUnsupported = errors.New("igdb: cover is not a supported image")
 )
 
+const gamesEndpoint = "/games"
+
 const gameFields = "name,slug,cover.image_id,first_release_date,themes.slug"
 
 // adultThemeSlug is IGDB's "Erotic" theme. Games that carry it are treated as
@@ -53,7 +56,7 @@ const gameFields = "name,slug,cover.image_id,first_release_date,themes.slug"
 // ErrNotFound, so they can be neither shown nor imported.
 const adultThemeSlug = "erotic"
 
-type theme struct {
+type slugged struct {
 	Slug string `json:"slug"`
 }
 
@@ -133,10 +136,101 @@ func (c *Client) Game(ctx context.Context, id int64) (Game, error) {
 	return c.first(ctx, fmt.Sprintf(`fields `+gameFields+`; where id = %d; limit 1;`, id))
 }
 
-// GameBySlug returns one game by its IGDB slug, or ErrNotFound.
-func (c *Client) GameBySlug(ctx context.Context, slug string) (Game, error) {
-	escaped := quoteEscaper.Replace(slug)
-	return c.first(ctx, fmt.Sprintf(`fields `+gameFields+`; where slug = "%s"; limit 1;`, escaped))
+// MaximumPageSize is the most rows IGDB returns for one query.
+const MaximumPageSize = 500
+
+// Popularity types: how IGDB ranks games in one list. IGDB lists them at
+// /popularity_types.
+const (
+	PopularityPlaying          = 3
+	PopularityPlayed           = 4
+	PopularitySteamPeakPlayers = 5
+	PopularityTwitchHours      = 34
+)
+
+// GameType says whether an entry is a game or something added to one.
+type GameType int
+
+// The game types that stand on their own.
+const (
+	TypeMainGame            GameType = 0
+	TypeStandaloneExpansion GameType = 4
+	TypeRemake              GameType = 8
+	TypeRemaster            GameType = 9
+	TypeExpandedGame        GameType = 10
+)
+
+// GameDetails is a game with what decides whether the catalog imports it.
+type GameDetails struct {
+	Game
+	Type GameType
+	// Modes are game mode slugs, such as "multiplayer".
+	Modes []string
+}
+
+// PopularGameIDs returns the IDs of the games highest in one popularity list,
+// most popular first.
+func (c *Client) PopularGameIDs(ctx context.Context, popularityType, limit int) ([]int64, error) {
+	body, err := c.query(ctx, "/popularity_primitives",
+		fmt.Sprintf(`fields game_id; where popularity_type = %d; sort value desc; limit %d;`, popularityType, limit), false)
+	if err != nil {
+		return nil, err
+	}
+	var rows []struct {
+		GameID int64 `json:"game_id"`
+	}
+	if err := json.Unmarshal(body, &rows); err != nil {
+		return nil, fmt.Errorf("%w: decode popularity: %v", ErrUnavailable, err)
+	}
+	ids := make([]int64, 0, len(rows))
+	for _, row := range rows {
+		ids = append(ids, row.GameID)
+	}
+	return ids, nil
+}
+
+// MostRatedGameIDs returns the IDs of the games in a genre that the most
+// people rated, most ratings first.
+func (c *Client) MostRatedGameIDs(ctx context.Context, genreSlug string, limit int) ([]int64, error) {
+	rows, err := c.gameRows(ctx, fmt.Sprintf(`fields id; where genres.slug = "%s" & total_rating_count > 0; sort total_rating_count desc; limit %d;`,
+		quoteEscaper.Replace(genreSlug), limit))
+	if err != nil {
+		return nil, err
+	}
+	ids := make([]int64, 0, len(rows))
+	for _, row := range rows {
+		ids = append(ids, row.ID)
+	}
+	return ids, nil
+}
+
+// GamesByID returns up to MaximumPageSize games by their IGDB IDs, in no
+// particular order. IDs IGDB does not know and adult games are left out.
+func (c *Client) GamesByID(ctx context.Context, ids []int64) ([]GameDetails, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	list := make([]string, 0, len(ids))
+	for _, id := range ids {
+		list = append(list, strconv.FormatInt(id, 10))
+	}
+	rows, err := c.gameRows(ctx, fmt.Sprintf(`fields `+gameFields+`,game_type,game_modes.slug; where id = (%s); limit %d;`,
+		strings.Join(list, ","), MaximumPageSize))
+	if err != nil {
+		return nil, err
+	}
+	games := make([]GameDetails, 0, len(rows))
+	for _, row := range rows {
+		if row.adult() {
+			continue
+		}
+		details := GameDetails{Game: row.game(), Type: row.GameType}
+		for _, mode := range row.GameModes {
+			details.Modes = append(details.Modes, mode.Slug)
+		}
+		games = append(games, details)
+	}
+	return games, nil
 }
 
 // Cover downloads a cover image. The type is read from the bytes, not from
@@ -184,7 +278,7 @@ func (c *Client) image(ctx context.Context, size, imageID string) (Cover, error)
 // Check reports whether IGDB accepts the configured credentials, by asking
 // for a single game ID.
 func (c *Client) Check(ctx context.Context) error {
-	_, err := c.query(ctx, "fields id; limit 1;", false)
+	_, err := c.query(ctx, gamesEndpoint, "fields id; limit 1;", false)
 	return err
 }
 
@@ -199,46 +293,65 @@ func (c *Client) first(ctx context.Context, query string) (Game, error) {
 	return games[0], nil
 }
 
-func (c *Client) games(ctx context.Context, query string) ([]Game, error) {
-	body, err := c.query(ctx, query, false)
+type gameRow struct {
+	ID    int64  `json:"id"`
+	Name  string `json:"name"`
+	Slug  string `json:"slug"`
+	Cover struct {
+		ImageID string `json:"image_id"`
+	} `json:"cover"`
+	FirstReleaseDate int64     `json:"first_release_date"`
+	Themes           []slugged `json:"themes"`
+	GameType         GameType  `json:"game_type"`
+	GameModes        []slugged `json:"game_modes"`
+}
+
+func (row gameRow) adult() bool {
+	return slices.Contains(row.Themes, slugged{Slug: adultThemeSlug})
+}
+
+func (row gameRow) game() Game {
+	game := Game{ID: row.ID, Name: row.Name, Slug: row.Slug, CoverImageID: row.Cover.ImageID}
+	if row.FirstReleaseDate != 0 {
+		game.ReleaseYear = time.Unix(row.FirstReleaseDate, 0).UTC().Year()
+	}
+	return game
+}
+
+func (c *Client) gameRows(ctx context.Context, query string) ([]gameRow, error) {
+	body, err := c.query(ctx, gamesEndpoint, query, false)
 	if err != nil {
 		return nil, err
 	}
-	var rows []struct {
-		ID    int64  `json:"id"`
-		Name  string `json:"name"`
-		Slug  string `json:"slug"`
-		Cover struct {
-			ImageID string `json:"image_id"`
-		} `json:"cover"`
-		FirstReleaseDate int64   `json:"first_release_date"`
-		Themes           []theme `json:"themes"`
-	}
+	var rows []gameRow
 	if err := json.Unmarshal(body, &rows); err != nil {
 		return nil, fmt.Errorf("%w: decode games: %v", ErrUnavailable, err)
 	}
+	return rows, nil
+}
+
+func (c *Client) games(ctx context.Context, query string) ([]Game, error) {
+	rows, err := c.gameRows(ctx, query)
+	if err != nil {
+		return nil, err
+	}
 	games := make([]Game, 0, len(rows))
 	for _, row := range rows {
-		if slices.Contains(row.Themes, theme{Slug: adultThemeSlug}) {
-			continue
+		if !row.adult() {
+			games = append(games, row.game())
 		}
-		game := Game{ID: row.ID, Name: row.Name, Slug: row.Slug, CoverImageID: row.Cover.ImageID}
-		if row.FirstReleaseDate != 0 {
-			game.ReleaseYear = time.Unix(row.FirstReleaseDate, 0).UTC().Year()
-		}
-		games = append(games, game)
 	}
 	return games, nil
 }
 
-// query posts one Apicalypse query. A 401 means the cached token was revoked
+// query posts one Apicalypse query to an endpoint. A 401 means the cached token was revoked
 // early, so the query is retried once with a new token.
-func (c *Client) query(ctx context.Context, query string, retried bool) ([]byte, error) {
+func (c *Client) query(ctx context.Context, endpoint, query string, retried bool) ([]byte, error) {
 	token, err := c.accessToken(ctx)
 	if err != nil {
 		return nil, err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.config.APIURL+"/games", strings.NewReader(query))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.config.APIURL+endpoint, strings.NewReader(query))
 	if err != nil {
 		return nil, err
 	}
@@ -257,7 +370,7 @@ func (c *Client) query(ctx context.Context, query string, retried bool) ([]byte,
 			c.token = ""
 		}
 		c.mu.Unlock()
-		return c.query(ctx, query, true)
+		return c.query(ctx, endpoint, query, true)
 	}
 	if err := statusError(res.StatusCode); err != nil {
 		return nil, err

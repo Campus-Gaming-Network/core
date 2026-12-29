@@ -14,6 +14,16 @@ const status = {
     failed: 0,
     oldest_pending_at: "2026-09-20T12:00:00.123456Z",
   },
+  game_imports: [
+    {
+      started_at: "2026-09-20T12:00:00.123456Z",
+      finished_at: null,
+      status: "running",
+      added: 0,
+      skipped: 0,
+      failure_reason: null,
+    },
+  ],
 };
 
 test("the system page reads one validated status document", async () => {

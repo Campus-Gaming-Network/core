@@ -98,7 +98,7 @@ func newCatalogFixture(t *testing.T) catalogFixture {
 	f.handler = NewHandler(Config{Enabled: true, SiteOrigin: "https://admin.example.test", ProxySecret: "proxy-secret", Cookies: adminsession.CookieConfig{Name: "admin_session", CSRFName: "admin_csrf", Secure: true}}, Dependencies{
 		Grants: f.grants, Sessions: f.sessions, Security: adminsecurity.NewPostgresStore(pool),
 		Operations: operations.NewPostgresRepository(pool),
-		System:     &SystemDependencies{Outbox: emailoutbox.NewPostgresStore(pool)},
+		System:     &SystemDependencies{Outbox: emailoutbox.NewPostgresStore(pool), GameImports: f.game},
 		Metrics:    metrics.NewPostgresRepository(pool),
 		Catalog:    &CatalogDependencies{Schools: f.school, Clubs: f.club, Games: f.game, Users: f.user, SiteGrants: f.grants, Cache: f.cache, Audit: adminaudit.NewPostgresStore(pool), IGDB: games.NewIGDBService(f.game, f.igdb.client)},
 	})

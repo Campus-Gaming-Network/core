@@ -49,7 +49,12 @@ func newFakeIGDB(t *testing.T) (*fakeIGDB, Config) {
 		}
 		query, _ := io.ReadAll(req.Body)
 		fake.queries = append(fake.queries, string(query))
-		io.WriteString(w, `[{"id":11198,"name":"Rocket League","slug":"rocket-league","cover":{"id":1,"image_id":"co5w0w"},"first_release_date":1436227200},{"id":7,"name":"No Cover","slug":"no-cover","themes":[{"id":1,"slug":"action"}]},{"id":8,"name":"Adults Only","slug":"adults-only","themes":[{"id":1,"slug":"action"},{"id":42,"slug":"erotic"}]}]`)
+		io.WriteString(w, `[{"id":11198,"name":"Rocket League","slug":"rocket-league","cover":{"id":1,"image_id":"co5w0w"},"first_release_date":1436227200},{"id":7,"name":"No Cover","slug":"no-cover","game_type":8,"game_modes":[{"id":2,"slug":"multiplayer"},{"id":3,"slug":"co-operative"}],"themes":[{"id":1,"slug":"action"}]},{"id":8,"name":"Adults Only","slug":"adults-only","themes":[{"id":1,"slug":"action"},{"id":42,"slug":"erotic"}]}]`)
+	})
+	mux.HandleFunc("POST /v4/popularity_primitives", func(w http.ResponseWriter, req *http.Request) {
+		query, _ := io.ReadAll(req.Body)
+		fake.queries = append(fake.queries, string(query))
+		io.WriteString(w, `[{"id":1,"game_id":7},{"id":2,"game_id":11198}]`)
 	})
 	mux.HandleFunc("GET /images/t_cover_big/{file}", func(w http.ResponseWriter, req *http.Request) {
 		w.Write(fake.cover)
@@ -76,6 +81,40 @@ func TestSearchDecodesGamesEscapesTheQueryAndDropsAdultGames(t *testing.T) {
 		t.Fatalf("games = %+v, want %+v", games, want)
 	}
 	wantQueries := []string{`search "rocket \"league\""; fields name,slug,cover.image_id,first_release_date,themes.slug; limit 20;`}
+	if !reflect.DeepEqual(fake.queries, wantQueries) {
+		t.Fatalf("queries = %q, want %q", fake.queries, wantQueries)
+	}
+}
+
+func TestImportQueriesReadTheListsAndTheDetailsWithoutAdultGames(t *testing.T) {
+	fake, config := newFakeIGDB(t)
+	client := NewClient(config)
+	popular, err := client.PopularGameIDs(t.Context(), PopularityTwitchHours, 250)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []int64{7, 11198}; !reflect.DeepEqual(popular, want) {
+		t.Fatalf("popular games = %v, want %v", popular, want)
+	}
+	if _, err := client.MostRatedGameIDs(t.Context(), "fighting", 50); err != nil {
+		t.Fatal(err)
+	}
+	details, err := client.GamesByID(t.Context(), []int64{7, 8, 11198})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []GameDetails{
+		{Game: Game{ID: 11198, Name: "Rocket League", Slug: "rocket-league", CoverImageID: "co5w0w", ReleaseYear: 2015}},
+		{Game: Game{ID: 7, Name: "No Cover", Slug: "no-cover"}, Type: TypeRemake, Modes: []string{"multiplayer", "co-operative"}},
+	}
+	if !reflect.DeepEqual(details, want) {
+		t.Fatalf("details = %+v, want %+v", details, want)
+	}
+	wantQueries := []string{
+		`fields game_id; where popularity_type = 34; sort value desc; limit 250;`,
+		`fields id; where genres.slug = "fighting" & total_rating_count > 0; sort total_rating_count desc; limit 50;`,
+		`fields name,slug,cover.image_id,first_release_date,themes.slug,game_type,game_modes.slug; where id = (7,8,11198); limit 500;`,
+	}
 	if !reflect.DeepEqual(fake.queries, wantQueries) {
 		t.Fatalf("queries = %q, want %q", fake.queries, wantQueries)
 	}

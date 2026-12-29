@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/emailoutbox"
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/games"
 )
 
 // SystemProbe reports whether one external dependency answers.
@@ -20,15 +21,24 @@ type OutboxReader interface {
 	Backlog(context.Context) (emailoutbox.Backlog, error)
 }
 
+// GameImportReader lists recent runs of the game import.
+type GameImportReader interface {
+	ImportRuns(ctx context.Context, limit int) ([]games.ImportRun, error)
+}
+
 // SystemDependencies holds what the system page reports on. A nil probe is a
 // dependency this deployment has not configured.
 type SystemDependencies struct {
 	ObjectStorage SystemProbe
 	IGDB          SystemProbe
 	Outbox        OutboxReader
+	GameImports   GameImportReader
 }
 
-const systemProbeTimeout = 3 * time.Second
+const (
+	systemProbeTimeout = 3 * time.Second
+	systemGameImports  = 10
+)
 
 const (
 	systemCheckOK            = "ok"
@@ -41,12 +51,13 @@ type systemCheck struct {
 	Status string `json:"status"`
 }
 
-// getSystem answers with each dependency's state and the email backlog. A
+// getSystem answers with each dependency's state, the email backlog, and the
+// recent game imports. A
 // failed probe is a result, not an error: its cause goes to the log and never
 // to the response.
 func (handler *Handler) getSystem(w http.ResponseWriter, req *http.Request) {
 	deps := handler.dependencies.System
-	if deps == nil || deps.Outbox == nil {
+	if deps == nil || deps.Outbox == nil || deps.GameImports == nil {
 		writeError(w, http.StatusServiceUnavailable, "admin_unavailable")
 		return
 	}
@@ -82,5 +93,10 @@ func (handler *Handler) getSystem(w http.ResponseWriter, req *http.Request) {
 		writeAdminApplicationError(w, req, err, "admin_query_failed")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"checks": checks, "email_outbox": backlog})
+	imports, err := deps.GameImports.ImportRuns(req.Context(), systemGameImports)
+	if err != nil {
+		writeAdminApplicationError(w, req, err, "admin_query_failed")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"checks": checks, "email_outbox": backlog, "game_imports": imports})
 }

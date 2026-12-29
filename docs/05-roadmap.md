@@ -45,7 +45,7 @@ service, and PostgreSQL database, with Cloudflare for DNS/protection.
 - One-time import of **all** `data/schools_seed.csv` rows as `is_active=true` (`unitid` optional on Admin Console creates)
 - Public search/browse schools (Postgres `pg_trgm`); school detail by slug (clubs list arrives with Phase 6a)
 - Rate limit signups + resend verification (Resend)
-- Game catalog: games users pick from IGDB search (the six seeded launch games were removed)
+- Game catalog: games imported from IGDB, by a weekly job and by user picks (the six seeded launch games were removed)
 - Support email + FAQ + About + Terms + Privacy stubs
 - Simple homepage
 
@@ -129,7 +129,7 @@ feeling unfinished.
 
 **Goal:** Grow the game catalog without one-at-a-time imports.
 
-- Bulk or scheduled IGDB sync (single-game refresh via the Admin Console is implemented)
+- **Implemented:** a weekly import of popular games from IGDB. Scheduled updates of stored games are later; a single game is refreshed in the Admin Console
 - **Implemented:** popular games on the home page and by school
 - Events/teams keep game associations
 

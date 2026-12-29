@@ -1,7 +1,7 @@
 // Package errormonitor reports unexpected API failures to Sentry.
 //
-// An event carries the error, a stack trace, and the HTTP method and path of
-// the request that failed. It never carries headers, cookies, a query string,
+// An event carries the error, a stack trace, and either the HTTP method and
+// path of the request that failed or the name of the background task. It never carries headers, cookies, a query string,
 // a body, or a user. Reporting does nothing until Init is given a DSN.
 package errormonitor
 
@@ -72,4 +72,25 @@ func CaptureError(err error, code string) {
 	hub := sentry.CurrentHub().Clone()
 	hub.Scope().SetTag("error.code", code)
 	hub.CaptureException(err)
+}
+
+// CaptureTaskError reports an error that ended a background task's run.
+func CaptureTaskError(task string, err error) {
+	hub := sentry.CurrentHub().Clone()
+	hub.Scope().SetTag("task", task)
+	hub.CaptureException(err)
+}
+
+// CaptureTaskPanic reports a value recovered from a background task. Call it
+// from the deferred function that recovered, while the stack still shows where
+// the panic began.
+func CaptureTaskPanic(task string, recovered any) {
+	// Sentry attaches a stack trace to errors only.
+	err, ok := recovered.(error)
+	if !ok {
+		err = fmt.Errorf("panic: %v", recovered)
+	}
+	hub := sentry.CurrentHub().Clone()
+	hub.Scope().SetTag("task", task)
+	hub.Recover(err)
 }

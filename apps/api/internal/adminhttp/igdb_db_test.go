@@ -51,10 +51,7 @@ type fakeIGDB struct {
 	imageStatus map[string]int
 }
 
-var (
-	fakeIGDBGameID   = regexp.MustCompile(`where id = (\d+);`)
-	fakeIGDBGameSlug = regexp.MustCompile(`where slug = "([^"]*)";`)
-)
+var fakeIGDBGameID = regexp.MustCompile(`where id = (\d+);`)
 
 func newFakeIGDB(t *testing.T) *fakeIGDB {
 	t.Helper()
@@ -76,17 +73,13 @@ func newFakeIGDB(t *testing.T) *fakeIGDB {
 		}
 		query, _ := io.ReadAll(req.Body)
 		matches := []fakeIGDBGame{}
-		id, slug := fakeIGDBGameID.FindSubmatch(query), fakeIGDBGameSlug.FindSubmatch(query)
-		if id == nil && slug == nil {
+		id := fakeIGDBGameID.FindSubmatch(query)
+		if id == nil {
 			fake.searches++
 		}
 		for _, game := range fake.games {
 			if id != nil {
 				if string(id[1]) == strconv.FormatInt(game.ID, 10) {
-					matches = append(matches, game)
-				}
-			} else if slug != nil {
-				if string(slug[1]) == game.Slug {
 					matches = append(matches, game)
 				}
 			} else if strings.Contains(strings.ToLower(string(query)), strings.ToLower(`search "`+game.Name[:4])) {
@@ -573,32 +566,5 @@ func TestHiddenAndDeletedGamesCannotBeAddedByUsers(t *testing.T) {
 		if !coverless.IsActive || coverless.HasCover {
 			t.Fatalf("pick of IGDB game %d = active %t, has cover %t; want active without a cover", igdbID, coverless.IsActive, coverless.HasCover)
 		}
-	}
-}
-
-func TestStarterGamesAreImportedOnce(t *testing.T) {
-	t.Parallel()
-	f := newCatalogFixture(t)
-	ctx := t.Context()
-	service := games.NewIGDBService(f.game, f.igdb.client)
-	// The demo seed may have added the game first, without IGDB. The starter
-	// import links that game rather than adding a second Rocket League.
-	seeded := f.insertGame(t, "Rocket League", "rocket-league")
-
-	for _, want := range []int{1, 0} {
-		added, err := service.EnsureStarterGames(ctx)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if added != want {
-			t.Fatalf("starter games added = %d, want %d", added, want)
-		}
-	}
-	listed, err := f.game.Suggested(ctx, time.Now(), games.MaximumSearchLimit)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if want := []games.Game{{ID: seeded.ID, Name: "Rocket League", Slug: "rocket-league", HasCover: true}}; !reflect.DeepEqual(listed, want) {
-		t.Fatalf("public picker = %+v, want %+v", listed, want)
 	}
 }

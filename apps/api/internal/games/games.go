@@ -58,7 +58,7 @@ func NewPostgresRepository(pool *pgxpool.Pool) *PostgresRepository {
 
 // Suggested returns up to limit active games for a picker to offer before
 // anyone searches: those that the most public events not ended by now list
-// come first, then the rest by name. Unlike Popular it includes games with no
+// come first, then the rest by popularity on IGDB and name. Unlike Popular it includes games with no
 // such event, so a site with few events still has games to offer.
 func (r *PostgresRepository) Suggested(ctx context.Context, now time.Time, limit int) ([]Game, error) {
 	rows, err := r.pool.Query(ctx, `
@@ -73,8 +73,10 @@ func (r *PostgresRepository) Suggested(ctx context.Context, now time.Time, limit
 			  AND e.ends_at > $1
 			GROUP BY eg.game_id
 		) counts ON counts.game_id = games.id
+		LEFT JOIN game_popularity popularity ON popularity.game_id = games.id
 		WHERE games.deleted_at IS NULL AND games.is_active = TRUE
-		ORDER BY COALESCE(counts.upcoming_events, 0) DESC, games.name, games.id
+		ORDER BY COALESCE(counts.upcoming_events, 0) DESC,
+			popularity.rank NULLS LAST, games.name, games.id
 		LIMIT $2
 	`, now, limit)
 	if err != nil {
@@ -85,18 +87,19 @@ func (r *PostgresRepository) Suggested(ctx context.Context, now time.Time, limit
 
 // Search lists up to limit active games whose name contains query, ignoring
 // case: an exact name first, then names that start with the query, then the
-// rest, each by name. The query matches literally; % and _ are not wildcards.
+// rest, each by popularity on IGDB and then name. The query matches literally; % and _ are not wildcards.
 func (r *PostgresRepository) Search(ctx context.Context, query string, limit int) ([]Game, error) {
 	query = strings.TrimSpace(query)
 	escaped := likeEscaper.Replace(query)
 	rows, err := r.pool.Query(ctx, `
 		SELECT `+gameColumns+`
 		FROM games
+		LEFT JOIN game_popularity popularity ON popularity.game_id = games.id
 		WHERE deleted_at IS NULL AND is_active = TRUE
 			AND name ILIKE '%' || $1 || '%' ESCAPE '\'
 		ORDER BY lower(name) = lower($2) DESC,
 			name ILIKE $1 || '%' ESCAPE '\' DESC,
-			name, id
+			popularity.rank NULLS LAST, name, id
 		LIMIT $3
 	`, escaped, query, limit)
 	if err != nil {

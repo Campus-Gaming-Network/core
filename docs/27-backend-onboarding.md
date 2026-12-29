@@ -133,7 +133,7 @@ writeJSON(w, http.StatusOK, team)
   (`httpapi/visitor_identity.go`); otherwise it is the peer address.
 - The fallback code passed to `writeApplicationError` names the operation
   (`team_join_failed`) and is what the client sees for an unclassified error.
-  Only 500s are reported to Sentry.
+  Only 500s are reported to Sentry, along with failed game imports.
 
 There are two routing styles. Older areas (teams, schools) register a prefix
 such as `/teams/` and split the path in the handler (`pathParts`). Newer areas
