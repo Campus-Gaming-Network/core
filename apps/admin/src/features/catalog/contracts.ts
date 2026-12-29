@@ -364,6 +364,16 @@ export const verificationFilters = [
   "staff_faculty",
 ] as const;
 
+const verificationLabels: Record<string, string> = {
+  basic: "Basic",
+  verified: "Verified",
+  staff_faculty: "Staff or faculty",
+};
+
+export function verificationLabel(level: string): string {
+  return verificationLabels[level] ?? level.replaceAll("_", " ");
+}
+
 export type CatalogSearch = {
   q?: string;
   state?: string;
@@ -416,21 +426,37 @@ export function validateCatalogSearch(kind: CatalogListKind) {
     // blank search box submits, and the list operation then rejects it. Clear
     // each rejected value by name.
     const rejected = Object.fromEntries(
-      [
-        "q",
-        "state",
-        "region",
-        "role",
-        "verification",
-        "school",
-        "after",
-        "before",
-      ]
+      [...catalogFilterKeys, "after", "before"]
         .filter((key) => key in search && !(key in accepted))
         .map((key) => [key, undefined]),
     );
     return { ...rejected, ...accepted };
   };
+}
+
+const catalogFilterKeys = [
+  "q",
+  "state",
+  "region",
+  "role",
+  "verification",
+  "school",
+] as const satisfies readonly (keyof CatalogSearch)[];
+
+/** The link to another page of a list, keeping every filter in `search`. */
+export function catalogPageURL(
+  path: string,
+  search: CatalogSearch,
+  direction: "after" | "before",
+  cursor: string,
+): string {
+  const query = new URLSearchParams();
+  for (const key of catalogFilterKeys) {
+    const value = search[key];
+    if (value) query.set(key, value);
+  }
+  query.set(direction, cursor);
+  return `${path}?${query.toString()}`;
 }
 
 export type CatalogDetailSearch = {

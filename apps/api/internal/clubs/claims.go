@@ -278,6 +278,15 @@ func collectClaimSummaries(rows pgx.Rows, err error) ([]AdminClaimSummary, error
 	return claims, rows.Err()
 }
 
+// CountPendingClaims returns how many claims and club requests await a decision.
+func (r *PostgresRepository) CountPendingClaims(ctx context.Context) (int, error) {
+	var pending int
+	if err := r.pool.QueryRow(ctx, `SELECT count(*) FROM club_claims WHERE status = $1`, ClaimPending).Scan(&pending); err != nil {
+		return 0, fmt.Errorf("count pending club claims: %w", err)
+	}
+	return pending, nil
+}
+
 // ListClaims returns one page of claims, newest first, narrowed to status
 // when it is set.
 func (r *PostgresRepository) ListClaims(ctx context.Context, status string, filter adminmutation.Filter) ([]AdminClaimSummary, error) {

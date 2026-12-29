@@ -463,6 +463,7 @@ applicable.
 | POST   | `/admin/v1/clubs/:id/mark-checked`  | `clubs.manage` | Record that CGN re-checked the public source now      |
 | GET    | `/admin/v1/clubs/:id/audit`         | `audit.read`   | Club change history                                   |
 | GET    | `/admin/v1/club-claims`             | `clubs.read`   | Claims and requests, newest first; `status`           |
+| GET    | `/admin/v1/club-claim-counts`       | `clubs.read`   | How many claims and requests are pending              |
 | GET    | `/admin/v1/club-claims/:id`         | `clubs.read`   | Evidence, applicant, review, competing claims         |
 | POST   | `/admin/v1/club-claims/:id/approve` | `clubs.manage` | Make the applicant the owner; create a requested club |
 | POST   | `/admin/v1/club-claims/:id/reject`  | `clubs.manage` | Close the claim; the reason is the review note        |

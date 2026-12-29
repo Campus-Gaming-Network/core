@@ -9,7 +9,10 @@ import {
   StateBadge,
 } from "../features/catalog/catalog-components";
 import { getUserDetail } from "../features/catalog/catalog.functions";
-import { validateCatalogDetailSearch } from "../features/catalog/contracts";
+import {
+  validateCatalogDetailSearch,
+  verificationLabel,
+} from "../features/catalog/contracts";
 import { hasRecentStepUp } from "../features/catalog/step-up";
 import { DataTable, dataColumn } from "../components/data-table";
 import { UserLink } from "../components/user-link";
@@ -129,7 +132,7 @@ function UserDetailPage() {
             )}
           </DetailFact>
           <DetailFact label="Verification level">
-            {user.verification_level.replaceAll("_", " ")}
+            {verificationLabel(user.verification_level)}
           </DetailFact>
           <DetailFact label="Home school">
             {user.home_school_id ? (
@@ -228,7 +231,11 @@ function UserDetailPage() {
             >
               <label>
                 Staff or faculty
+                {/* Keyed by the saved level: a form reset returns a select to
+                    the option it first rendered with, so without the key it
+                    would offer the old level after a save. */}
                 <select
+                  key={String(staffFaculty)}
                   defaultValue={staffFaculty ? "true" : "false"}
                   name="staff_faculty"
                 >

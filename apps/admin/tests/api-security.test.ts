@@ -190,3 +190,34 @@ test("every call verifies the Access identity once and never reaches the API wit
   });
   assert.deepEqual(reached, [undefined]);
 });
+
+test("a paging link the API cannot read opens the first page with its filters", async () => {
+  const requested: string[] = [];
+  const api = createAdminApiClient({
+    baseURL: "http://api.internal",
+    proxySecret: "server-owned-secret",
+    fetcher: async (input) => {
+      const url = input instanceof Request ? input.url : String(input);
+      requested.push(url);
+      return url.includes("after=")
+        ? Response.json({ error: "invalid_cursor" }, { status: 400 })
+        : Response.json({ ok: true });
+    },
+  });
+
+  const { data } = await api({
+    path: "/admin/v1/clubs?limit=25&q=smash+club&after=garbage",
+    responseSchema: z.object({ ok: z.literal(true) }),
+  });
+
+  assert.deepEqual(
+    { data, requested },
+    {
+      data: { ok: true },
+      requested: [
+        "http://api.internal/admin/v1/clubs?limit=25&q=smash+club&after=garbage",
+        "http://api.internal/admin/v1/clubs?limit=25&q=smash+club",
+      ],
+    },
+  );
+});

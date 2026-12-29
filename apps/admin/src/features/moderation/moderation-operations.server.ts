@@ -6,6 +6,7 @@ import {
 import { siteGrantsPageSchema } from "../catalog/contracts.js";
 import {
   auditPageSchema,
+  claimCountsSchema,
   queueCountsSchema,
   rateLimitedMessage,
   reportSchema,
@@ -53,16 +54,23 @@ export async function getOperatorsOperation({
 }
 
 export async function getQueueCountsOperation(
-  queues: { reports: boolean; support: boolean },
+  queues: { reports: boolean; support: boolean; claims: boolean },
   { api, cookieHeader }: ReadDependencies,
 ) {
   const count = async (path: string) =>
     (await api({ path, cookieHeader, responseSchema: queueCountsSchema })).data;
-  const [reports, support] = await Promise.all([
+  const [reports, support, claims] = await Promise.all([
     queues.reports ? count("/admin/v1/report-counts") : undefined,
     queues.support ? count("/admin/v1/support-ticket-counts") : undefined,
+    queues.claims
+      ? api({
+          path: "/admin/v1/club-claim-counts",
+          cookieHeader,
+          responseSchema: claimCountsSchema,
+        })
+      : undefined,
   ]);
-  return { reports, support };
+  return { reports, support, claims: claims?.data };
 }
 
 export async function getReportQueueOperation(

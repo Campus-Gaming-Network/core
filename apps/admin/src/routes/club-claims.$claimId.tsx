@@ -8,6 +8,7 @@ import {
   CatalogNoticeView,
   CommandForm,
   StateBadge,
+  TextField,
 } from "../features/catalog/catalog-components";
 import { getClubClaimDetail } from "../features/catalog/catalog.functions";
 import {
@@ -16,7 +17,10 @@ import {
   validateCatalogDetailSearch,
   type AdminClubClaim,
 } from "../features/catalog/contracts";
-import { DetailFact } from "../features/moderation/moderation-components";
+import {
+  DetailFact,
+  FieldError,
+} from "../features/moderation/moderation-components";
 
 export const Route = createFileRoute("/club-claims/$claimId")({
   validateSearch: validateCatalogDetailSearch,
@@ -31,7 +35,9 @@ export const Route = createFileRoute("/club-claims/$claimId")({
     meta: [
       {
         title: adminTitle(
-          loaderData ? `Claim on ${loaderData.claim.club_name}` : "Club claim",
+          loaderData
+            ? `${loaderData.claim.kind === "claim" ? "Claim on" : "Request for"} ${loaderData.claim.club_name}`
+            : "Club claim",
           "Club claims",
         ),
       },
@@ -48,6 +54,7 @@ function ClubClaimDetailPage() {
     admin.status === "authenticated" &&
     admin.session.capabilities.includes("clubs.manage");
   const path = `/club-claims/${encodeURIComponent(claim.id)}`;
+  const isClaim = claim.kind === "claim";
 
   return (
     <div className="page-stack detail-page">
@@ -57,8 +64,8 @@ function ClubClaimDetailPage() {
             ← Club claims
           </Link>
           <h1>{claim.club_name}</h1>
-          <p>{claim.kind === "claim" ? "Claim" : "New club request"}</p>
-          <CopyIdButton entity="claim" id={claim.id} />
+          <p>{isClaim ? "Claim" : "New club request"}</p>
+          <CopyIdButton entity={isClaim ? "claim" : "request"} id={claim.id} />
         </div>
         <StateBadge state={claim.status} />
       </header>
@@ -68,7 +75,9 @@ function ClubClaimDetailPage() {
       <section className="detail-panel" aria-labelledby="claim-facts">
         <div className="panel-heading">
           <div>
-            <h2 id="claim-facts">Claim information</h2>
+            <h2 id="claim-facts">
+              {isClaim ? "Claim information" : "Request information"}
+            </h2>
           </div>
         </div>
         <dl className="detail-facts">
@@ -103,11 +112,13 @@ function ClubClaimDetailPage() {
           <DetailFact label="Applicant email">
             {claim.applicant_email}
           </DetailFact>
-          <DetailFact label="Club page">
-            {claim.club_claimed
-              ? "Managed by the club (has an owner)"
-              : "Unclaimed"}
-          </DetailFact>
+          {claim.club_id ? (
+            <DetailFact label="Club page">
+              {claim.club_claimed
+                ? "Managed by the club (has an owner)"
+                : "Unclaimed"}
+            </DetailFact>
+          ) : null}
           <DetailFact label="Submitted">
             <Timestamp value={claim.created_at} />
           </DetailFact>
@@ -171,7 +182,7 @@ function ClubClaimDetailPage() {
             expectedUpdatedAt={claim.updated_at}
             id={claim.id}
             returnPath={path}
-            submitLabel="Reject claim"
+            submitLabel={isClaim ? "Reject claim" : "Reject request"}
             title="Reject"
           />
         </section>
@@ -220,39 +231,45 @@ function ApproveForm({
       submitLabel="Approve and create club"
       title="Approve"
     >
-      <label>
-        Club name
-        <input
-          defaultValue={claim.requested_name ?? claim.club_name}
-          maxLength={120}
-          name="club_name"
-          required
-        />
-      </label>
-      <label>
-        Page address
-        <input
-          defaultValue={suggestedSlug}
-          maxLength={120}
-          name="club_slug"
-          pattern="[a-z0-9]+(-[a-z0-9]+)*"
-          required
-          spellCheck={false}
-        />
-      </label>
-      <label>
-        Type
-        <select
-          defaultValue={claim.requested_type ?? "student_club"}
-          name="club_type"
-        >
-          {clubTypes.map((type) => (
-            <option key={type} value={type}>
-              {clubTypeLabels[type]}
-            </option>
-          ))}
-        </select>
-      </label>
+      {(errors) => (
+        <>
+          <TextField
+            errors={errors.club_name}
+            label="Club name"
+            maxLength={120}
+            name="club_name"
+            required
+            value={claim.requested_name ?? claim.club_name}
+          />
+          <TextField
+            errors={errors.club_slug}
+            label="Page address"
+            maxLength={120}
+            name="club_slug"
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            required
+            value={suggestedSlug}
+          />
+          <label>
+            Type
+            <select
+              aria-describedby={
+                errors.club_type?.length ? "club_type-error" : undefined
+              }
+              aria-invalid={errors.club_type?.length ? true : undefined}
+              defaultValue={claim.requested_type ?? "student_club"}
+              name="club_type"
+            >
+              {clubTypes.map((type) => (
+                <option key={type} value={type}>
+                  {clubTypeLabels[type]}
+                </option>
+              ))}
+            </select>
+            <FieldError id="club_type-error" messages={errors.club_type} />
+          </label>
+        </>
+      )}
     </CommandForm>
   );
 }

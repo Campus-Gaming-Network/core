@@ -52,15 +52,16 @@ export function createAdminApiClient({
   proxySecret: string;
   fetcher?: Fetcher;
 }): ApiClient {
-  return async ({
-    path,
-    responseSchema,
-    method = "GET",
-    body,
-    cookieHeader,
-    headers,
-    accessEmail,
-  }) => {
+  const client = (async (options) => {
+    const {
+      path,
+      responseSchema,
+      method = "GET",
+      body,
+      cookieHeader,
+      headers,
+      accessEmail,
+    } = options;
     const outgoing = new Headers(headers);
     // Never trust browser-supplied internal credentials. This client is the
     // only place the privileged BFF credential and the verified identity are
@@ -89,15 +90,29 @@ export function createAdminApiClient({
     });
     const payload = await readPayload(response);
     if (!response.ok) {
-      throw new AdminApiError(
-        response.status,
-        errorCode(payload, response.status),
-      );
+      const code = errorCode(payload, response.status);
+      // A saved or mistyped paging link can hold a cursor the API no longer
+      // reads. Answer with the first page, as if the link had no cursor.
+      const firstPage = withoutCursor(path);
+      if (method === "GET" && code === "invalid_cursor" && firstPage !== path) {
+        return client({ ...options, path: firstPage });
+      }
+      throw new AdminApiError(response.status, code);
     }
     const parsed = responseSchema.safeParse(payload);
     if (!parsed.success) throw new AdminApiContractError(path);
     return { data: parsed.data, response };
-  };
+  }) as ApiClient;
+  return client;
+}
+
+function withoutCursor(path: string): string {
+  const [pathname, search = ""] = path.split("?", 2);
+  const query = new URLSearchParams(search);
+  if (!query.has("after") && !query.has("before")) return path;
+  query.delete("after");
+  query.delete("before");
+  return `${pathname}?${query.toString()}`;
 }
 
 /**

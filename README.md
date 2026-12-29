@@ -94,6 +94,23 @@ port is published to `127.0.0.1` only. After the first run, the `admin` and
 `object-storage` services appear under the `core` application in Docker
 Desktop and can use its normal stop/start controls.
 
+If the page says "This development server is protected", Nitro's dev server
+does not recognize the browser, because Docker makes it look like another
+device. The address it blocked is in the log:
+
+```bash
+docker compose --profile admin logs admin
+```
+
+Approve that address, and then reload the page:
+
+```bash
+docker compose --profile admin exec admin pnpm exec nitro approve --ip <address>
+```
+
+Approve only an address you recognize: every browser that reaches the dev
+server from it is let in. `nitro approve --reset` revokes every approval.
+
 ### Demo data
 
 To browse a realistic, well-populated local site, start the stack with the

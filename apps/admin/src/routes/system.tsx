@@ -1,5 +1,6 @@
 import { adminTitle } from "../components/page-title";
 import { DataTable, dataColumn } from "../components/data-table";
+import { formatCount } from "../components/format-count";
 import { Timestamp } from "../components/timestamp";
 import { createFileRoute } from "@tanstack/react-router";
 import { DetailFact } from "../features/moderation/moderation-components";
@@ -102,15 +103,15 @@ function SystemPage() {
         <div className="summary-grid">
           <div className="summary-card">
             <span>Waiting to send</span>
-            <strong>{outbox.pending}</strong>
+            <strong>{formatCount(outbox.pending)}</strong>
           </div>
           <div className="summary-card">
             <span>Being retried</span>
-            <strong>{outbox.retrying}</strong>
+            <strong>{formatCount(outbox.retrying)}</strong>
           </div>
           <div className="summary-card">
             <span>Failed in the last 7 days</span>
-            <strong>{outbox.failed}</strong>
+            <strong>{formatCount(outbox.failed)}</strong>
           </div>
         </div>
         <p className="empty-copy">

@@ -88,7 +88,8 @@ function SchoolDetailPage() {
           </DetailFact>
           <DetailFact label="Campus">
             {school.is_main_campus ? "Main campus" : "Branch campus"} ·{" "}
-            {school.num_branches} branches
+            {school.num_branches}{" "}
+            {school.num_branches === 1 ? "branch" : "branches"}
           </DetailFact>
           <DetailFact label="Website">
             {school.website_url || "Not set"}
@@ -156,9 +157,13 @@ function SchoolDetailPage() {
               <h2 id="school-clubs">Clubs</h2>
             </div>
           </div>
-          <div className="actions">
-            <Link search={{ school: school.id }} to="/clubs">
-              View clubs at {school.name}
+          <div className="related-actions">
+            <Link
+              className="secondary-button"
+              search={{ school: school.id }}
+              to="/clubs"
+            >
+              View clubs
             </Link>
             {canManageClubs && state === "active" ? (
               <Link

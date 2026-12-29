@@ -177,7 +177,7 @@ function AuditLogPage() {
           </select>
         </label>
         <div className="filter-actions">
-          <button type="submit">Filter</button>
+          <button type="submit">Apply filters</button>
           <a className="secondary-button" href="/audit-log">
             Clear
           </a>

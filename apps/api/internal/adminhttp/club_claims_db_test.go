@@ -112,12 +112,21 @@ func TestClubClaimIsReviewedAndMakesTheApplicantTheOwner(t *testing.T) {
 	if len(queue.Claims) != 2 || queue.Claims[0].ID != secondID || queue.Claims[1].ID != claimID {
 		t.Fatalf("pending queue = %+v, want both claims, newest first", queue.Claims)
 	}
+	type claimCounts struct {
+		Pending int `json:"pending"`
+	}
+	if got, want := decodeCatalog[claimCounts](t, f.request(t, "GET", "/admin/v1/club-claim-counts", nil, http.StatusOK)), (claimCounts{Pending: 2}); got != want {
+		t.Fatalf("counts before a decision = %+v, want %+v", got, want)
+	}
 
 	approved := decodeCatalog[clubs.AdminClaim](t, f.request(t, "POST", "/admin/v1/club-claims/"+claimID+"/approve",
 		clubs.ClaimApproval{Command: f.versioned(version)}, http.StatusOK))
 	if approved.Status != clubs.ClaimApproved || !approved.ClubClaimed || approved.ReviewerUserID == nil || *approved.ReviewerUserID != catalogActorID ||
 		approved.ReviewNote == nil || *approved.ReviewNote != f.command.Reason {
 		t.Fatalf("approved = %+v", approved)
+	}
+	if got, want := decodeCatalog[claimCounts](t, f.request(t, "GET", "/admin/v1/club-claim-counts", nil, http.StatusOK)), (claimCounts{Pending: 1}); got != want {
+		t.Fatalf("counts after approving one = %+v, want %+v", got, want)
 	}
 	var role string
 	if err := f.pool.QueryRow(t.Context(), `SELECT role FROM club_members WHERE user_id = $1::uuid`, catalogTargetID).Scan(&role); err != nil || role != "owner" {
