@@ -9,6 +9,7 @@ import {
 import { UserLink } from "../components/user-link";
 import { DataTable, dataColumn } from "../components/data-table";
 import {
+  reportTypeLabel,
   validateOpenQueueSearch,
   type ReportSummary,
 } from "../features/moderation/contracts";
@@ -29,14 +30,14 @@ const reportColumns = [
   dataColumn<ReportSummary>({
     id: "target_type",
     header: "Type",
-    sortValue: (row) => row.target_type,
+    sortValue: (row) => reportTypeLabel(row.target_type),
     cell: (row) => (
       <Link
         className="data-table__primary"
         params={{ reportId: row.id }}
         to="/reports/$reportId"
       >
-        {row.target_type}
+        {reportTypeLabel(row.target_type)}
       </Link>
     ),
   }),

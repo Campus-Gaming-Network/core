@@ -25,6 +25,7 @@ type AdminClubs interface {
 	MarkCheckedAdmin(context.Context, string, adminmutation.Command) (clubs.AdminClub, error)
 	RemoveMemberAdmin(context.Context, string, clubs.MemberRemoval) (clubs.AdminClub, error)
 	ListClaims(context.Context, string, adminmutation.Filter) ([]clubs.AdminClaimSummary, error)
+	CountPendingClaims(context.Context) (int, error)
 	GetClaim(context.Context, string) (clubs.AdminClaim, error)
 	ApproveClaim(context.Context, string, clubs.ClaimApproval) (clubs.AdminClaim, error)
 	RejectClaim(context.Context, string, adminmutation.Command) (clubs.AdminClaim, error)
@@ -42,6 +43,7 @@ var clubRoutes = []routePolicy{
 	{Method: "POST", Path: "/admin/v1/clubs/{id}/mark-checked", Control: controlCapability, Capability: adminaccess.CapabilityClubsManage, Mutation: true, Operation: "clubs.check"},
 	{Method: "GET", Path: "/admin/v1/clubs/{id}/audit", Control: controlCapability, Capability: adminaccess.CapabilityAuditRead, Operation: "clubs.audit"},
 	{Method: "GET", Path: "/admin/v1/club-claims", Control: controlCapability, Capability: adminaccess.CapabilityClubsRead, Operation: "club_claims.list"},
+	{Method: "GET", Path: "/admin/v1/club-claim-counts", Control: controlCapability, Capability: adminaccess.CapabilityClubsRead, Operation: "club_claims.count"},
 	{Method: "GET", Path: "/admin/v1/club-claims/{id}", Control: controlCapability, Capability: adminaccess.CapabilityClubsRead, Operation: "club_claims.get"},
 	{Method: "POST", Path: "/admin/v1/club-claims/{id}/approve", Control: controlCapability, Capability: adminaccess.CapabilityClubsManage, Mutation: true, Operation: "club_claims.approve"},
 	{Method: "POST", Path: "/admin/v1/club-claims/{id}/reject", Control: controlCapability, Capability: adminaccess.CapabilityClubsManage, Mutation: true, Operation: "club_claims.reject"},
@@ -248,6 +250,10 @@ func (handler *Handler) clubClaimsRead(w http.ResponseWriter, req *http.Request,
 	var result any
 	var err error
 	switch operation {
+	case "club_claims.count":
+		var pending int
+		pending, err = deps.Clubs.CountPendingClaims(req.Context())
+		result = map[string]int{"pending": pending}
 	case "club_claims.get":
 		result, err = deps.Clubs.GetClaim(req.Context(), id)
 	case "club_claims.audit":

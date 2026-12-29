@@ -1,4 +1,5 @@
 import { adminTitle } from "../components/page-title";
+import { formatCount } from "../components/format-count";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import type { QueueCounts } from "../features/moderation/contracts";
 import { getQueueCounts } from "../features/moderation/moderation.functions";
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/")({
       ? getQueueCounts({
           data: { capabilities: context.admin.session.capabilities },
         })
-      : { reports: undefined, support: undefined },
+      : { reports: undefined, support: undefined, claims: undefined },
   staleTime: 0,
   head: () => ({
     meta: [{ title: adminTitle("Overview") }],
@@ -24,7 +25,7 @@ function AdminOverview() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <h1>Waiting work</h1>
+          <h1>Overview</h1>
         </div>
       </header>
 
@@ -38,10 +39,27 @@ function AdminOverview() {
           title="Support tickets"
         />
       ) : null}
-      {!counts.reports && !counts.support ? (
+      {counts.claims ? (
+        <section aria-labelledby="club-claims-summary">
+          <div className="section-heading">
+            <h2 id="club-claims-summary">Club claims</h2>
+          </div>
+          <div className="summary-grid">
+            <Link
+              className="summary-card"
+              search={{ state: "pending" }}
+              to="/club-claims"
+            >
+              <span>Pending</span>
+              <strong>{formatCount(counts.claims.pending)}</strong>
+            </Link>
+          </div>
+        </section>
+      ) : null}
+      {!counts.reports && !counts.support && !counts.claims ? (
         <section className="empty-panel">
           <h2>No queues to review</h2>
-          <p>Your access does not include reports or support tickets.</p>
+          <p>Your access does not include any moderation queue.</p>
         </section>
       ) : null}
     </div>
@@ -66,7 +84,7 @@ function QueueSummary({
       <div className="summary-grid">
         <Link className="summary-card" search={{ status: "open" }} to={path}>
           <span>Open</span>
-          <strong>{counts.open}</strong>
+          <strong>{formatCount(counts.open)}</strong>
         </Link>
         <Link
           className="summary-card"
@@ -74,7 +92,7 @@ function QueueSummary({
           to={path}
         >
           <span>In review</span>
-          <strong>{counts.in_review}</strong>
+          <strong>{formatCount(counts.in_review)}</strong>
         </Link>
         <Link
           className="summary-card"
@@ -82,7 +100,7 @@ function QueueSummary({
           to={path}
         >
           <span>Open and unassigned</span>
-          <strong>{counts.unassigned}</strong>
+          <strong>{formatCount(counts.unassigned)}</strong>
         </Link>
       </div>
     </section>

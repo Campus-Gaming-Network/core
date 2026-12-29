@@ -11,6 +11,7 @@ import {
   catalogListKinds,
   validateCatalogSearch,
   verificationFilters,
+  verificationLabel,
   type AdminUser,
 } from "../features/catalog/contracts";
 
@@ -70,7 +71,7 @@ const userColumns = [
   dataColumn<AdminUser>({
     id: "verification_level",
     header: "Verification",
-    sortValue: (row) => row.verification_level.replaceAll("_", " "),
+    sortValue: (row) => verificationLabel(row.verification_level),
   }),
 ];
 
@@ -106,7 +107,7 @@ function UsersPage() {
             <option value="">Any level</option>
             {verificationFilters.map((level) => (
               <option key={level} value={level}>
-                {level.replaceAll("_", " ")}
+                {verificationLabel(level)}
               </option>
             ))}
           </select>

@@ -44,6 +44,7 @@ export const getQueueCounts = createServerFn({ method: "GET" })
       {
         reports: data.capabilities.includes("reports.read"),
         support: data.capabilities.includes("support.read"),
+        claims: data.capabilities.includes("clubs.read"),
       },
       currentAdminRequest(false),
     ),

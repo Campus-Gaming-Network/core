@@ -6,6 +6,7 @@ import {
 } from "../src/features/catalog/catalog-forms.js";
 import {
   catalogAuditPageSchema,
+  catalogPageURL,
   validateCatalogSearch,
 } from "../src/features/catalog/contracts.js";
 import {
@@ -13,7 +14,7 @@ import {
   saveClubLinksOperation,
   saveClubOperation,
 } from "../src/features/catalog/catalog-operations.server.js";
-import type { ApiClient } from "../src/server/api.server.js";
+import { AdminApiError, type ApiClient } from "../src/server/api.server.js";
 
 const schoolID = "11111111-1111-4111-8111-111111111111";
 const clubID = "44444444-4444-4444-8444-444444444444";
@@ -395,5 +396,83 @@ test("the clubs list keeps a school filter and club audit entries read", () => {
         changed_fields: ["slug", "name"],
       },
     ],
+  );
+});
+
+test("a link to another page of a list keeps every filter", () => {
+  assert.deepEqual(
+    [
+      catalogPageURL(
+        "/clubs",
+        { q: "smash", state: "active", school: schoolID, before: "old" },
+        "after",
+        "next",
+      ),
+      catalogPageURL(
+        "/users",
+        { role: "site_admin", verification: "verified" },
+        "before",
+        "previous",
+      ),
+      catalogPageURL("/schools", { region: "TX" }, "after", "next"),
+    ],
+    [
+      `/clubs?q=smash&state=active&school=${schoolID}&after=next`,
+      "/users?role=site_admin&verification=verified&before=previous",
+      "/schools?region=TX&after=next",
+    ],
+  );
+});
+
+test("a slug another club uses is reported on the field that holds it", async () => {
+  const api = (async () => {
+    throw new AdminApiError(409, "admin_record_already_exists");
+  }) as ApiClient;
+  const saved = await saveClubOperation(
+    {
+      id: clubID,
+      expected_updated_at: version,
+      school_id: "",
+      name: "Esports Program",
+      slug: "taken",
+      type: "university_program",
+      summary: "",
+      how_to_join: "",
+      game_ids: [],
+      add_games: [],
+      reason: "Renamed",
+    },
+    { ...mutation, api },
+  );
+  const approved = await runCatalogCommandOperation(
+    {
+      command: "club_claim.approve",
+      id: clubID,
+      expected_updated_at: version,
+      reason: "Officer confirmed",
+      club_name: "Esports Program",
+      club_slug: "taken",
+      club_type: "student_club",
+    } as Parameters<typeof runCatalogCommandOperation>[0],
+    { ...mutation, api },
+  );
+
+  const message = "Check the highlighted fields and try again.";
+  assert.deepEqual(
+    { saved, approved },
+    {
+      saved: {
+        status: "error",
+        message,
+        fieldErrors: { slug: ["Another club already uses that slug."] },
+      },
+      approved: {
+        status: "error",
+        message,
+        fieldErrors: {
+          club_slug: ["Another club already uses that page address."],
+        },
+      },
+    },
   );
 });

@@ -49,7 +49,11 @@ const clubColumns = [
     header: "School",
     sortValue: (row) => row.school.name,
     cell: (row) => (
-      <Link params={{ schoolId: row.school.id }} to="/schools/$schoolId">
+      <Link
+        className="entity-link"
+        params={{ schoolId: row.school.id }}
+        to="/schools/$schoolId"
+      >
         {row.school.name}
       </Link>
     ),
@@ -92,6 +96,7 @@ function ClubsPage() {
         action="/clubs"
         label="Name or slug"
         search={search}
+        stateLabels={{ active: "Published", inactive: "Hidden" }}
         states={catalogListKinds.clubs}
       >
         {search.school ? (

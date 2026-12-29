@@ -50,7 +50,11 @@ const claimColumns = [
     header: "School",
     sortValue: (row) => row.school.name,
     cell: (row) => (
-      <Link params={{ schoolId: row.school.id }} to="/schools/$schoolId">
+      <Link
+        className="entity-link"
+        params={{ schoolId: row.school.id }}
+        to="/schools/$schoolId"
+      >
         {row.school.name}
       </Link>
     ),
@@ -65,7 +69,7 @@ const claimColumns = [
   }),
   dataColumn<ClubClaimSummary>({
     id: "status",
-    header: "Status",
+    header: "State",
     sortValue: (row) => row.status,
     cell: (row) => <StateBadge state={row.status} />,
   }),
@@ -107,7 +111,7 @@ function ClubClaimsPage() {
       ) : (
         <section className="empty-panel">
           <h2>No claims match this filter</h2>
-          <p>Choose another status, or clear the filter.</p>
+          <p>Choose another state, or clear the filter.</p>
         </section>
       )}
 

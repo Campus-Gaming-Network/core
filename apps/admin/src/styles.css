@@ -369,7 +369,6 @@
 
     &[aria-current="page"] {
       @apply bg-admin-nav-active text-admin-ink;
-      height: 32px;
       box-shadow: var(--admin-shadow-raised);
 
       svg {
@@ -531,8 +530,17 @@
     @apply shrink-0;
   }
 
+  .section-heading + :is(.data-table-wrap, .empty-copy),
+  .summary-grid + .empty-copy {
+    @apply mt-3;
+  }
+
+  .page-stack > .primary-button {
+    @apply justify-self-start;
+  }
+
   .summary-grid {
-    @apply mt-3 grid grid-cols-3 gap-3;
+    @apply mt-3 flex flex-wrap gap-3;
   }
 
   .summary-card,
@@ -545,6 +553,12 @@
 
   .summary-card {
     @apply grid content-between gap-4 p-4;
+    flex: 1 1 10rem;
+
+    /* A lone card is as wide as one in a row of three. */
+    &:only-child {
+      flex: 0 1 max(10rem, calc((100% - 1.5rem) / 3));
+    }
 
     span {
       @apply text-admin-subtle;
@@ -554,7 +568,9 @@
 
     strong {
       @apply font-medium;
-      font-size: 16px;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: -0.01em;
     }
   }
 
@@ -566,12 +582,6 @@
       &:hover {
         @apply bg-admin-panel-hover;
       }
-    }
-
-    strong {
-      font-size: 24px;
-      line-height: 1;
-      letter-spacing: -0.01em;
     }
   }
 
@@ -711,6 +721,7 @@
   .entity-link,
   .detail-facts a,
   .record-list a,
+  .field-help a,
   .page-stack > p > a {
     @apply text-admin-ink underline decoration-admin-border-strong underline-offset-2;
   }
@@ -719,9 +730,17 @@
     .entity-link:hover,
     .detail-facts a:hover,
     .record-list a:hover,
+    .field-help a:hover,
     .page-stack > p > a:hover {
       @apply text-admin-accent-text decoration-current;
     }
+  }
+
+  /* Notices and stored text have their own colors, so their links keep the
+     surrounding one and are marked by the underline. */
+  .notice a,
+  .stored-content a {
+    @apply underline underline-offset-2;
   }
 
   .assign-to-me {
@@ -731,6 +750,10 @@
   .pagination {
     @apply flex items-center justify-between;
     min-height: 32px;
+
+    &:not(:has(a)) {
+      @apply hidden;
+    }
 
     a {
       @apply inline-flex items-center rounded-full bg-admin-panel px-3 font-medium text-admin-ink no-underline;
@@ -1017,6 +1040,7 @@
   @media (max-width: 760px) {
     .app-shell {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
     }
 
     .sidebar {
@@ -1032,21 +1056,31 @@
       }
     }
 
-    .sidebar-section {
-      border-bottom: 0;
+    /* The links run on as one wrapped list, so the page starts higher up. */
+    .sidebar nav {
+      column-gap: 0.25rem;
       padding: 0.5rem 0.75rem;
+    }
 
-      ul {
-        flex-direction: row;
-        flex-wrap: wrap;
-      }
+    .sidebar-section,
+    .sidebar-section ul {
+      display: contents;
+    }
+
+    .sidebar-section__title {
+      display: none;
+    }
+
+    .operator-card {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      padding-block: 0.5rem;
     }
 
     .page-header {
       display: grid;
     }
 
-    .summary-grid,
     .form-grid,
     .detail-facts,
     .conflict-panel dl {

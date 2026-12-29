@@ -1,4 +1,5 @@
 import { adminTitle } from "../components/page-title";
+import { formatCount } from "../components/format-count";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { DataTable, dataColumn } from "../components/data-table";
 import { stickiness, type Metrics } from "../features/metrics/contracts";
@@ -32,9 +33,15 @@ const dayColumns = [
     id: "active",
     header: "Active accounts",
     sortValue: (row) => row.active,
+    cell: (row) => formatCount(row.active),
   }),
   ...createdRecords.map(({ key, label }) =>
-    dataColumn<Day>({ id: key, header: label, sortValue: (row) => row[key] }),
+    dataColumn<Day>({
+      id: key,
+      header: label,
+      sortValue: (row) => row[key],
+      cell: (row) => formatCount(row[key]),
+    }),
   ),
 ];
 
@@ -57,6 +64,7 @@ const schoolColumns = [
     id: "active",
     header: "Active accounts, last 30 days",
     sortValue: (row) => row.active,
+    cell: (row) => formatCount(row.active),
   }),
 ];
 
@@ -78,15 +86,15 @@ function MetricsPage() {
         <div className="summary-grid">
           <div className="summary-card">
             <span>Today</span>
-            <strong>{metrics.active.day}</strong>
+            <strong>{formatCount(metrics.active.day)}</strong>
           </div>
           <div className="summary-card">
             <span>Last 7 days</span>
-            <strong>{metrics.active.week}</strong>
+            <strong>{formatCount(metrics.active.week)}</strong>
           </div>
           <div className="summary-card">
             <span>Last 30 days</span>
-            <strong>{metrics.active.month}</strong>
+            <strong>{formatCount(metrics.active.month)}</strong>
           </div>
           <div className="summary-card">
             <span>Today ÷ last 30 days</span>
@@ -104,7 +112,9 @@ function MetricsPage() {
             <div className="summary-card" key={key}>
               <span>{label}</span>
               <strong>
-                {metrics.days.reduce((total, day) => total + day[key], 0)}
+                {formatCount(
+                  metrics.days.reduce((total, day) => total + day[key], 0),
+                )}
               </strong>
             </div>
           ))}

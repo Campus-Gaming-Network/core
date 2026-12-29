@@ -38,6 +38,7 @@ import {
   type CatalogDetailSearch,
   type CatalogFieldErrors,
   type CatalogSearch,
+  catalogPageURL,
 } from "./contracts";
 import { maximumLogoBytes } from "./logo-uploads";
 import {
@@ -67,6 +68,7 @@ export function CatalogFilters({
   label,
   search,
   states,
+  stateLabels = {},
   children,
 }: {
   action: string;
@@ -74,6 +76,8 @@ export function CatalogFilters({
   label?: string;
   search: CatalogSearch;
   states: readonly string[];
+  /** Names for states this list shows under another word. */
+  stateLabels?: Record<string, string>;
   children?: ReactNode;
 }) {
   return (
@@ -84,7 +88,7 @@ export function CatalogFilters({
           <option value="">All states</option>
           {states.map((state) => (
             <option key={state} value={state}>
-              {stateLabel(state)}
+              {stateLabels[state] ?? stateLabel(state)}
             </option>
           ))}
         </select>
@@ -104,7 +108,7 @@ export function CatalogFilters({
         </label>
       ) : null}
       <div className="filter-actions">
-        <button type="submit">Search</button>
+        <button type="submit">Apply filters</button>
         <a className="secondary-button" href={action}>
           Clear
         </a>
@@ -126,27 +130,23 @@ export function CursorPagination({
   previousCursor: string;
   nextCursor: string;
 }) {
-  function pageURL(direction: "after" | "before", cursor: string) {
-    const query = new URLSearchParams();
-    if (search.q) query.set("q", search.q);
-    if (search.state) query.set("state", search.state);
-    if (search.region) query.set("region", search.region);
-    if (search.role) query.set("role", search.role);
-    if (search.verification) query.set("verification", search.verification);
-    query.set(direction, cursor);
-    return `${path}?${query.toString()}`;
-  }
   return (
     <nav className="pagination" aria-label={label}>
       {previousCursor ? (
-        <a aria-label="Previous page" href={pageURL("before", previousCursor)}>
+        <a
+          aria-label="Previous page"
+          href={catalogPageURL(path, search, "before", previousCursor)}
+        >
           Previous
         </a>
       ) : (
         <span />
       )}
       {nextCursor ? (
-        <a aria-label="Next page" href={pageURL("after", nextCursor)}>
+        <a
+          aria-label="Next page"
+          href={catalogPageURL(path, search, "after", nextCursor)}
+        >
           Next
         </a>
       ) : (
@@ -748,7 +748,8 @@ export function CommandForm({
   returnPath: string;
   stepUpReady?: boolean;
   hiddenFields?: Record<string, string>;
-  children?: ReactNode;
+  /** A function receives the last save's field errors, to show by each field. */
+  children?: ReactNode | ((errors: CatalogFieldErrors) => ReactNode);
 }) {
   const runCommand = useServerFn(runCatalogCommand);
   const { submit, pending, version, feedback, formRef } = useCatalogSubmit(
@@ -788,7 +789,9 @@ export function CommandForm({
           {Object.entries(hiddenFields ?? {}).map(([name, value]) => (
             <input key={name} name={name} type="hidden" value={value} />
           ))}
-          {children}
+          {typeof children === "function"
+            ? children(feedback.fieldErrors)
+            : children}
           <FieldError
             id={`${headingID}-user`}
             messages={[
@@ -1011,7 +1014,7 @@ function TextAreaField({
   );
 }
 
-function TextField({
+export function TextField({
   label,
   name,
   value,
@@ -1024,6 +1027,7 @@ function TextField({
   errors?: string[];
   required?: boolean;
   maxLength?: number;
+  pattern?: string;
   type?: "url";
   inputMode?: "numeric" | "decimal";
 }) {

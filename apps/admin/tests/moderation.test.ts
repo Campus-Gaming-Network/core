@@ -12,6 +12,7 @@ import {
   validateQueueSearch,
 } from "../src/features/moderation/contracts.js";
 import {
+  getQueueCountsOperation,
   getReportQueueOperation,
   updateQueueItemOperation,
 } from "../src/features/moderation/moderation-operations.server.js";
@@ -316,5 +317,30 @@ test("report targets link to their public page, and reported users do not", () =
   assert.equal(
     reportTargetURL(undefined, { target_type: "team", target_slug: "spam" }),
     undefined,
+  );
+});
+
+test("the overview counts only the queues the operator may read", async () => {
+  const requested: string[] = [];
+  const api = (async ({ path }) => {
+    requested.push(path);
+    return { data: { pending: 2 }, response: Response.json({}) };
+  }) as ApiClient;
+
+  const counts = await getQueueCountsOperation(
+    { reports: false, support: false, claims: true },
+    { api, cookieHeader: "admin_session=opaque" },
+  );
+
+  assert.deepEqual(
+    { counts, requested },
+    {
+      counts: {
+        reports: undefined,
+        support: undefined,
+        claims: { pending: 2 },
+      },
+      requested: ["/admin/v1/club-claim-counts"],
+    },
   );
 });

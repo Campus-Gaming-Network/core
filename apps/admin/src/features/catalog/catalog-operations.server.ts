@@ -245,6 +245,7 @@ export async function saveClubOperation(
     reload: editing
       ? { path: `/admin/v1/clubs/${encodeURIComponent(id)}` }
       : undefined,
+    duplicate: { slug: ["Another club already uses that slug."] },
   });
 }
 
@@ -501,6 +502,10 @@ export async function runCatalogCommandOperation(
       `${page}?notice=${catalogCommands[input.command].notice}`,
     returnPath: page,
     reload,
+    duplicate:
+      input.command === "club_claim.approve"
+        ? { club_slug: ["Another club already uses that page address."] }
+        : undefined,
   });
 }
 
@@ -740,6 +745,7 @@ async function mutate<TSchema extends z.ZodType>(
     destination,
     returnPath,
     reload,
+    duplicate,
   }: {
     request: {
       path: string;
@@ -750,6 +756,8 @@ async function mutate<TSchema extends z.ZodType>(
     destination: (result: z.output<TSchema>) => string;
     returnPath: string;
     reload?: { path: string };
+    /** The field at fault when another record already uses its value. */
+    duplicate?: Record<string, string[]>;
   },
 ): Promise<CatalogMutationResult> {
   try {
@@ -787,6 +795,13 @@ async function mutate<TSchema extends z.ZodType>(
           ? "This record changed after you opened it. Your entries are still in the form; review the current page, then submit again."
           : "This record changed after you opened it. Reload the page before trying again.",
         ...(current ? { currentUpdatedAt: current.data.updated_at } : {}),
+      };
+    }
+    if (error.code === "admin_record_already_exists" && duplicate) {
+      return {
+        status: "error",
+        message: "Check the highlighted fields and try again.",
+        fieldErrors: duplicate,
       };
     }
     if (errorMessages[error.code]) {

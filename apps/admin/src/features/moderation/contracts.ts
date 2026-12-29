@@ -97,6 +97,21 @@ export const auditPageSchema = z.object({
   previous_cursor: z.string().max(2048),
 });
 
+const reportTypeLabels: Record<string, string> = {
+  event: "Event",
+  user: "User",
+  team: "Team",
+  club: "Club",
+};
+
+export function reportTypeLabel(type: string): string {
+  return reportTypeLabels[type] ?? type;
+}
+
+export const claimCountsSchema = z.object({
+  pending: z.number().int().nonnegative(),
+});
+
 export const queueCountsSchema = z.object({
   open: z.number().int().nonnegative(),
   in_review: z.number().int().nonnegative(),
