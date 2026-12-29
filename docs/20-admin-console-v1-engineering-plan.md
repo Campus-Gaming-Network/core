@@ -243,6 +243,10 @@ capabilities so later roles cannot accidentally inherit the whole surface.
 | `school_logos.manage`  | Upload/remove validated school logos                                      |
 | `clubs.read`           | Read published and hidden clubs                                           |
 | `clubs.manage`         | Create/edit clubs, replace links, hide/unhide, mark as checked            |
+| `events.read`          | Read events, private and hidden ones included                             |
+| `events.manage`        | Hide/restore events                                                       |
+| `teams.read`           | Read teams, hidden ones included                                          |
+| `teams.manage`         | Hide/restore teams                                                        |
 | `school_grants.manage` | Grant/revoke school-admin access                                          |
 | `games.manage`         | Manage the curated game catalog                                           |
 | `users.read`           | Bounded user search/detail for administrative work                        |
@@ -490,6 +494,34 @@ approved (`409 club_claim_applicant_unavailable`). Each decision queues an
 email to the applicant and writes one `club_claim.approved` or
 `club_claim.rejected` audit entry; the claim detail also lists the other
 pending claims on the same club, or for the same name at the same school.
+
+### Events and teams
+
+| Method | Path                          | Capability      | Purpose                                             |
+| ------ | ----------------------------- | --------------- | --------------------------------------------------- |
+| GET    | `/admin/v1/events`            | `events.read`   | Search by title or slug; `school`, `state`, `when`  |
+| GET    | `/admin/v1/events/:id`        | `events.read`   | What visitors see, organizers, counts, open reports |
+| POST   | `/admin/v1/events/:id/hide`   | `events.manage` | Take the event off the public site                  |
+| POST   | `/admin/v1/events/:id/unhide` | `events.manage` | Restore a hidden event                              |
+| GET    | `/admin/v1/events/:id/audit`  | `audit.read`    | Every change, including the organizers' own         |
+| GET    | `/admin/v1/teams`             | `teams.read`    | Search by name or slug; `school`, `state`           |
+| GET    | `/admin/v1/teams/:id`         | `teams.read`    | What visitors see, members, open reports            |
+| POST   | `/admin/v1/teams/:id/hide`    | `teams.manage`  | Take the team off the public site                   |
+| POST   | `/admin/v1/teams/:id/unhide`  | `teams.manage`  | Restore a hidden team                               |
+| GET    | `/admin/v1/teams/:id/audit`   | `audit.read`    | Team change history                                 |
+
+`state` is `active` (shown), `inactive` (hidden), or `deleted` (an event that
+was cancelled, a team that was deleted). `when` is `upcoming` (not ended yet)
+or `past`. Each command takes a `reason` and the record's
+`expected_updated_at`; `hide` also takes a `category`, one of `offensive`,
+`harassment`, `spam`, `misleading`, `unsafe`, `impersonation`, or `other`. For
+a recurring event both commands take `later_dates`, and the record's
+`later_dates` counts the dates that would go with it; every date covered gets
+its own audit entry. A stale version, or a record already in the state asked
+for, is `409 admin_record_conflict` with the `current` record. Restoring is
+`409 content_owner_deleted` when the creator or owner has deleted their
+account. No response carries a password hash. What hiding does is in
+[02 — Domain model](./02-domain-model.md#hiding-events-and-teams).
 
 ### Games, users, and site grants
 

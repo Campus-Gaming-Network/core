@@ -72,6 +72,7 @@ Verification is not a substitute for school admin or site admin.
 | Manage club editors; transfer ownership         |           |                 |              | owner only        |            |                 | ✓                   |
 | Host event as club                              |           |                 |              | ✓                 |            |                 |                     |
 | Assign team to club                             |           |                 |              |                   |            |                 | later               |
+| Hide or restore an event or team                |           |                 |              |                   |            |                 | ✓ (Admin API)       |
 | Edit school details                             |           |                 | ✓            |                   |            |                 | ✓                   |
 | Create/edit/delete school                       |           |                 |              |                   |            |                 | ✓ (Admin Console)   |
 | Edit games                                      |           |                 |              |                   |            |                 | ✓ (Admin Console)   |
@@ -192,6 +193,17 @@ tournament is hidden, as the event is, until the viewer unlocks it.
 - Site admins have no tournament-specific tools; moderating the event covers
   its tournament
 
+## Event and team moderation
+
+- Site admins read events and teams, private and hidden ones included, under
+  `events.read` and `teams.read`, and hide or restore them under
+  `events.manage` and `teams.manage`. Each change takes a reason and is
+  audited; opening a record is logged as a sensitive read
+- Site admins cannot edit or rename an event or team, or restore a cancelled
+  event
+- What hiding does is in
+  [02 — Domain model](./02-domain-model.md#hiding-events-and-teams)
+
 ## Club rules
 
 - A club belongs to exactly one school. Its type, student club or university
@@ -263,6 +275,8 @@ tournament is hidden, as the event is, until the viewer unlocks it.
 - **Report** queue
 - **Support ticket** queue
 - **Clubs** and club claims (`clubs.read`, `clubs.manage`)
+- **Events** and **teams** (`events.read`, `events.manage`, `teams.read`,
+  `teams.manage`): in the Admin API; the pages are not built yet
 - **System** health (`system.read`) and **metrics** (`metrics.read`)
 - **Audit log** (`audit.read`)
 - Feature flags — **not scheduled yet**

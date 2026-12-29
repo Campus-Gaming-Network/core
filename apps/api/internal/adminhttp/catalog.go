@@ -67,6 +67,8 @@ type AuditReader interface {
 type CatalogDependencies struct {
 	Schools    AdminSchools
 	Clubs      AdminClubs
+	Events     AdminEvents
+	Teams      AdminTeams
 	Games      AdminGames
 	Users      AdminUsers
 	SiteGrants AdminSiteGrants

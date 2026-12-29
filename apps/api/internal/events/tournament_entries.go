@@ -84,10 +84,12 @@ type TournamentEntry struct {
 	Status string `json:"status"`
 	// Seed is a registered entry's place in seed order, from 1; a pending
 	// request has none.
-	Seed   int           `json:"seed,omitempty"`
-	Player *EntryPlayer  `json:"player,omitempty"`
-	Team   *TeamSummary  `json:"team,omitempty"`
-	Roster []EntryPlayer `json:"roster,omitempty"`
+	Seed   int          `json:"seed,omitempty"`
+	Player *EntryPlayer `json:"player,omitempty"`
+	Team   *TeamSummary `json:"team,omitempty"`
+	// TeamRemoved is set, without Team, for a team a site admin has hidden.
+	TeamRemoved bool          `json:"team_removed,omitempty"`
+	Roster      []EntryPlayer `json:"roster,omitempty"`
 	// RegisteredAt is when the entry registered or was approved, or for a
 	// pending request when it was requested.
 	RegisteredAt time.Time `json:"registered_at"`
@@ -106,6 +108,8 @@ type ViewerEntry struct {
 	// Status is registered, or pending for a request awaiting approval.
 	Status string       `json:"status"`
 	Team   *TeamSummary `json:"team,omitempty"`
+	// TeamRemoved is set, without Team, for a team a site admin has hidden.
+	TeamRemoved bool `json:"team_removed,omitempty"`
 	// CanManage is set for the solo player and for the team's owner and
 	// captains, who may change the roster and withdraw.
 	CanManage bool `json:"can_manage"`

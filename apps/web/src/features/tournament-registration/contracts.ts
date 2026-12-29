@@ -49,6 +49,8 @@ export const tournamentDtoSchema = z.object({
       id: z.uuid(),
       status: entryStatusSchema,
       team: teamSummarySchema.optional(),
+      /** Set, without `team`, for a team a site admin has hidden. */
+      team_removed: z.boolean().optional(),
       /** The solo player, or the team's owner or a captain. */
       can_manage: z.boolean(),
     })
@@ -67,6 +69,8 @@ export const tournamentEntryDtoSchema = z.object({
   seed: z.number().int().positive().optional(),
   player: playerSchema.optional(),
   team: teamSummarySchema.optional(),
+  /** Set, without `team`, for a team a site admin has hidden. */
+  team_removed: z.boolean().optional(),
   roster: z.array(playerSchema).optional(),
   registered_at: timestampSchema,
 });

@@ -57,6 +57,10 @@ const (
 	ActionClubMemberRemoved Action = "club.member_removed"
 	ActionClubClaimApproved Action = "club_claim.approved"
 	ActionClubClaimRejected Action = "club_claim.rejected"
+	ActionEventHidden       Action = "event.hidden"
+	ActionEventUnhidden     Action = "event.unhidden"
+	ActionTeamHidden        Action = "team.hidden"
+	ActionTeamUnhidden      Action = "team.unhidden"
 )
 
 // EntityType names the kind of record an audit entry is about.
@@ -73,6 +77,8 @@ const (
 	EntitySchoolGrant   EntityType = "school_admin"
 	EntityClub          EntityType = "club"
 	EntityClubClaim     EntityType = "club_claim"
+	EntityEvent         EntityType = "event"
+	EntityTeam          EntityType = "team"
 )
 
 // Errors returned when validating and writing audit records.
@@ -178,6 +184,18 @@ type ClubClaimState struct {
 }
 
 func (ClubClaimState) auditState() {}
+
+// ContentState is the audit state of an event or team a site admin hides or
+// restores. DeletedAt differs from HiddenAt when it was already cancelled.
+type ContentState struct {
+	Slug           string     `json:"slug"`
+	HiddenAt       *time.Time `json:"hidden_at"`
+	HiddenCategory *string    `json:"hidden_category"`
+	DeletedAt      *time.Time `json:"deleted_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+}
+
+func (ContentState) auditState() {}
 
 // Metadata is closed so queue text, request bodies, and arbitrary values
 // cannot be copied into durable audit history.
@@ -302,7 +320,7 @@ func (input WriteInput) validate() error {
 		}
 	}
 	if input.EntityType == EntitySchool || input.EntityType == EntityGame || input.EntityType == EntityUser || input.EntityType == EntitySchoolGrant ||
-		input.EntityType == EntityClub || input.EntityType == EntityClubClaim {
+		input.EntityType == EntityClub || input.EntityType == EntityClubClaim || input.EntityType == EntityEvent || input.EntityType == EntityTeam {
 		if input.Correlation.ActorUserID == "" || input.Correlation.AdminSessionID == "" || input.Correlation.RequestID == "" || strings.TrimSpace(input.Metadata.OperatorReason) == "" {
 			return ErrInvalidAudit
 		}
@@ -451,6 +469,10 @@ func validActionEntity(action Action, entityType EntityType) bool {
 		return entityType == EntityClub
 	case ActionClubClaimApproved, ActionClubClaimRejected:
 		return entityType == EntityClubClaim
+	case ActionEventHidden, ActionEventUnhidden:
+		return entityType == EntityEvent
+	case ActionTeamHidden, ActionTeamUnhidden:
+		return entityType == EntityTeam
 	default:
 		return false
 	}
@@ -459,7 +481,7 @@ func validActionEntity(action Action, entityType EntityType) bool {
 func validEntityType(entityType EntityType) bool {
 	return entityType == EntityReport || entityType == EntitySupportTicket || entityType == EntitySiteRoleGrant ||
 		entityType == EntitySchool || entityType == EntityGame || entityType == EntityUser || entityType == EntitySchoolGrant ||
-		entityType == EntityClub || entityType == EntityClubClaim
+		entityType == EntityClub || entityType == EntityClubClaim || entityType == EntityEvent || entityType == EntityTeam
 }
 
 func validState(entityType EntityType, state State, allowEmpty bool) bool {
@@ -470,6 +492,8 @@ func validState(entityType EntityType, state State, allowEmpty bool) bool {
 		return allowEmpty
 	case CatalogState:
 		return (entityType == EntitySchool || entityType == EntityGame || entityType == EntityClub) && typed.Slug != "" && !typed.UpdatedAt.IsZero()
+	case ContentState:
+		return (entityType == EntityEvent || entityType == EntityTeam) && typed.Slug != "" && !typed.UpdatedAt.IsZero()
 	case AccountState:
 		return entityType == EntityUser && (typed.Status == "active" || typed.Status == "suspended" || typed.Status == "deleted") &&
 			(typed.VerificationLevel == "basic" || typed.VerificationLevel == "verified" || typed.VerificationLevel == "staff_faculty")

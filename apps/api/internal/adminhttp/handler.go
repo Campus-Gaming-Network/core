@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -132,7 +133,7 @@ var routes = append([]routePolicy{
 	{Method: http.MethodGet, Path: "/admin/v1/support-tickets/{id}/audit", Control: controlCapability, Capability: adminaccess.CapabilityAuditRead, Operation: operationListSupportAudit},
 	{Method: http.MethodGet, Path: "/admin/v1/system", Control: controlCapability, Capability: adminaccess.CapabilitySystemRead, Operation: operationGetSystem},
 	{Method: http.MethodGet, Path: "/admin/v1/metrics", Control: controlCapability, Capability: adminaccess.CapabilityMetricsRead, Operation: operationGetMetrics},
-}, append(catalogRoutes, clubRoutes...)...)
+}, slices.Concat(catalogRoutes, clubRoutes, contentRoutes)...)
 
 type Handler struct {
 	config       Config
@@ -650,7 +651,7 @@ func validRouteOperation(policy routePolicy) bool {
 	}
 	definition, ok := expected[policy.Operation]
 	if !ok {
-		for _, candidate := range append(catalogRoutes, clubRoutes...) {
+		for _, candidate := range slices.Concat(catalogRoutes, clubRoutes, contentRoutes) {
 			if candidate.Operation == policy.Operation {
 				definition, ok = candidate, true
 				break

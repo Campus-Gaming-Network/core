@@ -108,6 +108,8 @@ type Filter struct {
 	Verification string
 	// School narrows a list to one school's records by its ID.
 	School string
+	// When narrows an event list to "upcoming" or "past" events.
+	When   string
 	Limit  int
 	After  *pagecursor.Cursor
 	Before *pagecursor.Cursor
@@ -122,6 +124,9 @@ func (filter Filter) Validate() error {
 	}
 	if filter.School != "" && !UUID(filter.School) {
 		return apperror.Validation("invalid admin school filter")
+	}
+	if filter.When != "" && filter.When != "upcoming" && filter.When != "past" {
+		return apperror.Validation("invalid admin time filter")
 	}
 	if filter.Role != "" && filter.Role != "site_admin" && filter.Role != "school_admin" {
 		return apperror.Validation("invalid admin role filter")

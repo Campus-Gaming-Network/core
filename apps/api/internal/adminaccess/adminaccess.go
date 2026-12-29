@@ -50,6 +50,10 @@ const (
 	CapabilitySchoolLogosManage  Capability = "school_logos.manage"
 	CapabilityClubsRead          Capability = "clubs.read"
 	CapabilityClubsManage        Capability = "clubs.manage"
+	CapabilityEventsRead         Capability = "events.read"
+	CapabilityEventsManage       Capability = "events.manage"
+	CapabilityTeamsRead          Capability = "teams.read"
+	CapabilityTeamsManage        Capability = "teams.manage"
 	CapabilityGamesManage        Capability = "games.manage"
 	CapabilityUsersRead          Capability = "users.read"
 	CapabilityUsersManageStatus  Capability = "users.manage_status"
@@ -72,6 +76,10 @@ var siteAdminCapabilities = []Capability{
 	CapabilitySchoolLogosManage,
 	CapabilityClubsRead,
 	CapabilityClubsManage,
+	CapabilityEventsRead,
+	CapabilityEventsManage,
+	CapabilityTeamsRead,
+	CapabilityTeamsManage,
 	CapabilityGamesManage,
 	CapabilityUsersRead,
 	CapabilityUsersManageStatus,

@@ -134,5 +134,6 @@ export function entrantsHeading(tournament: TournamentDTO): string {
  * signed-out viewer cannot see.
  */
 export function entrantName(entry: TournamentEntryDTO): string {
+  if (entry.team_removed) return "Removed team";
   return entry.player?.name ?? entry.team?.name ?? `Seed ${entry.seed}`;
 }

@@ -157,7 +157,8 @@ func (store *PostgresStore) List(ctx context.Context, params ListParams) ([]Entr
 }
 
 // ListLog returns a page of every audited change, newest first, with the
-// record each change belongs to.
+// record each change belongs to. Organizers' own event activity shares the
+// table and stays with the event.
 func (store *PostgresStore) ListLog(ctx context.Context, params LogParams) ([]LogEntry, error) {
 	if store == nil || store.executor == nil || params.validate() != nil {
 		return nil, ErrInvalidAudit
@@ -195,11 +196,13 @@ func (store *PostgresStore) ListLog(ctx context.Context, params LogParams) ([]Lo
 		           WHEN log.entity_type = 'school_admin' THEN school_admins.school_id
 		           ELSE log.entity_id
 		       END::text,
-		       COALESCE(target_users.name, schools.name, games.name, clubs.name, claimed_clubs.name, club_claims.requested_name)
+		       COALESCE(target_users.name, schools.name, games.name, clubs.name, claimed_clubs.name, club_claims.requested_name,
+		                events.title, teams.name)
 		FROM (
 		    SELECT *
 		    FROM audit_logs
 		    WHERE ($1 = '' OR entity_type = $1)
+		      AND (entity_type <> 'event' OR action = ANY($6::text[]))
 		      AND (
 		          $2::timestamptz IS NULL
 		          OR (NOT $4 AND (created_at, id) < ($2::timestamptz, $3::uuid))
@@ -230,8 +233,12 @@ func (store *PostgresStore) ListLog(ctx context.Context, params LogParams) ([]Lo
 		    ON log.entity_type = 'club_claim' AND club_claims.id = log.entity_id
 		LEFT JOIN clubs AS claimed_clubs
 		    ON claimed_clubs.id = club_claims.club_id
+		LEFT JOIN events
+		    ON log.entity_type = 'event' AND events.id = log.entity_id
+		LEFT JOIN teams
+		    ON log.entity_type = 'team' AND teams.id = log.entity_id
 		ORDER BY log.created_at DESC, log.id DESC
-	`, string(params.EntityType), cursorTime, cursorID, before, limit)
+	`, string(params.EntityType), cursorTime, cursorID, before, limit, []Action{ActionEventHidden, ActionEventUnhidden})
 	if err != nil {
 		return nil, fmt.Errorf("list admin audit log: %w", err)
 	}

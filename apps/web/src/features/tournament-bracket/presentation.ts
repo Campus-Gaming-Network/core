@@ -56,6 +56,7 @@ export function roundName(round: number, rounds: number): string {
 
 /** An entrant as a match shows it; a signed-out viewer sees a solo player by seed. */
 export function entrantName(entrant: MatchEntrantDTO): string {
+  if (entrant.team_removed) return "Removed team";
   return entrant.player?.name ?? entrant.team?.name ?? `Seed ${entrant.seed}`;
 }
 

@@ -76,6 +76,8 @@ type MatchEntrant struct {
 	Seed    int          `json:"seed"`
 	Player  *EntryPlayer `json:"player,omitempty"`
 	Team    *TeamSummary `json:"team,omitempty"`
+	// TeamRemoved is set, without Team, for a team a site admin has hidden.
+	TeamRemoved bool `json:"team_removed,omitempty"`
 }
 
 // ForSignedOut removes the solo entrants' names, as the entrant list does.
@@ -302,7 +304,7 @@ func listMatches(ctx context.Context, querier entryQuerier, tournamentID string)
 		seeds := []sql.NullInt32{seed1, seed2}
 		for slot, id := range []sql.NullString{entry1, entry2} {
 			if entry, ok := byID[id.String]; id.Valid && ok {
-				match.Entrants[slot] = &MatchEntrant{EntryID: entry.ID, Seed: int(seeds[slot].Int32), Player: entry.Player, Team: entry.Team}
+				match.Entrants[slot] = &MatchEntrant{EntryID: entry.ID, Seed: int(seeds[slot].Int32), Player: entry.Player, Team: entry.Team, TeamRemoved: entry.TeamRemoved}
 			}
 		}
 		if score1.Valid && score2.Valid {

@@ -57,7 +57,7 @@ func (r *PostgresRepository) ViewerEntry(ctx context.Context, slug string, userI
 	var entry ViewerEntry
 	var teamID, teamName, teamSlug sql.NullString
 	err := r.pool.QueryRow(ctx, `
-		SELECT te.id::text, te.status, tm.id::text, tm.name, tm.slug,
+		SELECT te.id::text, te.status, tm.id::text, tm.name, tm.slug, tm.hidden_at IS NOT NULL,
 		       COALESCE(te.user_id = $2::uuid, FALSE) OR EXISTS (
 		           SELECT 1 FROM team_members m
 		           WHERE m.team_id = te.team_id AND m.user_id = $2::uuid
@@ -74,14 +74,14 @@ func (r *PostgresRepository) ViewerEntry(ctx context.Context, slug string, userI
 		                    AND m.deleted_at IS NULL AND m.role IN ('owner', 'captain')))
 		ORDER BY te.registered_at, te.id
 		LIMIT 1
-	`, strings.TrimSpace(slug), strings.TrimSpace(userID)).Scan(&entry.ID, &entry.Status, &teamID, &teamName, &teamSlug, &entry.CanManage)
+	`, strings.TrimSpace(slug), strings.TrimSpace(userID)).Scan(&entry.ID, &entry.Status, &teamID, &teamName, &teamSlug, &entry.TeamRemoved, &entry.CanManage)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, fmt.Errorf("load viewer entry: %w", err)
 	}
-	if teamID.Valid {
+	if teamID.Valid && !entry.TeamRemoved {
 		entry.Team = &TeamSummary{ID: teamID.String, Name: teamName.String, Slug: teamSlug.String}
 	}
 	return &entry, nil
@@ -163,7 +163,7 @@ func listEntries(ctx context.Context, querier entryQuerier, tournamentID string,
 		    WHERE te.tournament_id = $1::uuid AND `+activeEntry+`
 		)
 		SELECT o.id::text, o.status, o.place, o.registered_at,
-		       u.public_id, u.name, tm.id::text, tm.name, tm.slug,
+		       u.public_id, u.name, tm.id::text, tm.name, tm.slug, tm.hidden_at IS NOT NULL,
 		       COALESCE((SELECT array_agg(pu.public_id ORDER BY lower(pu.name), pu.public_id)
 		                 FROM tournament_entry_players p JOIN users pu ON pu.id = p.user_id
 		                 WHERE p.entry_id = o.id), '{}'),
@@ -187,7 +187,7 @@ func listEntries(ctx context.Context, querier entryQuerier, tournamentID string,
 		var rosterIDs, rosterNames []string
 		var place int
 		if err := rows.Scan(&entry.ID, &entry.Status, &place, &entry.RegisteredAt, &playerID, &playerName,
-			&teamID, &teamName, &teamSlug, &rosterIDs, &rosterNames); err != nil {
+			&teamID, &teamName, &teamSlug, &entry.TeamRemoved, &rosterIDs, &rosterNames); err != nil {
 			return nil, fmt.Errorf("scan tournament entry: %w", err)
 		}
 		if entry.Status == EntryRegistered {
@@ -197,7 +197,9 @@ func listEntries(ctx context.Context, querier entryQuerier, tournamentID string,
 			entry.Player = &EntryPlayer{PublicID: playerID.String, Name: playerName.String}
 		}
 		if teamID.Valid {
-			entry.Team = &TeamSummary{ID: teamID.String, Name: teamName.String, Slug: teamSlug.String}
+			if !entry.TeamRemoved {
+				entry.Team = &TeamSummary{ID: teamID.String, Name: teamName.String, Slug: teamSlug.String}
+			}
 			entry.Roster = make([]EntryPlayer, len(rosterIDs))
 			for index := range rosterIDs {
 				entry.Roster[index] = EntryPlayer{PublicID: rosterIDs[index], Name: rosterNames[index]}

@@ -137,7 +137,7 @@ func TestExportHoldsEveryPartOfOneAccountAndNoOneElses(t *testing.T) {
 		}},
 		"events_organized": []any{map[string]any{
 			"title": "Chess Night", "slug": "chess-night", "role": "creator", "visibility": "public",
-			"starts_at": at, "ends_at": "2026-10-01T13:00:00+00:00", "organizer_since": at, "cancelled_at": nil,
+			"starts_at": at, "ends_at": "2026-10-01T13:00:00+00:00", "organizer_since": at, "cancelled_at": nil, "removed_at": nil,
 		}},
 		"rsvps":              []any{map[string]any{"event_title": "Chess Night", "event_slug": "chess-night", "response": "yes", "responded_at": at, "updated_at": at}},
 		"interested_events":  []any{map[string]any{"event_title": "Chess Night", "event_slug": "chess-night", "marked_at": at}},
@@ -166,6 +166,63 @@ func TestExportHoldsEveryPartOfOneAccountAndNoOneElses(t *testing.T) {
 	}
 	if _, err := repository.Export(ctx, otherID); !errors.Is(err, ErrAccountNotFound) {
 		t.Fatalf("Export() of a deleted account error = %v, want %v", err, ErrAccountNotFound)
+	}
+}
+
+func TestExportNamesAHiddenEventOnlyToItsOrganizer(t *testing.T) {
+	ctx := context.Background()
+	pool := dbtest.NewMigratedPool(t, "data_export")
+	schoolID := dbtest.InsertSchool(t, pool, "Export School", "export-school")
+	organizerID := dbtest.InsertUser(t, pool, schoolID, "organizer@example.test", "Organizer")
+	fanID := dbtest.InsertUser(t, pool, schoolID, "fan@example.test", "Fan")
+	at := "2026-10-01T12:00:00+00:00"
+	if _, err := pool.Exec(ctx, `
+		WITH event AS (
+		    INSERT INTO events (creator_user_id, host_school_id, title, slug, description, visibility, format, starts_at, ends_at, timezone,
+		                        hidden_at, hidden_category, deleted_at)
+		    VALUES ($1::uuid, $3::uuid, 'Rude Cup', 'rude-cup', '', 'public', 'online', $4, $4::timestamptz + INTERVAL '1 hour', 'UTC', $4, 'offensive', $4)
+		    RETURNING id),
+		game AS (INSERT INTO games (name, slug) VALUES ('Chess', 'chess') RETURNING id),
+		team AS (INSERT INTO teams (owner_user_id, name, slug, password_hash, hidden_at, hidden_category, deleted_at)
+		         VALUES ($1::uuid, 'Rude Team', 'rude-team', 'hash', $4, 'offensive', $4) RETURNING id),
+		member AS (INSERT INTO team_members (team_id, user_id, role) SELECT id, $2::uuid, 'member' FROM team),
+		organizer AS (INSERT INTO event_organizers (event_id, user_id, role, created_at) SELECT id, $1::uuid, 'creator', $4 FROM event),
+		rsvp AS (INSERT INTO event_rsvps (event_id, user_id, response) SELECT id, $2::uuid, 'yes' FROM event),
+		interest AS (INSERT INTO event_interests (event_id, user_id) SELECT id, $2::uuid FROM event),
+		tournament AS (INSERT INTO tournaments (event_id, game_id, entry_type, team_size, format)
+		               SELECT event.id, game.id, 'team', 2, 'single_elimination' FROM event, game RETURNING id),
+		entry AS (INSERT INTO tournament_entries (tournament_id, team_id, registered_by_user_id, registered_at)
+		          SELECT tournament.id, team.id, $1::uuid, $4 FROM tournament, team RETURNING id, tournament_id)
+		INSERT INTO tournament_entry_players (entry_id, tournament_id, user_id) SELECT id, tournament_id, $2::uuid FROM entry
+	`, organizerID, fanID, schoolID, at); err != nil {
+		t.Fatalf("insert hidden event: %v", err)
+	}
+	repository := NewPostgresRepository(pool)
+	fan, err := repository.Export(ctx, fanID)
+	if err != nil {
+		t.Fatalf("Export(fan) error = %v", err)
+	}
+	encoded, err := json.Marshal(fan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(encoded), "Rude") || strings.Contains(string(encoded), "rude-") || !strings.Contains(string(fan.TournamentEntries), "Removed event") {
+		t.Fatalf("fan's export = %s, want the entry without either name", encoded)
+	}
+	organizer, err := repository.Export(ctx, organizerID)
+	if err != nil {
+		t.Fatalf("Export(organizer) error = %v", err)
+	}
+	var organized []map[string]any
+	if err := json.Unmarshal(organizer.EventsOrganized, &organized); err != nil {
+		t.Fatal(err)
+	}
+	want := []map[string]any{{
+		"title": "Rude Cup", "slug": "rude-cup", "role": "creator", "visibility": "public", "starts_at": at,
+		"ends_at": "2026-10-01T13:00:00+00:00", "organizer_since": at, "cancelled_at": nil, "removed_at": at,
+	}}
+	if !reflect.DeepEqual(organized, want) {
+		t.Fatalf("organizer's events = %v, want %v", organized, want)
 	}
 }
 
