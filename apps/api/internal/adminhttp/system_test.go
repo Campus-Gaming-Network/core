@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/emailoutbox"
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/games"
 )
 
 type fakeSystemProbe struct{ err error }
@@ -25,8 +26,18 @@ func (reader fakeOutboxReader) Backlog(context.Context) (emailoutbox.Backlog, er
 	return reader.backlog, reader.err
 }
 
-func TestSystemReportsEachDependencyAndTheEmailBacklog(t *testing.T) {
+type fakeGameImportReader struct {
+	runs []games.ImportRun
+	err  error
+}
+
+func (reader fakeGameImportReader) ImportRuns(context.Context, int) ([]games.ImportRun, error) {
+	return reader.runs, reader.err
+}
+
+func TestSystemReportsDependenciesEmailBacklogAndGameImports(t *testing.T) {
 	oldest := time.Date(2026, time.September, 20, 12, 0, 0, 0, time.UTC)
+	rateLimited := games.FailureRateLimited
 	tests := []struct {
 		name   string
 		system SystemDependencies
@@ -38,21 +49,31 @@ func TestSystemReportsEachDependencyAndTheEmailBacklog(t *testing.T) {
 			system: SystemDependencies{
 				ObjectStorage: fakeSystemProbe{err: errors.New("dial tcp 10.0.0.5:9000: connection refused")},
 				Outbox:        fakeOutboxReader{backlog: emailoutbox.Backlog{Pending: 3, Retrying: 1, Failed: 2, OldestPendingAt: &oldest}},
+				GameImports: fakeGameImportReader{runs: []games.ImportRun{
+					{StartedAt: oldest, FinishedAt: &oldest, Status: "failed", Added: 4, Skipped: 5, FailureReason: &rateLimited},
+				}},
 			},
 			status: http.StatusOK,
-			body:   `{"checks":[{"name":"object_storage","status":"unreachable"},{"name":"igdb","status":"not_configured"}],"email_outbox":{"pending":3,"retrying":1,"failed":2,"oldest_pending_at":"2026-09-20T12:00:00Z"}}`,
+			body:   `{"checks":[{"name":"object_storage","status":"unreachable"},{"name":"igdb","status":"not_configured"}],"email_outbox":{"pending":3,"retrying":1,"failed":2,"oldest_pending_at":"2026-09-20T12:00:00Z"},"game_imports":[{"started_at":"2026-09-20T12:00:00Z","finished_at":"2026-09-20T12:00:00Z","status":"failed","added":4,"skipped":5,"failure_reason":"rate_limited"}]}`,
 		},
 		{
 			name: "answering dependencies and an empty outbox",
 			system: SystemDependencies{
 				ObjectStorage: fakeSystemProbe{}, IGDB: fakeSystemProbe{}, Outbox: fakeOutboxReader{},
+				GameImports: fakeGameImportReader{runs: []games.ImportRun{}},
 			},
 			status: http.StatusOK,
-			body:   `{"checks":[{"name":"object_storage","status":"ok"},{"name":"igdb","status":"ok"}],"email_outbox":{"pending":0,"retrying":0,"failed":0,"oldest_pending_at":null}}`,
+			body:   `{"checks":[{"name":"object_storage","status":"ok"},{"name":"igdb","status":"ok"}],"email_outbox":{"pending":0,"retrying":0,"failed":0,"oldest_pending_at":null},"game_imports":[]}`,
 		},
 		{
 			name:   "an unreadable outbox fails the request",
-			system: SystemDependencies{Outbox: fakeOutboxReader{err: errors.New("database unavailable")}},
+			system: SystemDependencies{Outbox: fakeOutboxReader{err: errors.New("database unavailable")}, GameImports: fakeGameImportReader{}},
+			status: http.StatusInternalServerError,
+			body:   `{"error":"admin_query_failed"}`,
+		},
+		{
+			name:   "an unreadable import history fails the request",
+			system: SystemDependencies{Outbox: fakeOutboxReader{}, GameImports: fakeGameImportReader{err: errors.New("database unavailable")}},
 			status: http.StatusInternalServerError,
 			body:   `{"error":"admin_query_failed"}`,
 		},

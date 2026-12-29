@@ -83,6 +83,31 @@ const (
 	SkipAddedMeantime SkipReason = "added during the run"
 )
 
+// ImportFailure says why a run failed. Unlike the recorded error, it is safe to
+// show outside the logs.
+type ImportFailure string
+
+// The reasons a run fails.
+const (
+	FailureIGDBUnavailable ImportFailure = "igdb_unavailable"
+	FailureRateLimited     ImportFailure = "rate_limited"
+	FailureTimedOut        ImportFailure = "timed_out"
+	FailureShutdown        ImportFailure = "shutdown"
+	FailureAbandoned       ImportFailure = "abandoned"
+	FailurePanicked        ImportFailure = "panicked"
+	FailureInternal        ImportFailure = "internal"
+)
+
+// ImportRun is one recorded import.
+type ImportRun struct {
+	StartedAt     time.Time      `json:"started_at"`
+	FinishedAt    *time.Time     `json:"finished_at"`
+	Status        string         `json:"status"`
+	Added         int            `json:"added"`
+	Skipped       int            `json:"skipped"`
+	FailureReason *ImportFailure `json:"failure_reason"`
+}
+
 // ImportCandidate is a game from IGDB's lists. Rank is its best position in
 // any of them, from 1.
 type ImportCandidate struct {
@@ -170,7 +195,30 @@ func (i *Importer) Run(ctx context.Context) (ImportResult, bool, error) {
 	// A shutdown cancels ctx, and the run must still be recorded as failed.
 	finishContext, cancelFinish := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancelFinish()
-	return result, true, errors.Join(runErr, i.finish(finishContext, runID, result, runErr))
+	return result, true, errors.Join(runErr, i.finish(finishContext, runID, result, runErr, importFailure(ctx, runContext, runErr)))
+}
+
+// importFailure reads the contexts before the error, because the IGDB client
+// reports a request they cancelled as IGDB being unavailable.
+func importFailure(ctx, runContext context.Context, err error) *ImportFailure {
+	var reason ImportFailure
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, errImportPanicked):
+		reason = FailurePanicked
+	case ctx.Err() != nil:
+		reason = FailureShutdown
+	case runContext.Err() != nil:
+		reason = FailureTimedOut
+	case errors.Is(err, igdb.ErrRateLimited):
+		reason = FailureRateLimited
+	case errors.Is(err, igdb.ErrUnavailable):
+		reason = FailureIGDBUnavailable
+	default:
+		reason = FailureInternal
+	}
+	return &reason
 }
 
 // claim records a new run and returns its ID, or an empty ID when none is due.
@@ -205,24 +253,24 @@ func (i *Importer) claim(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("record game import: %w", err)
 	}
 	if _, err := tx.Exec(ctx, `
-		UPDATE game_import_runs SET status = 'failed', finished_at = $2, error = 'stopped without finishing'
+		UPDATE game_import_runs SET status = 'failed', finished_at = $2, error = 'stopped without finishing', failure_reason = $3
 		WHERE status = 'running' AND id <> $1::uuid
-	`, id, now); err != nil {
+	`, id, now, FailureAbandoned); err != nil {
 		return "", fmt.Errorf("close abandoned game imports: %w", err)
 	}
 	return id, tx.Commit(ctx)
 }
 
-func (i *Importer) finish(ctx context.Context, runID string, result ImportResult, runErr error) error {
+func (i *Importer) finish(ctx context.Context, runID string, result ImportResult, runErr error, reason *ImportFailure) error {
 	status, message := "succeeded", (*string)(nil)
 	if runErr != nil {
 		text := runErr.Error()
 		status, message = "failed", &text
 	}
 	if _, err := i.repository.pool.Exec(ctx, `
-		UPDATE game_import_runs SET status = $2, finished_at = $3, added = $4, skipped = $5, error = $6
+		UPDATE game_import_runs SET status = $2, finished_at = $3, added = $4, skipped = $5, error = $6, failure_reason = $7
 		WHERE id = $1::uuid
-	`, runID, status, i.now(), result.Added, result.Skipped, message); err != nil {
+	`, runID, status, i.now(), result.Added, result.Skipped, message, reason); err != nil {
 		return fmt.Errorf("record game import result: %w", err)
 	}
 	return nil
@@ -450,4 +498,24 @@ func (i *Importer) saveRanks(ctx context.Context, candidates []ImportCandidate) 
 		return fmt.Errorf("save game popularity: %w", err)
 	}
 	return tx.Commit(ctx)
+}
+
+// ImportRuns returns the most recent imports, newest first.
+func (r *PostgresRepository) ImportRuns(ctx context.Context, limit int) ([]ImportRun, error) {
+	// A run that failed before reasons were recorded has only its error text.
+	rows, err := r.pool.Query(ctx, `
+		SELECT started_at, finished_at, status, added, skipped,
+			CASE WHEN status = 'failed' THEN COALESCE(failure_reason, 'internal') END
+		FROM game_import_runs
+		ORDER BY started_at DESC
+		LIMIT $1
+	`, limit)
+	if err != nil {
+		return nil, fmt.Errorf("list game imports: %w", err)
+	}
+	runs, err := pgx.CollectRows(rows, pgx.RowToStructByPos[ImportRun])
+	if err != nil {
+		return nil, fmt.Errorf("list game imports: %w", err)
+	}
+	return runs, nil
 }

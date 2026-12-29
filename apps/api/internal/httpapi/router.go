@@ -188,7 +188,9 @@ func NewRouter(cfg config.Config, pools ...*pgxpool.Pool) http.Handler {
 		if sessionErr == nil && transactionErr == nil && identityErr == nil {
 			// A dependency that is not configured must reach the system page
 			// as a nil interface, not as a typed nil.
-			system := &adminhttp.SystemDependencies{Outbox: emailoutbox.NewPostgresStore(router.db)}
+			system := &adminhttp.SystemDependencies{
+				Outbox: emailoutbox.NewPostgresStore(router.db), GameImports: games.NewPostgresRepository(router.db),
+			}
 			if igdbClient != nil {
 				system.IGDB = igdbClient
 			}

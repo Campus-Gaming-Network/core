@@ -357,7 +357,7 @@ game_popularity
   -- its own table because an update to games changes updated_at, which would make open admin edits conflict
 
 game_import_runs
-  id, started_at, finished_at nullable, status (running | succeeded | failed), added, skipped, error nullable
+  id, started_at, finished_at nullable, status (running | succeeded | failed), added, skipped, error nullable, failure_reason nullable
   -- one row per weekly import; a row still running also keeps a second API instance from starting
 ```
 

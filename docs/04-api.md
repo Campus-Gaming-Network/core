@@ -868,13 +868,17 @@ capabilities, and step-up rules live in
 
 `GET /system` needs `system.read`. It probes school logo storage and IGDB each
 time it is called and returns
-`{ "checks": [{ "name", "status" }], "email_outbox": { "pending", "retrying", "failed", "oldest_pending_at" } }`.
+`{ "checks": [{ "name", "status" }], "email_outbox": { "pending", "retrying", "failed", "oldest_pending_at" }, "game_imports": [{ "started_at", "finished_at", "status", "added", "skipped", "failure_reason" }] }`.
 `name` is `object_storage` or `igdb`; `status` is `ok`, `unreachable`, or
 `not_configured`. A probe that fails or takes longer than three seconds is
 `unreachable`; its cause is logged and never returned. `pending` counts every
 message still due to be sent, `retrying` the pending messages that have failed
 at least once, and `failed` the messages that stopped retrying in the last
-seven days. The route is read-only and cannot report an outage of the API or
+seven days. `game_imports` lists the ten newest runs of the weekly game import,
+newest first. Its `status` is `running`, `succeeded`, or `failed`, and a failed
+run has a `failure_reason`: `igdb_unavailable`, `rate_limited`, `timed_out`,
+`shutdown`, `abandoned`, `panicked`, or `internal`. The error text stays in the
+logs and the database. The route is read-only and cannot report an outage of the API or
 the database, since it is served by both.
 
 `GET /metrics` needs `metrics.read` and returns

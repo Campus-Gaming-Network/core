@@ -3,6 +3,7 @@ package games
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -133,12 +134,12 @@ func readCatalog(t *testing.T, pool *pgxpool.Pool) []catalogRow {
 type importRunRow struct {
 	Status         string
 	Added, Skipped int
-	Failed         bool
+	Reason         string
 }
 
 func readImportRuns(t *testing.T, pool *pgxpool.Pool) []importRunRow {
 	t.Helper()
-	rows, err := pool.Query(t.Context(), `SELECT status, added, skipped, error IS NOT NULL FROM game_import_runs ORDER BY started_at`)
+	rows, err := pool.Query(t.Context(), `SELECT status, added, skipped, COALESCE(failure_reason, '') FROM game_import_runs ORDER BY started_at`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -253,7 +254,7 @@ func TestImportStoppedByAnOutageKeepsItsGamesAndContinuesLater(t *testing.T) {
 	if result, ran, err := importer.Run(t.Context()); err != nil || !ran || result != (ImportResult{Added: 5, Skipped: 1}) {
 		t.Fatalf("Run() after the outage = %+v, %t, %v; want the other five games", result, ran, err)
 	}
-	wantRuns := []importRunRow{{Status: "failed", Added: 1, Skipped: 3, Failed: true}, {Status: "succeeded", Added: 5, Skipped: 1}}
+	wantRuns := []importRunRow{{Status: "failed", Added: 1, Skipped: 3, Reason: "igdb_unavailable"}, {Status: "succeeded", Added: 5, Skipped: 1}}
 	if runs := readImportRuns(t, pool); !reflect.DeepEqual(runs, wantRuns) {
 		t.Fatalf("runs = %+v, want %+v", runs, wantRuns)
 	}
@@ -283,7 +284,7 @@ func TestOnlyOneInstanceClaimsAnImportUntilItIsAbandoned(t *testing.T) {
 	if id, err := importer.claim(t.Context()); err != nil || id == "" {
 		t.Fatalf("claim after an abandoned run = %q, %v; want a new run", id, err)
 	}
-	want := []importRunRow{{Status: "failed", Failed: true}, {Status: "running"}}
+	want := []importRunRow{{Status: "failed", Reason: "abandoned"}, {Status: "running"}}
 	if runs := readImportRuns(t, pool); !reflect.DeepEqual(runs, want) {
 		t.Fatalf("runs = %+v, want %+v", runs, want)
 	}
@@ -301,7 +302,7 @@ func TestImportStoppedByShutdownIsRecordedAsFailed(t *testing.T) {
 	if _, ran, err := importer.Run(ctx); err == nil || !ran {
 		t.Fatalf("Run() during shutdown ran = %t, %v; want an error", ran, err)
 	}
-	if runs, want := readImportRuns(t, pool), []importRunRow{{Status: "failed", Failed: true}}; !reflect.DeepEqual(runs, want) {
+	if runs, want := readImportRuns(t, pool), []importRunRow{{Status: "failed", Reason: "shutdown"}}; !reflect.DeepEqual(runs, want) {
 		t.Fatalf("runs = %+v, want %+v", runs, want)
 	}
 }
@@ -334,7 +335,7 @@ func TestImportThatPanicsIsRecordedAsFailedAndKeepsItsGames(t *testing.T) {
 	if catalog := readCatalog(t, pool); !reflect.DeepEqual(catalog, want) {
 		t.Fatalf("catalog = %+v, want %+v", catalog, want)
 	}
-	if runs, want := readImportRuns(t, pool), []importRunRow{{Status: "failed", Added: 1, Failed: true}}; !reflect.DeepEqual(runs, want) {
+	if runs, want := readImportRuns(t, pool), []importRunRow{{Status: "failed", Added: 1, Reason: "panicked"}}; !reflect.DeepEqual(runs, want) {
 		t.Fatalf("runs = %+v, want %+v", runs, want)
 	}
 }
@@ -401,5 +402,58 @@ func TestFailedImportsAreReportedOnceAndShutdownsAreNot(t *testing.T) {
 				t.Fatalf("reports = %+v, want %+v", reports, test.want)
 			}
 		})
+	}
+}
+
+func TestImportFailureTellsCausesApart(t *testing.T) {
+	expired, cancel := context.WithDeadline(t.Context(), time.Unix(0, 0))
+	defer cancel()
+	for name, test := range map[string]struct {
+		runContext context.Context
+		err        error
+		want       ImportFailure
+	}{
+		"timeout":    {expired, fmt.Errorf("read: %w", igdb.ErrUnavailable), FailureTimedOut},
+		"rate limit": {t.Context(), fmt.Errorf("read: %w", igdb.ErrRateLimited), FailureRateLimited},
+		"database":   {t.Context(), errors.New("save game popularity"), FailureInternal},
+	} {
+		if got := importFailure(t.Context(), test.runContext, test.err); got == nil || *got != test.want {
+			t.Errorf("%s: importFailure() = %v, want %s", name, got, test.want)
+		}
+	}
+}
+
+func TestImportRunsListsTheNewestFirst(t *testing.T) {
+	pool := dbtest.NewMigratedPool(t, "game_import_runs")
+	start := time.Date(2026, time.December, 1, 12, 0, 0, 0, time.UTC)
+	if _, err := pool.Exec(t.Context(), `
+		INSERT INTO game_import_runs (started_at, finished_at, status, added, skipped, error, failure_reason) VALUES
+			($1::timestamptz, $1, 'succeeded', 9, 9, NULL, NULL),
+			($1::timestamptz + INTERVAL '3 days', NULL, 'running', 0, 0, NULL, NULL),
+			($1::timestamptz + INTERVAL '1 day', $1::timestamptz + INTERVAL '1 day', 'failed', 0, 0, 'old', NULL),
+			($1::timestamptz + INTERVAL '2 days', $1::timestamptz + INTERVAL '2 days', 'failed', 4, 5, 'new', 'rate_limited')
+	`, start); err != nil {
+		t.Fatal(err)
+	}
+	runs, err := NewPostgresRepository(pool).ImportRuns(t.Context(), 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for index := range runs {
+		runs[index].StartedAt = runs[index].StartedAt.UTC()
+		if runs[index].FinishedAt != nil {
+			finished := runs[index].FinishedAt.UTC()
+			runs[index].FinishedAt = &finished
+		}
+	}
+	got, err := json.Marshal(runs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `[{"started_at":"2026-12-04T12:00:00Z","finished_at":null,"status":"running","added":0,"skipped":0,"failure_reason":null},` +
+		`{"started_at":"2026-12-03T12:00:00Z","finished_at":"2026-12-03T12:00:00Z","status":"failed","added":4,"skipped":5,"failure_reason":"rate_limited"},` +
+		`{"started_at":"2026-12-02T12:00:00Z","finished_at":"2026-12-02T12:00:00Z","status":"failed","added":0,"skipped":0,"failure_reason":"internal"}]`
+	if string(got) != want {
+		t.Fatalf("ImportRuns() = %s, want %s", got, want)
 	}
 }

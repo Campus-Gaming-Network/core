@@ -1,10 +1,14 @@
 import { adminTitle } from "../components/page-title";
+import { DataTable, dataColumn } from "../components/data-table";
 import { Timestamp } from "../components/timestamp";
 import { createFileRoute } from "@tanstack/react-router";
 import { DetailFact } from "../features/moderation/moderation-components";
 import {
+  gameImportFailureLabels,
+  gameImportStatusLabels,
   systemCheckLabels,
   systemStatusLabels,
+  type GameImport,
   type SystemStatus,
 } from "../features/system/contracts";
 import { getSystem } from "../features/system/system.functions";
@@ -22,6 +26,47 @@ const statusClasses: Record<SystemStatus["checks"][number]["status"], string> =
     unreachable: "queue-status record-state--deleted",
     not_configured: "queue-status",
   };
+
+const importStatusClasses: Record<GameImport["status"], string> = {
+  running: "queue-status record-state--pending",
+  succeeded: "queue-status record-state--active",
+  failed: "queue-status record-state--deleted",
+};
+
+const importColumns = [
+  dataColumn<GameImport>({
+    id: "started",
+    header: "Started",
+    sortValue: (row) => Date.parse(row.started_at),
+    cell: (row) => <Timestamp value={row.started_at} />,
+  }),
+  dataColumn<GameImport>({
+    id: "result",
+    header: "Result",
+    sortValue: (row) => gameImportStatusLabels[row.status],
+    cell: (row) => (
+      <span className={importStatusClasses[row.status]}>
+        {gameImportStatusLabels[row.status]}
+      </span>
+    ),
+  }),
+  dataColumn<GameImport>({
+    id: "reason",
+    header: "Reason",
+    sortValue: (row) =>
+      row.failure_reason ? gameImportFailureLabels[row.failure_reason] : "—",
+  }),
+  dataColumn<GameImport>({
+    id: "added",
+    header: "Games added",
+    sortValue: (row) => row.added,
+  }),
+  dataColumn<GameImport>({
+    id: "skipped",
+    header: "Left out",
+    sortValue: (row) => row.skipped,
+  }),
+];
 
 function SystemPage() {
   const system = Route.useLoaderData();
@@ -78,6 +123,23 @@ function SystemPage() {
             "No email is waiting."
           )}
         </p>
+      </section>
+
+      <section aria-labelledby="imports-heading">
+        <div className="section-heading">
+          <h2 id="imports-heading">Game imports</h2>
+        </div>
+        {system.game_imports.length ? (
+          <DataTable
+            columns={importColumns}
+            data={system.game_imports}
+            getRowId={(run) => run.started_at}
+            label="Game imports"
+            rowHeader="started"
+          />
+        ) : (
+          <p className="empty-copy">No import has run.</p>
+        )}
       </section>
     </div>
   );

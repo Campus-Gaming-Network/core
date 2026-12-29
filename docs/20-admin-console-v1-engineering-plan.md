@@ -231,27 +231,27 @@ responses use `Cache-Control: private, no-store`.
 Persist only the `site_admin` role in v1, but authorize endpoints through named
 capabilities so later roles cannot accidentally inherit the whole surface.
 
-| Capability             | V1 use                                                         |
-| ---------------------- | -------------------------------------------------------------- |
-| `admin.session.read`   | Read the current admin identity/session                        |
-| `reports.read`         | List/view reports                                              |
-| `reports.manage`       | Assign and transition reports                                  |
-| `support.read`         | List/view support tickets                                      |
-| `support.manage`       | Assign and transition support tickets                          |
-| `schools.read`         | Read active/inactive/deleted school administration data        |
-| `schools.manage`       | Create/edit/deactivate/reactivate/soft-delete schools          |
-| `school_logos.manage`  | Upload/remove validated school logos                           |
-| `clubs.read`           | Read published and hidden clubs                                |
-| `clubs.manage`         | Create/edit clubs, replace links, hide/unhide, mark as checked |
-| `school_grants.manage` | Grant/revoke school-admin access                               |
-| `games.manage`         | Manage the curated game catalog                                |
-| `users.read`           | Bounded user search/detail for administrative work             |
-| `users.manage_status`  | Suspend/reactivate accounts with step-up                       |
-| `trust_grants.manage`  | Change supported non-site trust grants                         |
-| `site_grants.manage`   | Grant/revoke site-admin access with step-up                    |
-| `audit.read`           | Read entity audit history and allowed security-event summaries |
-| `system.read`          | Read dependency checks and the email outbox backlog            |
-| `metrics.read`         | Read active-account and signup counts                          |
+| Capability             | V1 use                                                                    |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `admin.session.read`   | Read the current admin identity/session                                   |
+| `reports.read`         | List/view reports                                                         |
+| `reports.manage`       | Assign and transition reports                                             |
+| `support.read`         | List/view support tickets                                                 |
+| `support.manage`       | Assign and transition support tickets                                     |
+| `schools.read`         | Read active/inactive/deleted school administration data                   |
+| `schools.manage`       | Create/edit/deactivate/reactivate/soft-delete schools                     |
+| `school_logos.manage`  | Upload/remove validated school logos                                      |
+| `clubs.read`           | Read published and hidden clubs                                           |
+| `clubs.manage`         | Create/edit clubs, replace links, hide/unhide, mark as checked            |
+| `school_grants.manage` | Grant/revoke school-admin access                                          |
+| `games.manage`         | Manage the curated game catalog                                           |
+| `users.read`           | Bounded user search/detail for administrative work                        |
+| `users.manage_status`  | Suspend/reactivate accounts with step-up                                  |
+| `trust_grants.manage`  | Change supported non-site trust grants                                    |
+| `site_grants.manage`   | Grant/revoke site-admin access with step-up                               |
+| `audit.read`           | Read entity audit history and allowed security-event summaries            |
+| `system.read`          | Read dependency checks, the email outbox backlog, and recent game imports |
+| `metrics.read`         | Read active-account and signup counts                                     |
 
 The role-to-capability map lives in reviewed Go code. It is not editable through
 the database or Admin Console. Authorization middleware receives the required
@@ -413,21 +413,21 @@ applicable.
 
 ### Reports, support, and history
 
-| Method | Path                                  | Capability       | Purpose                                    |
-| ------ | ------------------------------------- | ---------------- | ------------------------------------------ |
-| GET    | `/admin/v1/reports`                   | `reports.read`   | Filtered, paginated queue                  |
-| GET    | `/admin/v1/report-counts`             | `reports.read`   | Open, in-review, unassigned totals         |
-| GET    | `/admin/v1/reports/:id`               | `reports.read`   | Report detail and target summary           |
-| PATCH  | `/admin/v1/reports/:id`               | `reports.manage` | Assign, transition, resolution note        |
-| GET    | `/admin/v1/reports/:id/audit`         | `audit.read`     | Report change history                      |
-| GET    | `/admin/v1/support-tickets`           | `support.read`   | Filtered, paginated queue                  |
-| GET    | `/admin/v1/support-ticket-counts`     | `support.read`   | Open, in-review, unassigned totals         |
-| GET    | `/admin/v1/support-tickets/:id`       | `support.read`   | Ticket detail                              |
-| PATCH  | `/admin/v1/support-tickets/:id`       | `support.manage` | Assign, transition, resolution note        |
-| GET    | `/admin/v1/support-tickets/:id/audit` | `audit.read`     | Ticket change history                      |
-| GET    | `/admin/v1/audit`                     | `audit.read`     | Every audited change, newest first         |
-| GET    | `/admin/v1/system`                    | `system.read`    | Dependency checks and email outbox backlog |
-| GET    | `/admin/v1/metrics`                   | `metrics.read`   | Active-account and signup counts           |
+| Method | Path                                  | Capability       | Purpose                                                          |
+| ------ | ------------------------------------- | ---------------- | ---------------------------------------------------------------- |
+| GET    | `/admin/v1/reports`                   | `reports.read`   | Filtered, paginated queue                                        |
+| GET    | `/admin/v1/report-counts`             | `reports.read`   | Open, in-review, unassigned totals                               |
+| GET    | `/admin/v1/reports/:id`               | `reports.read`   | Report detail and target summary                                 |
+| PATCH  | `/admin/v1/reports/:id`               | `reports.manage` | Assign, transition, resolution note                              |
+| GET    | `/admin/v1/reports/:id/audit`         | `audit.read`     | Report change history                                            |
+| GET    | `/admin/v1/support-tickets`           | `support.read`   | Filtered, paginated queue                                        |
+| GET    | `/admin/v1/support-ticket-counts`     | `support.read`   | Open, in-review, unassigned totals                               |
+| GET    | `/admin/v1/support-tickets/:id`       | `support.read`   | Ticket detail                                                    |
+| PATCH  | `/admin/v1/support-tickets/:id`       | `support.manage` | Assign, transition, resolution note                              |
+| GET    | `/admin/v1/support-tickets/:id/audit` | `audit.read`     | Ticket change history                                            |
+| GET    | `/admin/v1/audit`                     | `audit.read`     | Every audited change, newest first                               |
+| GET    | `/admin/v1/system`                    | `system.read`    | Dependency checks, email outbox backlog, and recent game imports |
+| GET    | `/admin/v1/metrics`                   | `metrics.read`   | Active-account and signup counts                                 |
 
 ### Schools and school grants
 
