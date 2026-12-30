@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { hideCategories } from "./content-contracts.js";
 import { reasonSchema, slugSchema, type Validated } from "./catalog-forms.js";
 import type { CatalogNotice } from "./catalog-notices.js";
 import {
@@ -52,6 +53,10 @@ export const catalogCommands = {
     stepUp: false,
     notice: "club-member-removed",
   },
+  "event.hide": { confirm: true, stepUp: false, notice: "event-hidden" },
+  "event.unhide": { confirm: false, stepUp: false, notice: "event-restored" },
+  "team.hide": { confirm: true, stepUp: false, notice: "team-hidden" },
+  "team.unhide": { confirm: false, stepUp: false, notice: "team-restored" },
   "club_claim.approve": {
     confirm: false,
     stepUp: false,
@@ -90,6 +95,10 @@ const catalogCommandSchema = z
       .optional(),
     club_slug: z.union([slugSchema, z.literal("")]).optional(),
     club_type: z.union([z.enum(clubTypes), z.literal("")]).optional(),
+    // Why an event or team is hidden, and whether a repeating event's later
+    // dates go with it.
+    category: z.union([z.enum(hideCategories), z.literal("")]).optional(),
+    later_dates: z.boolean().optional(),
     confirmed: z.boolean(),
     reason: reasonSchema,
   })
@@ -161,6 +170,16 @@ const catalogCommandSchema = z
         }
       }
     }
+    if (
+      (input.command === "event.hide" || input.command === "team.hide") &&
+      !input.category
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["category"],
+        message: "Choose a category.",
+      });
+    }
     if (input.command === "user.trust" && input.staff_faculty === "") {
       context.addIssue({
         code: "custom",
@@ -193,9 +212,13 @@ export function catalogCommandPage(
         ? "clubs"
         : command.startsWith("game")
           ? "games"
-          : command.startsWith("user")
-            ? "users"
-            : undefined;
+          : command.startsWith("event")
+            ? "events"
+            : command.startsWith("team")
+              ? "teams"
+              : command.startsWith("user")
+                ? "users"
+                : undefined;
   if (!collection) return "/";
   return uuidPattern.test(id) ? `/${collection}/${id}` : `/${collection}`;
 }
@@ -215,6 +238,8 @@ export function validateCatalogCommandInput(
     club_name: inputValue(input, "club_name"),
     club_slug: inputValue(input, "club_slug"),
     club_type: inputValue(input, "club_type"),
+    category: inputValue(input, "category"),
+    later_dates: checkboxValue(input, "later_dates"),
     confirmed: checkboxValue(input, "confirmed"),
     reason: inputValue(input, "reason"),
   });

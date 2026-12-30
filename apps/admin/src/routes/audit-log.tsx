@@ -94,10 +94,26 @@ function RecordLink({ entry }: { entry: AuditLogEntry }) {
           {label}
         </Link>
       );
-    // Events and teams have no page in the console yet.
     case "event":
+      return (
+        <Link
+          className="entity-link"
+          params={{ eventId: id }}
+          to="/events/$eventId"
+        >
+          {label}
+        </Link>
+      );
     case "team":
-      return label;
+      return (
+        <Link
+          className="entity-link"
+          params={{ teamId: id }}
+          to="/teams/$teamId"
+        >
+          {label}
+        </Link>
+      );
   }
 }
 

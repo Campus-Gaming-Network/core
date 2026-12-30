@@ -22,6 +22,8 @@ import { Route as ClubClaimsClaimIdRouteImport } from './routes/club-claims.$cla
 import { Route as ClubsIndexRouteImport } from './routes/clubs.index'
 import { Route as ClubsClubIdRouteImport } from './routes/clubs.$clubId'
 import { Route as ClubsNewRouteImport } from './routes/clubs.new'
+import { Route as EventsIndexRouteImport } from './routes/events.index'
+import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
 import { Route as GamesGameIdRouteImport } from './routes/games.$gameId'
 import { Route as ReportsIndexRouteImport } from './routes/reports.index'
@@ -31,6 +33,8 @@ import { Route as SchoolsSchoolIdRouteImport } from './routes/schools.$schoolId'
 import { Route as SchoolsNewRouteImport } from './routes/schools.new'
 import { Route as SupportTicketsIndexRouteImport } from './routes/support-tickets.index'
 import { Route as SupportTicketsTicketIdRouteImport } from './routes/support-tickets.$ticketId'
+import { Route as TeamsIndexRouteImport } from './routes/teams.index'
+import { Route as TeamsTeamIdRouteImport } from './routes/teams.$teamId'
 import { Route as UsersIndexRouteImport } from './routes/users.index'
 import { Route as UsersUserIdRouteImport } from './routes/users.$userId'
 
@@ -99,6 +103,16 @@ const ClubsNewRoute = ClubsNewRouteImport.update({
   path: '/clubs/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventsIndexRoute = EventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsEventIdRoute = EventsEventIdRouteImport.update({
+  id: '/events/$eventId',
+  path: '/events/$eventId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GamesIndexRoute = GamesIndexRouteImport.update({
   id: '/games/',
   path: '/games/',
@@ -144,6 +158,16 @@ const SupportTicketsTicketIdRoute = SupportTicketsTicketIdRouteImport.update({
   path: '/support-tickets/$ticketId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TeamsIndexRoute = TeamsIndexRouteImport.update({
+  id: '/teams/',
+  path: '/teams/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamsTeamIdRoute = TeamsTeamIdRouteImport.update({
+  id: '/teams/$teamId',
+  path: '/teams/$teamId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UsersIndexRoute = UsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -167,18 +191,22 @@ export interface FileRoutesByFullPath {
   '/club-claims/$claimId': typeof ClubClaimsClaimIdRoute
   '/clubs/$clubId': typeof ClubsClubIdRoute
   '/clubs/new': typeof ClubsNewRoute
+  '/events/$eventId': typeof EventsEventIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/reports/$reportId': typeof ReportsReportIdRoute
   '/schools/$schoolId': typeof SchoolsSchoolIdRoute
   '/schools/new': typeof SchoolsNewRoute
   '/support-tickets/$ticketId': typeof SupportTicketsTicketIdRoute
+  '/teams/$teamId': typeof TeamsTeamIdRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/club-claims/': typeof ClubClaimsIndexRoute
   '/clubs/': typeof ClubsIndexRoute
+  '/events/': typeof EventsIndexRoute
   '/games/': typeof GamesIndexRoute
   '/reports/': typeof ReportsIndexRoute
   '/schools/': typeof SchoolsIndexRoute
   '/support-tickets/': typeof SupportTicketsIndexRoute
+  '/teams/': typeof TeamsIndexRoute
   '/users/': typeof UsersIndexRoute
 }
 export interface FileRoutesByTo {
@@ -193,18 +221,22 @@ export interface FileRoutesByTo {
   '/club-claims/$claimId': typeof ClubClaimsClaimIdRoute
   '/clubs/$clubId': typeof ClubsClubIdRoute
   '/clubs/new': typeof ClubsNewRoute
+  '/events/$eventId': typeof EventsEventIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/reports/$reportId': typeof ReportsReportIdRoute
   '/schools/$schoolId': typeof SchoolsSchoolIdRoute
   '/schools/new': typeof SchoolsNewRoute
   '/support-tickets/$ticketId': typeof SupportTicketsTicketIdRoute
+  '/teams/$teamId': typeof TeamsTeamIdRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/club-claims': typeof ClubClaimsIndexRoute
   '/clubs': typeof ClubsIndexRoute
+  '/events': typeof EventsIndexRoute
   '/games': typeof GamesIndexRoute
   '/reports': typeof ReportsIndexRoute
   '/schools': typeof SchoolsIndexRoute
   '/support-tickets': typeof SupportTicketsIndexRoute
+  '/teams': typeof TeamsIndexRoute
   '/users': typeof UsersIndexRoute
 }
 export interface FileRoutesById {
@@ -220,18 +252,22 @@ export interface FileRoutesById {
   '/club-claims/$claimId': typeof ClubClaimsClaimIdRoute
   '/clubs/$clubId': typeof ClubsClubIdRoute
   '/clubs/new': typeof ClubsNewRoute
+  '/events/$eventId': typeof EventsEventIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/reports/$reportId': typeof ReportsReportIdRoute
   '/schools/$schoolId': typeof SchoolsSchoolIdRoute
   '/schools/new': typeof SchoolsNewRoute
   '/support-tickets/$ticketId': typeof SupportTicketsTicketIdRoute
+  '/teams/$teamId': typeof TeamsTeamIdRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/club-claims/': typeof ClubClaimsIndexRoute
   '/clubs/': typeof ClubsIndexRoute
+  '/events/': typeof EventsIndexRoute
   '/games/': typeof GamesIndexRoute
   '/reports/': typeof ReportsIndexRoute
   '/schools/': typeof SchoolsIndexRoute
   '/support-tickets/': typeof SupportTicketsIndexRoute
+  '/teams/': typeof TeamsIndexRoute
   '/users/': typeof UsersIndexRoute
 }
 export interface FileRouteTypes {
@@ -248,18 +284,22 @@ export interface FileRouteTypes {
     | '/club-claims/$claimId'
     | '/clubs/$clubId'
     | '/clubs/new'
+    | '/events/$eventId'
     | '/games/$gameId'
     | '/reports/$reportId'
     | '/schools/$schoolId'
     | '/schools/new'
     | '/support-tickets/$ticketId'
+    | '/teams/$teamId'
     | '/users/$userId'
     | '/club-claims/'
     | '/clubs/'
+    | '/events/'
     | '/games/'
     | '/reports/'
     | '/schools/'
     | '/support-tickets/'
+    | '/teams/'
     | '/users/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -274,18 +314,22 @@ export interface FileRouteTypes {
     | '/club-claims/$claimId'
     | '/clubs/$clubId'
     | '/clubs/new'
+    | '/events/$eventId'
     | '/games/$gameId'
     | '/reports/$reportId'
     | '/schools/$schoolId'
     | '/schools/new'
     | '/support-tickets/$ticketId'
+    | '/teams/$teamId'
     | '/users/$userId'
     | '/club-claims'
     | '/clubs'
+    | '/events'
     | '/games'
     | '/reports'
     | '/schools'
     | '/support-tickets'
+    | '/teams'
     | '/users'
   id:
     | '__root__'
@@ -300,18 +344,22 @@ export interface FileRouteTypes {
     | '/club-claims/$claimId'
     | '/clubs/$clubId'
     | '/clubs/new'
+    | '/events/$eventId'
     | '/games/$gameId'
     | '/reports/$reportId'
     | '/schools/$schoolId'
     | '/schools/new'
     | '/support-tickets/$ticketId'
+    | '/teams/$teamId'
     | '/users/$userId'
     | '/club-claims/'
     | '/clubs/'
+    | '/events/'
     | '/games/'
     | '/reports/'
     | '/schools/'
     | '/support-tickets/'
+    | '/teams/'
     | '/users/'
   fileRoutesById: FileRoutesById
 }
@@ -327,18 +375,22 @@ export interface RootRouteChildren {
   ClubClaimsClaimIdRoute: typeof ClubClaimsClaimIdRoute
   ClubsClubIdRoute: typeof ClubsClubIdRoute
   ClubsNewRoute: typeof ClubsNewRoute
+  EventsEventIdRoute: typeof EventsEventIdRoute
   GamesGameIdRoute: typeof GamesGameIdRoute
   ReportsReportIdRoute: typeof ReportsReportIdRoute
   SchoolsSchoolIdRoute: typeof SchoolsSchoolIdRoute
   SchoolsNewRoute: typeof SchoolsNewRoute
   SupportTicketsTicketIdRoute: typeof SupportTicketsTicketIdRoute
+  TeamsTeamIdRoute: typeof TeamsTeamIdRoute
   UsersUserIdRoute: typeof UsersUserIdRoute
   ClubClaimsIndexRoute: typeof ClubClaimsIndexRoute
   ClubsIndexRoute: typeof ClubsIndexRoute
+  EventsIndexRoute: typeof EventsIndexRoute
   GamesIndexRoute: typeof GamesIndexRoute
   ReportsIndexRoute: typeof ReportsIndexRoute
   SchoolsIndexRoute: typeof SchoolsIndexRoute
   SupportTicketsIndexRoute: typeof SupportTicketsIndexRoute
+  TeamsIndexRoute: typeof TeamsIndexRoute
   UsersIndexRoute: typeof UsersIndexRoute
 }
 
@@ -435,6 +487,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClubsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/events/': {
+      id: '/events/'
+      path: '/events'
+      fullPath: '/events/'
+      preLoaderRoute: typeof EventsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$eventId': {
+      id: '/events/$eventId'
+      path: '/events/$eventId'
+      fullPath: '/events/$eventId'
+      preLoaderRoute: typeof EventsEventIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/games/': {
       id: '/games/'
       path: '/games'
@@ -498,6 +564,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportTicketsTicketIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/teams/': {
+      id: '/teams/'
+      path: '/teams'
+      fullPath: '/teams/'
+      preLoaderRoute: typeof TeamsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teams/$teamId': {
+      id: '/teams/$teamId'
+      path: '/teams/$teamId'
+      fullPath: '/teams/$teamId'
+      preLoaderRoute: typeof TeamsTeamIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/users/': {
       id: '/users/'
       path: '/users'
@@ -527,18 +607,22 @@ const rootRouteChildren: RootRouteChildren = {
   ClubClaimsClaimIdRoute: ClubClaimsClaimIdRoute,
   ClubsClubIdRoute: ClubsClubIdRoute,
   ClubsNewRoute: ClubsNewRoute,
+  EventsEventIdRoute: EventsEventIdRoute,
   GamesGameIdRoute: GamesGameIdRoute,
   ReportsReportIdRoute: ReportsReportIdRoute,
   SchoolsSchoolIdRoute: SchoolsSchoolIdRoute,
   SchoolsNewRoute: SchoolsNewRoute,
   SupportTicketsTicketIdRoute: SupportTicketsTicketIdRoute,
+  TeamsTeamIdRoute: TeamsTeamIdRoute,
   UsersUserIdRoute: UsersUserIdRoute,
   ClubClaimsIndexRoute: ClubClaimsIndexRoute,
   ClubsIndexRoute: ClubsIndexRoute,
+  EventsIndexRoute: EventsIndexRoute,
   GamesIndexRoute: GamesIndexRoute,
   ReportsIndexRoute: ReportsIndexRoute,
   SchoolsIndexRoute: SchoolsIndexRoute,
   SupportTicketsIndexRoute: SupportTicketsIndexRoute,
+  TeamsIndexRoute: TeamsIndexRoute,
   UsersIndexRoute: UsersIndexRoute,
 }
 export const routeTree = rootRouteImport

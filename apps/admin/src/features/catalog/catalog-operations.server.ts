@@ -44,6 +44,12 @@ import {
   usersPageSchema,
   type CatalogSearch,
 } from "./contracts.js";
+import {
+  adminEventSchema,
+  adminTeamSchema,
+  eventsPageSchema,
+  teamsPageSchema,
+} from "./content-contracts.js";
 import { type LogoUploadInput } from "./logo-uploads.js";
 import {
   reportsPageSchema,
@@ -184,6 +190,86 @@ export async function getNewClubSchoolOperation(
     responseSchema: adminSchoolSchema,
   });
   return { id: data.id, name: data.name, is_active: data.is_active };
+}
+
+export async function listEventsOperation(
+  search: CatalogSearch,
+  { api, cookieHeader }: ReadDependencies,
+) {
+  const { data } = await api({
+    path: `/admin/v1/events${listQuery(search)}`,
+    cookieHeader,
+    responseSchema: eventsPageSchema,
+  });
+  return data;
+}
+
+export async function listTeamsOperation(
+  search: CatalogSearch,
+  { api, cookieHeader }: ReadDependencies,
+) {
+  const { data } = await api({
+    path: `/admin/v1/teams${listQuery(search)}`,
+    cookieHeader,
+    responseSchema: teamsPageSchema,
+  });
+  return data;
+}
+
+/** An event with its history and, for an operator who may read them, reports. */
+export async function getEventDetailOperation(
+  input: DetailInput,
+  { api, cookieHeader }: ReadDependencies,
+  includeReports: boolean,
+) {
+  const id = encodeURIComponent(input.id);
+  const [event, audit, reports] = await settledInOrder([
+    api({
+      path: `/admin/v1/events/${id}`,
+      cookieHeader,
+      responseSchema: adminEventSchema,
+    }),
+    api({
+      path: `/admin/v1/events/${id}/audit${auditQuery(input)}`,
+      cookieHeader,
+      responseSchema: catalogAuditPageSchema,
+    }),
+    includeReports
+      ? reportsAgainst(
+          { target_type: "event", target_id: input.id },
+          { api, cookieHeader },
+        )
+      : undefined,
+  ]);
+  return { event: event.data, audit: audit.data, reports };
+}
+
+/** A team with its history and, for an operator who may read them, reports. */
+export async function getTeamDetailOperation(
+  input: DetailInput,
+  { api, cookieHeader }: ReadDependencies,
+  includeReports: boolean,
+) {
+  const id = encodeURIComponent(input.id);
+  const [team, audit, reports] = await settledInOrder([
+    api({
+      path: `/admin/v1/teams/${id}`,
+      cookieHeader,
+      responseSchema: adminTeamSchema,
+    }),
+    api({
+      path: `/admin/v1/teams/${id}/audit${auditQuery(input)}`,
+      cookieHeader,
+      responseSchema: catalogAuditPageSchema,
+    }),
+    includeReports
+      ? reportsAgainst(
+          { target_type: "team", target_id: input.id },
+          { api, cookieHeader },
+        )
+      : undefined,
+  ]);
+  return { team: team.data, audit: audit.data, reports };
 }
 
 /**
@@ -342,18 +428,18 @@ export async function listUsersOperation(
 }
 
 /**
- * A user with their audit history and, when the operator may read reports,
- * every report filed against them.
+ * A user with their audit history and whichever of these the operator may
+ * read: every report filed against them, and the newest events and teams they
+ * own that are still public.
  */
 export async function getUserDetailOperation(
   input: DetailInput,
   { api, cookieHeader }: ReadDependencies,
-  includeReports: boolean,
+  include: { reports: boolean; events: boolean; teams: boolean },
 ) {
   const id = encodeURIComponent(input.id);
-  // The reads run together, but the user's own failure is reported first, so
-  // a missing user is a 404 even when the report filter rejects the same ID.
-  const [user, audit, reports] = await Promise.allSettled([
+  const owned: CatalogSearch = { state: "active", owner: input.id };
+  const [user, audit, reports, events, teams] = await settledInOrder([
     api({
       path: `/admin/v1/users/${id}`,
       cookieHeader,
@@ -364,30 +450,41 @@ export async function getUserDetailOperation(
       cookieHeader,
       responseSchema: catalogAuditPageSchema,
     }),
-    includeReports
-      ? reportsAgainstUser(input.id, { api, cookieHeader })
+    include.reports
+      ? reportsAgainst({ target_user: input.id }, { api, cookieHeader })
+      : undefined,
+    include.events
+      ? listEventsOperation(owned, { api, cookieHeader })
+      : undefined,
+    include.teams
+      ? listTeamsOperation(owned, { api, cookieHeader })
       : undefined,
   ]);
-  if (user.status === "rejected") throw user.reason;
-  if (audit.status === "rejected") throw audit.reason;
-  if (reports.status === "rejected") throw reports.reason;
-  return {
-    user: user.value.data,
-    audit: audit.value.data,
-    reports: reports.value,
-  };
+  return { user: user.data, audit: audit.data, reports, events, teams };
 }
 
-// The API pages reports newest first. A user page lists them all, so this
+// The reads run together, but the first one's failure is reported first, so a
+// missing record is a 404 even when a list filter rejects the same ID.
+async function settledInOrder<T extends unknown[]>(
+  reads: [...T],
+): Promise<{ [K in keyof T]: Awaited<T[K]> }> {
+  const results = await Promise.allSettled(reads);
+  return results.map((result) => {
+    if (result.status === "rejected") throw result.reason;
+    return result.value;
+  }) as { [K in keyof T]: Awaited<T[K]> };
+}
+
+// The API pages reports newest first. A record's page lists them all, so this
 // follows the cursor to the end.
-async function reportsAgainstUser(
-  userID: string,
+async function reportsAgainst(
+  target: Record<string, string>,
   { api, cookieHeader }: ReadDependencies,
 ): Promise<ReportSummary[]> {
   const reports: ReportSummary[] = [];
   let after = "";
   do {
-    const query = new URLSearchParams({ target_user: userID, limit: "100" });
+    const query = new URLSearchParams({ ...target, limit: "100" });
     if (after) query.set("after", after);
     // Each page's cursor comes from the page before it.
     // eslint-disable-next-line no-await-in-loop
@@ -594,6 +691,49 @@ function commandRequest(input: CatalogCommandInput): {
         },
         reload: { path: club },
       };
+    case "event.hide":
+    case "event.unhide": {
+      const event = `/admin/v1/events/${id}`;
+      const later_dates = input.later_dates ?? false;
+      return {
+        request:
+          input.command === "event.hide"
+            ? {
+                path: `${event}/hide`,
+                method: "POST",
+                body: { ...command, category: input.category, later_dates },
+                responseSchema: adminEventSchema,
+              }
+            : {
+                path: `${event}/unhide`,
+                method: "POST",
+                body: { ...command, later_dates },
+                responseSchema: adminEventSchema,
+              },
+        reload: { path: event },
+      };
+    }
+    case "team.hide":
+    case "team.unhide": {
+      const team = `/admin/v1/teams/${id}`;
+      return {
+        request:
+          input.command === "team.hide"
+            ? {
+                path: `${team}/hide`,
+                method: "POST",
+                body: { ...command, category: input.category },
+                responseSchema: adminTeamSchema,
+              }
+            : {
+                path: `${team}/unhide`,
+                method: "POST",
+                body: command,
+                responseSchema: adminTeamSchema,
+              },
+        reload: { path: team },
+      };
+    }
     case "school.deactivate":
     case "school.reactivate":
       return {
@@ -726,11 +866,13 @@ const errorMessages: Record<string, string> = {
   club_already_claimed: catalogNotices["club-already-claimed"].message,
   club_claim_applicant_unavailable:
     catalogNotices["applicant-unavailable"].message,
+  content_owner_deleted: catalogNotices["owner-deleted"].message,
 };
 
-const claimErrorNotices = {
+const recordErrorNotices = {
   club_already_claimed: "club-already-claimed",
   club_claim_applicant_unavailable: "applicant-unavailable",
+  content_owner_deleted: "owner-deleted",
 } as const satisfies Record<string, CatalogNotice>;
 
 async function mutate<TSchema extends z.ZodType>(
@@ -809,8 +951,8 @@ async function mutate<TSchema extends z.ZodType>(
         ? logoErrorNotices[error.code as keyof typeof logoErrorNotices]
         : Object.hasOwn(igdbErrorNotices, error.code)
           ? igdbErrorNotices[error.code as keyof typeof igdbErrorNotices]
-          : Object.hasOwn(claimErrorNotices, error.code)
-            ? claimErrorNotices[error.code as keyof typeof claimErrorNotices]
+          : Object.hasOwn(recordErrorNotices, error.code)
+            ? recordErrorNotices[error.code as keyof typeof recordErrorNotices]
             : undefined;
       return {
         status: "error",
@@ -840,6 +982,8 @@ function listQuery(search: CatalogSearch): string {
   if (search.role) query.set("role", search.role);
   if (search.verification) query.set("verification", search.verification);
   if (search.school) query.set("school", search.school);
+  if (search.owner) query.set("owner", search.owner);
+  if (search.when) query.set("when", search.when);
   if (search.after) query.set("after", search.after);
   if (search.before) query.set("before", search.before);
   return `?${query.toString()}`;

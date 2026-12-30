@@ -856,7 +856,7 @@ test("only synced bundled logo files under the asset origin render as logos", ()
   assert.equal(approvedBundledLogoURL(url, undefined), "");
 });
 
-test("a user page reads every report against the user, and none without the capability", async () => {
+test("a user page reads the reports, events, and teams the operator may read, and no others", async () => {
   const user = { id: userID, name: "Reported Player" };
   const audit = { audit_entries: [], next_cursor: "", previous_cursor: "" };
   const { api, calls } = recordingApi(({ path }) =>
@@ -866,18 +866,22 @@ test("a user page reads every report against the user, and none without the capa
         ? { reports: ["older"], next_cursor: "", previous_cursor: "first" }
         : path.startsWith("/admin/v1/reports")
           ? { reports: ["newer"], next_cursor: "second-page" }
-          : user,
+          : path.startsWith("/admin/v1/events")
+            ? "their events"
+            : path.startsWith("/admin/v1/teams")
+              ? "their teams"
+              : user,
   );
 
-  const withReports = await getUserDetailOperation(
+  const everything = await getUserDetailOperation(
     { id: userID },
     { api, cookieHeader: "admin" },
-    true,
+    { reports: true, events: true, teams: true },
   );
-  const withoutReports = await getUserDetailOperation(
+  const nothing = await getUserDetailOperation(
     { id: userID },
     { api, cookieHeader: "admin" },
-    false,
+    { reports: false, events: false, teams: false },
   );
 
   const userPaths = [
@@ -885,13 +889,27 @@ test("a user page reads every report against the user, and none without the capa
     `/admin/v1/users/${userID}/audit?limit=25`,
   ];
   assert.deepEqual(
-    { withReports, withoutReports, paths: calls.map((call) => call.path) },
+    { everything, nothing, paths: calls.map((call) => call.path) },
     {
-      withReports: { user, audit, reports: ["newer", "older"] },
-      withoutReports: { user, audit, reports: undefined },
+      everything: {
+        user,
+        audit,
+        reports: ["newer", "older"],
+        events: "their events",
+        teams: "their teams",
+      },
+      nothing: {
+        user,
+        audit,
+        reports: undefined,
+        events: undefined,
+        teams: undefined,
+      },
       paths: [
         ...userPaths,
         `/admin/v1/reports?target_user=${userID}&limit=100`,
+        `/admin/v1/events?limit=25&state=active&owner=${userID}`,
+        `/admin/v1/teams?limit=25&state=active&owner=${userID}`,
         `/admin/v1/reports?target_user=${userID}&limit=100&after=second-page`,
         ...userPaths,
       ],
@@ -921,7 +939,11 @@ test("a missing user is reported as missing even when the report filter rejects 
   }) as ApiClient;
 
   await assert.rejects(
-    getUserDetailOperation({ id: "abc" }, { api, cookieHeader: "admin" }, true),
+    getUserDetailOperation(
+      { id: "abc" },
+      { api, cookieHeader: "admin" },
+      { reports: true, events: true, teams: true },
+    ),
     (error) => error === missing,
   );
 });

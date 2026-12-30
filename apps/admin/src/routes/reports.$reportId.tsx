@@ -48,9 +48,9 @@ function ReportDetailPage() {
   const { report, audit, operators, targetURL } = Route.useLoaderData();
   const search = Route.useSearch();
   const { admin } = Route.useRouteContext();
-  const canManage =
-    admin.status === "authenticated" &&
-    admin.session.capabilities.includes("reports.manage");
+  const capabilities =
+    admin.status === "authenticated" ? admin.session.capabilities : [];
+  const canManage = capabilities.includes("reports.manage");
 
   return (
     <div className="page-stack detail-page">
@@ -84,6 +84,19 @@ function ReportDetailPage() {
           <DetailFact label="Target">
             {report.target_type === "user" ? (
               <UserLink name={report.target_name} userId={report.target_id} />
+            ) : report.target_type === "event" &&
+              capabilities.includes("events.read") ? (
+              <Link
+                params={{ eventId: report.target_id }}
+                to="/events/$eventId"
+              >
+                {report.target_name ?? "View event"}
+              </Link>
+            ) : report.target_type === "team" &&
+              capabilities.includes("teams.read") ? (
+              <Link params={{ teamId: report.target_id }} to="/teams/$teamId">
+                {report.target_name ?? "View team"}
+              </Link>
             ) : targetURL ? (
               <a
                 className="entity-link"

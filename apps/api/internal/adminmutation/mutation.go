@@ -108,6 +108,9 @@ type Filter struct {
 	Verification string
 	// School narrows a list to one school's records by its ID.
 	School string
+	// Owner narrows events to those one user created and teams to those they
+	// own, by the user's ID.
+	Owner string
 	// When narrows an event list to "upcoming" or "past" events.
 	When   string
 	Limit  int
@@ -124,6 +127,9 @@ func (filter Filter) Validate() error {
 	}
 	if filter.School != "" && !UUID(filter.School) {
 		return apperror.Validation("invalid admin school filter")
+	}
+	if filter.Owner != "" && !UUID(filter.Owner) {
+		return apperror.Validation("invalid admin owner filter")
 	}
 	if filter.When != "" && filter.When != "upcoming" && filter.When != "past" {
 		return apperror.Validation("invalid admin time filter")

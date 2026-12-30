@@ -97,8 +97,9 @@ func (r *PostgresRepository) ListAdmin(ctx context.Context, filter adminmutation
 	 AND ($2 = '' OR ($2 = 'active' AND t.deleted_at IS NULL) OR ($2 = 'inactive' AND t.hidden_at IS NOT NULL)
 	      OR ($2 = 'deleted' AND t.deleted_at IS NOT NULL AND t.hidden_at IS NULL))
 	 AND ($3::timestamptz IS NULL OR (NOT $5 AND (t.created_at, t.id) < ($3, $4::uuid)) OR ($5 AND (t.created_at, t.id) > ($3, $4::uuid)))
+	 AND ($7 = '' OR t.owner_user_id = NULLIF($7, '')::uuid)
 	 ORDER BY t.created_at `+order+`, t.id `+order+` LIMIT $6`,
-		adminmutation.Contains(filter.Query), filter.State, timestamp, id, before, filter.Limit)
+		adminmutation.Contains(filter.Query), filter.State, timestamp, id, before, filter.Limit, filter.Owner)
 	if err != nil {
 		return nil, fmt.Errorf("list admin teams: %w", err)
 	}

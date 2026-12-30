@@ -4,7 +4,8 @@ import {
   useUnsavedChangesGuard,
 } from "../../components/unsaved-changes";
 import { UserLink } from "../../components/user-link";
-import { useRouteContext, useRouter } from "@tanstack/react-router";
+import { DataTable, dataColumn } from "../../components/data-table";
+import { Link, useRouteContext, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
   useEffect,
@@ -24,6 +25,7 @@ import type {
   QueueSearch,
   QueueStatus,
   Report,
+  ReportSummary,
   SupportTicket,
 } from "./contracts";
 
@@ -161,6 +163,80 @@ export function QueueStatusBadge({ status }: { status: QueueStatus }) {
     <span className={`queue-status queue-status--${status}`}>
       {statusLabels[status]}
     </span>
+  );
+}
+
+const reportColumns = [
+  dataColumn<ReportSummary>({
+    id: "created_at",
+    header: "Filed",
+    sortValue: (row) => row.created_at,
+    cell: (row) => (
+      <Link
+        className="data-table__primary"
+        params={{ reportId: row.id }}
+        to="/reports/$reportId"
+      >
+        <Timestamp value={row.created_at} />
+      </Link>
+    ),
+  }),
+  dataColumn<ReportSummary>({
+    id: "status",
+    header: "Status",
+    sortValue: (row) => row.status,
+    cell: (row) => <QueueStatusBadge status={row.status} />,
+  }),
+  dataColumn<ReportSummary>({
+    id: "reporter",
+    header: "Reporter",
+    sortValue: (row) => row.reporter_name ?? "Unknown",
+    cell: (row) => (
+      <UserLink name={row.reporter_name} userId={row.reporter_user_id} />
+    ),
+  }),
+  dataColumn<ReportSummary>({
+    id: "assigned_to",
+    header: "Assigned to",
+    sortValue: (row) => row.assigned_to_name ?? "Unassigned",
+    cell: (row) => (
+      <UserLink
+        fallback="Unassigned"
+        name={row.assigned_to_name}
+        userId={row.assigned_to_user_id}
+      />
+    ),
+  }),
+];
+
+export function ReportsPanel({
+  title,
+  empty,
+  reports,
+}: {
+  title: string;
+  empty: string;
+  reports: ReportSummary[];
+}) {
+  return (
+    <section className="detail-panel" aria-labelledby="reports-against">
+      <div className="panel-heading">
+        <div>
+          <h2 id="reports-against">{title}</h2>
+        </div>
+        <span className="count-badge">{reports.length}</span>
+      </div>
+      {reports.length ? (
+        <DataTable
+          columns={reportColumns}
+          data={reports}
+          getRowId={(report) => report.id}
+          label={title}
+        />
+      ) : (
+        <p className="field-help">{empty}</p>
+      )}
+    </section>
   );
 }
 

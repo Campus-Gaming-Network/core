@@ -975,7 +975,7 @@ func TestPostgresRepositoryListsEveryReportFiledAgainstAUser(t *testing.T) {
 	// Neither a report against someone else nor an event report that happens
 	// to share the user's ID is a report against the user.
 	insertReport("user", fixture.actorID, QueueStatusOpen, base)
-	insertReport("event", fixture.otherID, QueueStatusOpen, base)
+	eventReportID := insertReport("event", fixture.otherID, QueueStatusOpen, base)
 
 	reports, err := fixture.repository.ListReports(ctx, QueueFilter{TargetUserID: fixture.otherID, Limit: 10})
 	if err != nil {
@@ -988,6 +988,14 @@ func TestPostgresRepositoryListsEveryReportFiledAgainstAUser(t *testing.T) {
 	}
 	if want := []string{fixture.reportID, resolvedID, closedID}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("reports against the user = %v, want %v", got, want)
+	}
+
+	aboutEvent, err := fixture.repository.ListReports(ctx, QueueFilter{TargetType: "event", TargetID: fixture.otherID, Limit: 10})
+	if err != nil {
+		t.Fatalf("ListReports() by target error = %v", err)
+	}
+	if len(aboutEvent) != 1 || aboutEvent[0].ID != eventReportID {
+		t.Fatalf("reports against the event = %+v, want only %s", aboutEvent, eventReportID)
 	}
 }
 

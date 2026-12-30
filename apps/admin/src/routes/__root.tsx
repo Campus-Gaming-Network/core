@@ -127,6 +127,8 @@ const navigationSections: {
       | "/club-claims"
       | "/schools"
       | "/clubs"
+      | "/events"
+      | "/teams"
       | "/games"
       | "/users"
       | "/access/site-admins"
@@ -184,6 +186,18 @@ const navigationSections: {
         label: "Clubs",
         icon: "M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM1.5 13c0-2 1.8-3.5 4-3.5s4 1.5 4 3.5M9.5 9.6c.5-.1 1-.1 1.5-.1 2.2 0 3.5 1.5 3.5 3.5",
         capability: "clubs.read",
+      },
+      {
+        to: "/events",
+        label: "Events",
+        icon: "M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3",
+        capability: "events.read",
+      },
+      {
+        to: "/teams",
+        label: "Teams",
+        icon: "M4 2.5h8v3.5a4 4 0 0 1-8 0zM4 4H2v1a2 2 0 0 0 2 2M12 4h2v1a2 2 0 0 1-2 2M8 10v3M5.5 13.5h5",
+        capability: "teams.read",
       },
       {
         to: "/games",

@@ -93,6 +93,27 @@ export const catalogNotices = {
     message: "Removed from the club. They may join again.",
     severity: "success",
   },
+  "event-hidden": {
+    message: "Event hidden. Nobody was told.",
+    severity: "success",
+  },
+  "event-restored": {
+    message: "Event restored. Nobody was told.",
+    severity: "success",
+  },
+  "team-hidden": {
+    message: "Team hidden. Nobody was told.",
+    severity: "success",
+  },
+  "team-restored": {
+    message: "Team restored. Nobody was told.",
+    severity: "success",
+  },
+  "owner-deleted": {
+    message:
+      "This cannot be restored because its owner's account has been deleted.",
+    severity: "danger",
+  },
   "claim-approved": {
     message: "Claim approved. The applicant owns the club and was emailed.",
     severity: "success",
