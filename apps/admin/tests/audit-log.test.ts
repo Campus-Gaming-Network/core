@@ -80,11 +80,69 @@ test("audit log searches keep a known entity type and one cursor direction", () 
   assert.deepEqual(
     [
       validateAuditLogSearch({ entity_type: "game", after: "next" }),
-      validateAuditLogSearch({ entity_type: "event", before: "previous" }),
+      validateAuditLogSearch({ entity_type: "session", before: "previous" }),
       validateAuditLogSearch({ after: "next", before: "previous" }),
     ],
     [{ entity_type: "game", after: "next" }, { before: "previous" }, {}],
   );
+});
+
+test("a hidden event in the audit log keeps its name and reason", async () => {
+  const api = (async (options) => ({
+    data: options.responseSchema.parse({
+      audit_entries: [
+        {
+          id: entryID,
+          actor_user_id: userID,
+          actor_name: "Operator",
+          action: "event.hidden",
+          entity_type: "event",
+          entity_id: ticketID,
+          target_type: "event",
+          target_id: ticketID,
+          target_name: "Rude Cup",
+          before: {
+            slug: "rude-cup",
+            hidden_at: null,
+            hidden_category: null,
+            deleted_at: null,
+            updated_at: "2026-09-19T12:00:00Z",
+          },
+          after: {
+            slug: "rude-cup",
+            hidden_at: createdAt,
+            hidden_category: "offensive",
+            deleted_at: createdAt,
+            updated_at: createdAt,
+          },
+          metadata: { operator_reason: "Reported twice" },
+          created_at: createdAt,
+        },
+      ],
+      next_cursor: "",
+      previous_cursor: "",
+    }),
+    response: Response.json({}),
+  })) as ApiClient;
+
+  const { audit_entries } = await listAuditLogOperation(
+    { entity_type: "event" },
+    { api, cookieHeader: "admin" },
+  );
+  assert.deepEqual(audit_entries, [
+    {
+      id: entryID,
+      actor_user_id: userID,
+      actor_name: "Operator",
+      action: "event.hidden",
+      target_type: "event",
+      target_id: ticketID,
+      target_name: "Rude Cup",
+      created_at: createdAt,
+      reason: "Reported twice",
+      changed_fields: ["hidden_at", "hidden_category", "deleted_at"],
+    },
+  ]);
 });
 
 test("what people do to their own account reads as entries with no values", () => {

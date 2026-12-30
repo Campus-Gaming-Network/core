@@ -53,6 +53,10 @@ export const auditLogActionLabels = {
   "club.ownership_transferred": "Club ownership transferred",
   "club_claim.approved": "Club claim approved",
   "club_claim.rejected": "Club claim rejected",
+  "event.hidden": "Event hidden",
+  "event.unhidden": "Event restored",
+  "team.hidden": "Team hidden",
+  "team.unhidden": "Team restored",
 } as const;
 
 // The kinds of change the log can be narrowed to, by the Admin API's entity
@@ -66,6 +70,8 @@ export const auditLogEntityLabels = {
   user: "Accounts",
   club: "Clubs",
   club_claim: "Club claims",
+  event: "Events",
+  team: "Teams",
   site_role_grant: "Site-admin access",
 } as const;
 
@@ -92,6 +98,8 @@ export const auditLogEntrySchema = z
       "user",
       "club",
       "club_claim",
+      "event",
+      "team",
     ]),
     target_id: uuidSchema.optional(),
     target_name: z.string().optional(),

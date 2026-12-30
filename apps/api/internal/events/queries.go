@@ -358,7 +358,8 @@ func (r *PostgresRepository) GetBySlug(ctx context.Context, slug string) (Event,
 
 // GetPageBySlug returns the event with slug as its page shows it: a live
 // event, or one cancelled less than CancelledEventVisibility ago with
-// CancelledAt set and the organizers it had when it was cancelled. It does
+// CancelledAt set and the organizers it had when it was cancelled. An event a
+// site admin hid is not found, even within that time. It does
 // not check visibility; callers do.
 func (r *PostgresRepository) GetPageBySlug(ctx context.Context, slug string) (Event, error) {
 	var eventID string
@@ -367,6 +368,7 @@ func (r *PostgresRepository) GetPageBySlug(ctx context.Context, slug string) (Ev
 		SELECT id::text, deleted_at
 		FROM events
 		WHERE slug = $1
+		  AND hidden_at IS NULL
 		  AND (deleted_at IS NULL OR deleted_at > $2)
 	`, strings.TrimSpace(slug), r.now().Add(-CancelledEventVisibility)).Scan(&eventID, &cancelledAt); err != nil {
 		return Event{}, err

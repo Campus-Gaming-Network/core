@@ -268,6 +268,27 @@ test("the bracket page renders every match once, as a link named with its entran
   assert.doesNotMatch(markup, />Prizes</);
 });
 
+test("a match names a team that was removed as Removed team", () => {
+  const match = matches.find((item) => item.id === id(12));
+  assert.ok(match);
+  assert.equal(
+    matchSummary(
+      {
+        ...match,
+        entrants: [
+          { entry_id: "removed", seed: 4, team_removed: true },
+          match.entrants[1],
+        ],
+        scores: undefined,
+        winner_entry_id: undefined,
+        status: "upcoming",
+      },
+      3,
+    ),
+    "Quarterfinals, match 2: Removed team (seed 4) vs Ana (seed 5). Upcoming.",
+  );
+});
+
 test("a match in progress says so in its card's name and on a badge, and no other match does", async () => {
   stubPage(
     tournamentEvent,

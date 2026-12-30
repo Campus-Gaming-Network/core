@@ -8,6 +8,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/adminaudit"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/pagecursor"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -46,6 +47,23 @@ var entryActions = []string{
 	ActionEntryRegistered, ActionEntryRequested, ActionEntryApproved,
 	ActionEntryDeclined, ActionEntryRemoved, ActionEntryWithdrawn,
 }
+
+// adminActions are the audit actions a site admin takes on an event.
+var adminActions = []adminaudit.Action{adminaudit.ActionEventHidden, adminaudit.ActionEventUnhidden}
+
+// withoutHiddenHostTeam is the recorded state in column with the host team's
+// name taken out while a site admin has that team hidden. An edit records the
+// name as it was, so it outlives the team's page.
+func withoutHiddenHostTeam(column string) string {
+	return `CASE WHEN EXISTS (
+		           SELECT 1 FROM teams hidden_team
+		           WHERE hidden_team.slug = ` + column + `->'host_team'->>'slug' AND hidden_team.hidden_at IS NOT NULL)
+		       THEN jsonb_set(` + column + `, '{host_team}', '{"name":"` + removedTeamName + `","slug":""}')
+		       ELSE ` + column + ` END`
+}
+
+// removedTeamName stands in for the name of a team a site admin has hidden.
+const removedTeamName = "Removed team"
 
 // writeEntryActivity records action on the tournament entry entryID. The log
 // holds the entry's ID; the entrant's current name is read with the log.
@@ -303,7 +321,8 @@ type ActivityPage struct {
 }
 
 // Activity returns a page of the activity log of the event with eventID,
-// newest first. An editor sees every entry and who made it. Anyone else sees
+// newest first. What site admins did to the event is left out, so nobody
+// learns which admin acted. An editor sees every entry and who made it. Anyone else sees
 // only public entries, without the actor, and only the public fields of an
 // edit; the cursor pages over that filtered list.
 func (r *PostgresRepository) Activity(ctx context.Context, eventID string, editor bool, after *pagecursor.Cursor, limit int) (ActivityPage, error) {
@@ -315,7 +334,8 @@ func (r *PostgresRepository) Activity(ctx context.Context, eventID string, edito
 		cursorTime, cursorID = after.Timestamp, after.ID
 	}
 	rows, err := r.pool.Query(ctx, `
-		SELECT a.id::text, a.action, a.created_at, a.before_json, a.after_json,
+		SELECT a.id::text, a.action, a.created_at,
+		       `+withoutHiddenHostTeam("a.before_json")+`, `+withoutHiddenHostTeam("a.after_json")+`,
 		       COALESCE(a.metadata->'edited_fields', '[]'::jsonb),
 		       u.name, u.public_id,
 		       COALESCE(entrant_team.name, entrant_user.name)
@@ -326,11 +346,12 @@ func (r *PostgresRepository) Activity(ctx context.Context, eventID string, edito
 		  AND entrant_user.deleted_at IS NULL AND entrant_user.account_status <> 'deleted'
 		LEFT JOIN teams entrant_team ON entrant_team.id = te.team_id AND entrant_team.deleted_at IS NULL
 		WHERE a.entity_type = 'event' AND a.entity_id = $1::uuid
+		  AND a.action <> ALL($10::text[])
 		  AND ($2 OR a.action = $3 OR (a.action = $4 AND a.metadata->'edited_fields' ?| $5::text[]))
 		  AND ($6::timestamptz IS NULL OR (a.created_at, a.id) < ($6::timestamptz, $7::uuid))
 		ORDER BY a.created_at DESC, a.id DESC
 		LIMIT $8
-	`, eventID, editor, ActionCancelled, ActionUpdated, publicActivityFields, cursorTime, cursorID, limit+1, entryActions)
+	`, eventID, editor, ActionCancelled, ActionUpdated, publicActivityFields, cursorTime, cursorID, limit+1, entryActions, adminActions)
 	if err != nil {
 		return ActivityPage{}, fmt.Errorf("list event activity: %w", err)
 	}

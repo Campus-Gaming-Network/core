@@ -94,6 +94,10 @@ function RecordLink({ entry }: { entry: AuditLogEntry }) {
           {label}
         </Link>
       );
+    // Events and teams have no page in the console yet.
+    case "event":
+    case "team":
+      return label;
   }
 }
 

@@ -334,6 +334,27 @@ const pendingCy: TournamentEntryDTO = {
   registered_at: "2037-02-03T17:00:00Z",
 };
 
+test("an entrant whose team was removed can still withdraw it, and sees no team name", async () => {
+  const markup = await renderEvent(
+    {
+      ...tournamentEvent,
+      tournament: {
+        ...openSolo,
+        viewer_entry: {
+          id: entryID,
+          status: "registered",
+          team_removed: true,
+          can_manage: true,
+        },
+      },
+    },
+    true,
+  );
+
+  assert.match(markup, /Registered with a removed team\./);
+  assert.match(markup, />Withdraw the team</);
+});
+
 test("in an approval tournament a player requests to join, sees the payment note, and can cancel the request", async () => {
   const paid: EventDTO = {
     ...tournamentEvent,

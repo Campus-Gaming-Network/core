@@ -15,6 +15,7 @@ import (
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/adminmutation"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/adminsession"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/clubs"
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/events"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/games"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/schools"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/users"
@@ -269,6 +270,35 @@ var mutationCases = map[routeOperation]mutationCase{
 		id, updatedAt := f.newClaim(t, "reject-claim-club", catalogTargetID)
 		return mutationRequest{"POST", "/admin/v1/club-claims/" + id + "/reject", f.versioned(updatedAt)}
 	}},
+	"events.hide": {adminaudit.ActionEventHidden, func(t *testing.T, f catalogFixture) mutationRequest {
+		event := f.newEvent(t, events.CreateInput{Title: "Hide Event", StartsAt: farFuture()})
+		return mutationRequest{"POST", "/admin/v1/events/" + event.ID + "/hide", events.AdminHide{
+			HideCommand: adminmutation.HideCommand{Command: f.versioned(f.getEvent(t, event.ID).UpdatedAt), Category: "spam"},
+		}}
+	}},
+	"events.unhide": {adminaudit.ActionEventUnhidden, func(t *testing.T, f catalogFixture) mutationRequest {
+		event := f.newEvent(t, events.CreateInput{Title: "Unhide Event", StartsAt: farFuture()})
+		hidden := f.hideEvent(t, event.ID, false)
+		return mutationRequest{"POST", "/admin/v1/events/" + event.ID + "/unhide", events.AdminUnhide{Command: f.versioned(hidden.UpdatedAt)}}
+	}},
+	"teams.hide": {adminaudit.ActionTeamHidden, func(t *testing.T, f catalogFixture) mutationRequest {
+		team, err := f.teamStore.GetAdmin(t.Context(), f.newTeam(t, "Hide Team").ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return mutationRequest{"POST", "/admin/v1/teams/" + team.ID + "/hide", adminmutation.HideCommand{Command: f.versioned(team.UpdatedAt), Category: "spam"}}
+	}},
+	"teams.unhide": {adminaudit.ActionTeamUnhidden, func(t *testing.T, f catalogFixture) mutationRequest {
+		team, err := f.teamStore.GetAdmin(t.Context(), f.newTeam(t, "Unhide Team").ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		hidden, err := f.teamStore.HideAdmin(t.Context(), team.ID, adminmutation.HideCommand{Command: f.versioned(team.UpdatedAt), Category: "spam"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return mutationRequest{"POST", "/admin/v1/teams/" + team.ID + "/unhide", f.versioned(hidden.UpdatedAt)}
+	}},
 	operationPatchReport: {adminaudit.ActionReportUpdated, func(t *testing.T, f catalogFixture) mutationRequest {
 		id, updatedAt := f.insertQueueRow(t, "reports")
 		return mutationRequest{"PATCH", "/admin/v1/reports/" + id, map[string]any{"expected_updated_at": updatedAt, "status": "in_review"}}
@@ -302,7 +332,7 @@ func (f catalogFixture) send(t *testing.T, request mutationRequest) (*httptest.R
 func (f catalogFixture) domainDigest(t *testing.T) map[string]string {
 	t.Helper()
 	digests := map[string]string{}
-	for _, table := range []string{"schools", "games", "users", "reports", "support_tickets", "audit_logs", "site_role_grants", "school_admins", "clubs", "club_games", "club_links", "club_slug_redirects", "club_members", "club_claims", "email_outbox"} {
+	for _, table := range []string{"schools", "games", "users", "reports", "support_tickets", "audit_logs", "site_role_grants", "school_admins", "clubs", "club_games", "club_links", "club_slug_redirects", "club_members", "club_claims", "email_outbox", "events", "teams"} {
 		var digest string
 		if err := f.pool.QueryRow(t.Context(), `SELECT MD5(COALESCE(STRING_AGG(row_data, '' ORDER BY row_data), '')) FROM (SELECT t::text AS row_data FROM `+table+` t) rows`).Scan(&digest); err != nil {
 			t.Fatal(err)

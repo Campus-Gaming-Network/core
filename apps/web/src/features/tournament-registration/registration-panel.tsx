@@ -107,6 +107,8 @@ export function RegistrationPanel({
                 </Link>
                 .
               </>
+            ) : entry.team_removed ? (
+              "Registered with a removed team."
             ) : (
               "You're registered."
             )}
@@ -115,7 +117,11 @@ export function RegistrationPanel({
             <EntryButton
               action={withdrawTournamentEntry}
               entryID={entry.id}
-              label={entry.team ? "Withdraw the team" : "Withdraw"}
+              label={
+                entry.team || entry.team_removed
+                  ? "Withdraw the team"
+                  : "Withdraw"
+              }
               pending={mutation.pending}
               run={run}
               slug={event.slug}
@@ -517,7 +523,9 @@ export function RequestsCard({
                       >
                         {request.team.name}
                       </Link>
-                    ) : null}
+                    ) : (
+                      entrantName(request)
+                    )}
                     {request.roster && request.roster.length > 0 ? (
                       <small>
                         {" · "}

@@ -26,6 +26,8 @@ const matchEntrantSchema = z.object({
   team: z
     .object({ id: z.string(), name: z.string(), slug: slugSchema })
     .optional(),
+  /** Set, without `team`, for a team a site admin has hidden. */
+  team_removed: z.boolean().optional(),
 });
 
 /** One match of a bracket. A slot is null until an earlier match decides it. */

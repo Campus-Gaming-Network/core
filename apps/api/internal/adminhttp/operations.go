@@ -82,6 +82,9 @@ func (handler *Handler) operationHandler(operation routeOperation, entityID stri
 		if strings.HasPrefix(string(operation), "club_claims.") {
 			return handler.clubClaimsHandler(operation, entityID)
 		}
+		if strings.HasPrefix(string(operation), "events.") || strings.HasPrefix(string(operation), "teams.") {
+			return handler.contentHandler(operation, entityID)
+		}
 		return handler.catalogHandler(operation, entityID)
 	}
 }

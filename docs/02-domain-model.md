@@ -284,6 +284,31 @@ slug    = slugify(eventTitle) + "-" + short
 
 - Users can report events; site admins see all reports
 
+### Hiding events and teams
+
+A site admin can hide an event or a team and restore it later.
+
+- A hidden event or team is off every public list, count, search, calendar
+  file, and page at once, for its organizers, owner, and members too. They
+  cannot see or edit it, and go through support
+- Hiding takes one category (`offensive`, `harassment`, `spam`, `misleading`,
+  `unsafe`, `impersonation`, or `other`) and a private note
+- Hiding deletes nothing. Restoring brings back the same RSVPs, organizers,
+  tournament, and members
+- A cancelled event can be hidden, which ends the 24 hours its page stays up.
+  Restoring it leaves it cancelled. Cancelling cannot be undone
+- Hiding one date of a recurring event can take the later dates with it.
+  Restoring can bring back the later dates hidden in that same action; a date
+  hidden on its own stays hidden
+- A deleted team cannot be hidden
+- An event or team whose creator or owner has deleted their account cannot be
+  restored
+- An event hosted by a hidden team shows no host team. A hidden team keeps its
+  tournament entry, shown as "Removed team"
+- Hiding and restoring are not in the event's activity log. A hidden host
+  team's name there reads "Removed team"
+- Nobody is told by email or notification yet
+
 ### Event activity log
 
 Each change to an event adds one entry to its activity log in the same
@@ -363,7 +388,9 @@ The log is readable wherever the event page is: a locked private event's log is
 not found, and a cancelled event's log is readable for the same 24 hours as its
 page. Entries are kept under the domain audit retention target in
 [16 — Legal and data-lifecycle plan](./16-legal-and-data-lifecycle-plan.md).
-Site admins see every entry in the Admin Console audit log.
+Site admins read an event's entries through its own audit history in the Admin
+API. The Admin Console's audit log across all records lists only hiding and
+restoring for events.
 
 ### Tournament
 

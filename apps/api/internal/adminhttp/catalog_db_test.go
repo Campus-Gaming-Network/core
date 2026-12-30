@@ -23,11 +23,13 @@ import (
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/clubs"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/dbtest"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/emailoutbox"
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/events"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/games"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/metrics"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/operations"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/pagecursor"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/schools"
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/teams"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/users"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -51,6 +53,8 @@ type catalogFixture struct {
 	actorGrant adminaccess.Grant
 	cache      *schools.CachedRepository
 	igdb       *fakeIGDB
+	eventStore *events.PostgresRepository
+	teamStore  *teams.PostgresRepository
 }
 
 func newCatalogFixture(t *testing.T) catalogFixture {
@@ -67,7 +71,8 @@ func newCatalogFixture(t *testing.T) catalogFixture {
 			t.Fatal(err)
 		}
 	}
-	f := catalogFixture{pool: pool, school: schools.NewPostgresRepository(pool), club: clubs.NewPostgresRepository(pool), game: games.NewPostgresRepository(pool), user: users.NewPostgresRepository(pool), grants: adminaccess.NewPostgresRepository(pool)}
+	f := catalogFixture{pool: pool, school: schools.NewPostgresRepository(pool), club: clubs.NewPostgresRepository(pool), game: games.NewPostgresRepository(pool), user: users.NewPostgresRepository(pool), grants: adminaccess.NewPostgresRepository(pool),
+		eventStore: events.NewPostgresRepository(pool), teamStore: teams.NewPostgresRepository(pool)}
 	f.actorGrant, err = f.grants.BootstrapSiteAdmin(ctx, adminaccess.BootstrapInput{UserID: catalogActorID, OperatorIdentity: "operator@example.test", Reason: "Test bootstrap"})
 	if err != nil {
 		t.Fatal(err)
@@ -100,7 +105,7 @@ func newCatalogFixture(t *testing.T) catalogFixture {
 		Operations: operations.NewPostgresRepository(pool),
 		System:     &SystemDependencies{Outbox: emailoutbox.NewPostgresStore(pool), GameImports: f.game},
 		Metrics:    metrics.NewPostgresRepository(pool),
-		Catalog:    &CatalogDependencies{Schools: f.school, Clubs: f.club, Games: f.game, Users: f.user, SiteGrants: f.grants, Cache: f.cache, Audit: adminaudit.NewPostgresStore(pool), IGDB: games.NewIGDBService(f.game, f.igdb.client)},
+		Catalog:    &CatalogDependencies{Schools: f.school, Clubs: f.club, Events: f.eventStore, Teams: f.teamStore, Games: f.game, Users: f.user, SiteGrants: f.grants, Cache: f.cache, Audit: adminaudit.NewPostgresStore(pool), IGDB: games.NewIGDBService(f.game, f.igdb.client)},
 	})
 	return f
 }
@@ -255,6 +260,10 @@ func TestAuditLogListsEveryChangeWithItsRecord(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// Organizers' own activity shares the table and stays out of this log.
+	event := f.newEvent(t, events.CreateInput{Title: "Audit Night", StartsAt: farFuture()})
+	f.hideEvent(t, event.ID, false)
+
 	type row struct {
 		Action     adminaudit.Action
 		TargetType adminaudit.EntityType
@@ -279,6 +288,7 @@ func TestAuditLogListsEveryChangeWithItsRecord(t *testing.T) {
 		return result, rows
 	}
 	want := []row{
+		{adminaudit.ActionEventHidden, adminaudit.EntityEvent, event.ID, "Audit Night"},
 		{adminaudit.ActionGameUpdated, adminaudit.EntityGame, game.ID, "Audit Game"},
 		{adminaudit.ActionSchoolGrantGranted, adminaudit.EntitySchool, catalogSchoolID, "Fixture School"},
 		{adminaudit.ActionSchoolCreated, adminaudit.EntitySchool, school.ID, "Matrix audit-log"},
@@ -288,19 +298,19 @@ func TestAuditLogListsEveryChangeWithItsRecord(t *testing.T) {
 	if _, rows := list(""); !reflect.DeepEqual(rows, want) {
 		t.Fatalf("audit log = %#v, want %#v", rows, want)
 	}
-	if _, rows := list("?entity_type=school"); !reflect.DeepEqual(rows, want[2:3]) {
-		t.Fatalf("school audit log = %#v, want %#v", rows, want[2:3])
+	if _, rows := list("?entity_type=school"); !reflect.DeepEqual(rows, want[3:4]) {
+		t.Fatalf("school audit log = %#v, want %#v", rows, want[3:4])
 	}
 
 	first, firstRows := list("?limit=2")
 	second, secondRows := list("?limit=2&after=" + url.QueryEscape(first.NextCursor))
 	_, previousRows := list("?limit=2&before=" + url.QueryEscape(second.PreviousCursor))
-	if !reflect.DeepEqual(firstRows, want[:2]) || !reflect.DeepEqual(secondRows, want[2:]) ||
-		!reflect.DeepEqual(previousRows, want[:2]) || first.PreviousCursor != "" || second.NextCursor != "" {
+	if !reflect.DeepEqual(firstRows, want[:2]) || !reflect.DeepEqual(secondRows, want[2:4]) ||
+		!reflect.DeepEqual(previousRows, want[:2]) || first.PreviousCursor != "" {
 		t.Fatalf("audit log pages = %#v then %#v then back to %#v", first, second, previousRows)
 	}
 
-	f.request(t, "GET", "/admin/v1/audit?entity_type=event", nil, 400)
+	f.request(t, "GET", "/admin/v1/audit?entity_type=auth_session", nil, 400)
 }
 
 func TestCatalogUpdatesAuditTheNamesOfTheEditedFields(t *testing.T) {
@@ -748,7 +758,7 @@ func TestEveryGETRouteLeavesDomainDataUnchanged(t *testing.T) {
 	t.Parallel()
 	f := newCatalogFixture(t)
 	ctx := t.Context()
-	domainTables := []string{"schools", "games", "users", "reports", "support_tickets", "audit_logs", "site_role_grants", "school_admins", "user_school_follows"}
+	domainTables := []string{"schools", "games", "users", "reports", "support_tickets", "audit_logs", "site_role_grants", "school_admins", "user_school_follows", "events", "teams"}
 	snapshot := func() map[string]string {
 		t.Helper()
 		result := map[string]string{}

@@ -209,6 +209,7 @@ teams
   password_hash,             -- join via shared URL + password (no invite tokens yet)
   club_id nullable,          -- when assigned to a school club (Varsity, JV, ...)
   school_id nullable,        -- sponsored / school-linked without club
+  hidden_at nullable, hidden_category nullable,  -- as on events
   ...
 
 team_members
@@ -252,6 +253,11 @@ events
                                   -- shows changes, cancellation included; the file's SEQUENCE
   created_by_user_id, school_id nullable,
   badge_eligible boolean or derived,
+  hidden_at nullable,             -- set with deleted_at when a site admin hides the event, so
+                                  -- every read that skips deleted rows skips it too. A deleted_at
+                                  -- other than hidden_at means it was already cancelled
+  hidden_category nullable,       -- offensive | harassment | spam | misleading | unsafe |
+                                  -- impersonation | other; set only with hidden_at
   created_at, updated_at, deleted_at
 
 event_organizers

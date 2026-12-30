@@ -49,6 +49,10 @@ The API writes the row on the account's first authenticated request of the
 day and writes nothing for a deleted or suspended account. The rows are in
 the data export and are deleted with the account.
 
+An event or team a site admin hides keeps its rows, RSVPs, and members so it
+can be restored. The data export still gives its organizers the event, with
+the time it was removed, and leaves it out of everyone else's.
+
 No eligible record should be purged until a legal-hold check has run. An active
 investigation, appeal, dispute, preservation request, or applicable legal duty
 may suspend the ordinary clock for the minimum necessary records. Access and use

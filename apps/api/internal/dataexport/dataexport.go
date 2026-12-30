@@ -162,7 +162,9 @@ var sections = []section{
 		target: func(e *Export) *json.RawMessage { return &e.EventsOrganized },
 		query: list(`to_jsonb(entry)`, `
 			SELECT e.title, e.slug, o.role, e.visibility, e.starts_at, e.ends_at,
-			       o.created_at AS organizer_since, e.deleted_at AS cancelled_at
+			       o.created_at AS organizer_since,
+			       CASE WHEN e.deleted_at IS DISTINCT FROM e.hidden_at THEN e.deleted_at END AS cancelled_at,
+			       e.hidden_at AS removed_at
 			FROM event_organizers o JOIN events e ON e.id = o.event_id
 			WHERE o.user_id = $1::uuid AND (o.deleted_at IS NULL OR e.deleted_at IS NOT NULL)
 			ORDER BY e.starts_at, e.slug`),
@@ -174,7 +176,7 @@ var sections = []section{
 			SELECT e.title AS event_title, e.slug AS event_slug, r.response,
 			       r.created_at AS responded_at, r.updated_at
 			FROM event_rsvps r JOIN events e ON e.id = r.event_id
-			WHERE r.user_id = $1::uuid AND r.deleted_at IS NULL ORDER BY r.created_at, e.slug`),
+			WHERE r.user_id = $1::uuid AND r.deleted_at IS NULL AND e.hidden_at IS NULL ORDER BY r.created_at, e.slug`),
 	},
 	{
 		name:   "interested events",
@@ -182,13 +184,15 @@ var sections = []section{
 		query: list(`to_jsonb(entry)`, `
 			SELECT e.title AS event_title, e.slug AS event_slug, i.created_at AS marked_at
 			FROM event_interests i JOIN events e ON e.id = i.event_id
-			WHERE i.user_id = $1::uuid AND i.deleted_at IS NULL ORDER BY i.created_at, e.slug`),
+			WHERE i.user_id = $1::uuid AND i.deleted_at IS NULL AND e.hidden_at IS NULL ORDER BY i.created_at, e.slug`),
 	},
 	{
 		name:   "tournament entries",
 		target: func(e *Export) *json.RawMessage { return &e.TournamentEntries },
 		query: list(`to_jsonb(entry)`, `
-			SELECT e.title AS event_title, e.slug AS event_slug, tm.name AS team_name,
+			SELECT CASE WHEN e.hidden_at IS NULL THEN e.title ELSE 'Removed event' END AS event_title,
+			       CASE WHEN e.hidden_at IS NULL THEN e.slug END AS event_slug,
+			       CASE WHEN tm.hidden_at IS NULL THEN tm.name ELSE 'Removed team' END AS team_name,
 			       te.status, te.registered_at
 			FROM tournament_entries te
 			JOIN tournaments t ON t.id = te.tournament_id
