@@ -58,6 +58,10 @@ type AdminEvent struct {
 	// LaterDates counts the later dates of the event's series that hiding or
 	// restoring "this and later dates" would also change.
 	LaterDates int `json:"later_dates"`
+	// PeopleTold counts who hiding this date would send a message to, and
+	// PeopleToldWithLaterDates who hiding the later dates with it would.
+	PeopleTold               int `json:"people_told"`
+	PeopleToldWithLaterDates int `json:"people_told_with_later_dates"`
 }
 
 // AdminHide hides an event and, with LaterDates, every later date of its
@@ -185,6 +189,17 @@ func (r *PostgresRepository) loadAdmin(ctx context.Context, db adminEventQueryer
 	`, id).Scan(&event.MaybeCount, &event.LaterDates); err != nil {
 		return AdminEvent{}, fmt.Errorf("count admin event: %w", err)
 	}
+	if err := db.QueryRow(ctx, `
+		SELECT COUNT(DISTINCT u.id) FILTER (WHERE e.id = $1::uuid)::int, COUNT(DISTINCT u.id)::int
+		`+moderationAudience+` AND u.account_status = 'active'
+		WHERE e.id = $1::uuid OR EXISTS (
+		    SELECT 1 FROM events target
+		    WHERE target.id = $1::uuid
+		      AND COALESCE(target.recurrence_parent_id, target.id) IN (e.id, e.recurrence_parent_id)
+		      AND e.starts_at >= target.starts_at AND e.hidden_at IS NOT DISTINCT FROM target.hidden_at)
+	`, id, r.now()).Scan(&event.PeopleTold, &event.PeopleToldWithLaterDates); err != nil {
+		return AdminEvent{}, fmt.Errorf("count people told about admin event: %w", err)
+	}
 	return event, nil
 }
 
@@ -277,6 +292,7 @@ func (r *PostgresRepository) moderate(
 	if !applies(target, target) {
 		return AdminEvent{}, adminmutation.ErrTransition
 	}
+	told := moderation{TargetID: id}
 	for _, event := range locked {
 		if !applies(event, target) {
 			continue
@@ -297,6 +313,16 @@ func (r *PostgresRepository) moderate(
 		if err := command.Audit(ctx, tx, action, adminaudit.EntityEvent, event.ID, event.ContentState, changed.ContentState); err != nil {
 			return AdminEvent{}, err
 		}
+		told.EventIDs = append(told.EventIDs, event.ID)
+		// Every date covered shares one hidden_at and category.
+		if changed.HiddenAt != nil {
+			told.HiddenAt, told.Category = *changed.HiddenAt, *changed.HiddenCategory
+		} else {
+			told.HiddenAt = *event.HiddenAt
+		}
+	}
+	if err := r.notifyModeration(ctx, tx, told); err != nil {
+		return AdminEvent{}, err
 	}
 	result, err := r.loadAdmin(ctx, tx, id)
 	if err != nil {

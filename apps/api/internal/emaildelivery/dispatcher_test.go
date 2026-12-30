@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/adminmutation"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/clubs"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/emailoutbox"
 	eventstore "github.com/Campus-Gaming-Network/core/apps/api/internal/events"
@@ -123,6 +124,18 @@ func TestDispatcherClassifiesProviderResponses(t *testing.T) {
 type eventMailerStub struct {
 	sent    []eventstore.OrganizerInvitePayload
 	changes []eventstore.ChangePayload
+	// notices names each moderation notice as audience:content.
+	notices []string
+}
+
+func (m *eventMailerStub) SendOwnerNotice(_ context.Context, _ string, notice adminmutation.OwnerNotice, _ string) (string, error) {
+	m.notices = append(m.notices, "event owner:"+notice.Name+":"+notice.Category)
+	return "", nil
+}
+
+func (m *eventMailerStub) SendAttendeeNotice(_ context.Context, _ string, notice eventstore.AttendeeNotice, _ string) (string, error) {
+	m.notices = append(m.notices, "attendee:"+notice.SchoolName+":"+notice.When)
+	return "", nil
 }
 
 func (m *eventMailerStub) SendRSVPConfirmation(context.Context, string, eventstore.Event, string) (string, error) {
@@ -233,6 +246,46 @@ func TestDispatcherSendsTeamNoticesAndQuarantinesBadOnes(t *testing.T) {
 	}
 	if want := []string{"joined:player@example.com:night-owls", "transferred:player@example.com:night-owls"}; !reflect.DeepEqual(mailer.sent, want) {
 		t.Fatalf("sent = %v, want %v", mailer.sent, want)
+	}
+}
+
+func (m *teamMailerStub) SendOwnerNotice(_ context.Context, _ string, notice adminmutation.OwnerNotice, _ string) (string, error) {
+	m.sent = append(m.sent, "team owner:"+notice.Name+":"+notice.Category)
+	return "provider-id", nil
+}
+
+func TestDispatcherSendsModerationNoticesAndQuarantinesBadOnes(t *testing.T) {
+	eventMailer, teamMailer := &eventMailerStub{}, &teamMailerStub{}
+	dispatcher := &Dispatcher{Events: eventMailer, Teams: teamMailer}
+	hidden, restored := `{"name":"Owls","slug":"owls","category":"spam"}`, `{"name":"Owls","slug":"owls"}`
+	for _, test := range []struct {
+		kind, payload string
+		bad           bool
+	}{
+		{emailoutbox.KindEventHidden, hidden, false},
+		{emailoutbox.KindEventRestored, restored, false},
+		{emailoutbox.KindEventHiddenAttendee, `{"school_name":"Test U","when":"Sat"}`, false},
+		{emailoutbox.KindTeamHidden, hidden, false},
+		{emailoutbox.KindTeamRestored, restored, false},
+		// The mailers word a notice by its category, so a hide without one
+		// would tell the owner their event is back.
+		{emailoutbox.KindEventHidden, restored, true},
+		{emailoutbox.KindTeamRestored, hidden, true},
+		{emailoutbox.KindTeamHidden, `{"slug":"owls","category":"spam"}`, true},
+		{emailoutbox.KindEventHiddenAttendee, `{"when":"Sat"}`, true},
+	} {
+		_, err := dispatcher.Send(t.Context(), emailoutbox.Message{
+			Kind: test.kind, Recipient: "player@example.com", IdempotencyKey: "key", Payload: json.RawMessage(test.payload),
+		})
+		if emailoutbox.IsPermanent(err) != test.bad || !test.bad && err != nil {
+			t.Fatalf("Send(%s, %s) error = %v, want permanent %t", test.kind, test.payload, err, test.bad)
+		}
+	}
+	if want := []string{"event owner:Owls:spam", "event owner:Owls:", "attendee:Test U:Sat"}; !reflect.DeepEqual(eventMailer.notices, want) {
+		t.Fatalf("event notices = %v, want %v", eventMailer.notices, want)
+	}
+	if want := []string{"team owner:Owls:spam", "team owner:Owls:"}; !reflect.DeepEqual(teamMailer.sent, want) {
+		t.Fatalf("team notices = %v, want %v", teamMailer.sent, want)
 	}
 }
 

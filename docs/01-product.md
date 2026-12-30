@@ -168,7 +168,7 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
   stored for names, bios, event/team text, reports, and support messages
 - Site admins review all reports
 - Site admins hide and restore events and teams, with a category and a private
-  note; see [Hiding events and teams](./02-domain-model.md#hiding-events-and-teams)
+  note, and the people involved are told; see [Hiding events and teams](./02-domain-model.md#hiding-events-and-teams)
 - Soft-delete events; deleted/missing event shows a clear “no longer exists” page
 - Account deletion anonymizes PII (“Deleted User”) while retaining non-personal records
 

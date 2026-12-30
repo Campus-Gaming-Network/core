@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/adminmutation"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/emaillayout"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/mailhttp"
 )
@@ -69,6 +70,47 @@ func TestResendMailerSendsTeamNotices(t *testing.T) {
 	}
 	if want := []string{"joined-key", "transferred-key"}; !reflect.DeepEqual(keys, want) {
 		t.Fatalf("idempotency keys = %v, want %v", keys, want)
+	}
+}
+
+func TestResendMailerTellsATeamsOwnerItWasHiddenOrRestored(t *testing.T) {
+	var sent [][2]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode email: %v", err)
+		}
+		sent = append(sent, [2]any{body["subject"], body["text"]})
+		_, _ = w.Write([]byte(`{"id":"provider-id"}`))
+	}))
+	t.Cleanup(server.Close)
+	mailer := &ResendMailer{APIKey: "key", Endpoint: server.URL, SiteURL: "https://cgn.example/"}
+	for _, category := range []string{"spam", ""} {
+		notice := adminmutation.OwnerNotice{Name: "Night Owls", Slug: "night-owls", Category: category}
+		if _, err := mailer.SendOwnerNotice(t.Context(), "owner@example.test", notice, "key"); err != nil {
+			t.Fatalf("SendOwnerNotice() error = %v", err)
+		}
+	}
+	const reason = "You received this email because you own this team."
+	want := [][2]any{
+		{"Your team was removed", emaillayout.Text(emaillayout.Message{
+			Heading:    "Your team was removed",
+			Paragraphs: []string{"Campus Gaming Network removed your team from the site. Nobody can see or change it, including you."},
+			Details:    []emaillayout.Detail{{Label: "Team", Value: "Night Owls"}, {Label: "Reason", Value: "Spam or scam"}},
+			Action:     &emaillayout.Action{Label: "Contact support", URL: "https://cgn.example/support"},
+			Notes:      []string{"If you think this is a mistake, contact support. We can restore the team with its members."},
+			Reason:     reason,
+		})},
+		{"Your team was restored", emaillayout.Text(emaillayout.Message{
+			Heading:    "Your team was restored",
+			Paragraphs: []string{"Campus Gaming Network put your team back on the site, with its members."},
+			Details:    []emaillayout.Detail{{Label: "Team", Value: "Night Owls"}},
+			Action:     &emaillayout.Action{Label: "View team", URL: "https://cgn.example/teams/night-owls"},
+			Reason:     reason,
+		})},
+	}
+	if !reflect.DeepEqual(sent, want) {
+		t.Fatalf("emails = %v\nwant %v", sent, want)
 	}
 }
 

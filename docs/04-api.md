@@ -819,6 +819,7 @@ Inbox responses are `private, no-store`. `GET /me/notifications` returns `{"noti
 - `event.cancelled` to each active yes/maybe attendee when an event is cancelled, by its creator or because the creator deleted their account. The person cancelling gets none.
 - `event.changed` to each active yes/maybe attendee and tournament entrant when an edit changes an event's start, end, format, location name, or address. A change to `online_url` alone goes only to yes RSVPs. The person editing gets none. The body says what changed, never the new values.
 - `event.organizer_joined` to an event's creator when someone accepts a [co-organizer invite](#co-organizers).
+- `event.hidden` and `event.restored` to an event's creator, co-organizers, and attendees, and `team.hidden` and `team.restored` to a team's owner and members, when a site admin hides or restores it. Who gets what is in [02 — Domain model](./02-domain-model.md#hiding-events-and-teams).
 - `tournament.entry_removed` to the solo player, or to the roster and the team's owner and captains, when an organizer removes a [tournament entry](#tournaments).
 - `tournament.entry_requested` to an event's creator and co-organizers, other than the requester, for each request to join a tournament in approval mode.
 - `tournament.entry_approved` and `tournament.entry_declined` to the same people as a removal when an organizer approves or declines a request; starting the tournament declines the requests still pending, with the same notice.
@@ -953,23 +954,25 @@ Impersonation, feature flags, and site announcements are later.
 
 ## Email side effects
 
-| Trigger                            | Email                                                                                                                                     |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Event RSVP (yes)                   | Details + ICS — from `events@campusgamingnetwork.com`                                                                                     |
-| Event cancellation                 | Active yes/maybe RSVPs and tournament entrants; best effort, without ICS — from `events@campusgamingnetwork.com`                          |
-| Event time or place change         | The people who get `event.changed`; what changed, and the new time and place — from `events@campusgamingnetwork.com`                      |
-| Signup verification                | Link — from `account@campusgamingnetwork.com`                                                                                             |
-| Signup with a registered email     | To the account's owner, with links to log in or reset the password — from `account@campusgamingnetwork.com`                               |
-| Password reset                     | Link — from `account@campusgamingnetwork.com`                                                                                             |
-| Email change                       | Confirmation link to the new address, and a notice to the old one — from `account@campusgamingnetwork.com`                                |
-| Co-organizer invite                | Accept link — from `events@campusgamingnetwork.com`                                                                                       |
-| Team member joined                 | To the team's owner, with a link to the team — from `notifications@campusgamingnetwork.com`                                               |
-| Team ownership transferred         | To the new owner, with a link to the team — from `notifications@campusgamingnetwork.com`                                                  |
-| Support / report follow-up (later) | From `support@campusgamingnetwork.com`                                                                                                    |
-| Club editor invite                 | Accept link, to the invited address — from `notifications@campusgamingnetwork.com`                                                        |
-| Club ownership offered             | To the member offered the club, with a link to the club page — from `notifications@campusgamingnetwork.com`                               |
-| Club claim approved or rejected    | To the applicant, with a link to the club or to support; never the evidence or review note — from `notifications@campusgamingnetwork.com` |
-| (Future) team invite links         | As needed                                                                                                                                 |
+| Trigger                            | Email                                                                                                                                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Event RSVP (yes)                   | Details + ICS — from `events@campusgamingnetwork.com`                                                                                                                                                        |
+| Event cancellation                 | Active yes/maybe RSVPs and tournament entrants; best effort, without ICS — from `events@campusgamingnetwork.com`                                                                                             |
+| Event time or place change         | The people who get `event.changed`; what changed, and the new time and place — from `events@campusgamingnetwork.com`                                                                                         |
+| Event hidden or restored           | To its creator, with the category and a link to support, or to the event; attendees are emailed only when it is hidden, with its school and date and never its title — from `events@campusgamingnetwork.com` |
+| Team hidden or restored            | To its owner, with the category and a link to support, or to the team — from `notifications@campusgamingnetwork.com`                                                                                         |
+| Signup verification                | Link — from `account@campusgamingnetwork.com`                                                                                                                                                                |
+| Signup with a registered email     | To the account's owner, with links to log in or reset the password — from `account@campusgamingnetwork.com`                                                                                                  |
+| Password reset                     | Link — from `account@campusgamingnetwork.com`                                                                                                                                                                |
+| Email change                       | Confirmation link to the new address, and a notice to the old one — from `account@campusgamingnetwork.com`                                                                                                   |
+| Co-organizer invite                | Accept link — from `events@campusgamingnetwork.com`                                                                                                                                                          |
+| Team member joined                 | To the team's owner, with a link to the team — from `notifications@campusgamingnetwork.com`                                                                                                                  |
+| Team ownership transferred         | To the new owner, with a link to the team — from `notifications@campusgamingnetwork.com`                                                                                                                     |
+| Support / report follow-up (later) | From `support@campusgamingnetwork.com`                                                                                                                                                                       |
+| Club editor invite                 | Accept link, to the invited address — from `notifications@campusgamingnetwork.com`                                                                                                                           |
+| Club ownership offered             | To the member offered the club, with a link to the club page — from `notifications@campusgamingnetwork.com`                                                                                                  |
+| Club claim approved or rejected    | To the applicant, with a link to the club or to support; never the evidence or review note — from `notifications@campusgamingnetwork.com`                                                                    |
+| (Future) team invite links         | As needed                                                                                                                                                                                                    |
 
 The event change email leaves out the online meeting link unless the recipient's RSVP is yes. Yes RSVPs also get an ICS with the event's new `revision`, which replaces the one from their RSVP. For a private event the email names what changed and links to the page, with no time, place, or ICS, because the password may have changed since the RSVP. Each edit that changes the time or place sends its own email.
 

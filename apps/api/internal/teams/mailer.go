@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/adminmutation"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/emaillayout"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/mailhttp"
 )
@@ -28,6 +29,7 @@ type NoticePayload struct {
 type Mailer interface {
 	SendMemberJoined(ctx context.Context, recipient string, notice NoticePayload, idempotencyKey string) (string, error)
 	SendOwnershipTransferred(ctx context.Context, recipient string, notice NoticePayload, idempotencyKey string) (string, error)
+	SendOwnerNotice(ctx context.Context, recipient string, notice adminmutation.OwnerNotice, idempotencyKey string) (string, error)
 }
 
 // ResendMailer sends team notice emails through Resend. Without an API key it

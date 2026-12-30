@@ -307,7 +307,24 @@ A site admin can hide an event or a team and restore it later.
   tournament entry, shown as "Removed team"
 - Hiding and restoring are not in the event's activity log. A hidden host
   team's name there reads "Removed team"
-- Nobody is told by email or notification yet
+- Hiding and restoring tell the people involved, in the same transaction:
+
+| Who                                                                | When hidden                                                     | When restored          |
+| ------------------------------------------------------------------ | --------------------------------------------------------------- | ---------------------- |
+| Creator or owner                                                   | Email and inbox notice with the name, the category, and support | Email and inbox notice |
+| Co-organizers                                                      | Inbox notice with the event's name                              | Inbox notice           |
+| Yes and maybe RSVPs and tournament entrants, before the event ends | Email and inbox notice                                          | Inbox notice           |
+| Team members                                                       | Inbox notice                                                    | Inbox notice           |
+
+- Each person gets one message for the whole action, by the first row that fits
+  them. For a recurring event it names their first date and counts the rest
+- Messages to attendees and team members give the school, and an event's date,
+  but never the title or name, which may be what was removed
+- No message carries the admin's note or name. A person who reported it is not
+  told
+- Hiding or restoring a cancelled event tells only its creator
+- A suspended account gets the inbox notice without the email. A deleted one
+  gets neither
 
 ### Event activity log
 
