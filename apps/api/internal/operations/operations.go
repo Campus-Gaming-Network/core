@@ -62,7 +62,10 @@ type QueueFilter struct {
 	TargetType string
 	// TargetUserID narrows reports to those filed against one user. Support
 	// tickets have no target and reject it.
-	TargetUserID     string
+	TargetUserID string
+	// TargetID narrows reports to those filed against one record of
+	// TargetType, which it requires.
+	TargetID         string
 	AssignedToUserID *string
 	UserQuery        string
 	Limit            int
@@ -241,6 +244,9 @@ func ValidateQueueFilter(filter QueueFilter) error {
 	if filter.TargetUserID != "" && !validUUID(filter.TargetUserID) {
 		return apperror.Validation("report target user must be a valid UUID")
 	}
+	if filter.TargetID != "" && (filter.TargetType == "" || !validUUID(filter.TargetID)) {
+		return apperror.Validation("report target must be a valid UUID with a target type")
+	}
 	if filter.UserQuery != "" && (!utf8.ValidString(filter.UserQuery) || strings.ContainsRune(filter.UserQuery, 0) ||
 		utf8.RuneCountInString(filter.UserQuery) < 2 || utf8.RuneCountInString(filter.UserQuery) > 100) {
 		return apperror.Validation("queue user search must be between 2 and 100 characters")
@@ -376,6 +382,7 @@ func normalizeQueueFilter(filter QueueFilter) QueueFilter {
 	filter.UserQuery = strings.TrimSpace(filter.UserQuery)
 	filter.TargetType = strings.TrimSpace(filter.TargetType)
 	filter.TargetUserID = strings.TrimSpace(filter.TargetUserID)
+	filter.TargetID = strings.TrimSpace(filter.TargetID)
 	if filter.AssignedToUserID != nil {
 		value := strings.TrimSpace(*filter.AssignedToUserID)
 		filter.AssignedToUserID = &value

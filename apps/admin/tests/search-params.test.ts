@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import { getRouter } from "../src/router.js";
 
-for (const path of ["/users", "/schools", "/clubs", "/games", "/club-claims"]) {
+for (const path of [
+  "/users",
+  "/schools",
+  "/clubs",
+  "/events",
+  "/teams",
+  "/games",
+  "/club-claims",
+]) {
   test(`${path} searches for text that looks like a number or a boolean`, () => {
     const router = getRouter();
     assert.deepEqual(

@@ -79,9 +79,10 @@ func (r *PostgresRepository) ListReports(ctx context.Context, filter QueueFilter
 		  )
 		  AND ($9 = '' OR target_type = $9)
 		  AND ($10 = '' OR (target_type = 'user' AND target_id = NULLIF($10, '')::uuid))
+		  AND ($11 = '' OR target_id = NULLIF($11, '')::uuid)
 		`+order+`
 		LIMIT $8
-	`, filter.Status, assigneeArgument(filter.AssignedToUserID), filter.UserQuery, queueUserPrefix(filter.UserQuery), cursorTime, cursorID, before, pageLimit(filter.Limit), filter.TargetType, filter.TargetUserID)
+	`, filter.Status, assigneeArgument(filter.AssignedToUserID), filter.UserQuery, queueUserPrefix(filter.UserQuery), cursorTime, cursorID, before, pageLimit(filter.Limit), filter.TargetType, filter.TargetUserID, filter.TargetID)
 	if err != nil {
 		return nil, fmt.Errorf("list reports: %w", err)
 	}

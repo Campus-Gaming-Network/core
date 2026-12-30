@@ -115,8 +115,9 @@ func (r *PostgresRepository) ListAdmin(ctx context.Context, filter adminmutation
 	      OR ($2 = 'deleted' AND e.deleted_at IS NOT NULL AND e.hidden_at IS NULL))
 	 AND ($3 = '' OR ($3 = 'upcoming') = (e.ends_at > $4))
 	 AND ($5::timestamptz IS NULL OR (NOT $7 AND (e.created_at, e.id) < ($5, $6::uuid)) OR ($7 AND (e.created_at, e.id) > ($5, $6::uuid)))
+	 AND ($9 = '' OR e.creator_user_id = NULLIF($9, '')::uuid)
 	 ORDER BY e.created_at `+order+`, e.id `+order+` LIMIT $8`,
-		adminmutation.Contains(filter.Query), filter.State, filter.When, r.now(), timestamp, id, before, filter.Limit)
+		adminmutation.Contains(filter.Query), filter.State, filter.When, r.now(), timestamp, id, before, filter.Limit, filter.Owner)
 	if err != nil {
 		return nil, fmt.Errorf("list admin events: %w", err)
 	}

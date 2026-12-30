@@ -319,14 +319,15 @@ func (handler *Handler) listAuditHistory(w http.ResponseWriter, req *http.Reques
 	})
 }
 
-// parseQueueFilter accepts target_type and target_user only for the report
-// queue; support tickets have no target.
+// parseQueueFilter accepts target_type, target_id, and target_user only for
+// the report queue; support tickets have no target.
 func parseQueueFilter(values url.Values, reports bool) (operations.QueueFilter, error) {
 	allowed := map[string]struct{}{
 		"status": {}, "assignee": {}, "user": {}, "limit": {}, "after": {}, "before": {},
 	}
 	if reports {
 		allowed["target_type"] = struct{}{}
+		allowed["target_id"] = struct{}{}
 		allowed["target_user"] = struct{}{}
 	}
 	if err := validateQueryKeys(values, allowed); err != nil {
@@ -335,6 +336,7 @@ func parseQueueFilter(values url.Values, reports bool) (operations.QueueFilter, 
 	filter := operations.QueueFilter{
 		Status:       operations.QueueStatus(values.Get("status")),
 		TargetType:   strings.TrimSpace(values.Get("target_type")),
+		TargetID:     strings.TrimSpace(values.Get("target_id")),
 		TargetUserID: strings.TrimSpace(values.Get("target_user")),
 		UserQuery:    strings.TrimSpace(values.Get("user")),
 	}

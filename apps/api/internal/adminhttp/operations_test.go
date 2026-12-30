@@ -491,6 +491,12 @@ func TestOperationsReportTargetUserFilter(t *testing.T) {
 	if code := serve("/admin/v1/support-tickets?target_user=" + userID); code != http.StatusBadRequest {
 		t.Fatalf("support ticket target user status = %d, want 400", code)
 	}
+	if code := serve("/admin/v1/reports?target_type=event&target_id=" + userID); code != http.StatusOK || fixture.operations.listReportFilter.TargetID != userID {
+		t.Fatalf("report target filter = %d %#v", code, fixture.operations.listReportFilter)
+	}
+	if code := serve("/admin/v1/reports?target_id=" + userID); code != http.StatusBadRequest {
+		t.Fatalf("target without a type status = %d, want 400", code)
+	}
 }
 
 func TestDecodeAdminJSONReportsOversizedBodyAsTooLarge(t *testing.T) {

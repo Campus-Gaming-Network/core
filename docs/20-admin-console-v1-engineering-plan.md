@@ -500,12 +500,12 @@ pending claims on the same club, or for the same name at the same school.
 
 | Method | Path                          | Capability      | Purpose                                             |
 | ------ | ----------------------------- | --------------- | --------------------------------------------------- |
-| GET    | `/admin/v1/events`            | `events.read`   | Search by title or slug; `school`, `state`, `when`  |
+| GET    | `/admin/v1/events`            | `events.read`   | Search by title or slug; `state`, `when`, `owner`   |
 | GET    | `/admin/v1/events/:id`        | `events.read`   | What visitors see, organizers, counts, open reports |
 | POST   | `/admin/v1/events/:id/hide`   | `events.manage` | Take the event off the public site                  |
 | POST   | `/admin/v1/events/:id/unhide` | `events.manage` | Restore a hidden event                              |
 | GET    | `/admin/v1/events/:id/audit`  | `audit.read`    | Every change, including the organizers' own         |
-| GET    | `/admin/v1/teams`             | `teams.read`    | Search by name or slug; `school`, `state`           |
+| GET    | `/admin/v1/teams`             | `teams.read`    | Search by name or slug; `state`, `owner`            |
 | GET    | `/admin/v1/teams/:id`         | `teams.read`    | What visitors see, members, open reports            |
 | POST   | `/admin/v1/teams/:id/hide`    | `teams.manage`  | Take the team off the public site                   |
 | POST   | `/admin/v1/teams/:id/unhide`  | `teams.manage`  | Restore a hidden team                               |
@@ -513,8 +513,8 @@ pending claims on the same club, or for the same name at the same school.
 
 `state` is `active` (shown), `inactive` (hidden), or `deleted` (an event that
 was cancelled, a team that was deleted). `when` is `upcoming` (not ended yet)
-or `past`. Each command takes a `reason` and the record's
-`expected_updated_at`; `hide` also takes a `category`, one of `offensive`,
+or `past`. `owner` is a user ID: an event's creator, or a team's owner. Each
+command takes a `reason` and the record's `expected_updated_at`; `hide` also takes a `category`, one of `offensive`,
 `harassment`, `spam`, `misleading`, `unsafe`, `impersonation`, or `other`. For
 a recurring event both commands take `later_dates`, and the record's
 `later_dates` counts the dates that would go with it; every date covered gets
@@ -523,6 +523,13 @@ for, is `409 admin_record_conflict` with the `current` record. Restoring is
 `409 content_owner_deleted` when the creator or owner has deleted their
 account. No response carries a password hash. What hiding does is in
 [02 — Domain model](./02-domain-model.md#hiding-events-and-teams).
+
+The console has a list and a details page for each, in the Catalog group.
+Text and links a user typed show as plain text. The details page lists the
+reports about the record for an operator with `reports.read`, and holds the
+hide or restore form. A report and the audit log link to it, and the user
+details page lists the newest events and teams the person owns that are still
+public.
 
 ### Games, users, and site grants
 
@@ -551,7 +558,8 @@ events they reference. The console shows those names and offers a copy button
 for a record's own ID; it never displays an ID.
 
 List filters beyond search, state, and cursor are per list: reports accept
-`target_type` (`event`, `user`, `team`, or `club`) and `target_user` (a user ID, which returns
+`target_type` (`event`, `user`, `team`, or `club`), `target_id` (a record of
+that type; it requires `target_type`), and `target_user` (a user ID, which returns
 only the reports filed against that user); schools accept `region` (a state or
 territory code); users accept `role` (`site_admin` or `school_admin`) and
 `verification`. The console picks an assignee from the active site admins and

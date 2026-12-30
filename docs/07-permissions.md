@@ -72,7 +72,7 @@ Verification is not a substitute for school admin or site admin.
 | Manage club editors; transfer ownership         |           |                 |              | owner only        |            |                 | ✓                   |
 | Host event as club                              |           |                 |              | ✓                 |            |                 |                     |
 | Assign team to club                             |           |                 |              |                   |            |                 | later               |
-| Hide or restore an event or team                |           |                 |              |                   |            |                 | ✓ (Admin API)       |
+| Hide or restore an event or team                |           |                 |              |                   |            |                 | ✓ (Admin Console)   |
 | Edit school details                             |           |                 | ✓            |                   |            |                 | ✓                   |
 | Create/edit/delete school                       |           |                 |              |                   |            |                 | ✓ (Admin Console)   |
 | Edit games                                      |           |                 |              |                   |            |                 | ✓ (Admin Console)   |

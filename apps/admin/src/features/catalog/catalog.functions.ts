@@ -30,7 +30,11 @@ import {
   getClubClaimDetailOperation,
   getClubDetailOperation,
   listClubClaimsOperation,
+  getEventDetailOperation,
   getGameDetailOperation,
+  getTeamDetailOperation,
+  listEventsOperation,
+  listTeamsOperation,
   getNewClubSchoolOperation,
   listClubsOperation,
   saveClubLinksOperation,
@@ -46,6 +50,7 @@ import {
   saveSchoolOperation,
   uploadSchoolLogoOperation,
 } from "./catalog-operations.server.js";
+import { reportTargetURL } from "../moderation/contracts.js";
 import { orNotFound } from "../../server/api.server.js";
 import { adminEnvironment } from "../../server/environment.server.js";
 
@@ -100,6 +105,52 @@ export const getClubDetail = createServerFn({ method: "GET" })
     orNotFound(getClubDetailOperation(data, currentAdminRequest(false))),
   );
 
+export const getEvents = createServerFn({ method: "GET" })
+  .validator(catalogBrowseInputSchema)
+  .handler(({ data }) => listEventsOperation(data, currentAdminRequest(false)));
+
+export const getEventDetail = createServerFn({ method: "GET" })
+  .validator(catalogDetailInputSchema.extend({ include_reports: z.boolean() }))
+  .handler(async ({ data }) => {
+    const detail = await orNotFound(
+      getEventDetailOperation(
+        data,
+        currentAdminRequest(false),
+        data.include_reports,
+      ),
+    );
+    return {
+      ...detail,
+      publicURL: reportTargetURL(adminEnvironment().publicSiteOrigin, {
+        target_type: "event",
+        target_slug: detail.event.slug,
+      }),
+    };
+  });
+
+export const getTeams = createServerFn({ method: "GET" })
+  .validator(catalogBrowseInputSchema)
+  .handler(({ data }) => listTeamsOperation(data, currentAdminRequest(false)));
+
+export const getTeamDetail = createServerFn({ method: "GET" })
+  .validator(catalogDetailInputSchema.extend({ include_reports: z.boolean() }))
+  .handler(async ({ data }) => {
+    const detail = await orNotFound(
+      getTeamDetailOperation(
+        data,
+        currentAdminRequest(false),
+        data.include_reports,
+      ),
+    );
+    return {
+      ...detail,
+      publicURL: reportTargetURL(adminEnvironment().publicSiteOrigin, {
+        target_type: "team",
+        target_slug: detail.team.slug,
+      }),
+    };
+  });
+
 export const getNewClubSchool = createServerFn({ method: "GET" })
   .validator(z.object({ id: z.string().uuid() }))
   .handler(({ data }) =>
@@ -147,14 +198,18 @@ export const getUsers = createServerFn({ method: "GET" })
   .handler(({ data }) => listUsersOperation(data, currentAdminRequest(false)));
 
 export const getUserDetail = createServerFn({ method: "GET" })
-  .validator(catalogDetailInputSchema.extend({ include_reports: z.boolean() }))
+  .validator(
+    catalogDetailInputSchema.extend({
+      include: z.object({
+        reports: z.boolean(),
+        events: z.boolean(),
+        teams: z.boolean(),
+      }),
+    }),
+  )
   .handler(({ data }) =>
     orNotFound(
-      getUserDetailOperation(
-        data,
-        currentAdminRequest(false),
-        data.include_reports,
-      ),
+      getUserDetailOperation(data, currentAdminRequest(false), data.include),
     ),
   );
 

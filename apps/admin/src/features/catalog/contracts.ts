@@ -5,7 +5,7 @@ import { firstString } from "./form-input.js";
 export const uuidSchema = z.string().uuid();
 export const timestampSchema = z.iso.datetime({ offset: true });
 const cursorSchema = z.string().trim().min(1).max(2048);
-const pageCursorsSchema = {
+export const pageCursorsSchema = {
   next_cursor: z.string().max(2048),
   previous_cursor: z.string().max(2048),
 };
@@ -160,6 +160,27 @@ export const catalogAuditEntrySchema = z
       "club.ownership_transferred",
       "club_claim.approved",
       "club_claim.rejected",
+      "event.hidden",
+      "event.unhidden",
+      "event.created",
+      "event.updated",
+      "event.cancelled",
+      "event.organizer_joined",
+      "event.organizer_removed",
+      "event.organizer_left",
+      "event.creator_transferred",
+      "event.match_result",
+      "event.match_result_corrected",
+      "event.tournament_created",
+      "event.tournament_status",
+      "event.entry_registered",
+      "event.entry_requested",
+      "event.entry_approved",
+      "event.entry_declined",
+      "event.entry_removed",
+      "event.entry_withdrawn",
+      "team.hidden",
+      "team.unhidden",
     ]),
     before: z.unknown(),
     after: z.unknown(),
@@ -175,8 +196,12 @@ export const catalogAuditEntrySchema = z
   }));
 
 // Timestamps a write sets on its own. They change with every edit, so they
-// say nothing about what the admin changed.
-const bookkeepingFields = new Set(["updated_at", "retention_started_at"]);
+// say nothing about what the admin changed. An entry's ID is not a field.
+const bookkeepingFields = new Set([
+  "updated_at",
+  "retention_started_at",
+  "entry_id",
+]);
 
 export function changedFields(
   before: unknown,
@@ -354,6 +379,8 @@ export const catalogListKinds = {
   club_claims: clubClaimStatuses,
   "site-admins": ["active", "revoked"],
   clubs: ["active", "inactive"],
+  events: ["active", "inactive", "deleted"],
+  teams: ["active", "inactive", "deleted"],
 } as const;
 export type CatalogListKind = keyof typeof catalogListKinds;
 
@@ -363,6 +390,8 @@ export const verificationFilters = [
   "verified",
   "staff_faculty",
 ] as const;
+
+export const eventTimeFilters = ["upcoming", "past"] as const;
 
 const verificationLabels: Record<string, string> = {
   basic: "Basic",
@@ -382,6 +411,9 @@ export type CatalogSearch = {
   verification?: (typeof verificationFilters)[number];
   /** Clubs: the ID of the school whose clubs are listed. */
   school?: string;
+  /** Events and teams: the ID of the user who created or owns them. */
+  owner?: string;
+  when?: (typeof eventTimeFilters)[number];
   after?: string;
   before?: string;
 };
@@ -393,6 +425,8 @@ export const catalogBrowseInputSchema = z.object({
   role: z.enum(userRoleFilters).optional(),
   verification: z.enum(verificationFilters).optional(),
   school: uuidSchema.optional(),
+  owner: uuidSchema.optional(),
+  when: z.enum(eventTimeFilters).optional(),
   after: cursorSchema.optional(),
   before: cursorSchema.optional(),
 });
@@ -412,6 +446,10 @@ export function validateCatalogSearch(kind: CatalogListKind) {
       (value) => value === firstString(search.verification),
     );
     const school = firstString(search.school);
+    const owner = firstString(search.owner);
+    const when = eventTimeFilters.find(
+      (value) => value === firstString(search.when),
+    );
     const accepted: CatalogSearch = {
       ...(q.length >= 2 && q.length <= 100 ? { q } : {}),
       ...(states.includes(state) ? { state } : {}),
@@ -419,6 +457,10 @@ export function validateCatalogSearch(kind: CatalogListKind) {
       ...(kind === "users" && role ? { role } : {}),
       ...(kind === "users" && verification ? { verification } : {}),
       ...(kind === "clubs" && uuidPattern.test(school) ? { school } : {}),
+      ...((kind === "events" || kind === "teams") && uuidPattern.test(owner)
+        ? { owner }
+        : {}),
+      ...(kind === "events" && when ? { when } : {}),
       ...(after && !before && after.length <= 2048 ? { after } : {}),
       ...(before && !after && before.length <= 2048 ? { before } : {}),
     };
@@ -441,6 +483,8 @@ const catalogFilterKeys = [
   "role",
   "verification",
   "school",
+  "owner",
+  "when",
 ] as const satisfies readonly (keyof CatalogSearch)[];
 
 /** The link to another page of a list, keeping every filter in `search`. */

@@ -444,6 +444,10 @@ func TestEventAndTeamListsFilterByStateAndTime(t *testing.T) {
 		t.Fatal(err)
 	}
 	f.newTeam(t, "Shown Team")
+	other := dbtest.InsertUser(t, f.pool, catalogSchoolID, "other-owner@example.edu", "Other Owner", dbtest.VerifiedEmail())
+	if _, err := f.pool.Exec(t.Context(), `UPDATE events SET creator_user_id = $1::uuid WHERE id = $2::uuid`, other, past.ID); err != nil {
+		t.Fatal(err)
+	}
 	eventTitles := func(query string) []string {
 		t.Helper()
 		page := decodeCatalog[struct {
@@ -456,7 +460,7 @@ func TestEventAndTeamListsFilterByStateAndTime(t *testing.T) {
 		return titles
 	}
 	got := map[string][]string{}
-	for _, query := range []string{"", "?state=active", "?state=inactive", "?state=deleted", "?when=past", "?q=shown&when=upcoming"} {
+	for _, query := range []string{"", "?state=active", "?state=inactive", "?state=deleted", "?when=past", "?q=shown&when=upcoming", "?owner=" + other} {
 		got[query] = eventTitles(query)
 	}
 	want := map[string][]string{
@@ -466,17 +470,22 @@ func TestEventAndTeamListsFilterByStateAndTime(t *testing.T) {
 		"?state=deleted":         {"Cancelled Night"},
 		"?when=past":             {"Past Night"},
 		"?q=shown&when=upcoming": {"Shown Night"},
+		"?owner=" + other:        {"Past Night"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("event lists = %v\nwant %v", got, want)
 	}
 	f.request(t, "GET", "/admin/v1/events?when=someday", nil, http.StatusBadRequest)
+	f.request(t, "GET", "/admin/v1/events?owner=someone", nil, http.StatusBadRequest)
 
 	team := decodeCatalog[struct {
 		Teams []teams.AdminTeamSummary `json:"teams"`
-	}](t, f.request(t, "GET", "/admin/v1/teams?q=shown&state=active", nil, http.StatusOK))
+	}](t, f.request(t, "GET", "/admin/v1/teams?q=shown&state=active&owner="+catalogTargetID, nil, http.StatusOK))
 	if len(team.Teams) != 1 || team.Teams[0].Name != "Shown Team" || team.Teams[0].Owner.UserID != catalogTargetID {
 		t.Fatalf("teams = %+v", team.Teams)
+	}
+	if body := f.request(t, "GET", "/admin/v1/teams?owner="+other, nil, http.StatusOK).Body.String(); !strings.Contains(body, `"teams":[]`) {
+		t.Fatalf("teams of someone who owns none = %s", body)
 	}
 	for _, path := range []string{"/admin/v1/events/" + hidden.ID, "/admin/v1/teams/" + team.Teams[0].ID} {
 		if body := f.request(t, "GET", path, nil, http.StatusOK).Body.String(); strings.Contains(body, "must-not-leak") {

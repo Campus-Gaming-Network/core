@@ -468,6 +468,7 @@ func parseCatalogFilter(req *http.Request, extra ...string) (adminmutation.Filte
 	filter := adminmutation.Filter{
 		Query: values.Get("q"), State: values.Get("state"),
 		Region: values.Get("region"), Role: values.Get("role"), Verification: values.Get("verification"),
+		Owner: values.Get("owner"),
 		Limit: limit, After: after, Before: before,
 	}
 	if err := filter.Validate(); err != nil {

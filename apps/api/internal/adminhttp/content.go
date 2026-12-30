@@ -154,7 +154,7 @@ func (handler *Handler) contentRead(w http.ResponseWriter, req *http.Request, ac
 		result = catalogPage("audit_entries", entries, adminmutation.Filter{Limit: filter.Limit, After: filter.After, Before: filter.Before}, func(e adminaudit.Entry) (time.Time, string) { return e.CreatedAt, e.ID })
 	case "events.list":
 		var filter adminmutation.Filter
-		if filter, err = parseCatalogFilter(req, "when"); err != nil {
+		if filter, err = parseCatalogFilter(req, "when", "owner"); err != nil {
 			break
 		}
 		filter.When = req.URL.Query().Get("when")
@@ -165,7 +165,7 @@ func (handler *Handler) contentRead(w http.ResponseWriter, req *http.Request, ac
 		result = catalogPage("events", items, filter, func(e events.AdminEventSummary) (time.Time, string) { return e.CreatedAt, e.ID })
 	case "teams.list":
 		var filter adminmutation.Filter
-		if filter, err = parseCatalogFilter(req); err != nil {
+		if filter, err = parseCatalogFilter(req, "owner"); err != nil {
 			break
 		}
 		query := filter

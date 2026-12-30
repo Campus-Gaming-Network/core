@@ -738,6 +738,7 @@ export function CommandForm({
   returnPath,
   stepUpReady,
   hiddenFields,
+  confirmLabel = "I understand this change takes effect immediately.",
   children,
 }: {
   command: CatalogCommandName;
@@ -748,6 +749,8 @@ export function CommandForm({
   returnPath: string;
   stepUpReady?: boolean;
   hiddenFields?: Record<string, string>;
+  /** What the operator confirms, for a command that asks. */
+  confirmLabel?: string;
   /** A function receives the last save's field errors, to show by each field. */
   children?: ReactNode | ((errors: CatalogFieldErrors) => ReactNode);
 }) {
@@ -806,7 +809,7 @@ export function CommandForm({
           {policy.confirm ? (
             <label className="checkbox-field">
               <input name="confirmed" required type="checkbox" />
-              I understand this change takes effect immediately.
+              {confirmLabel}
             </label>
           ) : null}
           <FieldError
@@ -880,7 +883,7 @@ export function CatalogAuditPanel({
           ))}
         </ol>
       ) : (
-        <p className="empty-copy">No administrative changes recorded yet.</p>
+        <p className="empty-copy">No changes recorded yet.</p>
       )}
       <nav className="pagination" aria-label="Audit history pages">
         {audit.previous_cursor ? (
@@ -940,6 +943,27 @@ const auditActionLabels: Record<CatalogAuditEntry["action"], string> = {
   "club.ownership_transferred": "Club ownership transferred",
   "club_claim.approved": "Claim approved",
   "club_claim.rejected": "Claim rejected",
+  "event.hidden": "Event hidden",
+  "event.unhidden": "Event restored",
+  "event.created": "Event created",
+  "event.updated": "Event edited by an organizer",
+  "event.cancelled": "Event cancelled",
+  "event.organizer_joined": "Co-organizer joined",
+  "event.organizer_removed": "Co-organizer removed",
+  "event.organizer_left": "Co-organizer left",
+  "event.creator_transferred": "Event handed to another organizer",
+  "event.match_result": "Match result entered",
+  "event.match_result_corrected": "Match result corrected",
+  "event.tournament_created": "Tournament added",
+  "event.tournament_status": "Tournament status changed",
+  "event.entry_registered": "Tournament entry registered",
+  "event.entry_requested": "Tournament entry requested",
+  "event.entry_approved": "Tournament entry approved",
+  "event.entry_declined": "Tournament entry declined",
+  "event.entry_removed": "Tournament entry removed",
+  "event.entry_withdrawn": "Tournament entry withdrawn",
+  "team.hidden": "Team hidden",
+  "team.unhidden": "Team restored",
 };
 
 function stateLabel(state: string): string {

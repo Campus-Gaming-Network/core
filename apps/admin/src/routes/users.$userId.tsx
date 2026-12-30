@@ -14,12 +14,14 @@ import {
   verificationLabel,
 } from "../features/catalog/contracts";
 import { hasRecentStepUp } from "../features/catalog/step-up";
-import { DataTable, dataColumn } from "../components/data-table";
-import { UserLink } from "../components/user-link";
-import type { ReportSummary } from "../features/moderation/contracts";
+import {
+  DetailPanel,
+  EventsTable,
+  TeamsTable,
+} from "../features/catalog/content-components";
 import {
   DetailFact,
-  QueueStatusBadge,
+  ReportsPanel,
 } from "../features/moderation/moderation-components";
 
 export const Route = createFileRoute("/users/$userId")({
@@ -28,16 +30,23 @@ export const Route = createFileRoute("/users/$userId")({
     audit_after: search.audit_after,
     audit_before: search.audit_before,
   }),
-  loader: ({ context, params, deps }) =>
-    getUserDetail({
+  loader: ({ context, params, deps }) => {
+    const capabilities =
+      context.admin.status === "authenticated"
+        ? context.admin.session.capabilities
+        : [];
+    return getUserDetail({
       data: {
         id: params.userId,
         ...deps,
-        include_reports:
-          context.admin.status === "authenticated" &&
-          context.admin.session.capabilities.includes("reports.read"),
+        include: {
+          reports: capabilities.includes("reports.read"),
+          events: capabilities.includes("events.read"),
+          teams: capabilities.includes("teams.read"),
+        },
       },
-    }),
+    });
+  },
   staleTime: 0,
   head: ({ loaderData }) => ({
     meta: [{ title: adminTitle(loaderData?.user.name ?? "User", "Users") }],
@@ -45,51 +54,8 @@ export const Route = createFileRoute("/users/$userId")({
   component: UserDetailPage,
 });
 
-const reportColumns = [
-  dataColumn<ReportSummary>({
-    id: "created_at",
-    header: "Filed",
-    sortValue: (row) => row.created_at,
-    cell: (row) => (
-      <Link
-        className="data-table__primary"
-        params={{ reportId: row.id }}
-        to="/reports/$reportId"
-      >
-        <Timestamp value={row.created_at} />
-      </Link>
-    ),
-  }),
-  dataColumn<ReportSummary>({
-    id: "status",
-    header: "Status",
-    sortValue: (row) => row.status,
-    cell: (row) => <QueueStatusBadge status={row.status} />,
-  }),
-  dataColumn<ReportSummary>({
-    id: "reporter",
-    header: "Reporter",
-    sortValue: (row) => row.reporter_name ?? "Unknown",
-    cell: (row) => (
-      <UserLink name={row.reporter_name} userId={row.reporter_user_id} />
-    ),
-  }),
-  dataColumn<ReportSummary>({
-    id: "assigned_to",
-    header: "Assigned to",
-    sortValue: (row) => row.assigned_to_name ?? "Unassigned",
-    cell: (row) => (
-      <UserLink
-        fallback="Unassigned"
-        name={row.assigned_to_name}
-        userId={row.assigned_to_user_id}
-      />
-    ),
-  }),
-];
-
 function UserDetailPage() {
-  const { user, audit, reports } = Route.useLoaderData();
+  const { user, audit, reports, events, teams } = Route.useLoaderData();
   const search = Route.useSearch();
   const { admin } = Route.useRouteContext();
   const session = admin.status === "authenticated" ? admin.session : undefined;
@@ -189,24 +155,45 @@ function UserDetailPage() {
       ) : null}
 
       {reports ? (
-        <section className="detail-panel" aria-labelledby="reports-against">
-          <div className="panel-heading">
-            <div>
-              <h2 id="reports-against">Reports against this user</h2>
+        <ReportsPanel
+          empty="Nobody has reported this account."
+          reports={reports}
+          title="Reports against this user"
+        />
+      ) : null}
+
+      {events?.events.length ? (
+        <DetailPanel id="user-events" title="Public events">
+          <EventsTable events={events.events} label="Public events" />
+          {events.next_cursor ? (
+            <div className="related-actions">
+              <Link
+                className="secondary-button"
+                search={{ owner: user.id, state: "active" }}
+                to="/events"
+              >
+                View all events
+              </Link>
             </div>
-            <span className="count-badge">{reports.length}</span>
-          </div>
-          {reports.length ? (
-            <DataTable
-              columns={reportColumns}
-              data={reports}
-              getRowId={(report) => report.id}
-              label="Reports against this user"
-            />
-          ) : (
-            <p className="field-help">Nobody has reported this account.</p>
-          )}
-        </section>
+          ) : null}
+        </DetailPanel>
+      ) : null}
+
+      {teams?.teams.length ? (
+        <DetailPanel id="user-teams" title="Public teams">
+          <TeamsTable label="Public teams" teams={teams.teams} />
+          {teams.next_cursor ? (
+            <div className="related-actions">
+              <Link
+                className="secondary-button"
+                search={{ owner: user.id, state: "active" }}
+                to="/teams"
+              >
+                View all teams
+              </Link>
+            </div>
+          ) : null}
+        </DetailPanel>
       ) : null}
 
       {!deleted &&

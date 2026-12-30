@@ -505,6 +505,7 @@
 
   .record-state--suspended,
   .record-state--deleted,
+  .record-state--cancelled,
   .record-state--rejected {
     border-color: var(--tag-red-border);
     color: var(--tag-red-text);
@@ -1193,6 +1194,7 @@
 
     .record-state--suspended,
     .record-state--deleted,
+    .record-state--cancelled,
     .record-state--rejected,
     .notice--error {
       border-width: 3px;
