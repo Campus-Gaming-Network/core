@@ -235,9 +235,9 @@ func TestSignupAnswersTheSameForNewAndRegisteredEmails(t *testing.T) {
 func TestPassV0ErrorResponseContracts(t *testing.T) {
 	t.Run("rate limited", func(t *testing.T) {
 		router := &Router{
-			cfg:     config.Config{AuthRateWindow: time.Minute},
-			account: newPassV0ContractAccountService(&passV0ContractUsers{}),
-			limiter: ratelimit.New(1, time.Minute),
+			cfg:           config.Config{AuthRateWindow: time.Minute},
+			account:       newPassV0ContractAccountService(&passV0ContractUsers{}),
+			signupLimiter: ratelimit.New(1, time.Minute),
 		}
 		handler := http.HandlerFunc(router.handleSignup)
 		first := serveContractRequest(handler, httptest.NewRequest(http.MethodPost, "/auth/signup", strings.NewReader(validPassV0SignupJSON())))
@@ -655,6 +655,7 @@ type passV0ContractUsers struct {
 	createCalled         bool
 	createErr            error
 	signupAttemptNotices []string
+	credentials          *users.Credentials
 }
 
 func (r *passV0ContractUsers) Create(_ context.Context, params users.CreateParams) (users.Profile, error) {
@@ -689,7 +690,10 @@ func (r *passV0ContractUsers) UpdateProfile(context.Context, string, users.Profi
 }
 
 func (r *passV0ContractUsers) FindCredentialsByEmail(context.Context, string) (users.Credentials, error) {
-	return users.Credentials{}, pgx.ErrNoRows
+	if r.credentials == nil {
+		return users.Credentials{}, pgx.ErrNoRows
+	}
+	return *r.credentials, nil
 }
 
 func (r *passV0ContractUsers) CreateWithVerificationToken(ctx context.Context, params users.CreateParams, _ string, _ []byte, _ time.Time) (users.Profile, error) {

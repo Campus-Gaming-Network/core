@@ -82,6 +82,7 @@ type Router struct {
 	policies          policies.Repository
 	account           *auth.AccountService
 	limiter           *ratelimit.Limiter
+	signupLimiter     *ratelimit.Limiter
 	// targetLimiter counts attempts against one email address, token, or
 	// private event across every visitor.
 	targetLimiter *ratelimit.Limiter
@@ -164,6 +165,7 @@ func NewRouter(cfg config.Config, pools ...*pgxpool.Pool) http.Handler {
 		router.policies = policies.NewPostgresRepository(router.db)
 		router.account.Policies = router.policies
 		router.limiter = ratelimit.New(cfg.AuthRateLimit, cfg.AuthRateWindow)
+		router.signupLimiter = ratelimit.New(cfg.SignupRateLimit, cfg.AuthRateWindow)
 		router.targetLimiter = ratelimit.New(cfg.AuthRateLimit*targetRateLimitMultiplier, cfg.AuthRateWindow)
 		router.sessionStore = sessionRepository
 	}
