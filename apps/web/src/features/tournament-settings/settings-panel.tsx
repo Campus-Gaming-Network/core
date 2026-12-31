@@ -307,17 +307,14 @@ export function SettingsForm({
             still carries the values; a solo tournament ignores them. */}
         <div hidden={hydrated && entryType !== "team"}>
           {fixed ? null : (
-            <FormField
-              errorId="tournament-team-size-error"
-              label="Team size"
-              optional
-            >
+            <FormField errorId="tournament-team-size-error" label="Team size">
               <input
                 defaultValue={tournament?.team_size?.toString() ?? "5"}
                 inputMode="numeric"
                 max={20}
                 min={2}
                 name="team_size"
+                required={entryType === "team"}
                 type="number"
               />
             </FormField>
