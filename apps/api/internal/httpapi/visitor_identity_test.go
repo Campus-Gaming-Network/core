@@ -8,8 +8,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/auth"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/config"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/ratelimit"
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/users"
 )
 
 func TestClientKeyTrustsOnlyAuthenticatedBFFIdentity(t *testing.T) {
@@ -105,8 +107,8 @@ func TestSignupRateLimitsVisitorsIndependentlyBehindBFF(t *testing.T) {
 			AuthRateWindow:    time.Minute,
 			ProxySharedSecret: "shared-secret",
 		},
-		account: newPassV0ContractAccountService(&passV0ContractUsers{}),
-		limiter: ratelimit.New(1, time.Minute),
+		account:       newPassV0ContractAccountService(&passV0ContractUsers{}),
+		signupLimiter: ratelimit.New(1, time.Minute),
 	}
 	handler := http.HandlerFunc(router.handleSignup)
 
@@ -125,14 +127,72 @@ func TestSignupRateLimitsVisitorsIndependentlyBehindBFF(t *testing.T) {
 	}
 }
 
+// People on a campus network can share one IP address, so signups must not run
+// out at the stricter limit that password checks use.
+func TestSignupQuotaIsSeparateFromAuthQuota(t *testing.T) {
+	router := &Router{
+		cfg:           config.Config{ProxySharedSecret: "shared-secret"},
+		account:       newPassV0ContractAccountService(&passV0ContractUsers{}),
+		limiter:       ratelimit.New(1, time.Minute),
+		signupLimiter: ratelimit.New(3, time.Minute),
+	}
+
+	var statuses []int
+	for range 4 {
+		request := signupRequestFromBFF("198.51.100.10", "shared-secret")
+		statuses = append(statuses, serveContractRequest(http.HandlerFunc(router.handleSignup), request).Code)
+	}
+
+	want := []int{http.StatusAccepted, http.StatusAccepted, http.StatusAccepted, http.StatusTooManyRequests}
+	if !reflect.DeepEqual(statuses, want) {
+		t.Fatalf("statuses = %v, want %v", statuses, want)
+	}
+}
+
+func TestOnlyFailedLoginsUseTheVisitorQuota(t *testing.T) {
+	const password = "Password12345!"
+	hash, err := auth.HashPassword(password)
+	if err != nil {
+		t.Fatal(err)
+	}
+	verifiedAt := time.Date(2026, time.December, 1, 12, 0, 0, 0, time.UTC)
+	router := &Router{
+		cfg: config.Config{ProxySharedSecret: "shared-secret", SessionCookie: "session", SessionTTL: time.Hour},
+		account: newPassV0ContractAccountService(&passV0ContractUsers{credentials: &users.Credentials{
+			Profile:      users.Profile{ID: testUserID, EmailVerifiedAt: &verifiedAt},
+			PasswordHash: hash,
+		}}),
+		limiter: ratelimit.New(2, time.Minute),
+	}
+
+	var statuses []int
+	for _, attempt := range []string{password, password, password, "wrong-one", password, "wrong-two", "wrong-three", password} {
+		request := httptest.NewRequest(http.MethodPost, "/auth/login",
+			strings.NewReader(`{"email":"player@example.com","password":"`+attempt+`"}`))
+		request.RemoteAddr = "10.0.0.8:4321"
+		request.Header.Set(visitorIPHeader, "198.51.100.10")
+		request.Header.Set(proxySecretHeader, "shared-secret")
+		statuses = append(statuses, serveContractRequest(http.HandlerFunc(router.handleLogin), request).Code)
+	}
+
+	want := []int{
+		http.StatusOK, http.StatusOK, http.StatusOK,
+		http.StatusUnauthorized, http.StatusOK, http.StatusUnauthorized,
+		http.StatusTooManyRequests, http.StatusTooManyRequests,
+	}
+	if !reflect.DeepEqual(statuses, want) {
+		t.Fatalf("statuses = %v, want %v", statuses, want)
+	}
+}
+
 func TestSpoofedVisitorHeadersShareDirectCallerQuota(t *testing.T) {
 	router := &Router{
 		cfg: config.Config{
 			AuthRateWindow:    time.Minute,
 			ProxySharedSecret: "shared-secret",
 		},
-		account: newPassV0ContractAccountService(&passV0ContractUsers{}),
-		limiter: ratelimit.New(1, time.Minute),
+		account:       newPassV0ContractAccountService(&passV0ContractUsers{}),
+		signupLimiter: ratelimit.New(1, time.Minute),
 	}
 	handler := http.HandlerFunc(router.handleSignup)
 

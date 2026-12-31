@@ -72,6 +72,22 @@ func (l *Limiter) Take(key string) (bool, time.Duration) {
 	return true, 0
 }
 
+// Refund gives back one attempt counted against key in its current window.
+// Callers that only limit failures take an attempt before the operation and
+// refund it on success, so simultaneous attempts cannot pass the limit.
+func (l *Limiter) Refund(key string) {
+	now := l.now()
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	current, ok := l.entries[key]
+	if !ok || now.Sub(current.started) >= l.window || current.count == 0 {
+		return
+	}
+	current.count--
+	l.entries[key] = current
+}
+
 // Blocked reports whether key has no attempts left in its current window
 // without counting an attempt. Callers that only count failures use it to
 // refuse work before the failure-producing operation runs.

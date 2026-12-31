@@ -54,6 +54,7 @@ type Config struct {
 	// event, such as team notices.
 	NotificationsEmailFrom     string
 	AuthRateLimit              int
+	SignupRateLimit            int
 	AuthRateWindow             time.Duration
 	DBMaxConns                 int32
 	DBMaxConnLifetime          time.Duration
@@ -165,6 +166,13 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("parse API_AUTH_RATE_LIMIT: must be a positive integer")
 	}
 
+	// People at a campus event can share one public IP address, so signup allows
+	// more per address than password checks do.
+	signupRateLimit, err := strconv.Atoi(getenv("API_SIGNUP_RATE_LIMIT", "50"))
+	if err != nil || signupRateLimit < 1 {
+		return Config{}, fmt.Errorf("parse API_SIGNUP_RATE_LIMIT: must be a positive integer")
+	}
+
 	authRateWindow, err := parsePositiveDuration("API_AUTH_RATE_WINDOW", "15m")
 	if err != nil {
 		return Config{}, err
@@ -218,6 +226,7 @@ func Load() (Config, error) {
 		EventsEmailFrom:            getenv("API_EVENTS_EMAIL_FROM", "events@campusgamingnetwork.com"),
 		NotificationsEmailFrom:     getenv("API_NOTIFICATIONS_EMAIL_FROM", "notifications@campusgamingnetwork.com"),
 		AuthRateLimit:              authRateLimit,
+		SignupRateLimit:            signupRateLimit,
 		AuthRateWindow:             authRateWindow,
 		DBMaxConns:                 int32(dbMaxConns),
 		DBMaxConnLifetime:          dbMaxConnLifetime,

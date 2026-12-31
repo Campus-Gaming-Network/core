@@ -63,6 +63,28 @@ func TestLimiterBlockedDoesNotCountAttempts(t *testing.T) {
 	}
 }
 
+// A refund that arrives after its window closed must not add to the next one.
+func TestLimiterRefundIsBoundedByTheWindow(t *testing.T) {
+	clock := newTestClock()
+	limiter := NewWithClock(1, time.Minute, clock.Now)
+
+	limiter.Take("key")
+	limiter.Refund("key")
+	limiter.Refund("key")
+	if allowed, _ := limiter.Take("key"); !allowed {
+		t.Fatal("refunded attempt was not available again")
+	}
+	if allowed, _ := limiter.Take("key"); allowed {
+		t.Fatal("a repeated refund raised the limit")
+	}
+	clock.now = clock.now.Add(time.Minute)
+	limiter.Refund("key")
+	limiter.Take("key")
+	if allowed, _ := limiter.Take("key"); allowed {
+		t.Fatal("a late refund raised the next window's limit")
+	}
+}
+
 // Keys include per-user and per-IP identifiers, so without a sweep the map
 // grows with unique visitors and never shrinks for the life of the process.
 func TestLimiterDropsExpiredEntries(t *testing.T) {

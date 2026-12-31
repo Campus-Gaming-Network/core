@@ -90,7 +90,7 @@ func (r *Router) handleSignup(w http.ResponseWriter, req *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "database_unavailable")
 		return
 	}
-	if !r.allowVisitor("signup", req) {
+	if r.signupLimiter != nil && !r.signupLimiter.Allow(r.visitorKey("signup", req)) {
 		rateLimitExceeded(w, r)
 		return
 	}
@@ -153,6 +153,12 @@ func (r *Router) handleLogin(w http.ResponseWriter, req *http.Request) {
 	if err != nil {
 		writeApplicationError(w, err, "login_failed")
 		return
+	}
+	// The attempt was counted before the password check so that simultaneous
+	// guesses cannot pass the limit. A correct login gives it back, because
+	// people on a campus network can share one IP address.
+	if r.limiter != nil {
+		r.limiter.Refund(r.visitorKey("login", req))
 	}
 	r.setSessionCookie(w, result.Token, result.ExpiresAt)
 	writeJSON(w, http.StatusOK, result.Profile)
@@ -578,7 +584,11 @@ func (r *Router) allowVisitor(action string, req *http.Request) bool {
 	if r.limiter == nil {
 		return true
 	}
-	return r.limiter.Allow(action + ":visitor:" + clientKey(req, r.cfg.ProxySharedSecret))
+	return r.limiter.Allow(r.visitorKey(action, req))
+}
+
+func (r *Router) visitorKey(action string, req *http.Request) string {
+	return action + ":visitor:" + clientKey(req, r.cfg.ProxySharedSecret)
 }
 
 // allowTarget caps attempts against one email address, token, or private event
