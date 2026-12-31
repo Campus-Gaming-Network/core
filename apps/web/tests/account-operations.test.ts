@@ -68,6 +68,7 @@ test("account dashboard requires /me, strips private additions, and isolates sec
   assert.equal("session" in dashboard.profile, false);
   assert.deepEqual(dashboard.dashboardEvents, {
     upcoming_rsvps: [],
+    upcoming_entries: [],
     followed_school_events: [],
     interested_events: [],
   });
@@ -174,6 +175,39 @@ test("home activity lists three events each and does not repeat an upcoming one 
       followed: activity.followed.map(({ id }) => id),
     },
     { upcoming: ["a", "b", "c"], followed: ["d", "e", "f"] },
+  );
+});
+
+test("home activity puts tournament entries among the upcoming events by start, once each", async () => {
+  const event = (id: string, day: number) => ({
+    id,
+    title: id,
+    slug: id,
+    starts_at: `2037-02-0${day}T02:00:00Z`,
+    ends_at: `2037-02-0${day}T05:00:00Z`,
+    timezone: "America/Los_Angeles",
+    lifecycle: "upcoming",
+    host_school: { name: "Example", slug: "no-bundled-logo" },
+    games: [],
+    rsvp_yes_count: 0,
+    interest_count: 0,
+  });
+  const activity = await homeActivityOperation({
+    api: (async () =>
+      result(
+        dashboardEventsDtoSchema.parse({
+          upcoming_rsvps: [event("going", 1), event("both", 3)],
+          upcoming_entries: [event("entered", 2), event("both", 3)],
+          followed_school_events: [event("entered", 2), event("followed", 4)],
+        }),
+      )) as ApiClient,
+    cookieHeader: "cgn_session=live",
+  });
+  assert.deepEqual(
+    [activity.upcoming, activity.followed].map((events) =>
+      events.map(({ id }) => id),
+    ),
+    [["going", "entered", "both"], ["followed"]],
   );
 });
 

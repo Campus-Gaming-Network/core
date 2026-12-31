@@ -14,6 +14,7 @@ import {
 } from "../../components/directory-row";
 import { EventCounts } from "../../components/event-counts";
 import { StatusLabel } from "../../components/status-label";
+import { EntryStatusLabel } from "../event-slice/entry-status-label";
 import {
   eventLifecycleLabel,
   eventRSVPLabel,
@@ -27,6 +28,7 @@ import { Surface } from "../../components/surface";
 
 type AccountEventVariant =
   | "created"
+  | "entered"
   | "followed"
   | "interested"
   | "past"
@@ -118,6 +120,7 @@ export function AccountEventList({
                   </StatusLabel>
                 )}
 
+                <EntryStatusLabel status={event.viewer_entry_status} />
                 {variant === "rsvp" && event.viewer_rsvp ? (
                   <StatusLabel tone={eventRSVPTone(event.viewer_rsvp)}>
                     {eventRSVPLabel(event.viewer_rsvp)}

@@ -2,6 +2,7 @@ import * as z from "zod";
 import {
   eventFillDtoSchema,
   eventTypeSchema,
+  viewerEntryStatusSchema,
 } from "../event-slice/contracts.js";
 import type { WithSchoolLogo } from "../school-slice/contracts.js";
 import { formString } from "../../components/form-string.js";
@@ -80,10 +81,12 @@ const dashboardEventDtoSchema = z.object({
   interest_count: nonNegativeIntegerSchema,
   ...eventFillDtoSchema.shape,
   viewer_rsvp: z.enum(["yes", "maybe", "no"]).optional(),
+  viewer_entry_status: viewerEntryStatusSchema,
 });
 
 export const dashboardEventsDtoSchema = z.object({
   upcoming_rsvps: z.array(dashboardEventDtoSchema),
+  upcoming_entries: z.array(dashboardEventDtoSchema).default([]),
   followed_school_events: z.array(dashboardEventDtoSchema),
   interested_events: z.array(dashboardEventDtoSchema).default([]),
 });
@@ -222,6 +225,7 @@ export type AccountDashboardResult =
       profile: AccountProfileDTO;
       dashboardEvents: {
         upcoming_rsvps: DashboardEventDTO[];
+        upcoming_entries: DashboardEventDTO[];
         followed_school_events: DashboardEventDTO[];
         interested_events: DashboardEventDTO[];
       };

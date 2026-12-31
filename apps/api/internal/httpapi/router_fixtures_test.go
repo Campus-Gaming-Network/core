@@ -422,6 +422,8 @@ type fakeEventRepository struct {
 	listFollowedSchoolEventsLimit  int
 	followedSchoolEvents           []eventstore.Event
 	interestedEvents               []eventstore.Event
+	upcomingEntries                []eventstore.Event
+	viewerEntryStatuses            map[string]string
 	detail                         eventstore.Event
 	createdPage                    eventstore.EventPage
 	attendedPage                   eventstore.EventPage
@@ -970,6 +972,17 @@ const testIdempotencyKey = "5b0e7f5c-3f4d-4d8e-9a71-6c2b1e0f9d34"
 func withIdempotencyKey(request *http.Request) *http.Request {
 	request.Header.Set("Idempotency-Key", testIdempotencyKey)
 	return request
+}
+
+func (r *fakeEventRepository) ListUpcomingEntries(_ context.Context, _ string, _ int) ([]eventstore.Event, error) {
+	return r.upcomingEntries, r.err
+}
+
+func (r *fakeEventRepository) SetViewerEntryStatuses(_ context.Context, userID string, events []eventstore.Event) error {
+	for index := range events {
+		events[index].ViewerEntryStatus = r.viewerEntryStatuses[userID+" "+events[index].ID]
+	}
+	return r.err
 }
 
 func (r *fakeEventRepository) ListInterestedEvents(_ context.Context, _ string, _ int) ([]eventstore.Event, error) {

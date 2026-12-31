@@ -132,6 +132,10 @@ type Event struct {
 	ViewerRSVP       *string       `json:"viewer_rsvp,omitempty"`
 	ViewerInterested bool          `json:"viewer_interested,omitempty"`
 	ViewerCanEdit    bool          `json:"viewer_can_edit,omitempty"`
+	// ViewerEntryStatus is EntryRegistered or EntryPending when the viewer
+	// has entered or asked to join the event's tournament. Only lists set it;
+	// the event page has Tournament.ViewerEntry.
+	ViewerEntryStatus string `json:"viewer_entry_status,omitempty"`
 	// ViewerIsCreator is set for the event's creator, who alone manages its
 	// co-organizers.
 	ViewerIsCreator bool `json:"viewer_is_creator,omitempty"`
@@ -390,6 +394,8 @@ type Repository interface {
 	IsInterested(ctx context.Context, slug string, userID string) (bool, error)
 	ListUpcomingRSVPs(ctx context.Context, userID string, limit int) ([]Event, error)
 	ListInterestedEvents(ctx context.Context, userID string, limit int) ([]Event, error)
+	ListUpcomingEntries(ctx context.Context, userID string, limit int) ([]Event, error)
+	SetViewerEntryStatuses(ctx context.Context, userID string, events []Event) error
 	ListFollowedSchoolEvents(ctx context.Context, userID string, limit int) ([]Event, error)
 	ListPublic(ctx context.Context, params ListParams) ([]Event, error)
 	CountPublic(ctx context.Context, params ListParams) (count int, capped bool, err error)

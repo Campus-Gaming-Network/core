@@ -44,6 +44,7 @@ test("Your schools lists the home school, followed schools, and their events wit
     ],
     dashboardEvents: {
       upcoming_rsvps: [],
+      upcoming_entries: [],
       interested_events: [],
       followed_school_events: [routeEvent],
     },
@@ -84,6 +85,43 @@ test("an outage fails Your schools instead of treating the viewer as signed out"
   });
   const { response } = await loadRoute(SchoolsRoute, "/account/schools");
   assert.equal(response?.type === "render" && response.status, 500);
+});
+
+test("Your events lists tournaments the viewer entered or asked to join, with their status", async () => {
+  vi.mocked(getAccountDashboard).mockResolvedValue({
+    ...routeAccount,
+    dashboardEvents: {
+      ...routeAccount.dashboardEvents,
+      upcoming_entries: [
+        {
+          ...routeEvent,
+          id: "event-2",
+          slug: "spring-cup",
+          viewer_entry_status: "registered",
+        },
+        {
+          ...routeEvent,
+          id: "event-3",
+          slug: "summer-cup",
+          viewer_entry_status: "pending",
+        },
+      ],
+    },
+  });
+  vi.mocked(getEventPage).mockResolvedValue({
+    status: "found",
+    events: [],
+    nextCursor: "",
+  });
+  const markup = (await loadRoute(EventsRoute, "/account/events")).render();
+  const section = markup.slice(
+    markup.indexOf('id="tournaments"'),
+    markup.indexOf('id="maybe"'),
+  );
+  assert.match(
+    section,
+    /href="\/events\/spring-cup".*>Registered<.*href="\/events\/summer-cup".*>Requested</s,
+  );
 });
 
 test("Your events lists past events, linking a tournament to its bracket, and says what shows there when empty", async () => {

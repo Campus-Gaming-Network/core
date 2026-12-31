@@ -9,6 +9,7 @@ import {
   isNativeFormPost,
   sendGoalForCurrentRequest,
   setPrivateNoStoreResponse,
+  setViewerResponseCache,
 } from "../../server/request-boundary.server.js";
 import {
   cancelEventOperation,
@@ -47,23 +48,24 @@ import {
   validateUnlockServerInput,
 } from "./event-input.js";
 
+// A signed-in viewer's lists mark their own tournament entries, so those
+// responses are private.
+function viewerListRequest() {
+  const { api, cookieHeader } = currentSessionRequest();
+  setViewerResponseCache(cookieHeader !== "");
+  return { api, cookieHeader };
+}
+
 export const getEventsBrowse = createServerFn({ method: "GET" })
   .validator(eventsBrowseInputSchema)
   .handler(async ({ data }) => {
-    if (!data.followed) {
-      return getEventsBrowseOperation(data, { api: goBFFForCurrentRequest() });
-    }
     // The followed list is the viewer's own, so it is never shared.
-    const request = currentSessionRequest();
-    setPrivateNoStoreResponse();
-    return getEventsBrowseOperation(data, {
-      api: request.api,
-      cookieHeader: request.cookieHeader,
-    });
+    if (data.followed) setPrivateNoStoreResponse();
+    return getEventsBrowseOperation(data, viewerListRequest());
   });
 
 export const getHomeEvents = createServerFn({ method: "GET" }).handler(
-  async () => homeEventsOperation({ api: goBFFForCurrentRequest() }),
+  async () => homeEventsOperation(viewerListRequest()),
 );
 
 export const getTeamEvents = createServerFn({ method: "GET" })
@@ -71,7 +73,7 @@ export const getTeamEvents = createServerFn({ method: "GET" })
   .handler(async ({ data }) =>
     hostedEventsOperation(
       { host: "team", slug: data.slug },
-      { api: goBFFForCurrentRequest() },
+      viewerListRequest(),
     ),
   );
 
@@ -80,7 +82,7 @@ export const getClubEvents = createServerFn({ method: "GET" })
   .handler(async ({ data }) =>
     hostedEventsOperation(
       { host: "club", slug: data.slug },
-      { api: goBFFForCurrentRequest() },
+      viewerListRequest(),
     ),
   );
 

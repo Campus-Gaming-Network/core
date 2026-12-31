@@ -52,6 +52,7 @@ type DeleteDependencies = ReadDependencies & {
 
 const emptyDashboard = {
   upcoming_rsvps: [],
+  upcoming_entries: [],
   followed_school_events: [],
   interested_events: [],
 };
@@ -157,6 +158,7 @@ async function readDashboardEvents(
   });
   return {
     upcoming_rsvps: data.upcoming_rsvps.map(withHostSchoolLogo),
+    upcoming_entries: data.upcoming_entries.map(withHostSchoolLogo),
     followed_school_events: data.followed_school_events.map(withHostSchoolLogo),
     interested_events: data.interested_events.map(withHostSchoolLogo),
   };
@@ -173,7 +175,16 @@ export async function homeActivityOperation(
       dependencies,
       homeActivityLimit * 2,
     );
-    const upcoming = events.upcoming_rsvps.slice(0, homeActivityLimit);
+    // An organizer can be going to an event and entered in its tournament.
+    const planned = new Map(
+      [...events.upcoming_rsvps, ...events.upcoming_entries].map((event) => [
+        event.id,
+        event,
+      ]),
+    );
+    const upcoming = [...planned.values()]
+      .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
+      .slice(0, homeActivityLimit);
     const shown = new Set(upcoming.map((event) => event.id));
     return {
       upcoming,

@@ -67,11 +67,7 @@ func (r *PostgresRepository) ViewerEntry(ctx context.Context, slug string, userI
 		JOIN tournament_entries te ON te.tournament_id = t.id AND `+activeEntry+`
 		LEFT JOIN teams tm ON tm.id = te.team_id
 		WHERE e.slug = $1 AND e.deleted_at IS NULL
-		  AND (te.user_id = $2::uuid
-		       OR EXISTS (SELECT 1 FROM tournament_entry_players p WHERE p.entry_id = te.id AND p.user_id = $2::uuid)
-		       OR EXISTS (SELECT 1 FROM team_members m
-		                  WHERE m.team_id = te.team_id AND m.user_id = $2::uuid
-		                    AND m.deleted_at IS NULL AND m.role IN ('owner', 'captain')))
+		  AND `+entryOf("$2")+`
 		ORDER BY te.registered_at, te.id
 		LIMIT 1
 	`, strings.TrimSpace(slug), strings.TrimSpace(userID)).Scan(&entry.ID, &entry.Status, &teamID, &teamName, &teamSlug, &entry.TeamRemoved, &entry.CanManage)
@@ -85,6 +81,76 @@ func (r *PostgresRepository) ViewerEntry(ctx context.Context, slug string, userI
 		entry.Team = &TeamSummary{ID: teamID.String, Name: teamName.String, Slug: teamSlug.String}
 	}
 	return &entry, nil
+}
+
+// entryOf is the SQL condition for a tournament entry te that is the user's
+// own: theirs alone, one whose roster they are on, or one for a team they own
+// or captain. userParameter is the placeholder holding the user ID.
+func entryOf(userParameter string) string {
+	return `(te.user_id = ` + userParameter + `::uuid
+		       OR EXISTS (SELECT 1 FROM tournament_entry_players p WHERE p.entry_id = te.id AND p.user_id = ` + userParameter + `::uuid)
+		       OR EXISTS (SELECT 1 FROM team_members m
+		                  WHERE m.team_id = te.team_id AND m.user_id = ` + userParameter + `::uuid
+		                    AND m.deleted_at IS NULL AND m.role IN ('owner', 'captain')))`
+}
+
+// ListUpcomingEntries returns the events that have not ended whose tournament
+// the user has entered or asked to join, soonest first. A cancelled
+// tournament is left out.
+func (r *PostgresRepository) ListUpcomingEntries(ctx context.Context, userID string, limit int) ([]Event, error) {
+	return r.listUpcomingForUser(ctx, userID, limit, `EXISTS (
+			SELECT 1
+			FROM tournaments t
+			JOIN tournament_entries te ON te.tournament_id = t.id AND `+activeEntry+`
+			WHERE t.event_id = e.id
+			  AND t.status <> 'cancelled'
+			  AND `+entryOf("$1")+`
+		)`, "upcoming tournament entries")
+}
+
+// SetViewerEntryStatuses sets ViewerEntryStatus on each of the events whose
+// tournament the user has entered or asked to join. Someone with several
+// entries, such as the captain of two teams, is registered if any entry is.
+func (r *PostgresRepository) SetViewerEntryStatuses(ctx context.Context, userID string, events []Event) error {
+	if len(events) == 0 {
+		return nil
+	}
+	ids := make([]string, 0, len(events))
+	for _, event := range events {
+		ids = append(ids, event.ID)
+	}
+	rows, err := r.pool.Query(ctx, `
+		SELECT t.event_id::text, bool_or(te.status = 'registered')
+		FROM tournaments t
+		JOIN tournament_entries te ON te.tournament_id = t.id AND `+activeEntry+`
+		WHERE t.event_id = ANY($1::uuid[])
+		  AND t.status <> 'cancelled'
+		  AND `+entryOf("$2")+`
+		GROUP BY t.event_id
+	`, ids, strings.TrimSpace(userID))
+	if err != nil {
+		return fmt.Errorf("list viewer entry statuses: %w", err)
+	}
+	defer rows.Close()
+	statuses := make(map[string]string, len(events))
+	for rows.Next() {
+		var eventID string
+		var registered bool
+		if err := rows.Scan(&eventID, &registered); err != nil {
+			return fmt.Errorf("scan viewer entry status: %w", err)
+		}
+		statuses[eventID] = EntryPending
+		if registered {
+			statuses[eventID] = EntryRegistered
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("iterate viewer entry statuses: %w", err)
+	}
+	for index := range events {
+		events[index].ViewerEntryStatus = statuses[events[index].ID]
+	}
+	return nil
 }
 
 // RegistrationTeams returns the live teams the user owns or captains, by

@@ -208,7 +208,7 @@ export async function getEventsBrowseOperation(
     const { followed, ...publicInput } = input;
     if (!followed || !cookieHeader) {
       return {
-        ...(await readEvents(api, publicInput)),
+        ...(await readEvents(api, publicInput, cookieHeader)),
         eventsUnavailable: false,
       };
     }
@@ -251,15 +251,17 @@ const weekMilliseconds = 7 * 24 * 60 * 60 * 1000;
  */
 export async function homeEventsOperation({
   api,
+  cookieHeader = "",
   now = () => new Date(),
   reportError = defaultErrorReporter,
-}: PublicReadDependencies & { now?: () => Date }) {
+}: PublicReadDependencies & { cookieHeader?: string; now?: () => Date }) {
   const weekEnd = new Date(now().getTime() + weekMilliseconds);
   weekEnd.setUTCSeconds(0, 0);
   const cut = weekEnd.toISOString().replace(".000Z", "Z");
   const read = async (range: string) => {
     const { data } = await api({
       path: `/events?limit=${homeEventsLimit}&${range}=${encodeURIComponent(cut)}`,
+      ...(cookieHeader ? { cookieHeader } : {}),
       cache: "no-store",
       responseSchema: eventsBrowseResponseDtoSchema,
     });
@@ -285,11 +287,16 @@ const hostedEventsLimit = 6;
  */
 export async function hostedEventsOperation(
   { host, slug }: { host: "team" | "club"; slug: string },
-  { api, reportError = defaultErrorReporter }: PublicReadDependencies,
+  {
+    api,
+    cookieHeader = "",
+    reportError = defaultErrorReporter,
+  }: PublicReadDependencies & { cookieHeader?: string },
 ) {
   try {
     const { data } = await api({
       path: `/events?limit=${hostedEventsLimit}&${host}=${encodeURIComponent(slug)}`,
+      ...(cookieHeader ? { cookieHeader } : {}),
       cache: "no-store",
       responseSchema: eventsBrowseResponseDtoSchema,
     });

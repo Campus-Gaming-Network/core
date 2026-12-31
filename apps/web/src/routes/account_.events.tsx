@@ -52,8 +52,9 @@ export const Route = createFileRoute("/account_/events")({
   component: YourEventsPage,
 });
 
-// The events the viewer is going to, might go to, and is interested in,
-// each soonest first, up to the API's list limit of each; then the past
+// The events the viewer is going to, the tournaments they entered or asked to
+// join, and the events they might go to and are interested in, each soonest
+// first, up to the API's list limit of each; then the past
 // events they went to and every event they created, latest first, a page at
 // a time.
 function YourEventsPage() {
@@ -92,6 +93,14 @@ function YourEventsPage() {
             headingId="your-going-title"
             sectionId="going"
             variant="rsvp"
+          />
+          <AccountEventSection
+            empty={<p>Tournaments you enter or ask to join show here.</p>}
+            events={events.upcoming_entries}
+            heading="Tournaments"
+            headingId="your-tournaments-title"
+            sectionId="tournaments"
+            variant="entered"
           />
           <AccountEventSection
             empty={<p>No upcoming events where you answered “Maybe”.</p>}

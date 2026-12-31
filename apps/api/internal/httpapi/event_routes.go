@@ -119,7 +119,16 @@ func (r *Router) handleEvents(w http.ResponseWriter, req *http.Request) {
 		}
 		return pagecursor.Encode(event.StartsAt, event.ID)
 	})
-	// A public list has no viewer, so it never carries a meeting link.
+	// Only a signed-in caller's list carries their own tournament entries, so
+	// it must not be cached for anyone else.
+	if userID, signedIn := auth.UserID(req.Context()); signedIn {
+		w.Header().Set("Cache-Control", "private, no-store")
+		if err := r.events.SetViewerEntryStatuses(req.Context(), userID, page.Items); err != nil {
+			writeError(w, http.StatusInternalServerError, "events_unavailable")
+			return
+		}
+	}
+	// A public list does not read RSVPs, so it never carries a meeting link.
 	for index := range page.Items {
 		page.Items[index].HideOnlineURLUnlessGoing()
 	}
