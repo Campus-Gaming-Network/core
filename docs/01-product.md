@@ -413,8 +413,10 @@ to an event instead of repeating the event's own facts.
 - **Solo entry:** a signed-in person registers themselves
 - **Team entry:** a team's owner or a captain registers the team and picks its
   roster from the team's members: at least the team size, at most the team
-  size plus the substitutes. The owner or a captain can change the roster
-  until the tournament starts. A person can be in only one entry of a
+  size plus the substitutes. A team with fewer members than the team size
+  gets no register button; the panel says how many it has, how many it needs,
+  and links to the team page where teammates join. The owner or a captain can
+  change the roster until the tournament starts. A person can be in only one entry of a
   tournament, solo or on one roster
 - **Approval:** an organizer can set registration to **Organizer
   approval** instead of **Open** (the default), for a paid, invite-only, or

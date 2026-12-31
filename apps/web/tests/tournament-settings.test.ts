@@ -117,6 +117,27 @@ function form(fields: Record<string, string>) {
   return validateSettingsInput(data);
 }
 
+test("team size is required for a team tournament and not for a solo one", async () => {
+  const team = await renderPage({ ...tournamentEvent, tournament: draft });
+  const solo = await renderPage({
+    ...tournamentEvent,
+    tournament: { ...draft, entry_type: "solo", team_size: undefined },
+  });
+  const teamSize = (html: string) => ({
+    label: /<span[^>]*>Team size(.*?)<\/span><input/.exec(html)?.[1],
+    required: / required=""/.test(
+      /<input[^>]*name="team_size"[^>]*>/.exec(html)?.[0] ?? "",
+    ),
+  });
+  assert.deepEqual(
+    [teamSize(team), teamSize(solo)],
+    [
+      { label: "", required: true },
+      { label: "", required: false },
+    ],
+  );
+});
+
 test("the settings form becomes the API's request: whole numbers, team fields for teams only, the close time in the event's zone, and an http bracket link", () => {
   const solo = {
     game_id: "game-1",

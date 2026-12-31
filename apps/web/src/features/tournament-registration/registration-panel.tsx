@@ -285,48 +285,58 @@ function TeamRegistration({
   const most = size + tournament.substitutes;
   return (
     <>
-      {open.map((team) => (
-        <form
-          action={registerForTournament.url}
-          className="form-stack"
-          key={team.id}
-          method="post"
-          onSubmit={submit}
-        >
-          <input name="slug" type="hidden" value={slug} />
-          <input name="team_slug" type="hidden" value={team.slug} />
-          <fieldset>
-            <legend>
-              {size === most
-                ? `Pick ${size} players for ${team.name}`
-                : `Pick ${size} to ${most} players for ${team.name}`}
-            </legend>
-            <div className="team-option-list">
-              {team.members.map((member) => (
-                <label className="checkbox-field" key={member.public_id}>
-                  <input
-                    name="roster"
-                    type="checkbox"
-                    value={member.public_id}
-                  />
-                  {member.name}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <p className="form-help">
-            Your team and its roster appear in the team list and bracket for
-            anyone signed in.
+      {open.map((team) =>
+        team.members.length < size ? (
+          <p className="rsvp-note" key={team.id}>
+            {`${team.name} has ${team.members.length} ${team.members.length === 1 ? "member" : "members"}; this tournament needs at least ${size}. Teammates join from the `}
+            <Link to="/teams/$slug" params={{ slug: team.slug }}>
+              {`${team.name} page`}
+            </Link>
+            {" with the team's join password."}
           </p>
-          <div className="form-actions">
-            <Button disabled={pending} type="submit">
-              {approval
-                ? `Request to join with ${team.name}`
-                : `Register ${team.name}`}
-            </Button>
-          </div>
-        </form>
-      ))}
+        ) : (
+          <form
+            action={registerForTournament.url}
+            className="form-stack"
+            key={team.id}
+            method="post"
+            onSubmit={submit}
+          >
+            <input name="slug" type="hidden" value={slug} />
+            <input name="team_slug" type="hidden" value={team.slug} />
+            <fieldset>
+              <legend>
+                {size === most
+                  ? `Pick ${size} players for ${team.name}`
+                  : `Pick ${size} to ${most} players for ${team.name}`}
+              </legend>
+              <div className="team-option-list">
+                {team.members.map((member) => (
+                  <label className="checkbox-field" key={member.public_id}>
+                    <input
+                      name="roster"
+                      type="checkbox"
+                      value={member.public_id}
+                    />
+                    {member.name}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <p className="form-help">
+              Your team and its roster appear in the team list and bracket for
+              anyone signed in.
+            </p>
+            <div className="form-actions">
+              <Button disabled={pending} type="submit">
+                {approval
+                  ? `Request to join with ${team.name}`
+                  : `Register ${team.name}`}
+              </Button>
+            </div>
+          </form>
+        ),
+      )}
     </>
   );
 }

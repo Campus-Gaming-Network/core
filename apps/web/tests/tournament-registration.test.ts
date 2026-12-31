@@ -295,6 +295,26 @@ test("a signed-in player registers with a native form, and a team registers with
   ]);
 });
 
+test("a team too small for the tournament is told why and gets no register form", async () => {
+  const html = await renderEvent(
+    {
+      ...tournamentEvent,
+      tournament: {
+        ...openSolo,
+        entry_type: "team",
+        team_size: 5,
+        substitutes: 2,
+      },
+    },
+    true,
+  );
+  assert.match(
+    html,
+    /Knights has 2 members; this tournament needs at least 5\. Teammates join from the <a href="\/teams\/knights"[^>]*>Knights page<\/a> with the team&#x27;s join password\./,
+  );
+  assert.doesNotMatch(html, /action="\/test\/register"/);
+});
+
 test("a registered entrant can withdraw, and a notice shows", async () => {
   const registered = await renderEvent(
     {
