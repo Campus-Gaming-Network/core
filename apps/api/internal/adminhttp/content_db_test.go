@@ -206,7 +206,9 @@ func (f contentFixture) publicView(t *testing.T) map[string]string {
 	inbox, err := notifications.NewPostgresRepository(f.pool).List(ctx, f.fan, nil, 10)
 	links := map[string]string{}
 	for _, notice := range inbox.Notifications {
-		links[notice.Type] = notice.EventSlug + notice.TeamSlug
+		if notice.Type == notifications.TypeEventChanged || notice.Type == notifications.TypeTeamMemberJoined {
+			links[notice.Type] = notice.EventSlug + notice.TeamSlug
+		}
 	}
 	show("notice links", links, err)
 	return view

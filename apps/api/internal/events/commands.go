@@ -476,26 +476,31 @@ type attendeeRecipient struct {
 	RSVP string
 }
 
+// attendeeIDs selects as user_id the people going or maybe going to the event
+// the SQL expression names, and every tournament entrant: solo players and
+// roster players.
+func attendeeIDs(event string) string {
+	return `
+		      SELECT r.user_id FROM event_rsvps r
+		      WHERE r.event_id = ` + event + ` AND r.deleted_at IS NULL AND r.response IN ('yes', 'maybe')
+		      UNION
+		      SELECT te.user_id FROM tournament_entries te
+		      JOIN tournaments t ON t.id = te.tournament_id
+		      WHERE t.event_id = ` + event + ` AND ` + activeEntry + ` AND te.user_id IS NOT NULL
+		      UNION
+		      SELECT p.user_id FROM tournament_entry_players p
+		      JOIN tournaments t ON t.id = p.tournament_id
+		      WHERE t.event_id = ` + event
+}
+
 func attendeeRecipients(ctx context.Context, tx pgx.Tx, eventID string) ([]attendeeRecipient, error) {
-	// People going or maybe, and every tournament entrant: solo players and
-	// roster players.
 	rows, err := tx.Query(ctx, `
 		SELECT u.id::text, u.email::text, COALESCE(rsvp.response, '')
 		FROM users u
 		LEFT JOIN event_rsvps rsvp ON rsvp.event_id = $1::uuid AND rsvp.user_id = u.id AND rsvp.deleted_at IS NULL
 		WHERE u.deleted_at IS NULL
 		  AND u.account_status = 'active'
-		  AND u.id IN (
-		      SELECT r.user_id FROM event_rsvps r
-		      WHERE r.event_id = $1::uuid AND r.deleted_at IS NULL AND r.response IN ('yes', 'maybe')
-		      UNION
-		      SELECT te.user_id FROM tournament_entries te
-		      JOIN tournaments t ON t.id = te.tournament_id
-		      WHERE t.event_id = $1::uuid AND `+activeEntry+` AND te.user_id IS NOT NULL
-		      UNION
-		      SELECT p.user_id FROM tournament_entry_players p
-		      JOIN tournaments t ON t.id = p.tournament_id
-		      WHERE t.event_id = $1::uuid)
+		  AND u.id IN (`+attendeeIDs("$1::uuid")+`)
 		ORDER BY u.id
 	`, eventID)
 	if err != nil {

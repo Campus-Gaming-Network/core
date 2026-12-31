@@ -94,19 +94,19 @@ export const catalogNotices = {
     severity: "success",
   },
   "event-hidden": {
-    message: "Event hidden. Nobody was told.",
+    message: "Event hidden. The people involved were told.",
     severity: "success",
   },
   "event-restored": {
-    message: "Event restored. Nobody was told.",
+    message: "Event restored. The people involved were told.",
     severity: "success",
   },
   "team-hidden": {
-    message: "Team hidden. Nobody was told.",
+    message: "Team hidden. The people involved were told.",
     severity: "success",
   },
   "team-restored": {
-    message: "Team restored. Nobody was told.",
+    message: "Team restored. The people involved were told.",
     severity: "success",
   },
   "owner-deleted": {

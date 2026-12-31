@@ -53,6 +53,14 @@ const (
 	// KindClubConfirmationDue asks a claimed club's owners to confirm its
 	// details once they are older than clubs.ConfirmationWindow.
 	KindClubConfirmationDue = "club_confirmation_due"
+	// KindEventHidden, KindEventRestored, KindTeamHidden, and
+	// KindTeamRestored tell an event's creator or a team's owner what a site
+	// admin did; KindEventHiddenAttendee tells the event's attendees.
+	KindEventHidden         = "event_hidden"
+	KindEventRestored       = "event_restored"
+	KindEventHiddenAttendee = "event_hidden_attendee"
+	KindTeamHidden          = "team_hidden"
+	KindTeamRestored        = "team_restored"
 )
 
 const (

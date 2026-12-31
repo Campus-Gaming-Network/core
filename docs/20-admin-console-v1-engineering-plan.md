@@ -514,22 +514,24 @@ pending claims on the same club, or for the same name at the same school.
 `state` is `active` (shown), `inactive` (hidden), or `deleted` (an event that
 was cancelled, a team that was deleted). `when` is `upcoming` (not ended yet)
 or `past`. `owner` is a user ID: an event's creator, or a team's owner. Each
-command takes a `reason` and the record's `expected_updated_at`; `hide` also takes a `category`, one of `offensive`,
-`harassment`, `spam`, `misleading`, `unsafe`, `impersonation`, or `other`. For
-a recurring event both commands take `later_dates`, and the record's
-`later_dates` counts the dates that would go with it; every date covered gets
-its own audit entry. A stale version, or a record already in the state asked
-for, is `409 admin_record_conflict` with the `current` record. Restoring is
-`409 content_owner_deleted` when the creator or owner has deleted their
-account. No response carries a password hash. What hiding does is in
-[02 — Domain model](./02-domain-model.md#hiding-events-and-teams).
+command takes a `reason` and the record's `expected_updated_at`; `hide` also
+takes a `category`, one of `offensive`, `harassment`, `spam`, `misleading`,
+`unsafe`, `impersonation`, or `other`. For a recurring event both commands take
+`later_dates`, and the record's `later_dates` counts the dates that would go
+with it, and `people_told` and `people_told_with_later_dates` how many active
+accounts hiding would message (a team has only `people_told`); every date
+covered gets its own audit entry. A stale version, or a record already in the
+state asked for, is `409 admin_record_conflict` with the `current` record.
+Restoring is `409 content_owner_deleted` when the creator or owner has deleted
+their account. No response carries a password hash. What hiding does is in [02
+— Domain model](./02-domain-model.md#hiding-events-and-teams).
 
-The console has a list and a details page for each, in the Catalog group.
-Text and links a user typed show as plain text. The details page lists the
-reports about the record for an operator with `reports.read`, and holds the
-hide or restore form. A report and the audit log link to it, and the user
-details page lists the newest events and teams the person owns that are still
-public.
+The console has a list and a details page for each, in the Catalog group. Text
+and links a user typed show as plain text. The details page lists the reports
+about the record for an operator with `reports.read`, and holds the hide or
+restore form. The hide form says how many people will be told. A report and the
+audit log link to it, and the user details page lists the newest events and
+teams the person owns that are still public.
 
 ### Games, users, and site grants
 

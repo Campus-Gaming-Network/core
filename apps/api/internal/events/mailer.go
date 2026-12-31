@@ -16,6 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/adminmutation"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/emaillayout"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/mailhttp"
 )
@@ -25,6 +26,8 @@ type RSVPMailer interface {
 	SendCancellationNotification(ctx context.Context, recipient string, event Event, idempotencyKey string) (string, error)
 	SendEventChange(ctx context.Context, recipient string, change ChangePayload, idempotencyKey string) (string, error)
 	SendOrganizerInvite(ctx context.Context, recipient string, invite OrganizerInvitePayload, idempotencyKey string) (string, error)
+	SendOwnerNotice(ctx context.Context, recipient string, notice adminmutation.OwnerNotice, idempotencyKey string) (string, error)
+	SendAttendeeNotice(ctx context.Context, recipient string, notice AttendeeNotice, idempotencyKey string) (string, error)
 }
 
 type ResendMailer struct {

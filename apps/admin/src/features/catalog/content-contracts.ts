@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { formatCount } from "../../components/format-count.js";
 import {
   accountStatusSchema,
   pageCursorsSchema,
@@ -89,6 +90,8 @@ export const adminEventSchema = eventSummarySchema.extend({
   organizers: z.array(personSchema.extend({ role: z.string() })),
   maybe_count: z.number().int().nonnegative(),
   later_dates: z.number().int().nonnegative(),
+  people_told: z.number().int().nonnegative(),
+  people_told_with_later_dates: z.number().int().nonnegative(),
 });
 
 const teamSummarySchema = z.object({
@@ -108,6 +111,7 @@ export const adminTeamSchema = teamSummarySchema.extend({
     games: z.array(namedSchema),
   }),
   members: z.array(personSchema.extend({ role: z.string() })),
+  people_told: z.number().int().nonnegative(),
 });
 
 export const eventsPageSchema = z.object({
@@ -160,6 +164,12 @@ const optionLabels: Record<string, string> = {
   campus: "Host campus only",
   members: "Members only",
 };
+
+/** Who a hide form says will get a message, such as "12 people". */
+export function peopleTold(count: number): string {
+  if (!count) return "nobody";
+  return count === 1 ? "1 person" : `${formatCount(count)} people`;
+}
 
 /** An event or team option, such as "in_person", as the public site words it. */
 export function optionLabel(value: string): string {

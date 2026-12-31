@@ -12,6 +12,7 @@ import {
 import {
   eventState,
   optionLabel,
+  peopleTold,
   teamState,
 } from "../src/features/catalog/content-contracts.js";
 import {
@@ -251,6 +252,14 @@ test("a hidden event reads as hidden even when it was cancelled first", () => {
       teams: ["deleted", "hidden"],
     },
   );
+});
+
+test("a hide form counts the people it will tell", () => {
+  assert.deepEqual([0, 1, 1200].map(peopleTold), [
+    "nobody",
+    "1 person",
+    "1,200 people",
+  ]);
 });
 
 test("options read as words, including one the console does not know", () => {

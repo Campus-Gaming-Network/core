@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/Campus-Gaming-Network/core/apps/api/internal/adminmutation"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/auth"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/clubs"
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/emailoutbox"
@@ -179,6 +180,32 @@ func (d *Dispatcher) Send(ctx context.Context, message emailoutbox.Message) (str
 			return "", errors.New("club mailer unavailable")
 		}
 		providerID, err := d.Clubs.SendConfirmationDue(ctx, message.Recipient, payload, message.IdempotencyKey)
+		return providerID, classifyProviderError(err)
+	case emailoutbox.KindEventHidden, emailoutbox.KindEventRestored, emailoutbox.KindTeamHidden, emailoutbox.KindTeamRestored:
+		var payload adminmutation.OwnerNotice
+		hidden := message.Kind == emailoutbox.KindEventHidden || message.Kind == emailoutbox.KindTeamHidden
+		if json.Unmarshal(message.Payload, &payload) != nil || strings.TrimSpace(payload.Name) == "" ||
+			strings.TrimSpace(payload.Slug) == "" || hidden != (adminmutation.CategoryLabel(payload.Category) != "") {
+			return "", emailoutbox.Permanent(errors.New("invalid moderation email payload"))
+		}
+		if d.Events == nil || d.Teams == nil {
+			return "", errors.New("moderation mailer unavailable")
+		}
+		send := d.Teams.SendOwnerNotice
+		if message.Kind == emailoutbox.KindEventHidden || message.Kind == emailoutbox.KindEventRestored {
+			send = d.Events.SendOwnerNotice
+		}
+		providerID, err := send(ctx, message.Recipient, payload, message.IdempotencyKey)
+		return providerID, classifyProviderError(err)
+	case emailoutbox.KindEventHiddenAttendee:
+		var payload eventstore.AttendeeNotice
+		if json.Unmarshal(message.Payload, &payload) != nil || strings.TrimSpace(payload.SchoolName) == "" || strings.TrimSpace(payload.When) == "" {
+			return "", emailoutbox.Permanent(errors.New("invalid attendee moderation email payload"))
+		}
+		if d.Events == nil {
+			return "", errors.New("event mailer unavailable")
+		}
+		providerID, err := d.Events.SendAttendeeNotice(ctx, message.Recipient, payload, message.IdempotencyKey)
 		return providerID, classifyProviderError(err)
 	default:
 		return "", emailoutbox.Permanent(fmt.Errorf("unsupported email kind %q", message.Kind))

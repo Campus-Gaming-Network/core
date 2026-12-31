@@ -10,6 +10,7 @@ import type { CatalogFieldErrors } from "./contracts";
 import {
   eventState,
   hideCategoryLabels,
+  peopleTold,
   teamState,
   type AdminEvent,
   type AdminTeam,
@@ -244,7 +245,15 @@ function CategoryField({ errors }: { errors: CatalogFieldErrors }) {
   );
 }
 
-function LaterDatesField({ verb, count }: { verb: string; count: number }) {
+function LaterDatesField({
+  verb,
+  count,
+  told,
+}: {
+  verb: string;
+  count: number;
+  told?: number;
+}) {
   if (!count) return null;
   return (
     <label className="checkbox-field">
@@ -252,6 +261,7 @@ function LaterDatesField({ verb, count }: { verb: string; count: number }) {
       {count === 1
         ? `Also ${verb} the later date in this series`
         : `Also ${verb} the ${formatCount(count)} later dates in this series`}
+      {told === undefined ? null : `, telling ${peopleTold(told)} in all`}
     </label>
   );
 }
@@ -285,14 +295,18 @@ export function EventModerationForm({ event }: { event: AdminEvent }) {
     <CommandForm
       {...form}
       command="event.hide"
-      confirmLabel="I understand the event leaves the public site now and nobody is told."
+      confirmLabel={`I understand the event leaves the public site now and ${peopleTold(event.people_told)} will be told.`}
       submitLabel="Hide event"
       title="Hide event"
     >
       {(errors) => (
         <>
           <CategoryField errors={errors} />
-          <LaterDatesField count={event.later_dates} verb="hide" />
+          <LaterDatesField
+            count={event.later_dates}
+            told={event.people_told_with_later_dates}
+            verb="hide"
+          />
         </>
       )}
     </CommandForm>
@@ -321,7 +335,7 @@ export function TeamModerationForm({ team }: { team: AdminTeam }) {
     <CommandForm
       {...form}
       command="team.hide"
-      confirmLabel="I understand the team leaves the public site now and nobody is told."
+      confirmLabel={`I understand the team leaves the public site now and ${peopleTold(team.people_told)} will be told.`}
       submitLabel="Hide team"
       title="Hide team"
     >

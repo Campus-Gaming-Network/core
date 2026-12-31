@@ -48,6 +48,8 @@ type AdminTeam struct {
 	Content Team `json:"content"`
 	// Members holds at most 500 people, the owner first.
 	Members []AdminMember `json:"members"`
+	// PeopleTold counts who hiding the team would send a message to.
+	PeopleTold int `json:"people_told"`
 }
 
 const adminTeamColumns = `t.id::text, t.name, t.slug,
@@ -148,6 +150,9 @@ func loadAdminTeam(ctx context.Context, db adminTeamQueryer, id string) (AdminTe
 	if team.Members, err = pgx.CollectRows(rows, pgx.RowToStructByPos[AdminMember]); err != nil {
 		return AdminTeam{}, fmt.Errorf("scan admin team members: %w", err)
 	}
+	if err := db.QueryRow(ctx, `SELECT COUNT(*)::int`+teamAudience+` AND u.account_status = 'active' WHERE t.id = $1::uuid`, id).Scan(&team.PeopleTold); err != nil {
+		return AdminTeam{}, fmt.Errorf("count people told about admin team: %w", err)
+	}
 	return team, nil
 }
 
@@ -204,6 +209,13 @@ func (r *PostgresRepository) moderate(ctx context.Context, id string, command ad
 		return AdminTeam{}, err
 	}
 	if err := command.Audit(ctx, tx, action, adminaudit.EntityTeam, id, before, after); err != nil {
+		return AdminTeam{}, err
+	}
+	category, hiddenAt := "", before.HiddenAt
+	if after.HiddenAt != nil {
+		category, hiddenAt = *after.HiddenCategory, after.HiddenAt
+	}
+	if err := notifyModeration(ctx, tx, id, category, *hiddenAt); err != nil {
 		return AdminTeam{}, err
 	}
 	result, err := loadAdminTeam(ctx, tx, id)

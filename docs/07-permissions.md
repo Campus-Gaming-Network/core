@@ -201,7 +201,7 @@ tournament is hidden, as the event is, until the viewer unlocks it.
   audited; opening a record is logged as a sensitive read
 - Site admins cannot edit or rename an event or team, or restore a cancelled
   event
-- What hiding does is in
+- What hiding does, and who is told, is in
   [02 — Domain model](./02-domain-model.md#hiding-events-and-teams)
 
 ## Club rules

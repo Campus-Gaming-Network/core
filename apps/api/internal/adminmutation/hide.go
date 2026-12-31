@@ -3,7 +3,6 @@ package adminmutation
 import (
 	"context"
 	"fmt"
-	"slices"
 
 	"github.com/Campus-Gaming-Network/core/apps/api/internal/apperror"
 	"github.com/jackc/pgx/v5"
@@ -13,11 +12,7 @@ import (
 // their account, which would leave it with nobody to run it.
 var ErrOwnerDeleted = apperror.New(apperror.KindConflict, "content_owner_deleted", "the owner's account has been deleted")
 
-// hideCategories are the reasons an event or team can be hidden for. The
-// hidden_category checks in the database hold the same list.
-var hideCategories = []string{"offensive", "harassment", "spam", "misleading", "unsafe", "impersonation", "other"}
-
-// HideCommand hides an event or team. Category is the reason its owner may be
+// HideCommand hides an event or team. Category is the reason its owner is
 // told; Reason stays with site admins.
 type HideCommand struct {
 	Command
@@ -26,7 +21,7 @@ type HideCommand struct {
 
 // Validate checks the command without touching the database.
 func (command HideCommand) Validate() error {
-	if !slices.Contains(hideCategories, command.Category) {
+	if CategoryLabel(command.Category) == "" {
 		return apperror.Validation("invalid hide category")
 	}
 	return command.Command.Validate(true)
