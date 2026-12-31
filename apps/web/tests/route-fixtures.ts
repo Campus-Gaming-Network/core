@@ -44,6 +44,7 @@ export const routeAccount: Extract<
   },
   dashboardEvents: {
     upcoming_rsvps: [{ ...routeEvent, viewer_rsvp: "yes" }],
+    upcoming_entries: [],
     interested_events: [],
     followed_school_events: [],
   },

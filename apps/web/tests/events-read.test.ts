@@ -293,6 +293,38 @@ test("the home page previews this week's events and the ones after it, split at 
   assert.equal(JSON.stringify(result).includes("unlock_token"), false);
 });
 
+test("every public event list sends the viewer's session and keeps their entry status", async () => {
+  const cookies: (string | null)[] = [];
+  const api = client(async (_input, init) => {
+    cookies.push(new Headers(init?.headers).get("cookie"));
+    return Response.json({
+      events: [{ ...browseEvent, viewer_entry_status: "pending" }],
+      limit: 6,
+      has_more: false,
+      has_previous: false,
+    });
+  });
+  const cookieHeader = "cgn_session=live";
+  const browse = await getEventsBrowseOperation({}, { api, cookieHeader });
+  const home = await homeEventsOperation({ api, cookieHeader });
+  const hosted = await hostedEventsOperation(
+    { host: "team", slug: "red-team" },
+    { api, cookieHeader },
+  );
+  assert.deepEqual(
+    {
+      cookies,
+      statuses: [browse.events, home.thisWeek, home.later, hosted.events].map(
+        (events) => events.map((event) => event.viewer_entry_status),
+      ),
+    },
+    {
+      cookies: Array.from({ length: 4 }, () => cookieHeader),
+      statuses: Array.from({ length: 4 }, () => ["pending"]),
+    },
+  );
+});
+
 test("team and club pages read the events they host, and survive a failure", async () => {
   const requested: string[] = [];
   const hosted = [

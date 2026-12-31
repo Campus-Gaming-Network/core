@@ -109,7 +109,8 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
 - Select a home school during signup, or say you are not at a school; follow additional schools afterward (logged in)
 - See popular games by school
 - **Home**, when signed in, opens its event lists with the viewer's next three
-  events (RSVP yes or maybe), then the next three public events at schools they
+  events (RSVP yes or maybe, or a tournament they entered or asked to join),
+  then the next three public events at schools they
   follow. An empty list is left out, and an event shown in the first is not
   repeated in the second
 - **Your schools** (`/account/schools`) lists the viewer's home school, every
@@ -128,6 +129,8 @@ Signup also requires confirming **age 18+**. Alumni can participate. Faculty who
 - RSVP to events: **yes / no / maybe**
 - Mark an event as **interested** (favorite/bookmark — separate from RSVP)
 - Every listed event row shows its **going** (yes RSVP) and **interested** counts
+- A listed event whose tournament the signed-in viewer has entered is marked
+  **Registered**, or **Requested** while their request waits for approval
 - Signed-in people can see who is going to an event, who belongs to a school,
   and who is on a team; see [People lists](#people-lists)
 - RSVP yes → confirmation email with calendar attach (ICS)
@@ -329,7 +332,9 @@ club on CGN, which lists them as members here.
   **Updates** and links to the full log at `/events/:slug/activity`. What is
   recorded: [02 — Domain model](./02-domain-model.md#event-activity-log)
 - **Your events** (`/account/events`) lists the upcoming events the viewer
-  answered Going or Maybe to or marked interested; then **Past events**, the
+  answered Going or Maybe to or marked interested, and the upcoming
+  **Tournaments** they entered or asked to join, each marked Registered or
+  Requested; then **Past events**, the
   ended events they answered Going to or entered as a tournament entrant (a
   tournament row opens its bracket); then every event they created, past and
   upcoming. Past and created events are latest first, a page at a time

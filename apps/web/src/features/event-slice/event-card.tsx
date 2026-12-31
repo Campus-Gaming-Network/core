@@ -11,6 +11,7 @@ import {
 } from "../../components/directory-row";
 import { EventCounts } from "../../components/event-counts";
 import type { EventBrowseItemDTO } from "./contracts.js";
+import { EntryStatusLabel } from "./entry-status-label";
 import { EventFacts } from "./event-facts";
 import { EventGameThumb } from "./event-game-thumb";
 import {
@@ -74,6 +75,7 @@ export function EventCard({
                 {eventLifecycleLabel(event.lifecycle)}
               </StatusLabel>
             ) : null}
+            <EntryStatusLabel status={event.viewer_entry_status} />
           </>
         }
         facts={<EventFacts event={event} />}

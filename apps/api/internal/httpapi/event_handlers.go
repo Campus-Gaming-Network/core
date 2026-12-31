@@ -70,6 +70,7 @@ type rsvpEventRequest struct {
 
 type myEventsResponse struct {
 	UpcomingRSVPs        []eventstore.Event `json:"upcoming_rsvps"`
+	UpcomingEntries      []eventstore.Event `json:"upcoming_entries"`
 	FollowedSchoolEvents []eventstore.Event `json:"followed_school_events"`
 	InterestedEvents     []eventstore.Event `json:"interested_events"`
 }
@@ -106,6 +107,11 @@ func (r *Router) handleMyEvents(w http.ResponseWriter, req *http.Request) {
 		writeError(w, http.StatusInternalServerError, "events_unavailable")
 		return
 	}
+	upcomingEntries, err := r.events.ListUpcomingEntries(req.Context(), userID, limit)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "events_unavailable")
+		return
+	}
 	followedSchoolEvents, err := r.events.ListFollowedSchoolEvents(req.Context(), userID, limit)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "events_unavailable")
@@ -121,13 +127,18 @@ func (r *Router) handleMyEvents(w http.ResponseWriter, req *http.Request) {
 	// Each list marks the events the viewer organizes, so organizers keep the
 	// meeting link as they do on the event page; everyone else needs a going
 	// RSVP.
-	for _, list := range [][]eventstore.Event{upcomingRSVPs, followedSchoolEvents, interestedEvents} {
+	for _, list := range [][]eventstore.Event{upcomingRSVPs, upcomingEntries, followedSchoolEvents, interestedEvents} {
+		if err := r.events.SetViewerEntryStatuses(req.Context(), userID, list); err != nil {
+			writeError(w, http.StatusInternalServerError, "events_unavailable")
+			return
+		}
 		for index := range list {
 			list[index].HideOnlineURLUnlessGoing()
 		}
 	}
 	writeJSON(w, http.StatusOK, myEventsResponse{
 		UpcomingRSVPs:        upcomingRSVPs,
+		UpcomingEntries:      upcomingEntries,
 		FollowedSchoolEvents: followedSchoolEvents,
 		InterestedEvents:     interestedEvents,
 	})

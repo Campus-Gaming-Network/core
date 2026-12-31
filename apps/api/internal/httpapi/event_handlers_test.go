@@ -303,6 +303,51 @@ func TestHandleMyEventsReturnsDashboardEvents(t *testing.T) {
 	}
 }
 
+func TestEventListsMarkTheSignedInCallersTournamentEntries(t *testing.T) {
+	cup := testEvent(eventstore.VisibilityPublic)
+	repository := &fakeEventRepository{
+		listed:              []eventstore.Event{cup},
+		upcomingEntries:     []eventstore.Event{cup},
+		viewerEntryStatuses: map[string]string{testUserID + " " + cup.ID: eventstore.EntryPending},
+	}
+	type answer struct {
+		CacheControl string
+		Statuses     []string
+	}
+	read := func(handler http.Handler, request *http.Request, key string) answer {
+		t.Helper()
+		response := serveContractRequest(handler, request)
+		var payload map[string]json.RawMessage
+		if err := json.Unmarshal(response.Body.Bytes(), &payload); err != nil {
+			t.Fatalf("decode %s: %v; body = %s", key, err, response.Body.String())
+		}
+		var events []eventstore.Event
+		if err := json.Unmarshal(payload[key], &events); err != nil {
+			t.Fatalf("decode %s: %v", key, err)
+		}
+		got := answer{CacheControl: response.Header().Get("Cache-Control")}
+		for _, event := range events {
+			got.Statuses = append(got.Statuses, event.ViewerEntryStatus)
+		}
+		return got
+	}
+	router := &Router{events: repository}
+
+	got := []answer{
+		read(http.HandlerFunc(router.handleEvents), httptest.NewRequest(http.MethodGet, "/events", nil), "events"),
+		read(authenticatedEventsHandler(repository), authenticatedEventRequest(http.MethodGet, "/events", ""), "events"),
+		read(authenticatedMyEventsHandler(repository), authenticatedEventRequest(http.MethodGet, "/me/events", ""), "upcoming_entries"),
+	}
+	want := []answer{
+		{Statuses: []string{""}},
+		{CacheControl: "private, no-store", Statuses: []string{eventstore.EntryPending}},
+		{Statuses: []string{eventstore.EntryPending}},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("answers = %+v, want %+v", got, want)
+	}
+}
+
 func TestHandleCreateEventRequiresAuthentication(t *testing.T) {
 	repository := &fakeEventRepository{}
 	router := &Router{events: repository}
@@ -1125,7 +1170,7 @@ func TestHandleEventActivityFollowsTheEventPageRules(t *testing.T) {
 	}
 }
 
-func TestHandleEventsFollowedNeedsASessionAndIsPrivate(t *testing.T) {
+func TestHandleEventsFollowedNeedsASessionAndSignedInListsArePrivate(t *testing.T) {
 	type result struct {
 		status       int
 		cacheControl string
@@ -1151,7 +1196,7 @@ func TestHandleEventsFollowedNeedsASessionAndIsPrivate(t *testing.T) {
 	want := []result{
 		{http.StatusUnauthorized, "", ""},
 		{http.StatusOK, "private, no-store", testUserID},
-		{http.StatusOK, "", ""},
+		{http.StatusOK, "private, no-store", ""},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("results = %+v, want %+v", got, want)

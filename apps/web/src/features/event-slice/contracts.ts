@@ -170,6 +170,11 @@ export const eventFillDtoSchema = z.object({
     .optional(),
 });
 
+/** The viewer's own tournament entry, on list rows for a signed-in viewer. */
+export const viewerEntryStatusSchema = z
+  .enum(["registered", "pending"])
+  .optional();
+
 const eventBrowseItemDtoSchema = z.object({
   id: identifierSchema,
   title: z.string(),
@@ -202,6 +207,7 @@ const eventBrowseItemDtoSchema = z.object({
   rsvp_yes_count: nonNegativeIntegerSchema,
   interest_count: nonNegativeIntegerSchema,
   ...eventFillDtoSchema.shape,
+  viewer_entry_status: viewerEntryStatusSchema,
 });
 
 export const eventsBrowseResponseDtoSchema = z.object({
